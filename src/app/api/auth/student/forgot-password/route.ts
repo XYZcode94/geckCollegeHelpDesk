@@ -6,10 +6,7 @@ import { sendPasswordResetEmail } from "@/lib/mailer";
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-
-    const {
-      email,
-    } = body;
+    const { email } = body;
 
     if (!email?.trim()) {
       return NextResponse.json(
@@ -17,16 +14,12 @@ export async function POST(request: Request) {
           success: false,
           message: "Please enter your registered email address.",
         },
-        {
-          status: 400,
-        }
+        { status: 400 }
       );
     }
 
     const cleanEmail = email.trim().toLowerCase();
-
-    const emailPattern =
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailPattern.test(cleanEmail)) {
       return NextResponse.json(
@@ -34,16 +27,12 @@ export async function POST(request: Request) {
           success: false,
           message: "Please enter a valid email address.",
         },
-        {
-          status: 400,
-        }
+        { status: 400 }
       );
     }
 
     const student = await prisma.student.findUnique({
-      where: {
-        email: cleanEmail,
-      },
+      where: { email: cleanEmail },
     });
 
     const genericResponse = {
@@ -53,70 +42,44 @@ export async function POST(request: Request) {
     };
 
     if (!student) {
-      return NextResponse.json(
-        genericResponse,
-        {
-          status: 200,
-        }
-      );
+      return NextResponse.json(genericResponse, { status: 200 });
     }
 
-    const rawToken = crypto
-      .randomBytes(32)
-      .toString("hex");
+    const rawToken = crypto.randomBytes(32).toString("hex");
 
     const hashedToken = crypto
       .createHash("sha256")
       .update(rawToken)
       .digest("hex");
 
-    const resetPasswordExpires = new Date(
-      Date.now() + 30 * 60 * 1000
-    );
+    const resetTokenExpiry = new Date(Date.now() + 30 * 60 * 1000); // 30 minutes
 
+    // Update using exact Prisma schema field names
     await prisma.student.update({
-      where: {
-        id: student.id,
-      },
+      where: { id: student.id },
       data: {
-        resetPasswordToken: hashedToken,
-        resetPasswordExpires,
+        resetToken: hashedToken,
+        resetTokenExpiry,
       },
     });
 
     const appUrl =
-      process.env.NEXT_PUBLIC_APP_URL ||
-      "http://localhost:3000";
+      process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
-    const resetUrl =
-      `${appUrl}/student/reset-password?token=${rawToken}`;
+    const resetUrl = `${appUrl}/student/reset-password?token=${rawToken}`;
 
-    await sendPasswordResetEmail(
-      student.email,
-      resetUrl
-    );
+    await sendPasswordResetEmail(student.email, resetUrl);
 
-    return NextResponse.json(
-      genericResponse,
-      {
-        status: 200,
-      }
-    );
+    return NextResponse.json(genericResponse, { status: 200 });
   } catch (error) {
-    console.error(
-      "Forgot Password Error:",
-      error
-    );
+    console.error("Forgot Password Error:", error);
 
     return NextResponse.json(
       {
         success: false,
-        message:
-          "Unable to process your password reset request.",
+        message: "Unable to process your password reset request.",
       },
-      {
-        status: 500,
-      }
+      { status: 500 }
     );
   }
 }

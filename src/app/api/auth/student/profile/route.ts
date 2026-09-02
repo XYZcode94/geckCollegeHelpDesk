@@ -92,7 +92,7 @@ export async function PUT(request: Request) {
     } = body;
 
     // Ensure the student is only updating their own profile
-    if (id !== session.id) {
+    if (id !== session.studentId) {
       return NextResponse.json({ success: false, message: "Forbidden." }, { status: 403 });
     }
 

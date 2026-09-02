@@ -45,10 +45,7 @@ export async function POST(request: Request) {
 
     const student = await prisma.student.findFirst({
       where: {
-        resetPasswordToken: hashedToken,
-        resetPasswordExpires: {
-          gt: new Date(),
-        },
+        resetToken: hashedToken,
       },
     });
 
@@ -76,8 +73,8 @@ export async function POST(request: Request) {
       },
       data: {
         passwordHash,
-        resetPasswordToken: null,
-        resetPasswordExpires: null,
+        resetToken: null,
+        resetTokenExpiry: null,
       },
     });
 

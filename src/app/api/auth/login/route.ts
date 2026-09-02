@@ -3,13 +3,18 @@ import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { createStudentSession } from "@/lib/auth";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
     const { identifier, password } = body;
 
-    if (!identifier || !password) {
-      return NextResponse.json({ success: false, message: "Please provide credentials." }, { status: 400 });
+    if (!identifier || typeof identifier !== "string" || !password || typeof password !== "string") {
+      return NextResponse.json(
+        { success: false, message: "Please provide valid credentials." },
+        { status: 400 }
+      );
     }
 
     const cleanId = identifier.trim();
@@ -20,40 +25,62 @@ export async function POST(request: Request) {
         OR: [
           { regNo: cleanId.toUpperCase() },
           { rollNo: cleanId.toUpperCase() },
-          { email: cleanId.toLowerCase() },
+          { email: { equals: cleanId.toLowerCase(), mode: "insensitive" } },
         ],
       },
     });
 
     if (!student) {
-      return NextResponse.json({ success: false, message: "Invalid credentials." }, { status: 401 });
+      return NextResponse.json(
+        { success: false, message: "Invalid credentials." },
+        { status: 401 }
+      );
     }
 
-    // 2. Verify Password
+    // 2. Check Account Status (Prevent blocked/suspended logins)
+    if (student.status && student.status !== "ACTIVE") {
+      return NextResponse.json(
+        { success: false, message: "Your account is inactive. Please contact the administrative desk." },
+        { status: 403 }
+      );
+    }
+
+    // 3. Verify Password Hash
     const isPasswordValid = await bcrypt.compare(password, student.passwordHash);
     if (!isPasswordValid) {
-      return NextResponse.json({ success: false, message: "Invalid credentials." }, { status: 401 });
+      return NextResponse.json(
+        { success: false, message: "Invalid credentials." },
+        { status: 401 }
+      );
     }
 
-    // 3. Create Secure HTTP-Only Cookie Session
+    // 4. Create Secure HTTP-Only Cookie Session via jose
     await createStudentSession(student.id, student.email);
 
-    // 4. Return safe student details (NO password hash)
-    return NextResponse.json({
-      success: true,
-      message: "Login successful.",
-      student: {
-        id: student.id,
-        fullName: student.fullName,
-        regNo: student.regNo,
-        rollNo: student.rollNo,
-        email: student.email,
-        profileImage: student.profileImage,
+    // 5. Return safe payload (Strictly excluding passwordHash, resetToken, etc.)
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Login successful.",
+        student: {
+          id: student.id,
+          fullName: student.fullName,
+          regNo: student.regNo,
+          rollNo: student.rollNo,
+          email: student.email,
+          department: student.department,
+          branch: student.branch,
+          currentSemester: student.currentSemester,
+          profileImage: student.profileImage,
+        },
       },
-    });
-
+      { status: 200 }
+    );
   } catch (error) {
-    console.error("Login API Error:", error);
-    return NextResponse.json({ success: false, message: "Internal server error." }, { status: 500 });
+    console.error("Student Login API Error:", error);
+    return NextResponse.json(
+      { success: false, message: "Internal server error." },
+      { status: 500 }
+    );
   }
 }

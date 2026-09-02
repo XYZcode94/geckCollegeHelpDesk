@@ -1,9 +1,7 @@
 import { NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
+import prisma from "@/lib/prisma";
 import { cookies } from "next/headers";
 import { verifyStudentSession } from "@/lib/auth";
-
-const prisma = new PrismaClient();
 
 // Generate a random 8-character alphanumeric ticket number
 const generateTicketNumber = () => {
@@ -26,7 +24,7 @@ export async function POST(request: Request) {
 
     // 2. Parse the request body
     const body = await request.json();
-    const { context, description } = body;
+    const { context, description, category } = body;
 
     if (!context || !description) {
       return NextResponse.json(
@@ -35,10 +33,10 @@ export async function POST(request: Request) {
       );
     }
 
-    // 3. Get the student's roll number to attach to the ticket
+    // 3. Fetch verified student details from DB
     const student = await prisma.student.findUnique({
-      where: { email: session.email as string },
-      select: { rollNo: true, email: true },
+      where: { email: session.email },
+      select: { fullName: true, rollNo: true, email: true },
     });
 
     if (!student) {
@@ -53,22 +51,24 @@ export async function POST(request: Request) {
       data: {
         ticketNumber: generateTicketNumber(),
         studentEmail: student.email,
+        studentName: student.fullName,
+        category: category || "General",
         rollNumber: student.rollNo,
-        context: context,
-        description: description,
-        status: "PENDING", // Default status for new tickets
+        context,
+        description,
+        status: "PENDING",
       },
     });
 
     return NextResponse.json(
-      { 
-        success: true, 
+      {
+        success: true,
         message: "Grievance submitted successfully.",
-        ticketNumber: ticket.ticketNumber
+        ticketNumber: ticket.ticketNumber,
       },
       { status: 201 }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Grievance API Error:", error);
     return NextResponse.json(
       { success: false, message: "Failed to submit grievance." },
