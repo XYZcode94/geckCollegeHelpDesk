@@ -1,13 +1,21 @@
 import { NextResponse } from "next/server";
-import { google } from "googleapis";
+import { google, drive_v3 } from "googleapis";
 
-// In-memory cache (persists during the serverless container's lifespan)
-const cache = new Map<string, any>();
+interface DriveImage {
+  id: string;
+  name: string;
+  folderName: string;
+  thumbnail: string | null;
+  full: string;
+}
 
-// Map your frontend IDs to Google Drive Folder IDs
+// In-memory cache
+const cache = new Map<string, DriveImage[]>();
+
+// Map frontend IDs to Google Drive Folder IDs
 const EVENT_FOLDER_MAP: Record<string, string> = {
-  sportsFest2K25: "1qYuXP2IaGSyjLExK5R47Ei-QGmDp0NXP", // Replace with actual ID
-  freshers2K24: "1zZbCpJfw7hRMUCRckQr7UNBM6ntzsnPq",   // Replace with actual ID
+  sportsFest2K25: "1qYuXP2IaGSyjLExK5R47Ei-QGmDp0NXP",
+  freshers2K24: "1zZbCpJfw7hRMUCRckQr7UNBM6ntzsnPq",
 };
 
 // Initialize Google Drive Auth
@@ -18,71 +26,81 @@ const auth = new google.auth.GoogleAuth({
 
 const drive = google.drive({ version: "v3", auth });
 
-async function getAllImagesFromFolder(folderId: string, folderName: string) {
-  let images = [];
-  let pageToken = null;
+async function getAllImagesFromFolder(
+  folderId: string,
+  folderName: string
+): Promise<DriveImage[]> {
+  const images: DriveImage[] = [];
+  let pageToken: string | undefined = undefined;
 
   do {
-    const res = await drive.files.list({
+    const listRes: any = await drive.files.list({
       q: `'${folderId}' in parents and mimeType contains 'image/'`,
       fields: "nextPageToken, files(id, name, thumbnailLink)",
       pageSize: 100,
       pageToken: pageToken || undefined,
     });
 
-    if (res.data.files) {
-      images.push(
-        ...res.data.files.map((file) => ({
+    const fileList: drive_v3.Schema$File[] = listRes.data.files || [];
+
+    for (const file of fileList) {
+      if (file.id && file.name) {
+        images.push({
           id: file.id,
           name: file.name,
           folderName,
-          thumbnail: file.thumbnailLink ? file.thumbnailLink.replace("=s220", "=s400") : null,
-          // FIXED: Correct Google Drive image hotlink format
-          full: `https://drive.google.com/uc?export=view&id=${file.id}`, 
-        }))
-      );
+          thumbnail: file.thumbnailLink
+            ? file.thumbnailLink.replace("=s220", "=s400")
+            : null,
+          full: `https://drive.google.com/uc?export=view&id=${file.id}`,
+        });
+      }
     }
-    pageToken = res.data.nextPageToken;
+
+    pageToken = listRes.data.nextPageToken || undefined;
   } while (pageToken);
 
   return images;
 }
 
-async function getImagesFromParentFolder(parentFolderId: string) {
-  let allImages = [];
+async function getImagesFromParentFolder(parentFolderId: string): Promise<DriveImage[]> {
+  const allImages: DriveImage[] = [];
 
   // 1. Images directly inside parent
   const parentImages = await getAllImagesFromFolder(parentFolderId, "parent");
   allImages.push(...parentImages);
 
   // 2. Get subfolders
-  let subFolders = [];
-  let pageToken = null;
+  const subFolders: drive_v3.Schema$File[] = [];
+  let pageToken: string | undefined = undefined;
 
   do {
-    const res = await drive.files.list({
+    const folderRes: any = await drive.files.list({
       q: `'${parentFolderId}' in parents and mimeType = 'application/vnd.google-apps.folder'`,
       fields: "nextPageToken, files(id, name)",
       pageSize: 100,
       pageToken: pageToken || undefined,
     });
 
-    if (res.data.files) {
-      subFolders.push(...res.data.files);
+    if (folderRes.data.files) {
+      subFolders.push(...folderRes.data.files);
     }
-    pageToken = res.data.nextPageToken;
+    pageToken = folderRes.data.nextPageToken || undefined;
   } while (pageToken);
 
   // 3. Images from subfolders
   const subFolderImages = await Promise.all(
-    subFolders.map((folder) => getAllImagesFromFolder(folder.id!, folder.name!))
+    subFolders
+      .filter((folder): folder is drive_v3.Schema$File & { id: string; name: string } =>
+        Boolean(folder.id && folder.name)
+      )
+      .map((folder) => getAllImagesFromFolder(folder.id, folder.name))
   );
 
   allImages.push(...subFolderImages.flat());
   return allImages;
 }
 
-// Next.js GET Handler (Replaces Express router.get)
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ eventId: string }> }
@@ -90,12 +108,15 @@ export async function GET(
   try {
     const { eventId } = await params;
     const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "50");
+    const page = parseInt(searchParams.get("page") || "1", 10);
+    const limit = parseInt(searchParams.get("limit") || "50", 10);
 
     const folderId = EVENT_FOLDER_MAP[eventId];
     if (!folderId) {
-      return NextResponse.json({ success: false, message: "Invalid event ID" }, { status: 404 });
+      return NextResponse.json(
+        { success: false, message: "Invalid event ID" },
+        { status: 404 }
+      );
     }
 
     // Check Cache
@@ -103,12 +124,12 @@ export async function GET(
       console.log("Fetching from Google Drive:", eventId);
       const fetchedImages = await getImagesFromParentFolder(folderId);
       cache.set(eventId, fetchedImages);
-      
-      // Auto-clear cache after 1 hour (3600000 ms) to stay fresh
-      setTimeout(() => cache.delete(eventId), 3600000); 
+
+      // Auto-clear cache after 1 hour (3,600,000 ms)
+      setTimeout(() => cache.delete(eventId), 3600000);
     }
 
-    const allEventImages = cache.get(eventId);
+    const allEventImages = cache.get(eventId) || [];
     const start = (page - 1) * limit;
     const end = start + limit;
 
@@ -122,6 +143,9 @@ export async function GET(
     });
   } catch (err) {
     console.error("Gallery Error:", err);
-    return NextResponse.json({ success: false, message: "Gallery fetch failed" }, { status: 500 });
+    return NextResponse.json(
+      { success: false, message: "Gallery fetch failed" },
+      { status: 500 }
+    );
   }
 }

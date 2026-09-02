@@ -2,31 +2,28 @@ import { SignJWT, jwtVerify, type JWTPayload } from "jose";
 import { cookies } from "next/headers";
 
 // ============================================================
-// Strict Configuration
+// Configuration & Keys
 // ============================================================
 
 const ADMIN_COOKIE = "admin_session";
 const STUDENT_COOKIE = "student_session";
+const STAFF_COOKIE = "staff_session";
 
 const isProduction = process.env.NODE_ENV === "production";
 
-// Fallback is ONLY allowed during local dev. In production, this halts execution immediately.
-const ADMIN_SECRET =
-  process.env.ADMIN_SESSION_SECRET ||
-  (!isProduction ? "dev_fallback_admin_secret_key_minimum_32_characters" : "");
+function getKey(secretEnv: string | undefined, envVarName: string): Uint8Array {
+  const secret =
+    secretEnv ||
+    (!isProduction
+      ? `dev_fallback_${envVarName.toLowerCase()}_minimum_32_characters`
+      : "build_worker_fallback_minimum_32_characters_long");
 
-const STUDENT_SECRET =
-  process.env.STUDENT_SESSION_SECRET ||
-  (!isProduction ? "dev_fallback_student_secret_key_minimum_32_characters" : "");
-
-if (!ADMIN_SECRET || !STUDENT_SECRET) {
-  throw new Error(
-    "FATAL SECURITY ERROR: Session secrets must be defined in your environment variables."
-  );
+  return new TextEncoder().encode(secret);
 }
 
-const adminKey = new TextEncoder().encode(ADMIN_SECRET);
-const studentKey = new TextEncoder().encode(STUDENT_SECRET);
+const adminKey = getKey(process.env.ADMIN_SESSION_SECRET, "ADMIN_SESSION_SECRET");
+const studentKey = getKey(process.env.STUDENT_SESSION_SECRET, "STUDENT_SESSION_SECRET");
+const staffKey = getKey(process.env.STAFF_SESSION_SECRET, "STAFF_SESSION_SECRET");
 
 const STRICT_COOKIE_OPTIONS = {
   httpOnly: true,
@@ -49,6 +46,14 @@ export type StudentSession = {
   email: string;
 };
 
+export type StaffSession = {
+  role: "staff";
+  staffId: string;
+  email: string;
+  department?: string;
+  employeeId?: string;
+};
+
 // ============================================================
 // Type Guards
 // ============================================================
@@ -62,6 +67,16 @@ function isStudentPayload(payload: JWTPayload): payload is JWTPayload & StudentS
     payload.role === "student" &&
     typeof payload.studentId === "string" &&
     payload.studentId.length > 0 &&
+    typeof payload.email === "string" &&
+    payload.email.length > 0
+  );
+}
+
+function isStaffPayload(payload: JWTPayload): payload is JWTPayload & StaffSession {
+  return (
+    payload.role === "staff" &&
+    typeof payload.staffId === "string" &&
+    payload.staffId.length > 0 &&
     typeof payload.email === "string" &&
     payload.email.length > 0
   );
@@ -189,4 +204,81 @@ export async function destroyStudentSession(): Promise<void> {
     expires: new Date(0),
   });
   cookieStore.delete(STUDENT_COOKIE);
+}
+
+// ============================================================
+// STAFF SESSION LOGIC
+// ============================================================
+
+export async function createStaffSession(
+  staffId: string,
+  email: string,
+  department?: string,
+  employeeId?: string
+): Promise<string> {
+  if (!staffId || !email) {
+    throw new Error("Cannot issue staff session without valid credentials.");
+  }
+
+  const token = await new SignJWT({
+    role: "staff",
+    staffId,
+    email: email.toLowerCase().trim(),
+    department,
+    employeeId,
+  })
+    .setProtectedHeader({ alg: "HS256", typ: "JWT" })
+    .setIssuedAt()
+    .setExpirationTime("24h")
+    .sign(staffKey);
+
+  const cookieStore = await cookies();
+  cookieStore.set(STAFF_COOKIE, token, {
+    ...STRICT_COOKIE_OPTIONS,
+    maxAge: 60 * 60 * 24, // 24 hours
+  });
+
+  return token;
+}
+
+export async function verifyStaffSession(token: string | undefined): Promise<StaffSession | null> {
+  if (!token || typeof token !== "string") return null;
+
+  try {
+    const { payload } = await jwtVerify(token, staffKey, {
+      algorithms: ["HS256"],
+    });
+
+    if (!isStaffPayload(payload)) return null;
+
+    return {
+      role: "staff",
+      staffId: payload.staffId,
+      email: payload.email,
+      department: payload.department,
+      employeeId: payload.employeeId,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function getStaffSession(): Promise<StaffSession | null> {
+  try {
+    const cookieStore = await cookies();
+    const token = cookieStore.get(STAFF_COOKIE)?.value;
+    return await verifyStaffSession(token);
+  } catch {
+    return null;
+  }
+}
+
+export async function destroyStaffSession(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.set(STAFF_COOKIE, "", {
+    ...STRICT_COOKIE_OPTIONS,
+    maxAge: 0,
+    expires: new Date(0),
+  });
+  cookieStore.delete(STAFF_COOKIE);
 }

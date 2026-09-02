@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { validatePassword } from "@/lib/passwordValidator";
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // 1. Validate password strength using the utility
+    // 1. Validate password strength
     const { isValid, errors } = validatePassword(newPassword);
     if (!isValid) {
       return NextResponse.json(
@@ -34,9 +35,15 @@ export async function POST(request: Request) {
       );
     }
 
-    // 2. Find student with this reset token in Neon Postgres
+    // 2. Hash incoming rawToken with SHA-256 to compare against DB hash
+    const hashedToken = crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex");
+
+    // 3. Look up student using schema field resetToken
     const student = await prisma.student.findUnique({
-      where: { resetToken: token },
+      where: { resetToken: hashedToken },
     });
 
     if (!student || !student.resetTokenExpiry) {
@@ -46,9 +53,8 @@ export async function POST(request: Request) {
       );
     }
 
-    // 3. Check if the token has expired
+    // 4. Check expiration
     if (new Date() > student.resetTokenExpiry) {
-      // Invalidate the expired token
       await prisma.student.update({
         where: { id: student.id },
         data: {
@@ -58,16 +64,19 @@ export async function POST(request: Request) {
       });
 
       return NextResponse.json(
-        { success: false, message: "Reset token has expired. Please request a new one." },
+        {
+          success: false,
+          message: "Reset token has expired. Please request a new one.",
+        },
         { status: 400 }
       );
     }
 
-    // 4. Hash the new password with bcrypt
+    // 5. Hash new password
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(newPassword, salt);
 
-    // 5. Update password and invalidate the token
+    // 6. Save new password and clear token fields
     await prisma.student.update({
       where: { id: student.id },
       data: {
