@@ -19,10 +19,15 @@ const EVENT_FOLDER_MAP: Record<string, string> = {
 };
 
 // Initialize Google Drive Auth
-const auth = new google.auth.GoogleAuth({
-  keyFile: process.env.GOOGLE_CREDENTIALS_PATH || "./google-credentials.json",
-  scopes: ["https://www.googleapis.com/auth/drive.readonly"],
-});
+const auth = process.env.GOOGLE_CREDENTIALS_JSON
+  ? new google.auth.GoogleAuth({
+      credentials: JSON.parse(process.env.GOOGLE_CREDENTIALS_JSON),
+      scopes: ["https://www.googleapis.com/auth/drive.readonly"],
+    })
+  : new google.auth.GoogleAuth({
+      keyFile: "./google-credentials.json",
+      scopes: ["https://www.googleapis.com/auth/drive.readonly"],
+    });
 
 const drive = google.drive({ version: "v3", auth });
 
