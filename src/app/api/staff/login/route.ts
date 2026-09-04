@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { createStaffSession, type StaffRoleType } from "@/lib/auth";
 
 const ROLE_ROUTE_MAP: Record<string, string> = {
+  WEBMASTER: "/staff/webmaster/dashboard",
   HOD: "/staff/hod/dashboard",
   FACULTY: "/staff/faculty/dashboard",
   LIBRARIAN: "/staff/librarian/dashboard",
@@ -19,7 +20,7 @@ const ROLE_ROUTE_MAP: Record<string, string> = {
   GUARD: "/staff/security/dashboard",
   OTHER: "/staff/security/dashboard",
   STAFF: "/staff/dashboard",
-  ADMIN: "/staff/dashboard",
+  ADMIN: "/admin",
 };
 
 export async function POST(req: Request) {

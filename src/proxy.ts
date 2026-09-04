@@ -8,8 +8,9 @@ const JWT_SECRET = new TextEncoder().encode(
 );
 
 // Role-to-prefix domain map covering the full organizational chart
-const ROLE_ROUTE_MAP: Partial<Record<StaffRoleType, string>> = {
+const ROLE_ROUTE_MAP: Partial<Record<StaffRoleType | "WEBMASTER", string>> = {
   ADMIN: "/admin",
+  WEBMASTER: "/staff/webmaster/dashboard",
   HOD: "/staff/hod/dashboard",
   FACULTY: "/staff/faculty/dashboard",
   LIBRARIAN: "/staff/librarian/dashboard",
@@ -104,7 +105,7 @@ export async function proxy(request: NextRequest) {
       const safeTarget =
         target && target.startsWith("/staff") && !target.startsWith("//")
           ? target
-          : ROLE_ROUTE_MAP[staffSession.role] || "/staff/dashboard";
+          : ROLE_ROUTE_MAP[staffSession.role as keyof typeof ROLE_ROUTE_MAP] || "/staff/dashboard";
       return NextResponse.redirect(new URL(safeTarget, request.url));
     }
 
@@ -115,7 +116,8 @@ export async function proxy(request: NextRequest) {
 
     // Prevent visiting set-password if account already initialized
     if (staffSession && !staffSession.mustChangePassword && isSetPassword) {
-      const targetPrefix = ROLE_ROUTE_MAP[staffSession.role] || "/staff/dashboard";
+      const targetPrefix =
+        ROLE_ROUTE_MAP[staffSession.role as keyof typeof ROLE_ROUTE_MAP] || "/staff/dashboard";
       return NextResponse.redirect(new URL(targetPrefix, request.url));
     }
 
@@ -127,7 +129,17 @@ export async function proxy(request: NextRequest) {
     // Role-specific subroute boundary protection
     if (staffSession && !isStaffLogin && !isSetPassword) {
       const userRole = staffSession.role;
-      const defaultDashboard = ROLE_ROUTE_MAP[userRole] || "/staff/dashboard";
+      const defaultDashboard =
+        ROLE_ROUTE_MAP[userRole as keyof typeof ROLE_ROUTE_MAP] || "/staff/dashboard";
+
+      // Webmaster / Portal boundaries
+      if (
+        pathname.startsWith("/staff/webmaster") &&
+        userRole !== "WEBMASTER" &&
+        userRole !== "ADMIN"
+      ) {
+        return NextResponse.redirect(new URL(defaultDashboard, request.url));
+      }
 
       // HOD boundaries
       if (pathname.startsWith("/staff/hod") && userRole !== "HOD" && userRole !== "ADMIN") {
@@ -140,7 +152,11 @@ export async function proxy(request: NextRequest) {
       }
 
       // Librarian boundaries
-      if (pathname.startsWith("/staff/librarian") && userRole !== "LIBRARIAN" && userRole !== "ADMIN") {
+      if (
+        pathname.startsWith("/staff/librarian") &&
+        userRole !== "LIBRARIAN" &&
+        userRole !== "ADMIN"
+      ) {
         return NextResponse.redirect(new URL(defaultDashboard, request.url));
       }
 
@@ -166,10 +182,7 @@ export async function proxy(request: NextRequest) {
       }
 
       // Dean boundaries
-      if (
-        pathname.startsWith("/staff/dean") &&
-        !["DEAN", "ADMIN"].includes(userRole)
-      ) {
+      if (pathname.startsWith("/staff/dean") && !["DEAN", "ADMIN"].includes(userRole)) {
         return NextResponse.redirect(new URL(defaultDashboard, request.url));
       }
 
@@ -222,6 +235,9 @@ export async function proxy(request: NextRequest) {
 
   return NextResponse.next();
 }
+
+// Retain alias so Next.js edge runtime and direct proxy calls both work cleanly
+export const middleware = proxy;
 
 export const config = {
   matcher: [
