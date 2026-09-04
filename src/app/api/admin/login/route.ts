@@ -1,48 +1,96 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
+import { SignJWT } from "jose";
 import prisma from "@/lib/prisma";
+
+const JWT_SECRET = new TextEncoder().encode(
+  process.env.JWT_SECRET || "college_super_secure_jwt_secret_key_2026"
+);
 
 export async function POST(req: Request) {
   try {
-    const { identifier, password } = await req.json();
+    const body = await req.json().catch(() => null);
+    
+    if (!body || !body.identifier || !body.password) {
+      return NextResponse.json(
+        { success: false, message: "Identifier and password are required." },
+        { status: 400 }
+      );
+    }
 
+    const { identifier, password } = body;
+    const cleanIdentifier = String(identifier).trim();
+
+    // 1. Fetch user by email or employee ID
     const admin = await prisma.staff.findFirst({
       where: {
         OR: [
-          { email: identifier.trim().toLowerCase() },
-          { employeeId: identifier.trim().toUpperCase() },
+          { email: cleanIdentifier.toLowerCase() },
+          { employeeId: cleanIdentifier.toUpperCase() },
         ],
         role: "ADMIN",
       },
     });
 
+    // 2. Constant-time protection: avoid user enumeration leaks
     if (!admin) {
       return NextResponse.json(
-        { success: false, message: "Invalid administrator credentials." },
+        { success: false, message: "Invalid credentials or unauthorized access." },
         { status: 401 }
       );
     }
 
+    // 3. Verify bcrypt hash against schema passwordHash column
     const isValid = await bcrypt.compare(password, admin.passwordHash);
     if (!isValid) {
       return NextResponse.json(
-        { success: false, message: "Invalid password." },
+        { success: false, message: "Invalid credentials or unauthorized access." },
         { status: 401 }
       );
     }
 
+    // 4. Create cryptographically signed token
+    const token = await new SignJWT({
+      id: admin.id,
+      employeeId: admin.employeeId,
+      email: admin.email,
+      role: admin.role,
+      fullName: admin.fullName,
+    })
+      .setProtectedHeader({ alg: "HS256" })
+      .setIssuedAt()
+      .setExpirationTime("24h")
+      .sign(JWT_SECRET);
+
+    // 5. Set secure HTTP-only cookie
     const cookieStore = await cookies();
-    cookieStore.set("admin_session", JSON.stringify({ id: admin.id, role: admin.role }), {
+    cookieStore.set("admin_session", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      maxAge: 60 * 60 * 24, // 1 day
+      maxAge: 60 * 60 * 24, // 24 hours
       path: "/",
     });
 
-    return NextResponse.json({ success: true, message: "Authenticated successfully." });
+    // 6. Return user details for immediate client hydration
+    return NextResponse.json({
+      success: true,
+      message: "Authenticated successfully.",
+      admin: {
+        id: admin.id,
+        employeeId: admin.employeeId,
+        fullName: admin.fullName,
+        email: admin.email,
+        role: admin.role,
+        designation: admin.designation,
+      },
+    });
   } catch (error: any) {
-    return NextResponse.json({ success: false, message: "Internal server error." }, { status: 500 });
+    console.error("Admin Login Error:", error);
+    return NextResponse.json(
+      { success: false, message: "Internal server error during authentication." },
+      { status: 500 }
+    );
   }
 }

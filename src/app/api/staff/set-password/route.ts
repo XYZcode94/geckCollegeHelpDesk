@@ -1,44 +1,68 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { validatePassword } from "@/lib/passwordValidator";
+import {
+  getStaffSession,
+  createStaffSession,
+  type StaffRoleType,
+} from "@/lib/auth";
+
+const ROLE_ROUTE_MAP: Record<string, string> = {
+  HOD: "/staff/hod/dashboard",
+  FACULTY: "/staff/faculty/dashboard",
+  LIBRARIAN: "/staff/librarian/dashboard",
+  WARDEN: "/staff/hostel/dashboard",
+  HOSTEL_INCHARGE: "/staff/hostel/dashboard",
+  MESS_INCHARGE: "/staff/hostel/dashboard",
+  LAB_ASSISTANT: "/staff/lab/dashboard",
+  REGISTRAR: "/staff/registrar/dashboard",
+  DEAN: "/staff/dean/dashboard",
+  CLERK: "/staff/registrar/dashboard",
+  ACCOUNTANT: "/staff/accounts/dashboard",
+  ACCOUNTANT_CLERK: "/staff/accounts/dashboard",
+  GUARD: "/staff/security/dashboard",
+  OTHER: "/staff/security/dashboard",
+  STAFF: "/staff/dashboard",
+  ADMIN: "/staff/dashboard",
+};
 
 export async function POST(req: Request) {
   try {
-    const { currentPassword, newPassword } = await req.json();
+    const body = await req.json().catch(() => null);
 
-    if (!currentPassword || !newPassword) {
+    if (!body || typeof body.currentPassword !== "string" || typeof body.newPassword !== "string") {
       return NextResponse.json(
         { success: false, message: "Both current and new passwords are required." },
         { status: 400 }
       );
     }
 
-    // 1. Identify staff from the session cookie
-    const cookieStore = await cookies();
-    const sessionCookie = cookieStore.get("staff_session")?.value;
+    const { currentPassword, newPassword } = body;
 
-    if (!sessionCookie) {
+    if (!currentPassword.trim() || !newPassword.trim()) {
+      return NextResponse.json(
+        { success: false, message: "Passwords cannot be empty." },
+        { status: 400 }
+      );
+    }
+
+    // 1. Identify staff from the cryptographically signed session cookie
+    const session = await getStaffSession();
+    if (!session?.staffId) {
       return NextResponse.json(
         { success: false, message: "Unauthorized. Please log in again." },
         { status: 401 }
       );
     }
 
-    let staffId: string | null = null;
-    try {
-      const parsed = JSON.parse(sessionCookie);
-      staffId = parsed.id;
-    } catch {
-      return NextResponse.json(
-        { success: false, message: "Invalid session format." },
-        { status: 401 }
-      );
-    }
-
     const staff = await prisma.staff.findUnique({
-      where: { id: staffId! },
+      where: { id: session.staffId },
+      select: {
+        id: true,
+        status: true,
+        passwordHash: true,
+      },
     });
 
     if (!staff || staff.status !== "ACTIVE") {
@@ -48,31 +72,39 @@ export async function POST(req: Request) {
       );
     }
 
-    // 2. Verify temporary / current password
+    // 2. Verify current password
     const isCurrentValid = await bcrypt.compare(currentPassword, staff.passwordHash);
     if (!isCurrentValid) {
       return NextResponse.json(
-        { success: false, message: "Current temporary password does not match." },
+        { success: false, message: "Current password does not match." },
         { status: 400 }
       );
     }
 
-    // 3. Validate new password strength
+    // 3. Prevent reusing the current password
+    const isSamePassword = await bcrypt.compare(newPassword, staff.passwordHash);
+    if (isSamePassword) {
+      return NextResponse.json(
+        { success: false, message: "New password cannot be the same as your current password." },
+        { status: 400 }
+      );
+    }
+
+    // 4. Validate new password strength
     const { isValid, errors } = validatePassword(newPassword);
     if (!isValid) {
       return NextResponse.json(
         {
           success: false,
-          message: errors[0] || "Password does not meet strength requirements.",
+          message: errors?.[0] || "Password does not meet strength requirements.",
           errors,
         },
         { status: 400 }
       );
     }
 
-    // 4. Update password and remove mustChangePassword flag
-    const salt = await bcrypt.genSalt(10);
-    const newHash = await bcrypt.hash(newPassword, salt);
+    // 5. Update password and remove mustChangePassword flag
+    const newHash = await bcrypt.hash(newPassword, 10);
 
     const updatedStaff = await prisma.staff.update({
       where: { id: staff.id },
@@ -80,34 +112,39 @@ export async function POST(req: Request) {
         passwordHash: newHash,
         mustChangePassword: false,
       },
+      select: {
+        id: true,
+        employeeId: true,
+        email: true,
+        fullName: true,
+        role: true,
+        department: true,
+        designation: true,
+        mustChangePassword: true,
+      },
     });
 
-    // 5. Update session cookie to reflect changed status
-    const updatedSession = {
-      id: updatedStaff.id,
-      fullName: updatedStaff.fullName,
-      email: updatedStaff.email,
+    // 6. Re-issue cryptographically signed JWT session cookie
+    await createStaffSession({
+      staffId: updatedStaff.id,
       employeeId: updatedStaff.employeeId,
+      email: updatedStaff.email,
+      fullName: updatedStaff.fullName,
+      role: updatedStaff.role as StaffRoleType,
       department: updatedStaff.department,
-      designation: updatedStaff.designation,
-      role: updatedStaff.role,
       mustChangePassword: false,
-    };
-
-    cookieStore.set("staff_session", JSON.stringify(updatedSession), {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 7,
-      path: "/",
     });
+
+    // 7. Resolve dynamic destination based on role
+    const redirectUrl = ROLE_ROUTE_MAP[updatedStaff.role] || "/staff/dashboard";
 
     return NextResponse.json({
       success: true,
-      message: "Password set successfully. Redirecting to Staff Dashboard...",
-      staff: updatedSession,
+      message: "Password updated successfully. Redirecting to your workspace...",
+      redirectUrl,
+      staff: updatedStaff,
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Set password error:", error);
     return NextResponse.json(
       { success: false, message: "Internal server error." },

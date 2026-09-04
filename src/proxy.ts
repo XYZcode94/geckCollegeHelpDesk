@@ -1,8 +1,32 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { verifyStudentSession } from "@/lib/auth";
+import { jwtVerify } from "jose";
+import { verifyStudentSession, verifyStaffSession, type StaffRoleType } from "@/lib/auth";
 
-// Student routes
+const JWT_SECRET = new TextEncoder().encode(
+  process.env.JWT_SECRET || "college_super_secure_jwt_secret_key_2026"
+);
+
+// Role-to-prefix domain map covering the full organizational chart
+const ROLE_ROUTE_MAP: Partial<Record<StaffRoleType, string>> = {
+  ADMIN: "/admin",
+  HOD: "/staff/hod/dashboard",
+  FACULTY: "/staff/faculty/dashboard",
+  LIBRARIAN: "/staff/librarian/dashboard",
+  WARDEN: "/staff/hostel/dashboard",
+  HOSTEL_INCHARGE: "/staff/hostel/dashboard",
+  MESS_INCHARGE: "/staff/hostel/dashboard",
+  LAB_ASSISTANT: "/staff/lab/dashboard",
+  REGISTRAR: "/staff/registrar/dashboard",
+  DEAN: "/staff/dean/dashboard",
+  CLERK: "/staff/registrar/dashboard",
+  ACCOUNTANT: "/staff/accounts/dashboard",
+  ACCOUNTANT_CLERK: "/staff/accounts/dashboard",
+  GUARD: "/staff/security/dashboard",
+  OTHER: "/staff/security/dashboard",
+  STAFF: "/staff/dashboard",
+};
+
 const studentProtectedRoutes = [
   "/student/profile",
   "/student/grievances",
@@ -16,24 +40,40 @@ const studentAuthRoutes = [
   "/student/reset-password",
 ];
 
-// Function MUST be named "middleware" or "default"
 export async function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
 
   // ----------------------------------------------------
-  // 1. ADMIN DOMAIN ROUTING
+  // 1. ADMIN DOMAIN ROUTING (Cryptographically Guarded)
   // ----------------------------------------------------
   if (pathname.startsWith("/admin")) {
-    const adminSession = request.cookies.get("admin_session")?.value;
+    const adminToken = request.cookies.get("admin_session")?.value;
     const isAdminLogin = pathname === "/admin/login";
 
-    // Unauthenticated user trying to access admin dashboard
-    if (!adminSession && !isAdminLogin) {
-      return NextResponse.redirect(new URL("/admin/login", request.url));
+    let isValidAdmin = false;
+    if (adminToken) {
+      try {
+        const { payload } = await jwtVerify(adminToken, JWT_SECRET);
+        if (payload.role === "ADMIN") {
+          isValidAdmin = true;
+        }
+      } catch {
+        isValidAdmin = false;
+      }
     }
 
-    // Authenticated admin on admin login page
-    if (adminSession && isAdminLogin) {
+    // Unauthenticated or invalid token accessing private /admin routes
+    if (!isValidAdmin && !isAdminLogin) {
+      const loginUrl = new URL("/admin/login", request.url);
+      const response = NextResponse.redirect(loginUrl);
+      if (adminToken) {
+        response.cookies.delete("admin_session");
+      }
+      return response;
+    }
+
+    // Authenticated admin trying to visit /admin/login
+    if (isValidAdmin && isAdminLogin) {
       return NextResponse.redirect(new URL("/admin", request.url));
     }
 
@@ -41,32 +81,112 @@ export async function proxy(request: NextRequest) {
   }
 
   // ----------------------------------------------------
-  // 2. STAFF DOMAIN ROUTING
+  // 2. STAFF DOMAIN ROUTING WITH HIERARCHICAL RBAC
   // ----------------------------------------------------
   if (pathname.startsWith("/staff")) {
-    const staffSession = request.cookies.get("staff_session")?.value;
+    const staffToken = request.cookies.get("staff_session")?.value;
     const isStaffLogin = pathname === "/staff/login";
     const isSetPassword = pathname === "/staff/set-password";
+    const isCommonProfile = pathname === "/staff/profile";
 
-    // Unauthenticated staff trying to access staff protected routes
+    const staffSession = await verifyStaffSession(staffToken);
+
+    // Unauthenticated staff accessing private routes
     if (!staffSession && !isStaffLogin) {
-      return NextResponse.redirect(new URL("/staff/login", request.url));
+      const loginUrl = new URL("/staff/login", request.url);
+      loginUrl.searchParams.set("from", pathname);
+      return NextResponse.redirect(loginUrl);
     }
 
-    // Authenticated staff on login page
+    // Authenticated staff attempting to visit /staff/login
     if (staffSession && isStaffLogin) {
-      return NextResponse.redirect(new URL("/staff/dashboard", request.url));
+      const target = searchParams.get("from");
+      const safeTarget =
+        target && target.startsWith("/staff") && !target.startsWith("//")
+          ? target
+          : ROLE_ROUTE_MAP[staffSession.role] || "/staff/dashboard";
+      return NextResponse.redirect(new URL(safeTarget, request.url));
     }
 
-    // Check if staff still needs to change temporary password
-    if (staffSession && !isSetPassword && !isStaffLogin) {
-      try {
-        const parsedStaff = JSON.parse(staffSession);
-        if (parsedStaff.mustChangePassword) {
-          return NextResponse.redirect(new URL("/staff/set-password", request.url));
-        }
-      } catch {
-        // Fallback if session is invalid
+    // Force temporary password reset initialization
+    if (staffSession?.mustChangePassword && !isSetPassword) {
+      return NextResponse.redirect(new URL("/staff/set-password", request.url));
+    }
+
+    // Prevent visiting set-password if account already initialized
+    if (staffSession && !staffSession.mustChangePassword && isSetPassword) {
+      const targetPrefix = ROLE_ROUTE_MAP[staffSession.role] || "/staff/dashboard";
+      return NextResponse.redirect(new URL(targetPrefix, request.url));
+    }
+
+    // Common route (Profile) is accessible to all authenticated staff
+    if (isCommonProfile) {
+      return NextResponse.next();
+    }
+
+    // Role-specific subroute boundary protection
+    if (staffSession && !isStaffLogin && !isSetPassword) {
+      const userRole = staffSession.role;
+      const defaultDashboard = ROLE_ROUTE_MAP[userRole] || "/staff/dashboard";
+
+      // HOD boundaries
+      if (pathname.startsWith("/staff/hod") && userRole !== "HOD" && userRole !== "ADMIN") {
+        return NextResponse.redirect(new URL(defaultDashboard, request.url));
+      }
+
+      // Faculty boundaries
+      if (pathname.startsWith("/staff/faculty") && userRole !== "FACULTY" && userRole !== "ADMIN") {
+        return NextResponse.redirect(new URL(defaultDashboard, request.url));
+      }
+
+      // Librarian boundaries
+      if (pathname.startsWith("/staff/librarian") && userRole !== "LIBRARIAN" && userRole !== "ADMIN") {
+        return NextResponse.redirect(new URL(defaultDashboard, request.url));
+      }
+
+      // Hostel & Mess boundaries
+      if (
+        pathname.startsWith("/staff/hostel") &&
+        !["WARDEN", "HOSTEL_INCHARGE", "MESS_INCHARGE", "ADMIN"].includes(userRole)
+      ) {
+        return NextResponse.redirect(new URL(defaultDashboard, request.url));
+      }
+
+      // Lab Assistant boundaries
+      if (pathname.startsWith("/staff/lab") && userRole !== "LAB_ASSISTANT" && userRole !== "ADMIN") {
+        return NextResponse.redirect(new URL(defaultDashboard, request.url));
+      }
+
+      // Accounts & Treasury boundaries
+      if (
+        pathname.startsWith("/staff/accounts") &&
+        !["ACCOUNTANT", "ACCOUNTANT_CLERK", "CLERK", "REGISTRAR", "ADMIN"].includes(userRole)
+      ) {
+        return NextResponse.redirect(new URL(defaultDashboard, request.url));
+      }
+
+      // Dean boundaries
+      if (
+        pathname.startsWith("/staff/dean") &&
+        !["DEAN", "ADMIN"].includes(userRole)
+      ) {
+        return NextResponse.redirect(new URL(defaultDashboard, request.url));
+      }
+
+      // Security, Guard & Gatehouse boundaries
+      if (
+        pathname.startsWith("/staff/security") &&
+        !["GUARD", "OTHER", "STAFF", "REGISTRAR", "ADMIN"].includes(userRole)
+      ) {
+        return NextResponse.redirect(new URL(defaultDashboard, request.url));
+      }
+
+      // Registrar & Clerical boundaries (Deans retain administrative oversight)
+      if (
+        pathname.startsWith("/staff/registrar") &&
+        !["REGISTRAR", "DEAN", "CLERK", "ADMIN"].includes(userRole)
+      ) {
+        return NextResponse.redirect(new URL(defaultDashboard, request.url));
       }
     }
 
@@ -76,25 +196,19 @@ export async function proxy(request: NextRequest) {
   // ----------------------------------------------------
   // 3. STUDENT DOMAIN ROUTING
   // ----------------------------------------------------
-  const isStudentProtected = studentProtectedRoutes.some((route) =>
-    pathname.startsWith(route)
-  );
-  const isStudentAuth = studentAuthRoutes.some((route) =>
-    pathname.startsWith(route)
-  );
+  const isStudentProtected = studentProtectedRoutes.some((route) => pathname.startsWith(route));
+  const isStudentAuth = studentAuthRoutes.some((route) => pathname.startsWith(route));
 
   if (isStudentProtected || isStudentAuth) {
     const token = request.cookies.get("student_session")?.value;
     const session = await verifyStudentSession(token);
 
-    // SCENARIO A: Unauthenticated student accessing private route
     if (isStudentProtected && !session) {
       const loginUrl = new URL("/student/login", request.url);
       loginUrl.searchParams.set("from", pathname);
       return NextResponse.redirect(loginUrl);
     }
 
-    // SCENARIO B: Authenticated student on login/signup/reset pages
     if (isStudentAuth && session) {
       const target = searchParams.get("from");
       const safeTarget =

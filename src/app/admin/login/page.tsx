@@ -1,11 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
 import { ShieldAlert, Mail, Lock, Eye, EyeOff, Loader2, ArrowRight } from "lucide-react";
 
 export default function AdminLoginPage() {
-  const router = useRouter();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -21,7 +19,10 @@ export default function AdminLoginPage() {
       const res = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier: identifier.trim(), password }),
+        body: JSON.stringify({ 
+          identifier: identifier.trim(), 
+          password 
+        }),
       });
 
       const data = await res.json();
@@ -30,19 +31,27 @@ export default function AdminLoginPage() {
         throw new Error(data.message || "Invalid administrative credentials.");
       }
 
-      router.push("/admin");
-    } catch (err: any) {
-      setError(err.message);
+      // Sync user data to local storage for instant client-side header/profile renders
+      if (data.admin) {
+        localStorage.setItem("admin_profile", JSON.stringify(data.admin));
+      }
+
+      // Hard redirect avoids Next.js router cookie synchronization race condition
+      window.location.href = "/admin";
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Authentication error occurred.");
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-background text-foreground flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8 selection:bg-primary/20">
       <div className="mx-auto w-full max-w-md">
-        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xl space-y-6">
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xl space-y-6 backdrop-blur-md">
+          
+          {/* Header */}
           <div className="flex items-center gap-3.5 border-b border-border pb-5">
-            <div className="h-11 w-11 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+            <div className="h-11 w-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
               <ShieldAlert className="h-6 w-6" />
             </div>
             <div>
@@ -51,26 +60,29 @@ export default function AdminLoginPage() {
             </div>
           </div>
 
+          {/* Dynamic Error State */}
           {error && (
-            <div className="p-3 rounded-2xl border border-destructive/30 bg-destructive/10 text-destructive text-xs">
+            <div className="p-3 rounded-2xl border border-destructive/30 bg-destructive/10 text-destructive text-xs font-medium animate-in fade-in duration-200">
               {error}
             </div>
           )}
 
+          {/* Login Form */}
           <form onSubmit={handleLogin} className="space-y-4 text-sm">
             <div>
               <label className="block text-xs font-semibold text-muted-foreground mb-1">
                 Admin Email or ID *
               </label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                 <input
                   type="text"
                   required
+                  autoComplete="username"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="admin@gec.ac.in or ADMIN001"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-xs focus:border-indigo-600 focus:outline-none"
+                  placeholder="admin@gec.ac.in or EMP-ADMIN-001"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-foreground text-xs placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors"
                 />
               </div>
             </div>
@@ -80,19 +92,22 @@ export default function AdminLoginPage() {
                 Password *
               </label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                 <input
                   type={showPassword ? "text" : "password"}
                   required
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background text-xs focus:border-indigo-600 focus:outline-none"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background text-foreground text-xs placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  tabIndex={-1}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -102,10 +117,19 @@ export default function AdminLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 disabled:opacity-50 transition shadow-sm"
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 active:scale-[0.98] disabled:opacity-50 transition-all shadow-sm cursor-pointer"
             >
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <span>Unlock Admin Console</span>}
-              <ArrowRight className="h-3.5 w-3.5" />
+              {loading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Verifying Authorization...</span>
+                </>
+              ) : (
+                <>
+                  <span>Unlock Admin Console</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </>
+              )}
             </button>
           </form>
         </div>

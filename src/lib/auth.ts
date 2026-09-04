@@ -36,6 +36,24 @@ const STRICT_COOKIE_OPTIONS = {
 // Strict Types
 // ============================================================
 
+export type StaffRoleType =
+  | "HOD"
+  | "FACULTY"
+  | "LAB_ASSISTANT"
+  | "HOSTEL_INCHARGE"
+  | "WARDEN"
+  | "MESS_INCHARGE"
+  | "REGISTRAR"
+  | "ACCOUNTANT"
+  | "ACCOUNTANT_CLERK"
+  | "DEAN"
+  | "CLERK"
+  | "LIBRARIAN"
+  | "GUARD"
+  | "OTHER"
+  | "STAFF"
+  | "ADMIN";
+
 export type AdminSession = {
   role: "admin";
 };
@@ -47,11 +65,13 @@ export type StudentSession = {
 };
 
 export type StaffSession = {
-  role: "staff";
   staffId: string;
+  employeeId: string;
   email: string;
+  fullName: string;
+  role: StaffRoleType;
   department?: string;
-  employeeId?: string;
+  mustChangePassword: boolean;
 };
 
 // ============================================================
@@ -74,11 +94,11 @@ function isStudentPayload(payload: JWTPayload): payload is JWTPayload & StudentS
 
 function isStaffPayload(payload: JWTPayload): payload is JWTPayload & StaffSession {
   return (
-    payload.role === "staff" &&
     typeof payload.staffId === "string" &&
-    payload.staffId.length > 0 &&
+    typeof payload.employeeId === "string" &&
     typeof payload.email === "string" &&
-    payload.email.length > 0
+    typeof payload.role === "string" &&
+    typeof payload.mustChangePassword === "boolean"
   );
 }
 
@@ -96,7 +116,7 @@ export async function createAdminSession(): Promise<string> {
   const cookieStore = await cookies();
   cookieStore.set(ADMIN_COOKIE, token, {
     ...STRICT_COOKIE_OPTIONS,
-    maxAge: 60 * 60 * 24, // 24 hours
+    maxAge: 60 * 60 * 24,
   });
 
   return token;
@@ -160,7 +180,7 @@ export async function createStudentSession(studentId: string, email: string): Pr
   const cookieStore = await cookies();
   cookieStore.set(STUDENT_COOKIE, token, {
     ...STRICT_COOKIE_OPTIONS,
-    maxAge: 60 * 60 * 24 * 7, // 7 days
+    maxAge: 60 * 60 * 24 * 7,
   });
 
   return token;
@@ -207,25 +227,32 @@ export async function destroyStudentSession(): Promise<void> {
 }
 
 // ============================================================
-// STAFF SESSION LOGIC
+// STAFF SESSION LOGIC (CENTRALIZED JWT)
 // ============================================================
 
-export async function createStaffSession(
-  staffId: string,
-  email: string,
-  department?: string,
-  employeeId?: string
-): Promise<string> {
-  if (!staffId || !email) {
+export async function createStaffSession(params: {
+  staffId: string;
+  employeeId: string;
+  email: string;
+  fullName: string;
+  role: StaffRoleType;
+  department?: string;
+  mustChangePassword: boolean;
+}): Promise<string> {
+  const { staffId, employeeId, email, fullName, role, department, mustChangePassword } = params;
+
+  if (!staffId || !employeeId || !email) {
     throw new Error("Cannot issue staff session without valid credentials.");
   }
 
   const token = await new SignJWT({
-    role: "staff",
     staffId,
+    employeeId: employeeId.toUpperCase().trim(),
     email: email.toLowerCase().trim(),
+    fullName,
+    role,
     department,
-    employeeId,
+    mustChangePassword,
   })
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setIssuedAt()
@@ -252,11 +279,13 @@ export async function verifyStaffSession(token: string | undefined): Promise<Sta
     if (!isStaffPayload(payload)) return null;
 
     return {
-      role: "staff",
       staffId: payload.staffId,
-      email: payload.email,
-      department: payload.department,
       employeeId: payload.employeeId,
+      email: payload.email,
+      fullName: (payload.fullName as string) || "",
+      role: payload.role as StaffRoleType,
+      department: payload.department as string | undefined,
+      mustChangePassword: payload.mustChangePassword,
     };
   } catch {
     return null;

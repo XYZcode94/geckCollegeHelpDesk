@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, Suspense } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import {
   GraduationCap,
   Lock,
@@ -15,9 +15,32 @@ import {
   Sparkles,
   ShieldCheck,
   Building2,
+  Briefcase,
+  LogOut,
 } from "lucide-react";
 
+// Role-to-dashboard route mapping dictionary for dynamic redirection
+const ROLE_ROUTE_MAP: Record<string, string> = {
+  HOD: "/staff/hod/dashboard",
+  FACULTY: "/staff/faculty/dashboard",
+  LIBRARIAN: "/staff/librarian/dashboard",
+  WARDEN: "/staff/hostel/dashboard",
+  HOSTEL_INCHARGE: "/staff/hostel/dashboard",
+  MESS_INCHARGE: "/staff/hostel/dashboard",
+  LAB_ASSISTANT: "/staff/lab/dashboard",
+  REGISTRAR: "/staff/registrar/dashboard",
+  DEAN: "/staff/dean/dashboard",
+  CLERK: "/staff/registrar/dashboard",
+  ACCOUNTANT: "/staff/accounts/dashboard",
+  ACCOUNTANT_CLERK: "/staff/accounts/dashboard",
+  GUARD: "/staff/security/dashboard",
+  OTHER: "/staff/security/dashboard",
+  STAFF: "/staff/dashboard",
+  ADMIN: "/staff/dashboard",
+};
+
 function LoginContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
 
   const rawFrom = searchParams.get("from");
@@ -31,6 +54,34 @@ function LoginContent() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Active staff check state to intercept session collision
+  const [activeStaff, setActiveStaff] = useState<{ fullName: string; role: string } | null>(null);
+  const [checkingStaff, setCheckingStaff] = useState(true);
+
+  useEffect(() => {
+    const staffStored = localStorage.getItem("staff_session");
+    if (staffStored) {
+      try {
+        setActiveStaff(JSON.parse(staffStored));
+      } catch {
+        setActiveStaff({ fullName: "Staff Member", role: "STAFF" });
+      }
+    }
+    setCheckingStaff(false);
+  }, []);
+
+  const handleStaffLogout = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } catch {
+      // Ignore network errors on cleanup
+    }
+    localStorage.removeItem("staff_session");
+    localStorage.removeItem("student_session");
+    setActiveStaff(null);
+    router.refresh();
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,10 +101,9 @@ function LoginContent() {
         throw new Error(data.message || "Invalid credentials. Please verify your details.");
       }
 
-      // 1. Cache student profile details in localStorage
+      localStorage.removeItem("staff_session");
       localStorage.setItem("student_session", JSON.stringify(data.student));
 
-      // 2. Perform hard redirect so server cookies synchronize cleanly
       window.location.href = safeRedirectUrl;
     } catch (err: any) {
       setError(err.message);
@@ -61,10 +111,59 @@ function LoginContent() {
     }
   };
 
+  if (checkingStaff) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="animate-spin h-7 w-7 text-indigo-600" />
+      </div>
+    );
+  }
+
+  // Intercept view if staff session is active
+  if (activeStaff) {
+    const targetDashboard = ROLE_ROUTE_MAP[activeStaff.role] || "/staff/dashboard";
+
+    return (
+      <div className="min-h-screen bg-background text-foreground flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-md">
+          <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xl text-center space-y-5">
+            <div className="h-12 w-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 mx-auto">
+              <Briefcase className="h-6 w-6" />
+            </div>
+            <div className="space-y-1">
+              <h1 className="text-lg font-bold">Active Staff Session Detected</h1>
+              <p className="text-xs text-muted-foreground">
+                You are currently logged in as <span className="font-semibold text-foreground">{activeStaff.fullName}</span> ({activeStaff.role}). 
+                Browsing the student portal requires signing out of your staff workspace first.
+              </p>
+            </div>
+
+            <div className="space-y-2 pt-2">
+              <button
+                type="button"
+                onClick={handleStaffLogout}
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-destructive hover:bg-destructive/90 text-destructive-foreground font-semibold text-xs transition shadow-sm cursor-pointer"
+              >
+                <LogOut className="h-4 w-4" />
+                <span>Sign Out of Staff Account</span>
+              </button>
+
+              <Link
+                href={targetDashboard}
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-border bg-card hover:bg-muted font-semibold text-xs transition"
+              >
+                <span>Return to Staff Workspace</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-md">
-        {/* Top Header Badge */}
         <div className="flex items-center justify-between mb-6">
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground">
             <Building2 className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
@@ -76,9 +175,7 @@ function LoginContent() {
           </div>
         </div>
 
-        {/* Main Card */}
         <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xl">
-          {/* Card Title & Icon */}
           <div className="flex items-center gap-3.5 border-b border-border pb-6 mb-6">
             <div className="h-11 w-11 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
               <GraduationCap className="h-6 w-6" />
@@ -89,7 +186,6 @@ function LoginContent() {
             </div>
           </div>
 
-          {/* Feedback Error Message */}
           {error && (
             <div className="mb-5 p-3.5 rounded-2xl border border-destructive/30 bg-destructive/10 text-destructive text-xs flex items-center gap-2.5 animate-in fade-in duration-200">
               <AlertCircle className="h-4 w-4 shrink-0" />
@@ -97,7 +193,6 @@ function LoginContent() {
             </div>
           )}
 
-          {/* Login Form */}
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-foreground">Student Identifier *</label>
@@ -140,7 +235,7 @@ function LoginContent() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -151,7 +246,7 @@ function LoginContent() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-xs transition shadow-sm"
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-xs transition shadow-sm cursor-pointer"
               >
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -166,7 +261,6 @@ function LoginContent() {
             </div>
           </form>
 
-          {/* Footer Card Section */}
           <div className="mt-6 pt-5 border-t border-border text-center text-xs text-muted-foreground">
             Don&apos;t have an account yet?{" "}
             <Link
@@ -178,7 +272,6 @@ function LoginContent() {
           </div>
         </div>
 
-        {/* Security / Help Subtext */}
         <p className="text-center text-[11px] text-muted-foreground mt-6">
           Protected by role-based session tokens & encrypted database credentials.
         </p>

@@ -29,67 +29,74 @@
 }
 
 :root {
-  /* WARM LIGHT MODE: Soft Ivory & Deep Warm Gray */
-  --background: oklch(0.985 0.005 80); /* Off-white / Cream */
-  --foreground: oklch(0.250 0.015 80); /* Warm dark gray, no harsh black */
+  /* CLEAN LIGHT MODE: Soft Off-White & Crisp Slate-Navy */
+  --background: oklch(0.985 0.005 250);
+  --foreground: oklch(0.220 0.030 260);
   
-  --card: oklch(0.995 0.002 80); /* Very bright warm white for cards */
-  --card-foreground: oklch(0.250 0.015 80);
+  --card: oklch(1.000 0 0);
+  --card-foreground: oklch(0.220 0.030 260);
   
-  --popover: oklch(0.995 0.002 80);
-  --popover-foreground: oklch(0.250 0.015 80);
+  --popover: oklch(1.000 0 0);
+  --popover-foreground: oklch(0.220 0.030 260);
   
-  --primary: oklch(0.450 0.050 250); /* Warm Slate Blue for trust */
-  --primary-foreground: oklch(0.985 0.005 80);
+  --primary: oklch(0.480 0.160 260); /* Deep Indigo / Slate Blue */
+  --primary-foreground: oklch(0.985 0.005 250);
   
-  --secondary: oklch(0.930 0.010 80); /* Warm beige */
-  --secondary-foreground: oklch(0.300 0.015 80);
+  --secondary: oklch(0.950 0.020 260); /* Subtle Indigo Tint */
+  --secondary-foreground: oklch(0.350 0.080 260);
   
-  --muted: oklch(0.940 0.010 80);
-  --muted-foreground: oklch(0.450 0.015 80); /* Soft readable gray */
+  --muted: oklch(0.950 0.010 260);
+  --muted-foreground: oklch(0.500 0.025 260);
   
-  --accent: oklch(0.930 0.010 80);
-  --accent-foreground: oklch(0.250 0.015 80);
+  --accent: oklch(0.940 0.025 260);
+  --accent-foreground: oklch(0.300 0.080 260);
   
-  --destructive: oklch(0.600 0.150 20); /* Softer, warmer red */
-  --destructive-foreground: oklch(0.985 0.005 80);
+  --destructive: oklch(0.600 0.180 25);
+  --destructive-foreground: oklch(0.985 0.005 250);
   
-  --border: oklch(0.900 0.010 80);
-  --input: oklch(0.900 0.010 80);
-  --ring: oklch(0.450 0.050 250);
+  --border: oklch(0.900 0.015 260);
+  --input: oklch(0.900 0.015 260);
+  --ring: oklch(0.480 0.160 260);
   
-  --radius: 0.6rem; /* Slightly softer corners */
+  --radius: 0.6rem;
 }
 
 .dark {
-  /* WARM DARK MODE: Deep Espresso & Soft Warm Ash */
-  --background: oklch(0.170 0.010 80); /* Deep warm charcoal/espresso, no pure black */
-  --foreground: oklch(0.900 0.010 80); /* Soft warm ash, no blinding white */
+  /* HARMONIZED SLATE-NAVY DARK MODE (Matches Indigo & Emerald perfectly) */
+
+  /* Foundation: Deep Charcoal Navy (no muddy brown/yellow hue) */
+  --background: oklch(0.140 0.020 260);
+  --foreground: oklch(0.950 0.010 260);
   
-  --card: oklch(0.210 0.010 80); /* Slightly elevated warm dark gray */
-  --card-foreground: oklch(0.900 0.010 80);
+  /* Cards & Elevating surfaces: Clear contrast from background */
+  --card: oklch(0.185 0.025 260);
+  --card-foreground: oklch(0.950 0.010 260);
   
-  --popover: oklch(0.210 0.010 80);
-  --popover-foreground: oklch(0.900 0.010 80);
+  --popover: oklch(0.210 0.030 260);
+  --popover-foreground: oklch(0.950 0.010 260);
   
-  --primary: oklch(0.700 0.060 250); /* Softer, lighter slate blue for dark mode */
-  --primary-foreground: oklch(0.170 0.010 80);
+  /* Primary: Vivid Indigo that stays readable on dark backgrounds */
+  --primary: oklch(0.650 0.190 260);
+  --primary-foreground: oklch(0.120 0.020 260);
   
-  --secondary: oklch(0.280 0.010 80);
-  --secondary-foreground: oklch(0.900 0.010 80);
+  /* Secondary & Accents: Soft indigo-tinted slate */
+  --secondary: oklch(0.240 0.035 260);
+  --secondary-foreground: oklch(0.920 0.015 260);
   
-  --muted: oklch(0.250 0.010 80);
-  --muted-foreground: oklch(0.650 0.010 80); /* Gentle muted text */
+  --muted: oklch(0.220 0.020 260);
+  --muted-foreground: oklch(0.700 0.025 260);
   
-  --accent: oklch(0.280 0.010 80);
-  --accent-foreground: oklch(0.900 0.010 80);
+  --accent: oklch(0.250 0.040 260);
+  --accent-foreground: oklch(0.950 0.010 260);
   
-  --destructive: oklch(0.500 0.150 20); /* Dimmer red for eye comfort in dark */
-  --destructive-foreground: oklch(0.900 0.010 80);
+  /* Destructive */
+  --destructive: oklch(0.600 0.180 25);
+  --destructive-foreground: oklch(0.980 0.005 260);
   
-  --border: oklch(0.280 0.010 80);
-  --input: oklch(0.280 0.010 80);
-  --ring: oklch(0.700 0.060 250);
+  /* Borders & Inputs: Subtle crisp edge */
+  --border: oklch(0.260 0.025 260);
+  --input: oklch(0.260 0.025 260);
+  --ring: oklch(0.650 0.190 260);
 }
 
 @layer base {

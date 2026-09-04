@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useCallback, useEffect, useState, useRef } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import BackToHome from "@/components/navigation/BackToHome";
 import { ChangeEmailModal } from "@/components/profile/ChangeEmailModal";
 import { ProfileSkeleton } from "@/components/profile/ProfileSkeleton";
+import ImageUploader from "@/components/ImageUploader";
 import {
   GraduationCap,
   HeartPulse,
@@ -32,8 +33,6 @@ import {
   Layers,
   MapPin,
   Clock,
-  Camera,
-  Trash2,
 } from "lucide-react";
 
 interface ComplaintItem {
@@ -71,7 +70,6 @@ interface StudentProfile {
 
 export default function StudentProfilePage() {
   const router = useRouter();
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [profile, setProfile] = useState<StudentProfile | null>(() => {
     if (typeof window !== "undefined") {
@@ -89,7 +87,6 @@ export default function StudentProfilePage() {
   const [totalComplaints, setTotalComplaints] = useState(0);
   const [isSyncing, setIsSyncing] = useState(!profile);
   const [pageError, setPageError] = useState<string | null>(null);
-  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
 
   // Edit Modal State
   const [isEditing, setIsEditing] = useState(false);
@@ -142,60 +139,25 @@ export default function StudentProfilePage() {
     window.location.href = "/student/login";
   };
 
-  // Direct Avatar Change
-  const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  // ImageUploader Callback Handler
+  const handlePhotoChange = async (newImageUrl: string | null) => {
+    setProfile((prev) => (prev ? { ...prev, profileImage: newImageUrl } : null));
 
-    if (!["image/jpeg", "image/png", "image/webp", "image/jpg"].includes(file.type)) {
-      alert("Please upload a valid image file (PNG, JPG, WebP).");
-      return;
-    }
-
-    if (file.size > 4 * 1024 * 1024) {
-      alert("Image size cannot exceed 4MB.");
-      return;
-    }
-
-    setIsUploadingPhoto(true);
-    const reader = new FileReader();
-    reader.onloadend = async () => {
-      const base64 = reader.result as string;
-      setProfile((prev) => (prev ? { ...prev, profileImage: base64 } : null));
-
-      try {
-        const stored = localStorage.getItem("student_session");
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          parsed.profileImage = base64;
-          localStorage.setItem("student_session", JSON.stringify(parsed));
-        }
-
-        await fetch("/api/student/profile", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ profileImage: base64 }),
-        });
-      } catch (err) {
-        console.error("Photo save failed:", err);
-      } finally {
-        setIsUploadingPhoto(false);
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleRemovePhoto = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setProfile((prev) => (prev ? { ...prev, profileImage: null } : null));
     try {
+      const stored = localStorage.getItem("student_session");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        parsed.profileImage = newImageUrl;
+        localStorage.setItem("student_session", JSON.stringify(parsed));
+      }
+
       await fetch("/api/student/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ profileImage: null }),
+        body: JSON.stringify({ profileImage: newImageUrl }),
       });
     } catch (err) {
-      console.error("Remove photo failed:", err);
+      console.error("Photo save failed:", err);
     }
   };
 
@@ -280,14 +242,6 @@ export default function StudentProfilePage() {
 
   return (
     <div className="min-h-screen bg-background pb-16 text-foreground transition-colors duration-200">
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/png, image/jpeg, image/webp"
-        className="hidden"
-        onChange={handlePhotoSelect}
-      />
-
       {/* ── Top Header Identity Card ── */}
       <header className="border-b border-border bg-card/40 backdrop-blur-md pt-5 pb-7">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -299,7 +253,7 @@ export default function StudentProfilePage() {
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                Verfied
+                Verified
               </span>
             </div>
           </div>
@@ -308,45 +262,16 @@ export default function StudentProfilePage() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pt-3">
             <div className="flex items-center gap-5 min-w-0">
               
-              {/* Clean Framed Avatar with Corner Camera Trigger */}
-              <div className="relative group shrink-0">
-                <div className="h-24 w-24 sm:h-28 sm:w-28 rounded-2xl border-2 border-border/80 bg-muted/30 overflow-hidden shadow-sm flex items-center justify-center">
-                  {isUploadingPhoto ? (
-                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                  ) : profile.profileImage ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={profile.profileImage}
-                      alt={profile.fullName}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="text-3xl font-black text-muted-foreground uppercase">
-                      {profile.fullName.charAt(0)}
-                    </div>
-                  )}
-                </div>
-
-                {/* Floating Quick Camera Button */}
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="absolute -bottom-1.5 -right-1.5 flex h-8 w-8 items-center justify-center rounded-xl border border-border bg-card text-foreground shadow-md hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all cursor-pointer"
-                  title="Upload New Photo"
-                >
-                  <Camera className="h-4 w-4" />
-                </button>
-
-                {profile.profileImage && (
-                  <button
-                    type="button"
-                    onClick={handleRemovePhoto}
-                    className="absolute -top-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground shadow-sm hover:text-destructive hover:bg-destructive/10 transition-colors"
-                    title="Remove Photo"
-                  >
-                    <Trash2 className="h-3 w-3" />
-                  </button>
-                )}
+              {/* Clean Framed Avatar Slot with ImageUploader */}
+              <div className="shrink-0">
+                <ImageUploader
+                  currentImageUrl={profile.profileImage}
+                  onImageChange={handlePhotoChange}
+                  folder="student-avatars"
+                  aspectRatio="square"
+                  maxTargetKB={150}
+                  label="Student Photo"
+                />
               </div>
 
               {/* Bio & Academic Identity */}

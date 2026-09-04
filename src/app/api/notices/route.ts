@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { requireAuthorization } from "@/lib/authorization";
 
 export async function GET() {
   try {
@@ -18,6 +19,11 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    // Enforce server-side authorization check for notice publishing
+    await requireAuthorization({
+      requiredPermissions: ["notices.publish"],
+    });
+
     const body = await request.json();
     const { title, description, category, isImportant, fileUrl, fileType } = body;
 
@@ -43,7 +49,21 @@ export async function POST(request: Request) {
       { success: true, message: "Notice published successfully.", data: newNotice },
       { status: 201 }
     );
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.message === "UNAUTHORIZED") {
+      return NextResponse.json(
+        { success: false, message: "Authentication required to publish notices." },
+        { status: 401 }
+      );
+    }
+
+    if (error?.message?.startsWith("FORBIDDEN")) {
+      return NextResponse.json(
+        { success: false, message: "You do not have permission to publish notices." },
+        { status: 403 }
+      );
+    }
+
     console.error("Failed to create notice:", error);
     return NextResponse.json(
       { success: false, message: "Internal server error." },

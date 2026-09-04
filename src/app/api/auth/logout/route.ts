@@ -5,26 +5,15 @@ export async function POST() {
   try {
     const cookieStore = await cookies();
 
-    const cookieOptions = {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax" as const,
-      path: "/",
-      expires: new Date(0),
-      maxAge: 0,
-    };
+    // List of all session cookies used across student, staff, and admin portals
+    const portalCookies = ["staff_session", "student_session", "admin_session", "token"];
 
-    // Clear staff cookies
-    cookieStore.set("staff_session", "", cookieOptions);
-    cookieStore.delete("staff_session");
-
-    // Clear student cookies (if shared logout endpoint)
-    cookieStore.set("student_session", "", cookieOptions);
-    cookieStore.delete("student_session");
-
-    // Also clear generic token if used
-    cookieStore.set("token", "", cookieOptions);
-    cookieStore.delete("token");
+    for (const cookieName of portalCookies) {
+      cookieStore.delete({
+        name: cookieName,
+        path: "/",
+      });
+    }
 
     return NextResponse.json(
       { success: true, message: "Logged out successfully" },

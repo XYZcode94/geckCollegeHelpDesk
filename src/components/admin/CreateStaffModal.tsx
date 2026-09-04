@@ -1,20 +1,24 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
+  X,
   UserPlus,
-  Mail,
-  User,
-  Hash,
-  Building2,
-  Briefcase,
-  Phone,
   Loader2,
   AlertCircle,
   CheckCircle2,
-  X,
-  ArrowRight,
+  KeyRound,
+  Mail,
+  User,
+  Building2,
+  Briefcase,
+  Phone,
+  Hash,
   Sparkles,
+  Shield,
+  Copy,
+  Check,
+  ChevronDown,
 } from "lucide-react";
 
 interface CreateStaffModalProps {
@@ -23,55 +27,200 @@ interface CreateStaffModalProps {
   onStaffCreated?: () => void;
 }
 
+const STAFF_HIERARCHY_MAP: Record<
+  string,
+  {
+    label: string;
+    allowedDepartments: string[];
+    allowedDesignations: string[];
+    defaultDepartment: string;
+    defaultDesignation: string;
+  }
+> = {
+  FACULTY: {
+    label: "FACULTY (Teaching)",
+    allowedDepartments: [
+      "Computer Science & Engineering",
+      "CSE (AI & ML)",
+      "Civil Engineering",
+      "Mechanical Engineering",
+      "Electrical Engineering",
+      "Applied Sciences & Humanities",
+    ],
+    allowedDesignations: [
+      "Assistant Professor",
+      "Associate Professor",
+      "Professor",
+      "Adjunct Faculty",
+      "Lecturer",
+    ],
+    defaultDepartment: "Computer Science & Engineering",
+    defaultDesignation: "Assistant Professor",
+  },
+  HOD: {
+    label: "HOD (Department Head)",
+    allowedDepartments: [
+      "Computer Science & Engineering",
+      "CSE (AI & ML)",
+      "Civil Engineering",
+      "Mechanical Engineering",
+      "Electrical Engineering",
+      "Applied Sciences & Humanities",
+    ],
+    allowedDesignations: ["Professor & HOD", "Associate Professor & HOD"],
+    defaultDepartment: "Computer Science & Engineering",
+    defaultDesignation: "Professor & HOD",
+  },
+  LAB_ASSISTANT: {
+    label: "LAB ASSISTANT (Technical)",
+    allowedDepartments: [
+      "Computer Science & Engineering",
+      "Civil Engineering",
+      "Mechanical Engineering",
+      "Electrical Engineering",
+      "Physics & Chemistry Labs",
+    ],
+    allowedDesignations: ["Senior Lab Technician", "Lab Assistant", "Technical Instructor"],
+    defaultDepartment: "Computer Science & Engineering",
+    defaultDesignation: "Lab Assistant",
+  },
+  CLERK: {
+    label: "CLERK (Administrative Support)",
+    allowedDepartments: [
+      "Academic Section",
+      "Examination Cell",
+      "Student Welfare Section",
+      "Establishment Branch",
+      "Dispatch & Records",
+    ],
+    allowedDesignations: ["Senior Clerk", "Junior Clerk", "Office Assistant", "Data Entry Operator"],
+    defaultDepartment: "Academic Section",
+    defaultDesignation: "Junior Clerk",
+  },
+  REGISTRAR: {
+    label: "REGISTRAR (Administration)",
+    allowedDepartments: ["Office of the Registrar", "Administration"],
+    allowedDesignations: ["Registrar", "Deputy Registrar", "Assistant Registrar"],
+    defaultDepartment: "Office of the Registrar",
+    defaultDesignation: "Registrar",
+  },
+  ACCOUNTANT: {
+    label: "ACCOUNTANT (Finance & Accounts)",
+    allowedDepartments: ["Accounts & Audit", "Finance Branch", "Billing & Cashier Cell"],
+    allowedDesignations: ["Chief Accountant", "Accountant", "Cashier", "Auditor"],
+    defaultDepartment: "Accounts & Audit",
+    defaultDesignation: "Accountant",
+  },
+  WARDEN: {
+    label: "WARDEN (Hostel & Residential)",
+    allowedDepartments: [
+      "Hostel Administration",
+      "Chief Warden Office",
+      "Girls Hostel Campus",
+      "Boys Hostel Campus",
+    ],
+    allowedDesignations: ["Chief Warden", "Hostel Warden", "Assistant Warden", "Hostel Supervisor"],
+    defaultDepartment: "Hostel Administration",
+    defaultDesignation: "Hostel Warden",
+  },
+  LIBRARIAN: {
+    label: "LIBRARIAN (Library Services)",
+    allowedDepartments: ["Central Library", "Digital Resource Center"],
+    allowedDesignations: ["Head Librarian", "Assistant Librarian", "Library Attendant"],
+    defaultDepartment: "Central Library",
+    defaultDesignation: "Head Librarian",
+  },
+  GUARD: {
+    label: "GUARD (Campus Security)",
+    allowedDepartments: ["Campus Security", "Main Gate & Checkposts"],
+    allowedDesignations: ["Chief Security Officer", "Security Supervisor", "Campus Guard"],
+    defaultDepartment: "Campus Security",
+    defaultDesignation: "Campus Guard",
+  },
+  ADMIN: {
+    label: "ADMIN (IT & Master Superuser)",
+    allowedDepartments: ["System Administration", "Executive Office"],
+    allowedDesignations: ["System Administrator", "IT Director"],
+    defaultDepartment: "System Administration",
+    defaultDesignation: "System Administrator",
+  },
+};
+
 export function CreateStaffModal({
   isOpen,
   onClose,
   onStaffCreated,
 }: CreateStaffModalProps) {
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [employeeId, setEmployeeId] = useState("");
-  const [department, setDepartment] = useState("Computer Science & Engineering");
-  const [designation, setDesignation] = useState("Assistant Professor");
-  const [phone, setPhone] = useState("");
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [createdInfo, setCreatedInfo] = useState<{
+    message: string;
+    employeeId: string;
+    email: string;
+    tempPassword?: string | null;
+  } | null>(null);
 
-  // Client-side quick suggestion generator: EMP2026-XXXX
+  const [form, setForm] = useState({
+    fullName: "",
+    email: "",
+    employeeId: "",
+    role: "FACULTY",
+    department: STAFF_HIERARCHY_MAP.FACULTY.defaultDepartment,
+    designation: STAFF_HIERARCHY_MAP.FACULTY.defaultDesignation,
+    phone: "",
+    password: "",
+  });
+
   const generateRandomId = () => {
     const year = new Date().getFullYear();
     const randomDigits = Math.floor(1000 + Math.random() * 9000);
-    setEmployeeId(`EMP${year}-${randomDigits}`);
+    setForm((prev) => ({ ...prev, employeeId: `EMP${year}-${randomDigits}` }));
   };
 
-  // Auto-generate suggestion as soon as modal opens
   useEffect(() => {
-    if (isOpen && !employeeId) {
+    if (isOpen && !form.employeeId) {
       generateRandomId();
     }
   }, [isOpen]);
+
+  const handleRoleChange = (selectedRole: string) => {
+    const config = STAFF_HIERARCHY_MAP[selectedRole];
+    if (!config) return;
+
+    setForm((prev) => ({
+      ...prev,
+      role: selectedRole,
+      department: config.defaultDepartment,
+      designation: config.defaultDesignation,
+    }));
+  };
+
+  const currentRoleConfig = useMemo(() => {
+    return STAFF_HIERARCHY_MAP[form.role] || STAFF_HIERARCHY_MAP.FACULTY;
+  }, [form.role]);
 
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-    setSuccessMsg(null);
-
     setLoading(true);
+    setError(null);
+    setCreatedInfo(null);
+
     try {
       const res = await fetch("/api/admin/staff/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          fullName: fullName.trim(),
-          email: email.trim().toLowerCase(),
-          employeeId: employeeId.trim().toUpperCase(),
-          department: department.trim(),
-          designation: designation.trim(),
-          phone: phone.trim() || null,
+          fullName: form.fullName.trim(),
+          email: form.email.trim().toLowerCase(),
+          employeeId: form.employeeId.trim().toUpperCase(),
+          role: form.role,
+          department: form.department.trim(),
+          designation: form.designation.trim(),
+          phone: form.phone.trim() || null,
+          password: form.password.trim() || undefined,
         }),
       });
 
@@ -81,220 +230,304 @@ export function CreateStaffModal({
         throw new Error(data.message || "Failed to provision staff account.");
       }
 
-      setSuccessMsg(
-        `Staff created (${data.staff.employeeId}). Login credentials emailed to ${email}.`
-      );
-
-      // Reset fields
-      setFullName("");
-      setEmail("");
-      setEmployeeId("");
-      setPhone("");
+      setCreatedInfo({
+        message: data.message,
+        employeeId: data.staff?.employeeId || form.employeeId,
+        email: data.staff?.email || form.email,
+        tempPassword: data.generatedPassword,
+      });
 
       if (onStaffCreated) onStaffCreated();
 
-      setTimeout(() => {
-        handleClose();
-      }, 2000);
-    } catch (err: any) {
-      setError(err.message || "An unexpected error occurred.");
+      setForm({
+        fullName: "",
+        email: "",
+        employeeId: "",
+        role: "FACULTY",
+        department: STAFF_HIERARCHY_MAP.FACULTY.defaultDepartment,
+        designation: STAFF_HIERARCHY_MAP.FACULTY.defaultDesignation,
+        phone: "",
+        password: "",
+      });
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Error creating staff account.");
     } finally {
       setLoading(false);
     }
   };
 
+  const handleCopyPassword = () => {
+    if (createdInfo?.tempPassword) {
+      navigator.clipboard.writeText(createdInfo.tempPassword);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
   const handleClose = () => {
     setError(null);
-    setSuccessMsg(null);
+    setCreatedInfo(null);
     onClose();
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div className="bg-card border border-border rounded-3xl p-6 sm:p-7 w-full max-w-lg shadow-2xl space-y-5 text-foreground">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto animate-in fade-in duration-150">
+      <div className="relative w-full max-w-xl rounded-2xl border border-border/80 bg-card p-6 sm:p-7 shadow-2xl space-y-6 text-foreground">
         
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-border pb-3.5">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+        <div className="flex items-center justify-between border-b border-border/60 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
               <UserPlus className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-foreground">Provision Staff Account</h3>
-              <p className="text-xs text-muted-foreground">Auto-generates ID & sends temporary password</p>
+              <h2 className="text-base font-bold tracking-tight text-foreground">Provision Staff Account</h2>
+              <p className="text-xs text-muted-foreground">Assign roles, departments, designations & initial access</p>
             </div>
           </div>
           <button
             type="button"
             onClick={handleClose}
-            className="p-1.5 hover:bg-muted rounded-xl transition-colors text-muted-foreground hover:text-foreground"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Feedback Alerts */}
+        {/* Error Notification */}
         {error && (
-          <div className="flex items-center gap-2 p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs">
+          <div className="flex items-center gap-2.5 p-3.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs">
             <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>{error}</span>
+            <span className="font-medium leading-relaxed">{error}</span>
           </div>
         )}
 
-        {successMsg && (
-          <div className="flex items-center gap-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs">
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
-            <span>{successMsg}</span>
+        {/* Credentials Created Notification */}
+        {createdInfo && (
+          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs text-emerald-800 dark:text-emerald-300 space-y-2.5">
+            <div className="flex items-center gap-2 font-bold text-sm text-emerald-700 dark:text-emerald-300">
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              <span>{createdInfo.message}</span>
+            </div>
+
+            <div className="font-mono text-[11px] bg-background/90 rounded-lg p-3 border border-emerald-500/20 space-y-1.5 shadow-xs">
+              <div>Employee ID: <span className="font-bold text-foreground">{createdInfo.employeeId}</span></div>
+              <div>Login Email: <span className="text-foreground">{createdInfo.email}</span></div>
+              {createdInfo.tempPassword && (
+                <div className="flex items-center justify-between pt-1.5 mt-1 border-t border-border/60">
+                  <span>
+                    Temporary Password: <code className="font-bold text-foreground px-1.5 py-0.5 rounded bg-muted/80">{createdInfo.tempPassword}</code>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleCopyPassword}
+                    className="inline-flex items-center gap-1 font-sans text-xs font-semibold text-primary hover:underline cursor-pointer"
+                  >
+                    {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                    <span>{copied ? "Copied" : "Copy"}</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid sm:grid-cols-2 gap-3.5">
-            <div>
-              <label className="block text-xs font-semibold text-muted-foreground mb-1">
-                Full Name *
+        {/* Form Body */}
+        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+          
+          {/* Row 1: Full Name & Employee ID */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="space-y-1.5">
+              <label className="font-semibold text-foreground">
+                Full Name <span className="text-destructive">*</span>
               </label>
-              <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <div className="relative flex items-center">
+                <User className="absolute left-3 h-4 w-4 text-muted-foreground pointer-events-none" />
                 <input
                   type="text"
                   required
                   placeholder="Prof. Rajesh Sharma"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 border border-border rounded-xl bg-background text-xs text-foreground focus:border-indigo-600 focus:outline-none"
+                  value={form.fullName}
+                  onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                  className="w-full h-10 pl-9 pr-3 rounded-lg border border-input bg-background text-foreground text-xs placeholder:text-muted-foreground/70 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-all shadow-xs"
                 />
               </div>
             </div>
 
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-semibold text-muted-foreground">
-                  Employee ID *
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="font-semibold text-foreground">
+                  Employee ID <span className="text-destructive">*</span>
                 </label>
                 <button
                   type="button"
                   onClick={generateRandomId}
-                  className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer"
                 >
                   <Sparkles className="h-3 w-3" />
-                  Auto-generate
+                  <span>Auto-generate</span>
                 </button>
               </div>
-              <div className="relative">
-                <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <div className="relative flex items-center">
+                <Hash className="absolute left-3 h-4 w-4 text-muted-foreground pointer-events-none" />
                 <input
                   type="text"
                   required
-                  placeholder="e.g. EMP2026-104"
-                  value={employeeId}
-                  onChange={(e) => setEmployeeId(e.target.value.toUpperCase())}
-                  className="w-full pl-9 pr-3 py-2 border border-border rounded-xl bg-background text-xs font-mono font-bold text-foreground focus:border-indigo-600 focus:outline-none"
+                  placeholder="EMP2026-104"
+                  value={form.employeeId}
+                  onChange={(e) => setForm({ ...form, employeeId: e.target.value.toUpperCase() })}
+                  className="w-full h-10 pl-9 pr-3 rounded-lg border border-input bg-background font-mono font-bold text-foreground text-xs focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-all shadow-xs"
                 />
               </div>
             </div>
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-3.5">
-            <div>
-              <label className="block text-xs font-semibold text-muted-foreground mb-1">
-                Email Address *
+          {/* Row 2: Email & Phone */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="space-y-1.5">
+              <label className="font-semibold text-foreground">
+                Official Institutional Email <span className="text-destructive">*</span>
               </label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <div className="relative flex items-center">
+                <Mail className="absolute left-3 h-4 w-4 text-muted-foreground pointer-events-none" />
                 <input
                   type="email"
                   required
-                  placeholder="staff@college.edu.in"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 border border-border rounded-xl bg-background text-xs text-foreground focus:border-indigo-600 focus:outline-none"
+                  placeholder="r.sharma@gec.ac.in"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  className="w-full h-10 pl-9 pr-3 rounded-lg border border-input bg-background text-foreground text-xs placeholder:text-muted-foreground/70 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-all shadow-xs"
                 />
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-muted-foreground mb-1">
-                Phone Number
+            <div className="space-y-1.5">
+              <label className="font-semibold text-foreground">
+                Contact Phone
               </label>
-              <div className="relative">
-                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <div className="relative flex items-center">
+                <Phone className="absolute left-3 h-4 w-4 text-muted-foreground pointer-events-none" />
                 <input
                   type="tel"
                   placeholder="9876543210"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
-                  className="w-full pl-9 pr-3 py-2 border border-border rounded-xl bg-background text-xs font-mono text-foreground focus:border-indigo-600 focus:outline-none"
+                  value={form.phone}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, "") })}
+                  className="w-full h-10 pl-9 pr-3 rounded-lg border border-input bg-background font-mono text-foreground text-xs placeholder:text-muted-foreground/70 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-all shadow-xs"
                 />
               </div>
             </div>
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-3.5">
-            <div>
-              <label className="block text-xs font-semibold text-muted-foreground mb-1">
-                Department *
+          {/* Row 3: Role First (Full Width for Clarity) */}
+          <div className="space-y-1.5">
+            <label className="font-semibold text-foreground">
+              Institutional Role & Permissions <span className="text-destructive">*</span>
+            </label>
+            <div className="relative flex items-center">
+              <Shield className="absolute left-3 h-4 w-4 text-muted-foreground pointer-events-none" />
+              <select
+                value={form.role}
+                onChange={(e) => handleRoleChange(e.target.value)}
+                className="w-full h-10 pl-9 pr-9 appearance-none rounded-lg border border-input bg-background text-foreground text-xs font-medium focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none cursor-pointer transition-all shadow-xs"
+              >
+                {Object.entries(STAFF_HIERARCHY_MAP).map(([roleKey, roleVal]) => (
+                  <option key={roleKey} value={roleKey} className="bg-popover text-popover-foreground py-1">
+                    {roleVal.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-3 h-4 w-4 text-muted-foreground pointer-events-none" />
+            </div>
+          </div>
+
+          {/* Row 4: Cascaded Department & Designation */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="space-y-1.5">
+              <label className="font-semibold text-foreground truncate block">
+                Department / Operating Cell <span className="text-destructive">*</span>
               </label>
-              <div className="relative">
-                <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+              <div className="relative flex items-center">
+                <Building2 className="absolute left-3 h-4 w-4 text-muted-foreground pointer-events-none" />
                 <select
-                  value={department}
-                  onChange={(e) => setDepartment(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 border border-border rounded-xl bg-background text-xs text-foreground focus:border-indigo-600 focus:outline-none cursor-pointer"
+                  value={form.department}
+                  onChange={(e) => setForm({ ...form, department: e.target.value })}
+                  className="w-full h-10 pl-9 pr-9 appearance-none rounded-lg border border-input bg-background text-foreground text-xs font-medium truncate focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none cursor-pointer transition-all shadow-xs"
                 >
-                  <option>Computer Science & Engineering</option>
-                  <option>CSE (AI & ML)</option>
-                  <option>Civil Engineering</option>
-                  <option>Mechanical Engineering</option>
-                  <option>Electrical Engineering</option>
-                  <option>Applied Sciences & Humanities</option>
-                  <option>Administrative Office</option>
+                  {currentRoleConfig.allowedDepartments.map((dept) => (
+                    <option key={dept} value={dept} className="bg-popover text-popover-foreground py-1">
+                      {dept}
+                    </option>
+                  ))}
                 </select>
+                <ChevronDown className="absolute right-3 h-4 w-4 text-muted-foreground pointer-events-none shrink-0" />
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-muted-foreground mb-1">
-                Designation *
+            <div className="space-y-1.5">
+              <label className="font-semibold text-foreground truncate block">
+                Official Designation <span className="text-destructive">*</span>
               </label>
-              <div className="relative">
-                <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+              <div className="relative flex items-center">
+                <Briefcase className="absolute left-3 h-4 w-4 text-muted-foreground pointer-events-none" />
                 <select
-                  value={designation}
-                  onChange={(e) => setDesignation(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 border border-border rounded-xl bg-background text-xs text-foreground focus:border-indigo-600 focus:outline-none cursor-pointer"
+                  value={form.designation}
+                  onChange={(e) => setForm({ ...form, designation: e.target.value })}
+                  className="w-full h-10 pl-9 pr-9 appearance-none rounded-lg border border-input bg-background text-foreground text-xs font-medium truncate focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none cursor-pointer transition-all shadow-xs"
                 >
-                  <option>Professor & HOD</option>
-                  <option>Associate Professor</option>
-                  <option>Assistant Professor</option>
-                  <option>Lecturer</option>
-                  <option>Lab Assistant</option>
-                  <option>Hostel Warden</option>
-                  <option>Administrative Officer</option>
+                  {currentRoleConfig.allowedDesignations.map((desig) => (
+                    <option key={desig} value={desig} className="bg-popover text-popover-foreground py-1">
+                      {desig}
+                    </option>
+                  ))}
                 </select>
+                <ChevronDown className="absolute right-3 h-4 w-4 text-muted-foreground pointer-events-none shrink-0" />
               </div>
             </div>
           </div>
 
-          <div className="flex gap-2.5 pt-2">
+          {/* Row 5: Custom Password Override */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label className="font-semibold text-foreground">
+                Account Password
+              </label>
+              <span className="text-[11px] text-muted-foreground">Optional: auto-generates if empty</span>
+            </div>
+            <div className="relative flex items-center">
+              <KeyRound className="absolute left-3 h-4 w-4 text-muted-foreground pointer-events-none" />
+              <input
+                type="password"
+                placeholder="Leave blank to generate secure temporary password"
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                className="w-full h-10 pl-9 pr-3 rounded-lg border border-input bg-background text-foreground text-xs placeholder:text-muted-foreground/70 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-all shadow-xs"
+              />
+            </div>
+          </div>
+
+          {/* Form Actions */}
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-border/60">
             <button
               type="button"
               onClick={handleClose}
-              className="flex-1 py-2.5 rounded-xl border border-border bg-card text-xs font-semibold text-muted-foreground hover:bg-muted transition-colors"
+              className="h-9 px-4 rounded-lg border border-border text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex-[2] flex items-center justify-center gap-2 py-2.5 rounded-xl bg-indigo-600 text-xs font-bold text-white hover:bg-indigo-700 transition-colors disabled:opacity-50 shadow-sm"
+              className="h-9 inline-flex items-center justify-center gap-2 px-4 rounded-lg bg-primary text-xs font-bold text-primary-foreground hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer shadow-xs"
             >
               {loading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <span>Provisioning Account...</span>
+                </>
               ) : (
                 <>
-                  <span>Create Account & Email Login</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <UserPlus className="h-3.5 w-3.5" />
+                  <span>Provision Account</span>
                 </>
               )}
             </button>

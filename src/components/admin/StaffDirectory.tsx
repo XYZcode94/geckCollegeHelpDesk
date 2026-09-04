@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import {
   Users,
   Search,
@@ -13,6 +13,10 @@ import {
   RefreshCw,
   Mail,
   Building2,
+  AlertCircle,
+  Filter,
+  Shield,
+  Phone,
 } from "lucide-react";
 
 export interface StaffItem {
@@ -22,6 +26,7 @@ export interface StaffItem {
   employeeId: string;
   department: string;
   designation: string;
+  role: string;
   phone?: string | null;
   status: "ACTIVE" | "SUSPENDED";
   mustChangePassword: boolean;
@@ -32,20 +37,30 @@ export function StaffDirectory({ refreshKey }: { refreshKey?: number }) {
   const [staffList, setStaffList] = useState<StaffItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [roleFilter, setRoleFilter] = useState("ALL");
+  const [statusFilter, setStatusFilter] = useState("ALL");
   const [actionId, setActionId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const fetchStaff = async () => {
     setLoading(true);
+    setActionError(null);
     try {
       const res = await fetch("/api/admin/staff");
+
+      if (res.status === 401 || res.status === 403) {
+        window.location.href = "/admin/login";
+        return;
+      }
+
       const data = await res.json();
       if (data.success && Array.isArray(data.staff)) {
         setStaffList(data.staff);
       } else {
         setStaffList([]);
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
+      setActionError("Failed to synchronize staff directory from the server.");
       setStaffList([]);
     } finally {
       setLoading(false);
@@ -56,176 +71,310 @@ export function StaffDirectory({ refreshKey }: { refreshKey?: number }) {
     fetchStaff();
   }, [refreshKey]);
 
-  const toggleStatus = async (id: string, currentStatus: string) => {
+  const toggleStatus = async (id: string, currentStatus: string, email: string) => {
+    if (email === "admin@gec.ac.in") {
+      setActionError("Master root administrator cannot be suspended.");
+      return;
+    }
+
     const nextStatus = currentStatus === "ACTIVE" ? "SUSPENDED" : "ACTIVE";
     setActionId(id);
+    setActionError(null);
+
     try {
       const res = await fetch("/api/admin/staff", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, status: nextStatus }),
       });
-      if (res.ok) {
-        setStaffList((prev) =>
-          prev.map((s) => (s.id === id ? { ...s, status: nextStatus as any } : s))
-        );
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Failed to update account status.");
       }
+
+      setStaffList((prev) =>
+        prev.map((s) => (s.id === id ? { ...s, status: nextStatus as "ACTIVE" | "SUSPENDED" } : s))
+      );
+    } catch (err: unknown) {
+      setActionError(err instanceof Error ? err.message : "Error updating account status.");
     } finally {
       setActionId(null);
     }
   };
 
-  const deleteStaff = async (id: string, name: string) => {
-    if (!confirm(`Are you sure you want to remove ${name}?`)) return;
+  const deleteStaff = async (id: string, name: string, email: string) => {
+    if (email === "admin@gec.ac.in") {
+      setActionError("Master root administrator account cannot be deleted.");
+      return;
+    }
+
+    if (!confirm(`Are you sure you want to permanently delete ${name} (${email})?`)) return;
+
     setActionId(id);
+    setActionError(null);
+
     try {
-      const res = await fetch(`/api/admin/staff?id=${id}`, { method: "DELETE" });
-      if (res.ok) {
-        setStaffList((prev) => prev.filter((s) => s.id !== id));
+      const res = await fetch(`/api/admin/staff?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Failed to delete staff record.");
       }
+
+      setStaffList((prev) => prev.filter((s) => s.id !== id));
+    } catch (err: unknown) {
+      setActionError(err instanceof Error ? err.message : "Error deleting staff record.");
     } finally {
       setActionId(null);
     }
   };
 
-  const filtered = staffList.filter((s) =>
-    s.fullName.toLowerCase().includes(search.toLowerCase()) ||
-    s.email.toLowerCase().includes(search.toLowerCase()) ||
-    s.employeeId.toLowerCase().includes(search.toLowerCase()) ||
-    s.department.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = useMemo(() => {
+    return staffList.filter((s) => {
+      const query = search.toLowerCase();
+      const matchesSearch =
+        s.fullName.toLowerCase().includes(query) ||
+        s.email.toLowerCase().includes(query) ||
+        s.employeeId.toLowerCase().includes(query) ||
+        s.department.toLowerCase().includes(query) ||
+        s.designation.toLowerCase().includes(query);
+
+      const matchesRole = roleFilter === "ALL" || s.role === roleFilter;
+      const matchesStatus = statusFilter === "ALL" || s.status === statusFilter;
+
+      return matchesSearch && matchesRole && matchesStatus;
+    });
+  }, [staffList, search, roleFilter, statusFilter]);
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-5">
+      
+      {/* Top Controls Bar */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2 border-b border-border/60">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary shrink-0">
             <Users className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-foreground">Staff Directory & Provisioning</h2>
-            <p className="text-xs text-muted-foreground">Manage active accounts, credentials, and faculty access</p>
+            <h2 className="text-base font-bold text-foreground">Personnel Directory</h2>
+            <p className="text-xs text-muted-foreground">Manage active accounts, role delegation, and access status</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="relative w-full sm:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative w-full sm:w-60">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
             <input
               type="text"
-              placeholder="Search faculty or ID..."
+              placeholder="Search personnel, ID, email..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 border border-border rounded-xl bg-background text-xs outline-none focus:ring-1 focus:ring-indigo-600"
+              className="w-full pl-9 pr-3 py-1.5 border border-input rounded-xl bg-background text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-xs transition"
             />
           </div>
-          <button
-            onClick={fetchStaff}
-            disabled={loading}
-            className="p-2 rounded-xl border border-border hover:bg-muted text-muted-foreground transition-colors disabled:opacity-50"
-            title="Refresh Directory"
-          >
-            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-          </button>
+
+          <div className="flex items-center gap-2">
+            <Filter className="h-3.5 w-3.5 text-muted-foreground shrink-0 hidden sm:block" />
+            <select
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value)}
+              className="py-1.5 px-2.5 text-xs rounded-xl border border-input bg-background text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer shadow-xs"
+            >
+              <option value="ALL">All Roles</option>
+              <option value="ADMIN">ADMIN</option>
+              <option value="FACULTY">FACULTY</option>
+              <option value="HOD">HOD</option>
+              <option value="REGISTRAR">REGISTRAR</option>
+              <option value="CLERK">CLERK</option>
+              <option value="ACCOUNTANT">ACCOUNTANT</option>
+              <option value="WARDEN">WARDEN</option>
+              <option value="LIBRARIAN">LIBRARIAN</option>
+              <option value="LAB_ASSISTANT">LAB ASSISTANT</option>
+              <option value="GUARD">GUARD</option>
+            </select>
+
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="py-1.5 px-2.5 text-xs rounded-xl border border-input bg-background text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer shadow-xs"
+            >
+              <option value="ALL">All Status</option>
+              <option value="ACTIVE">Active</option>
+              <option value="SUSPENDED">Suspended</option>
+            </select>
+
+            <button
+              onClick={fetchStaff}
+              disabled={loading}
+              className="p-1.5 rounded-xl border border-border hover:bg-muted text-muted-foreground transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
+              title="Refresh Directory"
+            >
+              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+            </button>
+          </div>
         </div>
       </div>
 
+      {/* Action Error Banner */}
+      {actionError && (
+        <div className="flex items-center gap-2 p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span className="font-medium">{actionError}</span>
+        </div>
+      )}
+
+      {/* Directory Table */}
       {loading ? (
-        <div className="py-12 text-center text-xs text-muted-foreground">
-          <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-indigo-600" />
-          Loading staff directory...
+        <div className="py-16 text-center text-xs text-muted-foreground flex flex-col items-center justify-center gap-2">
+          <Loader2 className="h-5 w-5 animate-spin text-primary" />
+          <span>Synchronizing personnel roster...</span>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border p-8 text-center text-xs text-muted-foreground">
-          No staff accounts found. Click "Add New Staff" to provision credentials.
+        <div className="rounded-xl border border-dashed border-border p-10 text-center text-xs text-muted-foreground">
+          No personnel match your search criteria.
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-border text-muted-foreground font-semibold">
-                <th className="pb-3 px-2">Staff Member</th>
-                <th className="pb-3 px-2">Employee ID</th>
-                <th className="pb-3 px-2">Department</th>
-                <th className="pb-3 px-2">Account Status</th>
-                <th className="pb-3 px-2">Password Status</th>
-                <th className="pb-3 px-2 text-right">Actions</th>
+              <tr className="border-b border-border/80 text-muted-foreground font-semibold">
+                <th className="pb-3 px-3">Personnel</th>
+                <th className="pb-3 px-3">Employee ID</th>
+                <th className="pb-3 px-3">Role & Function</th>
+                <th className="pb-3 px-3">Department & Designation</th>
+                <th className="pb-3 px-3">Account Status</th>
+                <th className="pb-3 px-3">Password Lifecycle</th>
+                <th className="pb-3 px-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
-              {filtered.map((member) => (
-                <tr key={member.id} className="hover:bg-muted/30 transition-colors">
-                  <td className="py-3 px-2">
-                    <div className="font-semibold text-foreground">{member.fullName}</div>
-                    <div className="text-[11px] text-muted-foreground flex items-center gap-1">
-                      <Mail className="h-3 w-3" />
-                      {member.email}
-                    </div>
-                  </td>
-                  <td className="py-3 px-2 font-mono font-medium text-foreground">
-                    {member.employeeId}
-                  </td>
-                  <td className="py-3 px-2">
-                    <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-                      <Building2 className="h-3 w-3" />
-                      {member.department}
-                    </span>
-                    <div className="text-[10px] text-muted-foreground">{member.designation}</div>
-                  </td>
-                  <td className="py-3 px-2">
-                    <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-semibold text-[10px] ${
-                        member.status === "ACTIVE"
-                          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-                          : "bg-destructive/10 text-destructive border border-destructive/20"
-                      }`}
-                    >
-                      {member.status === "ACTIVE" ? (
-                        <CheckCircle2 className="h-3 w-3" />
-                      ) : (
-                        <XCircle className="h-3 w-3" />
+            <tbody className="divide-y divide-border/60">
+              {filtered.map((member) => {
+                const isRootAdmin = member.email === "admin@gec.ac.in";
+
+                return (
+                  <tr key={member.id} className="hover:bg-muted/30 transition-colors">
+                    
+                    {/* Personnel Info */}
+                    <td className="py-3 px-3">
+                      <div className="font-semibold text-foreground">{member.fullName}</div>
+                      <div className="text-[11px] text-muted-foreground flex items-center gap-1.5 mt-0.5">
+                        <Mail className="h-3 w-3 shrink-0" />
+                        <span className="truncate">{member.email}</span>
+                      </div>
+                      {member.phone && (
+                        <div className="text-[10px] text-muted-foreground/80 flex items-center gap-1 mt-0.5 font-mono">
+                          <Phone className="h-2.5 w-2.5 shrink-0" />
+                          <span>{member.phone}</span>
+                        </div>
                       )}
-                      {member.status}
-                    </span>
-                  </td>
-                  <td className="py-3 px-2">
-                    {member.mustChangePassword ? (
-                      <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 text-[11px]">
-                        <ShieldAlert className="h-3.5 w-3.5" />
-                        Temporary (Pending Change)
+                    </td>
+
+                    {/* Employee ID */}
+                    <td className="py-3 px-3 font-mono font-bold text-foreground">
+                      <span className="px-2 py-0.5 rounded-md bg-muted/60 border border-border/60">
+                        {member.employeeId}
                       </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 text-[11px]">
-                        <ShieldCheck className="h-3.5 w-3.5" />
-                        Activated
+                    </td>
+
+                    {/* Role */}
+                    <td className="py-3 px-3">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold text-[10px] bg-primary/10 border border-primary/20 text-primary">
+                        <Shield className="h-2.5 w-2.5" />
+                        {member.role}
                       </span>
-                    )}
-                  </td>
-                  <td className="py-3 px-2 text-right">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <button
-                        onClick={() => toggleStatus(member.id, member.status)}
-                        disabled={actionId === member.id}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
+                    </td>
+
+                    {/* Department & Designation */}
+                    <td className="py-3 px-3">
+                      <div className="inline-flex items-center gap-1 text-[11px] font-medium text-foreground">
+                        <Building2 className="h-3 w-3 text-muted-foreground shrink-0" />
+                        <span>{member.department}</span>
+                      </div>
+                      <div className="text-[10px] text-muted-foreground mt-0.5">{member.designation}</div>
+                    </td>
+
+                    {/* Account Status Badge */}
+                    <td className="py-3 px-3">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold text-[10px] ${
                           member.status === "ACTIVE"
-                            ? "border-destructive/30 text-destructive hover:bg-destructive/10"
-                            : "border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10"
+                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+                            : "bg-destructive/10 text-destructive border border-destructive/20"
                         }`}
                       >
-                        {member.status === "ACTIVE" ? "Suspend" : "Activate"}
-                      </button>
-                      <button
-                        onClick={() => deleteStaff(member.id, member.fullName)}
-                        disabled={actionId === member.id}
-                        className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                        title="Delete staff record"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                        {member.status === "ACTIVE" ? (
+                          <CheckCircle2 className="h-3 w-3" />
+                        ) : (
+                          <XCircle className="h-3 w-3" />
+                        )}
+                        {member.status}
+                      </span>
+                    </td>
+
+                    {/* Password State */}
+                    <td className="py-3 px-3">
+                      {member.mustChangePassword ? (
+                        <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 text-[11px] font-medium">
+                          <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
+                          <span>Temporary Key</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 text-[11px] font-medium">
+                          <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                          <span>Initialized</span>
+                        </span>
+                      )}
+                    </td>
+
+                    {/* Action Buttons */}
+                    <td className="py-3 px-3 text-right">
+                      {isRootAdmin ? (
+                        <span className="text-[10px] font-mono text-muted-foreground font-semibold px-2 py-1 rounded bg-muted/40 border border-border/40">
+                          ROOT PROTECTED
+                        </span>
+                      ) : (
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => toggleStatus(member.id, member.status, member.email)}
+                            disabled={actionId === member.id}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer disabled:opacity-50 ${
+                              member.status === "ACTIVE"
+                                ? "border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10"
+                                : "border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10"
+                            }`}
+                          >
+                            {actionId === member.id ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : member.status === "ACTIVE" ? (
+                              "Suspend"
+                            ) : (
+                              "Activate"
+                            )}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => deleteStaff(member.id, member.fullName, member.email)}
+                            disabled={actionId === member.id}
+                            className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer disabled:opacity-50"
+                            title="Delete staff record"
+                          >
+                            {actionId === member.id ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin text-destructive" />
+                            ) : (
+                              <Trash2 className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
