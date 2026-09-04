@@ -41,15 +41,20 @@ export default function StaffLoginPage() {
         throw new Error(data.message || "Invalid credentials.");
       }
 
-      localStorage.setItem("staff_session", JSON.stringify(data.staff));
-
-      if (data.mustChangePassword) {
-        router.push("/staff/set-password");
-      } else {
-        router.push("/staff/dashboard");
+      // Store staff details returned by the API
+      if (data.user) {
+        localStorage.setItem("staff_session", JSON.stringify(data.user));
       }
-    } catch (err: any) {
-      setError(err.message);
+
+      // Dynamic redirect based on password status and role dashboard
+      const destination = data.mustChangePassword
+        ? "/staff/set-password"
+        : data.redirectUrl || "/staff/dashboard";
+
+      router.refresh();
+      router.push(destination);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Authentication failed.");
       setLoading(false);
     }
   };
@@ -63,8 +68,12 @@ export default function StaffLoginPage() {
               <Briefcase className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight text-foreground">Staff Operations Console</h1>
-              <p className="text-xs text-muted-foreground mt-0.5">Authorized Faculty & Administrative Personnel</p>
+              <h1 className="text-xl font-bold tracking-tight text-foreground">
+                Staff Operations Console
+              </h1>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Authorized Faculty & Administrative Personnel
+              </p>
             </div>
           </div>
 
@@ -77,7 +86,9 @@ export default function StaffLoginPage() {
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-foreground">Email or Employee ID *</label>
+              <label className="text-xs font-medium text-foreground">
+                Email or Employee ID *
+              </label>
               <div className="relative">
                 <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <input
@@ -92,7 +103,9 @@ export default function StaffLoginPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-foreground">Password *</label>
+              <label className="text-xs font-medium text-foreground">
+                Password *
+              </label>
               <div className="relative">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <input
@@ -106,9 +119,13 @@ export default function StaffLoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
                 </button>
               </div>
             </div>
@@ -117,7 +134,7 @@ export default function StaffLoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-semibold text-xs transition shadow-sm"
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-semibold text-xs transition shadow-sm cursor-pointer"
               >
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -134,7 +151,10 @@ export default function StaffLoginPage() {
         </div>
 
         <div className="text-center mt-6">
-          <Link href="/admin/login" className="text-xs text-muted-foreground hover:text-foreground underline">
+          <Link
+            href="/admin/login"
+            className="text-xs text-muted-foreground hover:text-foreground underline"
+          >
             Super Administrator Login
           </Link>
         </div>

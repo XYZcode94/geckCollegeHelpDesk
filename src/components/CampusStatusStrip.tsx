@@ -1,9 +1,20 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { liveCampusStatus } from "@/data/helpdeskData";
-import { Stethoscope, BookOpen, Utensils, ShieldAlert, Radio } from "lucide-react";
+import {
+  Stethoscope,
+  BookOpen,
+  Utensils,
+  ShieldAlert,
+  Radio,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+  ArrowUpRight,
+} from "lucide-react";
 
 interface StatusItem {
   id: string;
@@ -12,22 +23,56 @@ interface StatusItem {
   status: string;
 }
 
-const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
-  medical: Stethoscope,
-  library: BookOpen,
-  mess: Utensils,
-  security: ShieldAlert,
+const facilityConfig: Record<
+  string,
+  {
+    icon: React.ComponentType<{ className?: string }>;
+    route: string;
+    accent: string;
+    iconBg: string;
+  }
+> = {
+  medical: {
+    icon: Stethoscope,
+    route: "/resources/health",
+    accent: "text-rose-500 dark:text-rose-400",
+    iconBg: "bg-rose-500/10 border-rose-500/20",
+  },
+  library: {
+    icon: BookOpen,
+    route: "/resources/library",
+    accent: "text-blue-500 dark:text-blue-400",
+    iconBg: "bg-blue-500/10 border-blue-500/20",
+  },
+  mess: {
+    icon: Utensils,
+    route: "/campus/mess",
+    accent: "text-amber-500 dark:text-amber-400",
+    iconBg: "bg-amber-500/10 border-amber-500/20",
+  },
+  security: {
+    icon: ShieldAlert,
+    route: "/contact",
+    accent: "text-emerald-500 dark:text-emerald-400",
+    iconBg: "bg-emerald-500/10 border-emerald-500/20",
+  },
 };
 
-const routeMap: Record<string, string> = {
-  medical: "/resources/health",
-  library: "/resources/library",
-  mess: "/campus/mess",
-  security: "/contact",
+const getStatusBadgeStyle = (status: string) => {
+  const s = status.toLowerCase();
+  if (s.includes("open") || s.includes("active") || s.includes("available")) {
+    return "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25";
+  }
+  if (s.includes("busy") || s.includes("limited") || s.includes("slot")) {
+    return "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25";
+  }
+  if (s.includes("closed") || s.includes("alert")) {
+    return "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25";
+  }
+  return "bg-muted text-muted-foreground border-border";
 };
 
 export default function CampusStatusStrip() {
-  // Start with instant local helpdesk data so desktop is never blank
   const [items, setItems] = useState<StatusItem[]>(() =>
     liveCampusStatus.map((item) => ({
       id: item.id,
@@ -37,6 +82,11 @@ export default function CampusStatusStrip() {
     }))
   );
 
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const rotateTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Periodic API synchronization
   useEffect(() => {
     let isMounted = true;
 
@@ -57,67 +107,179 @@ export default function CampusStatusStrip() {
           );
         }
       } catch {
-        // Silently retain initial fallback data if the API is unreachable
+        // Retain fallback data if request fails
       }
     };
 
     fetchLiveUpdates();
-    const timer = setInterval(fetchLiveUpdates, 30000);
+    const syncInterval = setInterval(fetchLiveUpdates, 30000);
 
     return () => {
       isMounted = false;
-      clearInterval(timer);
+      clearInterval(syncInterval);
     };
   }, []);
+
+  // Horizontal auto-shuffle ticker
+  useEffect(() => {
+    if (isPaused || items.length <= 1) return;
+
+    rotateTimerRef.current = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % items.length);
+    }, 4500);
+
+    return () => {
+      if (rotateTimerRef.current) clearInterval(rotateTimerRef.current);
+    };
+  }, [isPaused, items.length]);
+
+  const handleNext = () => {
+    setCurrentIndex((prev) => (prev + 1) % items.length);
+  };
+
+  const handlePrev = () => {
+    setCurrentIndex((prev) => (prev - 1 + items.length) % items.length);
+  };
+
+  const currentItem = items[currentIndex] || items[0];
+  const conf = facilityConfig[currentItem?.id] || {
+    icon: Radio,
+    route: "/",
+    accent: "text-primary",
+    iconBg: "bg-primary/10 border-primary/20",
+  };
+  const Icon = conf.icon;
 
   return (
     <aside
       aria-label="Live Campus Operations Strip"
-      className="hidden md:block border-b border-border/80 bg-card/60 backdrop-blur-md text-foreground transition-colors"
+      className="border-b border-border/80 bg-card/75 backdrop-blur-md text-foreground transition-colors overflow-hidden select-none"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
     >
-      <div className="mx-auto max-w-7xl px-4 py-2 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-4">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-1.5">
+        <div className="flex items-center justify-between gap-3">
           
-          {/* Live Indicator */}
-          <div className="flex items-center gap-2 shrink-0 pr-3 border-r border-border">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-            </span>
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 select-none">
-              Live Status
-            </span>
+          {/* Live Indicator Pill */}
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-2.5 py-1 border border-emerald-500/20">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+              </span>
+              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                Live Ops
+              </span>
+            </div>
           </div>
 
-          {/* 4 Clickable Status Cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 w-full">
-            {items.map((item) => {
-              const Icon = iconMap[item.id] || Radio;
-              const linkHref = routeMap[item.id] || "/";
+          {/* Central Rotating Card Slide */}
+          <div className="relative flex-1 overflow-hidden h-9">
+            {items.map((item, idx) => {
+              const itemConf = facilityConfig[item.id] || {
+                icon: Radio,
+                route: "/",
+                accent: "text-primary",
+                iconBg: "bg-primary/10 border-primary/20",
+              };
+              const ItemIcon = itemConf.icon;
+              const isCurrent = idx === currentIndex;
 
               return (
-                <Link
-                  href={linkHref}
+                <div
                   key={item.id}
-                  className="group flex items-center justify-between rounded-xl bg-muted/40 hover:bg-muted px-3 py-1.5 text-xs border border-border/70 hover:border-indigo-500/40 hover:shadow-sm transition-all"
+                  className={`absolute inset-0 flex items-center justify-between transition-all duration-500 ease-out ${
+                    isCurrent
+                      ? "translate-x-0 opacity-100 pointer-events-auto"
+                      : idx < currentIndex
+                      ? "-translate-x-full opacity-0 pointer-events-none"
+                      : "translate-x-full opacity-0 pointer-events-none"
+                  }`}
                 >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <Icon className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400 shrink-0 transition-transform group-hover:scale-110" />
-                    <div className="truncate">
-                      <span className="font-bold text-foreground block truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors leading-tight">
+                  <Link
+                    href={itemConf.route}
+                    className="group inline-flex items-center gap-2.5 min-w-0 pr-2 hover:opacity-90 transition-opacity"
+                  >
+                    <div
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-transform duration-200 group-hover:scale-105 ${itemConf.iconBg}`}
+                    >
+                      <ItemIcon className={`h-3.5 w-3.5 ${itemConf.accent}`} />
+                    </div>
+
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-bold text-foreground text-xs group-hover:text-primary transition-colors truncate">
                         {item.facility}
                       </span>
-                      <span className="text-[10px] text-muted-foreground block truncate leading-tight">
+                      <span className="text-muted-foreground/40 hidden sm:inline">•</span>
+                      <span className="text-[11px] text-muted-foreground truncate hidden sm:inline">
                         {item.currentDetail}
                       </span>
+                      <ArrowUpRight className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
                     </div>
+                  </Link>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span
+                      className={`rounded-md px-2 py-0.5 text-[9px] font-bold tracking-tight border uppercase ${getStatusBadgeStyle(
+                        item.status
+                      )}`}
+                    >
+                      {item.status}
+                    </span>
                   </div>
-                  <span className="ml-2 shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[9px] font-extrabold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                    {item.status}
-                  </span>
-                </Link>
+                </div>
               );
             })}
+          </div>
+
+          {/* Controls: Pagination Indicators & Manual Step Buttons */}
+          <div className="flex items-center gap-1.5 shrink-0 pl-2 border-l border-border/80">
+            {/* Step Dots */}
+            <div className="hidden sm:flex items-center gap-1 px-1">
+              {items.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setCurrentIndex(i)}
+                  aria-label={`Jump to status item ${i + 1}`}
+                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                    i === currentIndex
+                      ? "w-4 bg-primary"
+                      : "w-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/60"
+                  }`}
+                />
+              ))}
+            </div>
+
+            {/* Play/Pause indicator */}
+            <button
+              type="button"
+              onClick={() => setIsPaused(!isPaused)}
+              title={isPaused ? "Resume auto-rotation" : "Pause auto-rotation"}
+              className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
+            >
+              {isPaused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
+            </button>
+
+            {/* Prev / Next Arrows */}
+            <div className="flex items-center">
+              <button
+                type="button"
+                onClick={handlePrev}
+                aria-label="Previous Status"
+                className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleNext}
+                aria-label="Next Status"
+                className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
 
         </div>

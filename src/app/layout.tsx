@@ -1,10 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import CampusStatusStrip from "@/components/CampusStatusStrip";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import SiteShell from "@/components/SiteShell";
 
 const inter = Inter({ 
   subsets: ["latin"],
@@ -59,7 +57,7 @@ export const metadata: Metadata = {
       "Access student notifications, academic circulars, campus helplines, and department desks at GEC Kishanganj.",
     images: [
       {
-        url: "/og-image.jpg", // Place your 1200x630 banner in /public/og-image.jpg
+        url: "/og-image.jpg",
         width: 1200,
         height: 630,
         alt: "Government Engineering College Kishanganj Campus Overview",
@@ -108,11 +106,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {/* Automatically hidden on mobile (<768px), rendered on desktop */}
-          <CampusStatusStrip />
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
+          <SiteShell>{children}</SiteShell>
         </ThemeProvider>
       </body>
     </html>

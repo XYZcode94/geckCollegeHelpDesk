@@ -1,81 +1,203 @@
 "use client";
 
-import React, { useRef, useState } from "react";
-import { Upload, X, Trash2, Camera, Loader2, CheckCircle2 } from "lucide-react";
+import React, { useRef, useState, useEffect } from "react";
+import { Trash2, Camera, Loader2, AlertCircle, X, Sparkles } from "lucide-react";
 
 interface ImageUploaderProps {
   currentImageUrl?: string | null;
   onImageChange: (imageUrl: string | null) => void;
+  folder?: string;
   aspectRatio?: "square" | "cover" | "wide";
-  maxSizeMB?: number;
+  maxTargetKB?: number;
   label?: string;
   className?: string;
+}
+
+async function compressImage(file: File, targetKB: number): Promise<File> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onerror = () => reject(new Error("Unable to read file."));
+
+    reader.onload = (event) => {
+      const img = new Image();
+      img.src = event.target?.result as string;
+      img.onerror = () => reject(new Error("Invalid image format."));
+
+      img.onload = () => {
+        const MAX_DIMENSION = 1000;
+        let { width, height } = img;
+
+        if (width > height) {
+          if (width > MAX_DIMENSION) {
+            height = Math.round((height * MAX_DIMENSION) / width);
+            width = MAX_DIMENSION;
+          }
+        } else {
+          if (height > MAX_DIMENSION) {
+            width = Math.round((width * MAX_DIMENSION) / height);
+            height = MAX_DIMENSION;
+          }
+        }
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return resolve(file);
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const targetBytes = targetKB * 1024;
+        let quality = 0.85;
+
+        const tryCompress = (q: number) => {
+          canvas.toBlob(
+            (blob) => {
+              if (!blob) return resolve(file);
+              if (blob.size <= targetBytes || q <= 0.35) {
+                const compressedFile = new File(
+                  [blob],
+                  `${file.name.replace(/\.[^/.]+$/, "")}.webp`,
+                  { type: "image/webp" }
+                );
+                resolve(compressedFile);
+              } else {
+                tryCompress(Math.max(0.35, q - 0.15));
+              }
+            },
+            "image/webp",
+            q
+          );
+        };
+
+        tryCompress(quality);
+      };
+    };
+  });
 }
 
 export default function ImageUploader({
   currentImageUrl = null,
   onImageChange,
+  folder = "avatars",
   aspectRatio = "square",
-  maxSizeMB = 4,
-  label = "Upload Image",
+  maxTargetKB = 150,
+  label = "Upload Photo",
   className = "",
 }: ImageUploaderProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [preview, setPreview] = useState<string | null>(currentImageUrl || null);
+  const [preview, setPreview] = useState<string | null>(currentImageUrl);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  
+  // Track local object URLs to prevent browser memory leaks
+  const objectUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    setPreview(currentImageUrl);
+  }, [currentImageUrl]);
+
+  // Clean up object URLs on component unmount
+  useEffect(() => {
+    return () => {
+      if (objectUrlRef.current) {
+        URL.revokeObjectURL(objectUrlRef.current);
+      }
+    };
+  }, []);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     setError(null);
+    setStatusMessage(null);
 
-    // Format Validation
-    if (!["image/jpeg", "image/png", "image/webp", "image/jpg"].includes(file.type)) {
-      setError("Please select a valid image (JPEG, PNG, WebP).");
-      return;
-    }
-
-    // Size Validation
-    if (file.size > maxSizeMB * 1024 * 1024) {
-      setError(`Image size exceeds ${maxSizeMB}MB.`);
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
+    if (!allowedTypes.includes(file.type)) {
+      setError("Use JPG, PNG, or WebP");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      setTimeout(() => setError(null), 4000);
       return;
     }
 
     setIsProcessing(true);
+
     try {
-      // Convert to Base64 / Data URI (Can also be swapped to direct Cloudinary/S3 API upload)
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64String = reader.result as string;
-        setPreview(base64String);
-        onImageChange(base64String);
-        setIsProcessing(false);
-      };
-      reader.readAsDataURL(file);
-    } catch {
-      setError("Failed to process image file.");
+      const originalSizeKB = Math.round(file.size / 1024);
+      const compressedFile = await compressImage(file, maxTargetKB);
+      const newSizeKB = Math.round(compressedFile.size / 1024);
+
+      if (originalSizeKB > newSizeKB) {
+        setStatusMessage(`${originalSizeKB}KB → ${newSizeKB}KB`);
+        setTimeout(() => setStatusMessage(null), 4000);
+      }
+
+      // Clear previous object URL if any exists
+      if (objectUrlRef.current) {
+        URL.revokeObjectURL(objectUrlRef.current);
+      }
+
+      const localPreviewUrl = URL.createObjectURL(compressedFile);
+      objectUrlRef.current = localPreviewUrl;
+      setPreview(localPreviewUrl);
+
+      const formData = new FormData();
+      formData.append("file", compressedFile);
+      formData.append("folder", folder);
+
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+      const resolvedUrl = data.url || data.fileUrl;
+
+      if (!res.ok || !data.success || !resolvedUrl) {
+        throw new Error(data.message || "Upload failed");
+      }
+
+      // Successfully uploaded to Cloudinary! Update preview with remote secure URL
+      setPreview(resolvedUrl);
+      onImageChange(resolvedUrl);
+    } catch (err: unknown) {
+      setPreview(currentImageUrl || null);
+      setError(err instanceof Error ? err.message : "Upload failed");
+      setTimeout(() => setError(null), 4000);
+    } finally {
       setIsProcessing(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
   const handleRemove = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current);
+      objectUrlRef.current = null;
+    }
     setPreview(null);
     onImageChange(null);
+    setStatusMessage(null);
+    setError(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  const aspectClass =
+  const shapeClasses =
     aspectRatio === "square"
-      ? "w-28 h-28 sm:w-32 sm:h-32 rounded-full"
+      ? "w-24 h-24 sm:w-28 sm:h-28 rounded-2xl"
       : aspectRatio === "cover"
       ? "w-full h-44 rounded-2xl"
       : "w-full h-32 rounded-xl";
 
   return (
-    <div className={`space-y-2 ${className}`}>
+    <div className={`relative inline-flex flex-col items-center select-none shrink-0 ${className}`}>
       <input
         type="file"
         ref={fileInputRef}
@@ -84,27 +206,36 @@ export default function ImageUploader({
         className="hidden"
       />
 
+      {/* Frame Container */}
       <div
-        onClick={() => fileInputRef.current?.click()}
-        className={`group relative overflow-hidden border-2 border-dashed border-border hover:border-indigo-500/60 bg-muted/30 cursor-pointer flex flex-col items-center justify-center transition-all ${aspectClass}`}
+        onClick={() => !isProcessing && fileInputRef.current?.click()}
+        className={`group relative overflow-hidden bg-muted/40 border-2 border-border/80 hover:border-primary/70 cursor-pointer flex items-center justify-center transition-colors duration-150 shadow-sm ${shapeClasses}`}
       >
-        {preview ? (
+        {isProcessing ? (
+          <div className="absolute inset-0 bg-background/90 flex flex-col items-center justify-center text-primary z-20">
+            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+            <span className="mt-1 text-[8px] font-mono font-bold tracking-widest uppercase">
+              Uploading
+            </span>
+          </div>
+        ) : preview ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={preview}
-              alt="Uploaded visual"
-              className="w-full h-full object-cover"
+              alt="Avatar Preview"
+              className="h-full w-full object-cover object-center pointer-events-none"
             />
-            {/* Hover overlay with action buttons */}
-            <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-2 transition-opacity">
+
+            {/* Hover Action Strip */}
+            <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-2 transition-opacity duration-150 z-10">
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   fileInputRef.current?.click();
                 }}
-                className="p-2 rounded-full bg-white/20 hover:bg-white/40 text-white backdrop-blur-sm"
+                className="p-2 rounded-full bg-white/20 hover:bg-white/40 text-white transition-colors cursor-pointer"
                 title="Change Photo"
               >
                 <Camera className="h-4 w-4" />
@@ -112,7 +243,7 @@ export default function ImageUploader({
               <button
                 type="button"
                 onClick={handleRemove}
-                className="p-2 rounded-full bg-red-600/80 hover:bg-red-600 text-white backdrop-blur-sm"
+                className="p-2 rounded-full bg-destructive/80 hover:bg-destructive text-white transition-colors cursor-pointer"
                 title="Remove Photo"
               >
                 <Trash2 className="h-4 w-4" />
@@ -120,20 +251,37 @@ export default function ImageUploader({
             </div>
           </>
         ) : (
-          <div className="flex flex-col items-center justify-center p-3 text-center text-muted-foreground group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
-            {isProcessing ? (
-              <Loader2 className="h-6 w-6 animate-spin" />
-            ) : (
-              <>
-                <Camera className="h-6 w-6 mb-1" />
-                <span className="text-[10px] font-bold uppercase tracking-wider">{label}</span>
-              </>
-            )}
+          <div className="flex flex-col items-center justify-center p-2 text-center text-muted-foreground group-hover:text-primary transition-colors duration-150">
+            <Camera className="h-6 w-6 mb-1 text-muted-foreground/80 group-hover:text-primary transition-colors" />
+            <span className="text-[10px] font-bold uppercase tracking-wider leading-tight">
+              {label}
+            </span>
           </div>
         )}
       </div>
 
-      {error && <p className="text-[11px] text-destructive font-medium">{error}</p>}
+      {/* Floating Status / Compression Tag */}
+      {statusMessage && !error && (
+        <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 z-20 pointer-events-none whitespace-nowrap flex items-center gap-1 rounded-full bg-emerald-600 text-white px-2 py-0.5 text-[9px] font-mono font-bold shadow-sm">
+          <Sparkles className="h-2.5 w-2.5" />
+          <span>{statusMessage}</span>
+        </div>
+      )}
+
+      {/* Floating Error Badge */}
+      {error && (
+        <div className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap flex items-center gap-1 rounded-full bg-destructive text-destructive-foreground px-2.5 py-0.5 text-[9px] font-bold shadow-md">
+          <AlertCircle className="h-2.5 w-2.5 shrink-0" />
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            className="ml-0.5 hover:opacity-80 cursor-pointer"
+          >
+            <X className="h-2.5 w-2.5" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

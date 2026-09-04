@@ -24,6 +24,7 @@ import {
   Briefcase,
   Layers,
   ShieldCheck,
+  LogIn,
 } from "lucide-react";
 
 interface StudentSession {
@@ -36,28 +37,85 @@ interface StudentSession {
   profileImage?: string | null;
 }
 
+interface StaffSession {
+  fullName: string;
+  role: string;
+  email?: string;
+  profileImage?: string | null;
+}
+
+const ROLE_ROUTE_MAP: Record<string, string> = {
+  HOD: "/staff/hod/dashboard",
+  FACULTY: "/staff/faculty/dashboard",
+  LIBRARIAN: "/staff/librarian/dashboard",
+  WARDEN: "/staff/hostel/dashboard",
+  HOSTEL_INCHARGE: "/staff/hostel/dashboard",
+  MESS_INCHARGE: "/staff/hostel/dashboard",
+  LAB_ASSISTANT: "/staff/lab/dashboard",
+  REGISTRAR: "/staff/registrar/dashboard",
+  DEAN: "/staff/dean/dashboard",
+  CLERK: "/staff/registrar/dashboard",
+  ACCOUNTANT: "/staff/accounts/dashboard",
+  ACCOUNTANT_CLERK: "/staff/accounts/dashboard",
+  GUARD: "/staff/security/dashboard",
+  OTHER: "/staff/security/dashboard",
+  STAFF: "/staff/dashboard",
+  ADMIN: "/staff/dashboard",
+};
+
 export const Navbar: React.FC = () => {
   const pathname = usePathname();
   const { isMobileMenuOpen, toggleMobileMenu, closeMobileMenu } = useUIStore();
 
+  const [mounted, setMounted] = useState(false);
   const [deptDropdownOpen, setDeptDropdownOpen] = useState(false);
   const [campusDropdownOpen, setCampusDropdownOpen] = useState(false);
+  const [loginDropdownOpen, setLoginDropdownOpen] = useState(false);
   const [mobileDeptOpen, setMobileDeptOpen] = useState(false);
   const [mobileCampusOpen, setMobileCampusOpen] = useState(false);
+
   const [student, setStudent] = useState<StudentSession | null>(null);
+  const [staff, setStaff] = useState<StaffSession | null>(null);
 
   const deptTimerRef = useRef<NodeJS.Timeout | null>(null);
   const campusTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const loginDropdownRef = useRef<HTMLDivElement>(null);
+
+  const staffDashboardRoute = ROLE_ROUTE_MAP[staff?.role || ""] || "/staff/dashboard";
+
+  // Mount check for hydration safety
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const isInternalWorkspace =
+    (pathname.startsWith("/staff") && pathname !== "/staff/login") ||
+    (pathname.startsWith("/admin") && pathname !== "/admin/login");
+
+  if (isInternalWorkspace) {
+    return null;
+  }
 
   const loginDestination = `/student/login?from=${encodeURIComponent(pathname || "/")}`;
 
   useEffect(() => {
     let isMounted = true;
-    const syncSession = async () => {
-      const stored = localStorage.getItem("student_session");
-      if (stored) {
+    const syncSessions = async () => {
+      const staffStored = localStorage.getItem("staff_session");
+      if (staffStored) {
         try {
-          if (isMounted) setStudent(JSON.parse(stored));
+          if (isMounted) setStaff(JSON.parse(staffStored));
+        } catch {
+          if (isMounted) setStaff(null);
+        }
+      } else {
+        if (isMounted) setStaff(null);
+      }
+
+      const studentStored = localStorage.getItem("student_session");
+      if (studentStored) {
+        try {
+          if (isMounted) setStudent(JSON.parse(studentStored));
         } catch {
           if (isMounted) setStudent(null);
         }
@@ -81,17 +139,27 @@ export const Navbar: React.FC = () => {
           }
         }
       } catch {
-        // Unauthenticated visitor fallback
+        // Fallback for unauthenticated visitors
       }
     };
 
-    syncSession();
-    window.addEventListener("storage", syncSession);
+    syncSessions();
+    window.addEventListener("storage", syncSessions);
     return () => {
       isMounted = false;
-      window.removeEventListener("storage", syncSession);
+      window.removeEventListener("storage", syncSessions);
     };
   }, [pathname]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (loginDropdownRef.current && !loginDropdownRef.current.contains(e.target as Node)) {
+        setLoginDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   useEffect(() => {
     if (isMobileMenuOpen) {
@@ -105,6 +173,7 @@ export const Navbar: React.FC = () => {
 
   useEffect(() => {
     closeMobileMenu();
+    setLoginDropdownOpen(false);
   }, [pathname, closeMobileMenu]);
 
   const departments = [
@@ -129,12 +198,18 @@ export const Navbar: React.FC = () => {
     return pathname.startsWith(path);
   };
 
+  // Prevent SSR/Client HTML layout mismatch during initial mount check
+  if (!mounted) {
+    return (
+      <header className="sticky top-0 z-50 w-full border-b border-border bg-background/85 h-16" />
+    );
+  }
+
   return (
     <>
       <header className="sticky top-0 z-50 w-full border-b border-border bg-background/85 backdrop-blur-md transition-colors">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           
-          {/* Brand Logo */}
           <Link
             href="/"
             className="flex items-center gap-3 group shrink-0 focus-visible:outline-none"
@@ -153,9 +228,7 @@ export const Navbar: React.FC = () => {
             </div>
           </Link>
 
-          {/* Desktop Navigation Links */}
           <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5">
-            {/* Home */}
             <Link
               href="/"
               className={`relative px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors ${
@@ -167,7 +240,6 @@ export const Navbar: React.FC = () => {
               Home
             </Link>
 
-            {/* Departments Dropdown */}
             <div
               className="relative"
               onMouseEnter={() => {
@@ -234,7 +306,6 @@ export const Navbar: React.FC = () => {
               )}
             </div>
 
-            {/* Notices */}
             <Link
               href="/notices"
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors ${
@@ -247,7 +318,6 @@ export const Navbar: React.FC = () => {
               <span>Notices</span>
             </Link>
 
-            {/* Admissions */}
             <Link
               href="/admission-help"
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors ${
@@ -260,7 +330,6 @@ export const Navbar: React.FC = () => {
               <span>Admissions</span>
             </Link>
 
-            {/* Campus Hub */}
             <div
               className="relative"
               onMouseEnter={() => {
@@ -329,71 +398,88 @@ export const Navbar: React.FC = () => {
             </div>
           </nav>
 
-          {/* Desktop Right Utilities */}
           <div className="hidden sm:flex items-center gap-2.5 shrink-0">
+            
             {student ? (
               <Link
                 href="/student/profile"
-                className={`flex items-center gap-2.5 rounded-2xl border p-1.5 pr-3.5 transition-colors ${
-                  pathname === "/student/profile"
-                    ? "border-primary bg-secondary text-primary font-bold"
-                    : "border-border bg-card hover:bg-muted text-foreground"
-                }`}
+                className="flex items-center gap-2.5 rounded-2xl border border-primary bg-secondary text-primary p-1.5 pr-3.5 font-bold transition-colors"
                 title="Open Student Dashboard"
               >
-                <div className="relative h-7 w-7 rounded-xl overflow-hidden bg-secondary border border-border text-foreground flex items-center justify-center font-bold text-xs shrink-0">
+                <div className="relative h-7 w-7 rounded-xl overflow-hidden bg-background border border-border flex items-center justify-center text-xs shrink-0 font-bold uppercase">
                   {student.profileImage ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={student.profileImage}
-                      alt={student.fullName}
-                      className="h-full w-full object-cover"
-                    />
+                    <img src={student.profileImage} alt={student.fullName} className="h-full w-full object-cover" />
                   ) : (
-                    student.fullName?.charAt(0).toUpperCase() || <User className="h-4 w-4" />
+                    student.fullName?.charAt(0) || <User className="h-4 w-4" />
                   )}
-                  <span className="absolute bottom-0 right-0 h-2 w-2 rounded-full bg-primary ring-1 ring-background" />
+                  <span className="absolute bottom-0 right-0 h-2 w-2 rounded-full bg-emerald-500 ring-1 ring-background animate-pulse" />
                 </div>
-
                 <div className="text-left leading-tight max-w-[110px]">
-                  <span className="block text-xs font-bold truncate">
-                    {student.fullName.split(" ")[0]}
-                  </span>
-                  <span className="block text-[10px] font-mono text-muted-foreground truncate">
-                    {student.rollNo || student.regNo}
-                  </span>
+                  <span className="block text-xs font-bold truncate">{student.fullName.split(" ")[0]}</span>
+                  <span className="block text-[10px] font-mono text-muted-foreground truncate">{student.rollNo || student.regNo}</span>
+                </div>
+              </Link>
+            ) : staff ? (
+              <Link
+                href={staffDashboardRoute}
+                className="flex items-center gap-2.5 rounded-2xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 p-1.5 pr-3.5 font-bold transition-colors"
+                title="Open Staff Workspace"
+              >
+                <div className="relative h-7 w-7 rounded-xl overflow-hidden bg-background border border-indigo-500/20 flex items-center justify-center text-xs shrink-0 font-bold uppercase">
+                  {staff.profileImage ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={staff.profileImage} alt={staff.fullName} className="h-full w-full object-cover" />
+                  ) : (
+                    staff.fullName?.charAt(0) || <Briefcase className="h-4 w-4" />
+                  )}
+                  <span className="absolute bottom-0 right-0 h-2 w-2 rounded-full bg-emerald-500 ring-1 ring-background animate-pulse" />
+                </div>
+                <div className="text-left leading-tight max-w-[110px]">
+                  <span className="block text-xs font-bold truncate">{staff.fullName.split(" ")[0]}</span>
+                  <span className="block text-[10px] font-mono text-muted-foreground truncate">{staff.role}</span>
                 </div>
               </Link>
             ) : (
-              <Link
-                href={loginDestination}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-xs hover:opacity-95 transition-opacity"
-              >
-                <User className="h-3.5 w-3.5" />
-                <span>Student Login</span>
-              </Link>
+              <div className="relative" ref={loginDropdownRef}>
+                <button
+                  type="button"
+                  onClick={() => setLoginDropdownOpen(!loginDropdownOpen)}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-xs hover:opacity-95 transition cursor-pointer"
+                >
+                  <LogIn className="h-3.5 w-3.5" />
+                  <span>Portal Login</span>
+                  <ChevronDown className={`h-3 w-3 transition-transform ${loginDropdownOpen ? "rotate-180" : ""}`} />
+                </button>
+
+                {loginDropdownOpen && (
+                  <div className="absolute right-0 mt-2 w-48 rounded-2xl border border-border bg-card shadow-xl p-1.5 z-50 animate-in fade-in duration-150">
+                    <Link
+                      href="/student/login"
+                      onClick={() => setLoginDropdownOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-foreground hover:bg-muted transition"
+                    >
+                      <GraduationCap className="h-4 w-4 text-indigo-600" />
+                      <span>Student Login</span>
+                    </Link>
+
+                    <Link
+                      href="/staff/login"
+                      onClick={() => setLoginDropdownOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-foreground hover:bg-muted transition"
+                    >
+                      <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                      <span>Staff Login</span>
+                    </Link>
+                  </div>
+                )}
+              </div>
             )}
 
-            {/* Staff Link */}
-            <Link
-              href="/staff/login"
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold transition-colors ${
-                pathname.startsWith("/staff")
-                  ? "border-primary bg-secondary text-primary"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
-              }`}
-            >
-              <Briefcase className="h-3.5 w-3.5 text-primary" />
-              <span className="hidden xl:inline">Staff</span>
-            </Link>
-
-            {/* Helplines */}
             <Link
               href="/contact"
               className={`hidden md:inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold transition-colors ${
-                pathname === "/contact"
-                  ? "border-primary bg-secondary text-primary"
-                  : "text-foreground hover:bg-muted"
+                pathname === "/contact" ? "border-primary bg-secondary text-primary" : "text-foreground hover:bg-muted"
               }`}
             >
               <Phone className="h-3.5 w-3.5" />
@@ -405,7 +491,6 @@ export const Navbar: React.FC = () => {
             </div>
           </div>
 
-          {/* Mobile Toggle Button (< 640px) */}
           <div className="flex items-center gap-2 sm:hidden">
             <ThemeToggle />
             <button
@@ -420,7 +505,6 @@ export const Navbar: React.FC = () => {
         </div>
       </header>
 
-      {/* Mobile Navigation Drawer */}
       {isMobileMenuOpen && (
         <div className="fixed inset-0 top-16 z-50 bg-background/95 backdrop-blur-xl overflow-y-auto px-4 py-6 flex flex-col justify-between sm:hidden animate-in fade-in duration-200">
           <div className="space-y-4">
@@ -430,28 +514,19 @@ export const Navbar: React.FC = () => {
                 onClick={closeMobileMenu}
                 className="flex items-center gap-3.5 p-3.5 rounded-2xl border border-border bg-card"
               >
-                <div className="relative h-12 w-12 rounded-xl overflow-hidden bg-secondary border border-border flex items-center justify-center text-sm font-bold text-foreground shrink-0">
+                <div className="relative h-12 w-12 rounded-xl overflow-hidden bg-secondary border border-border flex items-center justify-center text-sm font-bold text-foreground shrink-0 uppercase">
                   {student.profileImage ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={student.profileImage}
-                      alt={student.fullName}
-                      className="h-full w-full object-cover"
-                    />
+                    <img src={student.profileImage} alt={student.fullName} className="h-full w-full object-cover" />
                   ) : (
-                    student.fullName?.charAt(0).toUpperCase() || <User className="h-5 w-5" />
+                    student.fullName?.charAt(0) || <User className="h-5 w-5" />
                   )}
-                  <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-primary ring-2 ring-card" />
+                  <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-card animate-pulse" />
                 </div>
-
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-foreground truncate">
-                      {student.fullName}
-                    </span>
-                    <span className="rounded-md bg-secondary text-primary px-1.5 py-0.5 text-[9px] font-bold">
-                      Active
-                    </span>
+                    <span className="text-sm font-bold text-foreground truncate">{student.fullName}</span>
+                    <span className="rounded-md bg-secondary text-primary px-1.5 py-0.5 text-[9px] font-bold">Active</span>
                   </div>
                   <span className="text-xs font-mono text-muted-foreground flex items-center gap-1 mt-0.5">
                     <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0" />
@@ -460,26 +535,59 @@ export const Navbar: React.FC = () => {
                 </div>
                 <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
               </Link>
-            ) : (
+            ) : staff ? (
               <Link
-                href={loginDestination}
+                href={staffDashboardRoute}
                 onClick={closeMobileMenu}
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-primary text-xs font-bold text-primary-foreground shadow-xs"
+                className="flex items-center gap-3.5 p-3.5 rounded-2xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-600"
               >
-                <User className="h-4 w-4" />
-                <span>Student Portal Login</span>
+                <div className="relative h-12 w-12 rounded-xl overflow-hidden bg-background border border-indigo-500/20 flex items-center justify-center text-sm font-bold shrink-0 uppercase">
+                  {staff.profileImage ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={staff.profileImage} alt={staff.fullName} className="h-full w-full object-cover" />
+                  ) : (
+                    staff.fullName?.charAt(0) || <Briefcase className="h-5 w-5" />
+                  )}
+                  <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-card animate-pulse" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold truncate">{staff.fullName}</span>
+                    <span className="rounded-md bg-indigo-500/20 px-1.5 py-0.5 text-[9px] font-bold">{staff.role}</span>
+                  </div>
+                  <span className="text-xs font-mono text-muted-foreground block mt-0.5 truncate">
+                    Staff Workspace
+                  </span>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0" />
               </Link>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  href="/student/login"
+                  onClick={closeMobileMenu}
+                  className="flex items-center justify-center gap-2 py-3 rounded-2xl bg-primary text-xs font-bold text-primary-foreground shadow-xs"
+                >
+                  <GraduationCap className="h-4 w-4" />
+                  <span>Student Login</span>
+                </Link>
+                <Link
+                  href="/staff/login"
+                  onClick={closeMobileMenu}
+                  className="flex items-center justify-center gap-2 py-3 rounded-2xl border border-border bg-card text-xs font-semibold text-foreground hover:bg-muted"
+                >
+                  <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                  <span>Staff Login</span>
+                </Link>
+              </div>
             )}
 
-            {/* Quick Grid Nav Tiles */}
             <div className="grid grid-cols-2 gap-2">
               <Link
                 href="/"
                 onClick={closeMobileMenu}
                 className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-xs font-bold transition-colors ${
-                  pathname === "/"
-                    ? "border-primary bg-secondary text-primary"
-                    : "border-border bg-card text-foreground hover:bg-muted"
+                  pathname === "/" ? "border-primary bg-secondary text-primary" : "border-border bg-card text-foreground hover:bg-muted"
                 }`}
               >
                 Home
@@ -489,9 +597,7 @@ export const Navbar: React.FC = () => {
                 href="/notices"
                 onClick={closeMobileMenu}
                 className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-xs font-bold transition-colors ${
-                  isActive("/notices")
-                    ? "border-primary bg-secondary text-primary"
-                    : "border-border bg-card text-foreground hover:bg-muted"
+                  isActive("/notices") ? "border-primary bg-secondary text-primary" : "border-border bg-card text-foreground hover:bg-muted"
                 }`}
               >
                 <BellRing className="h-3.5 w-3.5" />
@@ -502,9 +608,7 @@ export const Navbar: React.FC = () => {
                 href="/admission-help"
                 onClick={closeMobileMenu}
                 className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-xs font-bold transition-colors ${
-                  isActive("/admission-help")
-                    ? "border-primary bg-secondary text-primary"
-                    : "border-border bg-card text-foreground hover:bg-muted"
+                  isActive("/admission-help") ? "border-primary bg-secondary text-primary" : "border-border bg-card text-foreground hover:bg-muted"
                 }`}
               >
                 <FileCheck className="h-3.5 w-3.5" />
@@ -515,9 +619,7 @@ export const Navbar: React.FC = () => {
                 href="/results"
                 onClick={closeMobileMenu}
                 className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-xs font-bold transition-colors ${
-                  isActive("/results")
-                    ? "border-primary bg-secondary text-primary"
-                    : "border-border bg-card text-foreground hover:bg-muted"
+                  isActive("/results") ? "border-primary bg-secondary text-primary" : "border-border bg-card text-foreground hover:bg-muted"
                 }`}
               >
                 <FileSpreadsheet className="h-3.5 w-3.5" />
@@ -525,7 +627,6 @@ export const Navbar: React.FC = () => {
               </Link>
             </div>
 
-            {/* Accordion: Departments */}
             <div className="rounded-2xl border border-border bg-card overflow-hidden">
               <button
                 type="button"
@@ -541,11 +642,7 @@ export const Navbar: React.FC = () => {
 
               {mobileDeptOpen && (
                 <div className="border-t border-border px-3 py-2 space-y-1 bg-muted/40">
-                  <Link
-                    href="/departments"
-                    onClick={closeMobileMenu}
-                    className="block py-2 text-xs font-bold text-primary border-b border-border"
-                  >
+                  <Link href="/departments" onClick={closeMobileMenu} className="block py-2 text-xs font-bold text-primary border-b border-border">
                     All Engineering Curriculums →
                   </Link>
                   {departments.map((dept) => (
@@ -567,7 +664,6 @@ export const Navbar: React.FC = () => {
               )}
             </div>
 
-            {/* Accordion: Campus Hub */}
             <div className="rounded-2xl border border-border bg-card overflow-hidden">
               <button
                 type="button"
@@ -604,24 +700,14 @@ export const Navbar: React.FC = () => {
             </div>
           </div>
 
-          {/* Drawer Bottom Actions */}
           <div className="pt-4 border-t border-border grid grid-cols-2 gap-2 mt-6">
-            <Link
-              href="/staff/login"
-              onClick={closeMobileMenu}
-              className="flex items-center justify-center gap-2 py-2.5 rounded-xl border border-border bg-card text-xs font-semibold text-foreground hover:bg-muted"
-            >
-              <Briefcase className="h-3.5 w-3.5 text-primary" />
-              <span>Staff Login</span>
-            </Link>
-
             <Link
               href="/contact"
               onClick={closeMobileMenu}
-              className="flex items-center justify-center gap-2 py-2.5 rounded-xl border border-border bg-card text-xs font-semibold text-foreground hover:bg-muted"
+              className="flex items-center justify-center gap-2 py-2.5 rounded-xl border border-border bg-card text-xs font-semibold text-foreground hover:bg-muted col-span-2"
             >
               <Phone className="h-3.5 w-3.5" />
-              <span>Helplines</span>
+              <span>Helplines & Support</span>
             </Link>
           </div>
         </div>
