@@ -46,6 +46,18 @@ const STAFF_HIERARCHY_MAP: Record<
     ],
     allowedDesignations: ["Professor & HOD", "Associate Professor & HOD"],
   },
+  WEBMASTER: {
+    allowedDepartments: [
+      "Web Development & Digital Operations",
+      "Media & Public Relations Cell",
+      "IT Infrastructure Cell",
+    ],
+    allowedDesignations: [
+      "Webmaster & Portal Manager",
+      "Content Management Lead",
+      "Digital Media Coordinator",
+    ],
+  },
   LAB_ASSISTANT: {
     allowedDepartments: [
       "Computer Science & Engineering",
@@ -227,7 +239,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // 4. Institutional Rule: Exactly one active HOD per department
+    // 4. Institutional Singleton Rules
     if (cleanRole === "HOD") {
       const existingHod = await prisma.staff.findFirst({
         where: {
@@ -296,7 +308,7 @@ export async function POST(req: Request) {
         phone: phone ? String(phone).trim() : null,
         passwordHash,
         status: "ACTIVE",
-        mustChangePassword: !password, // Requires change if password was auto-generated
+        mustChangePassword: !password,
       },
       select: {
         id: true,

@@ -5,7 +5,9 @@ import { getStaffSession } from "@/lib/auth";
 export async function GET() {
   try {
     const session = await getStaffSession();
-    if (!session?.staffId) {
+    const staffId = (session as any)?.staffId || (session as any)?.id;
+
+    if (!staffId) {
       return NextResponse.json(
         { success: false, message: "Unauthorized. Please log in again." },
         { status: 401 }
@@ -13,7 +15,7 @@ export async function GET() {
     }
 
     const staff = await prisma.staff.findUnique({
-      where: { id: session.staffId },
+      where: { id: staffId },
       select: {
         id: true,
         fullName: true,
@@ -36,12 +38,15 @@ export async function GET() {
       );
     }
 
+    const profileData = {
+      ...staff,
+      joiningDate: staff.dateOfJoining,
+    };
+
     return NextResponse.json({
       success: true,
-      staff: {
-        ...staff,
-        joiningDate: staff.dateOfJoining, // normalized for the UI
-      },
+      staff: profileData,
+      profile: profileData, // Satisfies both frontend conventions
     });
   } catch (error) {
     console.error("Fetch profile error:", error);
@@ -55,7 +60,9 @@ export async function GET() {
 export async function PATCH(req: Request) {
   try {
     const session = await getStaffSession();
-    if (!session?.staffId) {
+    const staffId = (session as any)?.staffId || (session as any)?.id;
+
+    if (!staffId) {
       return NextResponse.json(
         { success: false, message: "Unauthorized. Please log in again." },
         { status: 401 }
@@ -76,7 +83,7 @@ export async function PATCH(req: Request) {
     }
 
     const updated = await prisma.staff.update({
-      where: { id: session.staffId },
+      where: { id: staffId },
       data: dataToUpdate,
       select: {
         id: true,
@@ -90,6 +97,7 @@ export async function PATCH(req: Request) {
       success: true,
       message: "Profile updated successfully.",
       staff: updated,
+      profile: updated,
     });
   } catch (error) {
     console.error("Update profile error:", error);

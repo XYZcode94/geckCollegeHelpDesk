@@ -24,6 +24,9 @@ import {
   Receipt,
   HelpCircle,
   ChevronRight,
+  Globe,
+  Sparkles,
+  Layers,
 } from "lucide-react";
 import type { StaffSession, StaffRoleType } from "@/lib/auth";
 
@@ -33,8 +36,17 @@ interface NavItem {
   icon: React.ComponentType<{ className?: string }>;
 }
 
-function getNavigationForRole(role: StaffRoleType): NavItem[] {
+function getNavigationForRole(role: StaffRoleType | "WEBMASTER"): NavItem[] {
   switch (role) {
+    case "WEBMASTER":
+      return [
+        { label: "Control Center", href: "/staff/webmaster/dashboard", icon: LayoutDashboard },
+        { label: "Student Resources", href: "/staff/webmaster/resources", icon: BookOpen },
+        { label: "Clubs & Facilities", href: "/staff/webmaster/campus", icon: Sparkles },
+        { label: "Department Profiles", href: "/staff/webmaster/departments", icon: Building2 },
+        { label: "My Profile", href: "/staff/profile", icon: User },
+      ];
+
     case "HOD":
       return [
         { label: "HOD Dashboard", href: "/staff/hod/dashboard", icon: LayoutDashboard },
@@ -147,7 +159,7 @@ export function StaffShell({ staff, children }: StaffShellProps) {
     return <>{children}</>;
   }
 
-  const navItems = getNavigationForRole(staff.role);
+  const navItems = getNavigationForRole(staff.role as StaffRoleType | "WEBMASTER");
 
   const handleLogout = async () => {
     try {
@@ -168,7 +180,7 @@ export function StaffShell({ staff, children }: StaffShellProps) {
       {/* Mobile Top Bar */}
       <div className="md:hidden flex items-center justify-between border-b border-border bg-card px-4 py-3 sticky top-0 z-40">
         <div className="flex items-center gap-2.5">
-          <div className="h-8 w-8 rounded-lg bg-indigo-600/10 border border-indigo-600/20 flex items-center justify-center text-indigo-600">
+          <div className="h-8 w-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
             <Briefcase className="h-4 w-4" />
           </div>
           <span className="text-sm font-bold tracking-tight">Staff Portal</span>
@@ -185,18 +197,21 @@ export function StaffShell({ staff, children }: StaffShellProps) {
 
       {/* Desktop & Mobile Drawer Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 border-r border-border bg-card flex flex-col justify-between transition-transform duration-200 md:static md:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
-          }`}
+        className={`fixed inset-y-0 left-0 z-50 w-64 border-r border-border bg-card flex flex-col justify-between transition-transform duration-200 md:static md:translate-x-0 ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+        }`}
       >
         <div className="flex flex-col h-full">
           {/* Institution / Brand Identity */}
           <div className="p-5 border-b border-border flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm font-bold text-base shrink-0">
+            <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-xs font-bold text-base shrink-0">
               GEC
             </div>
             <div className="min-w-0">
               <h2 className="text-sm font-bold truncate">College Workspace</h2>
-              <p className="text-[11px] text-muted-foreground truncate">{staff.department || "Academic Affairs"}</p>
+              <p className="text-[11px] text-muted-foreground truncate">
+                {staff.department || "Academic Affairs"}
+              </p>
             </div>
           </div>
 
@@ -221,19 +236,29 @@ export function StaffShell({ staff, children }: StaffShellProps) {
 
             {navItems.map((item) => {
               const Icon = item.icon;
-              const isActive = pathname === item.href;
+              const isActive =
+                pathname === item.href ||
+                (item.href !== "/staff/webmaster/dashboard" &&
+                  item.href !== "/staff/dashboard" &&
+                  pathname.startsWith(item.href));
+
               return (
                 <Link
                   key={`${item.href}-${item.label}`}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition-colors ${isActive
+                  className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition-colors ${
+                    isActive
                       ? "bg-primary text-primary-foreground font-semibold shadow-xs"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted/50 font-medium"
-                    }`}
+                  }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-primary-foreground" : "text-primary"}`} />
+                    <Icon
+                      className={`h-4 w-4 shrink-0 ${
+                        isActive ? "text-primary-foreground" : "text-primary"
+                      }`}
+                    />
                     <span className="truncate">{item.label}</span>
                   </div>
                   {isActive && <ChevronRight className="h-3.5 w-3.5 opacity-80 shrink-0" />}
@@ -246,8 +271,10 @@ export function StaffShell({ staff, children }: StaffShellProps) {
           <div className="p-3 border-t border-border bg-muted/20">
             <div className="p-2.5 rounded-xl bg-card border border-border/70 mb-2">
               <div className="flex items-center justify-between mb-1 gap-2">
-                <span className="text-xs font-bold truncate max-w-[130px]">{staff.fullName}</span>
-                <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 shrink-0">
+                <span className="text-xs font-bold truncate max-w-[130px]">
+                  {staff.fullName}
+                </span>
+                <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20 shrink-0">
                   {staff.role}
                 </span>
               </div>

@@ -51,6 +51,7 @@ enum StaffRole {
   OTHER
   STAFF
   ADMIN
+  WEBMASTER // <-- Added for Website & Content Management
 }
 
 enum StaffStatus {
@@ -207,7 +208,7 @@ model Staff {
   department          String         // Preserved string field for compatibility
   designation         String
   phone               String?
-  avatarUrl           String?        // <-- Added profile image field
+  avatarUrl           String?        // Profile image field
   passwordHash        String
   role                StaffRole      @default(STAFF)
   employmentType      EmploymentType @default(PERMANENT)
@@ -247,13 +248,13 @@ model Staff {
 }
 
 // ==============================================================================
-// Department & Shared Faculty Junction
+// Department & Department Public Profile (Diagram 3)
 // ==============================================================================
 
 model Department {
-  id          String  @id @default(cuid())
-  code        String  @unique // e.g. "CSE", "ECE", "ME", "CE", "EE"
-  name        String  @unique // e.g. "Computer Science & Engineering"
+  id          String   @id @default(cuid())
+  code        String   @unique // e.g. "CSE", "ECE", "ME", "CE", "EE", "AIML"
+  name        String   @unique // e.g. "Computer Science & Engineering"
   description String?
 
   // Single active HOD
@@ -269,10 +270,35 @@ model Department {
   // Subjects offered under this department
   subjects Subject[]
 
+  // Rich website profile managed by Webmaster
+  publicProfile DepartmentProfile?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([code])
+}
+
+model DepartmentProfile {
+  id              String     @id @default(cuid())
+  departmentId    String     @unique
+  department      Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  
+  // Leadership & Contact Info
+  hodName         String?
+  hodEmail        String?
+  hodPhone        String?
+  hodMessage      String?
+  
+  // Showcase Details
+  labOverview     String?    // Detailed text or JSON summary of labs
+  facilities      String?    // Departmental facilities overview
+  placementStats  String?    // Placement text / metrics
+  achievements    String?    // Research, patents, and honors
+  clubActivities  String?    // Department-specific clubs & societies
+  bannerImage     String?    // Department hero header image URL
+
+  updatedAt       DateTime   @updatedAt
 }
 
 model FacultyDepartment {
@@ -322,6 +348,82 @@ model FacultySubject {
   @@unique([staffId, subjectId])
   @@index([staffId])
   @@index([subjectId])
+}
+
+// ==============================================================================
+// Webmaster Managed: Student Resources (Diagram 1)
+// ==============================================================================
+
+model StudentResource {
+  id          String   @id @default(cuid())
+  slug        String   @unique // e.g. "academic-calendar", "syllabus", "exam-schedule", "counseling", "library-services"
+  title       String   // Display title
+  category    String   // "Academic Calendar", "Syllabus & Curriculum", "Timetable", "Exam Schedule", "Counseling Services", "Library Services", "Career Services", "Alumni Network", "Sports Facilities"
+  description String?
+  externalUrl String?  // Optional direct external portal URL
+  fileUrl     String?  // Cloudinary PDF / document URL
+  fileName    String?  // Display name of downloadable file
+  inchargeName String? // Contact person for this service
+  contactEmail String?
+  contactPhone String?
+  isActive    Boolean  @default(true)
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+
+  @@index([category])
+  @@index([slug])
+}
+
+// ==============================================================================
+// Webmaster Managed: Campus Features, Clubs & Facilities (Diagram 2)
+// ==============================================================================
+
+model CampusClub {
+  id          String   @id @default(cuid())
+  slug        String   @unique // e.g. "e-yantra", "codex-club", "music-cultural", "sports-club"
+  name        String   // "e-Yantra Club", "codex Club", etc.
+  category    String   // "Technical", "Cultural", "Sports", "Robotics"
+  description String
+  bannerImage String?
+  logoUrl     String?
+  facultyLead String?
+  studentLead String?
+  contactMail String?
+  joinUrl     String?
+  achievements String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([slug])
+  @@index([category])
+}
+
+model HostelFacilityDetail {
+  id          String   @id @default(cuid())
+  hostelCode  String   @unique // Links to Hostel code: "BH-1", "GH-1", etc.
+  overview    String
+  amenities   String   // Comma-separated or markdown list
+  roomTypes   String?  // e.g. "Single, Double, Triple Occupancy"
+  feeStructure String? // Fee summary
+  ruleBookUrl String?  // PDF link to hostel rulebook
+  images      String[] // Array of image URLs
+  updatedAt   DateTime @updatedAt
+}
+
+model MessMenu {
+  id          String   @id @default(cuid())
+  hostelCode  String   // e.g. "BH-1", "GH-1", "ALL"
+  dayOfWeek   String   // "MONDAY", "TUESDAY", ..., "SUNDAY"
+  breakfast   String
+  lunch       String
+  snacks      String?
+  dinner      String
+  specialNote String?
+  updatedAt   DateTime @updatedAt
+
+  @@unique([hostelCode, dayOfWeek])
+  @@index([hostelCode])
 }
 
 // ==============================================================================
@@ -387,34 +489,31 @@ model BookTransaction {
 }
 
 // ==============================================================================
-// Help Desk & Ticket Routing (Preserved and Extended)
+// Help Desk & Ticket Routing
 // ==============================================================================
 
 model GrievanceTicket {
   id           String @id @default(cuid())
   ticketNumber String @unique
 
-  // Student association
   studentId    String?
   student      Student? @relation(fields: [studentId], references: [id], onDelete: SetNull)
   studentName  String
   rollNumber   String
   studentEmail String
 
-  // Categorization
-  category    String  // e.g., "HOSTEL", "ACADEMIC", "CLUBS", "MESS", "FACILITY", "LIBRARY", "FACULTY"
-  subcategory String? // e.g., "Plumbing", "Exam", "Book Not Available"
-  clubName    String?
-  urgency     String  @default("Medium")
-  description String
-  context     String?
+  category     String
+  subcategory  String?
+  clubName     String?
+  urgency      String   @default("Medium")
+  description  String
+  context      String?
 
-  // Routing & Assignment
   assignedTo    String?
   assignedStaff Staff?  @relation("AssignedStaffTickets", fields: [assignedTo], references: [id], onDelete: SetNull)
   routingTag    String?
 
-  status       String   @default("PENDING") // PENDING, IN_PROGRESS, RESOLVED, REJECTED
+  status       String   @default("PENDING")
   adminRemarks String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -467,7 +566,7 @@ model FeeRecord {
   status        PaymentStatus @default(PENDING)
   receiptNumber String?       @unique
   paymentDate   DateTime?
-  paymentMode   String?       // "CASH_COUNTER", "POS_SWIPE", "UPI_SCAN", "DEMAND_DRAFT", "NEFT_RTGS"
+  paymentMode   String?
   remarks       String?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
@@ -505,8 +604,8 @@ model VisitorLog {
   visitorName   String
   visitorPhone  String
   purpose       String
-  whomToMeet    String        // Department, Staff name, or Student Roll No
-  idProofType   String?       // "Aadhar", "Driving License", "Voter ID"
+  whomToMeet    String
+  idProofType   String?
   idProofNumber String?
   vehicleNumber String?
   entryTime     DateTime      @default(now())
@@ -529,11 +628,11 @@ model SecurityIncident {
   incidentNumber String   @unique
   title          String
   location       String
-  severity       String   @default("MEDIUM") // "LOW", "MEDIUM", "HIGH", "CRITICAL"
+  severity       String   @default("MEDIUM")
   description    String
   reportedById   String?
   reportedBy     Staff?   @relation("StaffSecurityIncidents", fields: [reportedById], references: [id], onDelete: SetNull)
-  status         String   @default("OPEN")   // "OPEN", "INVESTIGATING", "RESOLVED"
+  status         String   @default("OPEN")
   actionTaken    String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt

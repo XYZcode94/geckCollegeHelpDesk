@@ -71,6 +71,21 @@ const STAFF_HIERARCHY_MAP: Record<
     defaultDepartment: "Computer Science & Engineering",
     defaultDesignation: "Professor & HOD",
   },
+  WEBMASTER: {
+    label: "WEBMASTER (Website & Portal Content)",
+    allowedDepartments: [
+      "Web Development & Digital Operations",
+      "Media & Public Relations Cell",
+      "IT Infrastructure Cell",
+    ],
+    allowedDesignations: [
+      "Webmaster & Portal Manager",
+      "Content Management Lead",
+      "Digital Media Coordinator",
+    ],
+    defaultDepartment: "Web Development & Digital Operations",
+    defaultDesignation: "Webmaster & Portal Manager",
+  },
   LAB_ASSISTANT: {
     label: "LAB ASSISTANT (Technical)",
     allowedDepartments: [
@@ -288,7 +303,7 @@ export function CreateStaffModal({
           <button
             type="button"
             onClick={handleClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -418,7 +433,7 @@ export function CreateStaffModal({
             </div>
           </div>
 
-          {/* Row 3: Role First (Full Width for Clarity) */}
+          {/* Row 3: Role First */}
           <div className="space-y-1.5">
             <label className="font-semibold text-foreground">
               Institutional Role & Permissions <span className="text-destructive">*</span>
