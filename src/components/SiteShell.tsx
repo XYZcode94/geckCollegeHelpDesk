@@ -19,8 +19,8 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      {/* Unified sticky container holding both the live ops strip and the main navigation */}
-      <header className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur-md transition-colors">
+      {/* Sticky header container holding the two operational tiers */}
+      <header className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur-md">
         <CampusStatusStrip />
         <Navbar />
       </header>

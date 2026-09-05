@@ -14,9 +14,11 @@ import {
   Compass,
   Award,
   Users,
-  Landmark,
   ExternalLink,
-  Laptop
+  Laptop,
+  CheckCircle2,
+  PhoneCall,
+  GraduationCap
 } from "lucide-react";
 
 interface Notice {
@@ -95,9 +97,8 @@ export default function CollegeLandingPage() {
     fetchDepartments();
   }, []);
 
-  const topNotice = notices.length > 0 ? notices[0] : null;
+  const topNotice = notices.find((n) => n.isImportant) || notices[0] || null;
 
-  // Map database departments with fallbacks for unpopulated fields
   const displayedDepartments: UnifiedDepartmentCard[] =
     dbDepartments.length > 0
       ? dbDepartments.map((dept) => {
@@ -158,98 +159,125 @@ export default function CollegeLandingPage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground transition-colors duration-300">
-      {/* ── 1. Government Compliance Strip ── */}
-      <div className="bg-muted/80 border-b border-border text-[11px] py-1.5 px-4 text-muted-foreground">
-        <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-foreground">बिहार सरकार | Government of Bihar</span>
-            <span>•</span>
-            <span>Department of Science, Technology & Technical Education</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <span>AICTE Institute Code: 1-XXXXXXXX</span>
-            <span>•</span>
-            <Link href="/contact" className="hover:text-foreground transition-colors">
-              Helpline Desk
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* ── 2. Official Institutional Masthead ── */}
-      <div className="bg-card border-b border-border py-4 px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-primary/10 border border-primary/20 text-primary shrink-0 shadow-xs">
-              <Landmark className="h-8 w-8 text-primary" />
+      
+      {/* ── 1. Unified Institutional Hero Header ── */}
+      <section className="relative border-b border-border bg-gradient-to-b from-muted/40 via-background to-background pt-6 pb-12 sm:pt-8 sm:pb-16 overflow-hidden">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          
+          {/* Government Affiliation & AICTE Compliance Tagline */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-6 mb-6 border-b border-border/80 text-xs text-muted-foreground">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-semibold text-foreground">
+                बिहार सरकार | Government of Bihar
+              </span>
+              <span>•</span>
+              <span>Dept. of Science, Technology & Technical Education</span>
             </div>
-            <div>
-              <div className="text-xs font-bold text-primary tracking-wider uppercase">
-                राजकीय अभियंत्रण महाविद्यालय, किशनगंज
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-[11px] bg-muted px-2 py-0.5 rounded border border-border">
+                AICTE Code: 1-XXXXXXXX
+              </span>
+              <span>•</span>
+              <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                <CheckCircle2 className="h-3.5 w-3.5" /> BEU Patna Affiliated
+              </span>
+            </div>
+          </div>
+
+          {/* Core Hero Content */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            
+            <div className="lg:col-span-8 space-y-4">
+              <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 border border-primary/20 px-3.5 py-1 text-xs font-semibold text-primary">
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Center of Engineering Excellence • Seemanchal, Bihar</span>
               </div>
-              <h1 className="text-lg sm:text-2xl font-black tracking-tight text-foreground leading-tight">
-                Government Engineering College, Kishanganj
+
+              <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-foreground leading-[1.15]">
+                Empowering Technical Innovation, Research & Rural Progress
               </h1>
-              <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5">
-                Approved by AICTE, New Delhi • Affiliated to Bihar Engineering University (BEU), Patna
+
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-2xl">
+                Government Engineering College Kishanganj offers outcome-based AICTE approved engineering programs, modern laboratory infrastructure, and dedicated campus incubation for Bihar’s next-generation engineers.
               </p>
-            </div>
-          </div>
 
-          <div className="flex items-center gap-2.5 self-start md:self-auto shrink-0">
-            <Link
-              href="/student/login"
-              className="px-3.5 py-2 rounded-xl border border-border bg-background hover:bg-muted text-xs font-bold text-foreground transition shadow-xs"
-            >
-              Student Portal
-            </Link>
-            <Link
-              href="/admission-help"
-              className="px-4 py-2 rounded-xl bg-primary hover:opacity-90 text-xs font-bold text-primary-foreground transition shadow-xs"
-            >
-              Admissions 2026
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* ── 3. Visual Hero Showcase ── */}
-      <section className="relative bg-linear-to-b from-primary/10 via-background to-background py-14 sm:py-20 border-b border-border overflow-hidden">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="max-w-3xl space-y-4">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 border border-primary/20 px-3 py-1 text-xs font-bold text-primary">
-              <Sparkles className="h-3.5 w-3.5" />
-              Center of Engineering Excellence in Seemanchal, Bihar
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-foreground leading-tight">
-              Empowering Technical Innovation, Research & Rural Progress
-            </h2>
-            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-              Equipping forward-thinking engineers through outcome-based AICTE curriculum, state-of-the-art laboratory suites, dedicated faculty mentors, and active placement initiatives.
-            </p>
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link
-                href="/departments"
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-xs sm:text-sm font-bold text-primary-foreground shadow-xs hover:opacity-90 transition"
-              >
-                <span>Explore Departments</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/campus"
-                className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-xs sm:text-sm font-bold text-foreground shadow-xs hover:bg-muted transition"
-              >
-                <Compass className="h-4 w-4 text-primary" />
-                <span>Campus Life & Facilities</span>
-              </Link>
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <Link
+                  href="/admission-help"
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs sm:text-sm font-bold text-primary-foreground shadow-sm hover:opacity-90 transition"
+                >
+                  <GraduationCap className="h-4 w-4" />
+                  <span>Admissions 2026</span>
+                </Link>
+                <Link
+                  href="/departments"
+                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-xs sm:text-sm font-bold text-foreground shadow-xs hover:bg-muted transition"
+                >
+                  <span>Explore 6 Departments</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/notices"
+                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-xs sm:text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition"
+                >
+                  <Bell className="h-4 w-4 text-amber-500" />
+                  <span>Circulars & Orders</span>
+                </Link>
+              </div>
             </div>
+
+            {/* Quick Statistics Banner */}
+            <div className="lg:col-span-4 rounded-2xl border border-border bg-card/80 backdrop-blur-xs p-5 sm:p-6 shadow-xs space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-border">
+                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Institutional Profile
+                </span>
+                <span className="text-[10px] font-mono bg-primary/10 text-primary px-2 py-0.5 rounded font-bold">
+                  B.Tech Programs
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-3 rounded-xl bg-muted/40 border border-border/80">
+                  <div className="text-2xl font-black text-primary">6</div>
+                  <div className="text-xs font-bold text-foreground mt-0.5">Engineering Branches</div>
+                  <div className="text-[10px] text-muted-foreground mt-0.5">CSE, AIML, ECE, EE, Mech, Civil</div>
+                </div>
+                <div className="p-3 rounded-xl bg-muted/40 border border-border/80">
+                  <div className="text-2xl font-black text-primary">40+</div>
+                  <div className="text-xs font-bold text-foreground mt-0.5">State Labs</div>
+                  <div className="text-[10px] text-muted-foreground mt-0.5">e-Yantra Robotics, AI Suite</div>
+                </div>
+                <div className="p-3 rounded-xl bg-muted/40 border border-border/80">
+                  <div className="text-2xl font-black text-primary">33+</div>
+                  <div className="text-xs font-bold text-foreground mt-0.5">Acre Campus</div>
+                  <div className="text-[10px] text-muted-foreground mt-0.5">Mahesh Bathna, Kishanganj</div>
+                </div>
+                <div className="p-3 rounded-xl bg-muted/40 border border-border/80">
+                  <div className="text-2xl font-black text-primary">100%</div>
+                  <div className="text-xs font-bold text-foreground mt-0.5">Hostel Allotment</div>
+                  <div className="text-[10px] text-muted-foreground mt-0.5">Separate Boys & Girls Wings</div>
+                </div>
+              </div>
+
+              <div className="pt-2">
+                <Link
+                  href="/results"
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-background py-2 text-xs font-bold text-foreground hover:bg-muted transition shadow-xs"
+                >
+                  <span>Check Semester Results</span>
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </div>
+
           </div>
         </div>
       </section>
 
-      {/* ── 4. Live Notice Ticker ── */}
-      <div className="bg-amber-500/10 border-b border-amber-500/20 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-300">
-        <div className="mx-auto max-w-7xl flex items-center justify-between gap-4">
+      {/* ── 2. Unified Urgent Circular Marquee ── */}
+      <div className="bg-amber-500/10 border-b border-amber-500/20 px-4 py-2 text-xs text-amber-900 dark:text-amber-300">
+        <div className="mx-auto max-w-7xl flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 overflow-hidden">
             <span className="shrink-0 font-bold uppercase rounded-md bg-amber-600 text-white px-2 py-0.5 text-[10px] tracking-wider">
               Urgent Notice
@@ -258,7 +286,7 @@ export default function CollegeLandingPage() {
               {topNotice ? (
                 `${topNotice.title}: ${topNotice.description}`
               ) : (
-                "B.Tech Odd Semester 2026-27 Enrollment & Document Verification window is open at the Central Auditorium."
+                "B.Tech 2026-27 Academic Registration & Physical Verification window is open at Academic Complex."
               )}
             </span>
           </div>
@@ -271,38 +299,11 @@ export default function CollegeLandingPage() {
         </div>
       </div>
 
-      {/* ── 5. Key Institutional Metrics ── */}
-      <section className="border-b border-border bg-card py-8">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            <div className="space-y-1">
-              <div className="text-2xl sm:text-3xl font-black text-primary">6</div>
-              <div className="text-xs font-semibold text-foreground uppercase tracking-wider">B.Tech Disciplines</div>
-              <p className="text-[11px] text-muted-foreground">CSE, AIML, ECE, EE, Mech & Civil</p>
-            </div>
-            <div className="space-y-1">
-              <div className="text-2xl sm:text-3xl font-black text-primary">40+</div>
-              <div className="text-xs font-semibold text-foreground uppercase tracking-wider">Advanced Labs</div>
-              <p className="text-[11px] text-muted-foreground">e-Yantra Robotics, AI & Computing</p>
-            </div>
-            <div className="space-y-1">
-              <div className="text-2xl sm:text-3xl font-black text-primary">1,500+</div>
-              <div className="text-xs font-semibold text-foreground uppercase tracking-wider">Active Students</div>
-              <p className="text-[11px] text-muted-foreground">Full residential hostel blocks</p>
-            </div>
-            <div className="space-y-1">
-              <div className="text-2xl sm:text-3xl font-black text-primary">33+</div>
-              <div className="text-xs font-semibold text-foreground uppercase tracking-wider">Acres Campus</div>
-              <p className="text-[11px] text-muted-foreground">Mahesh Bathna, Kishanganj</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 6. Principal's Message & Notice Board ── */}
+      {/* ── 3. Principal's Message & Notice Board ── */}
       <section className="py-12 bg-muted/20 border-b border-border">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
             {/* Principal's Desk */}
             <div className="lg:col-span-5 rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
               <div className="flex items-center gap-2 pb-3 border-b border-border">
@@ -318,8 +319,8 @@ export default function CollegeLandingPage() {
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="h-16 w-16 rounded-2xl bg-muted border border-border flex items-center justify-center text-primary font-bold text-xl shrink-0">
-                  <Users className="h-8 w-8 text-muted-foreground/60" />
+                <div className="h-14 w-14 rounded-2xl bg-muted border border-border flex items-center justify-center text-primary font-bold text-xl shrink-0">
+                  <Users className="h-7 w-7 text-muted-foreground/60" />
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-foreground">Principal, GEC Kishanganj</h4>
@@ -350,9 +351,9 @@ export default function CollegeLandingPage() {
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-foreground uppercase tracking-wide">
-                      Official Notice Board
+                      Official Circulars Feed
                     </h3>
-                    <p className="text-[11px] text-muted-foreground">Live circulars from database</p>
+                    <p className="text-[11px] text-muted-foreground">Real-time circular updates from database</p>
                   </div>
                 </div>
                 <Link
@@ -407,7 +408,7 @@ export default function CollegeLandingPage() {
         </div>
       </section>
 
-      {/* ── 7. Database-Driven Academic Departments ── */}
+      {/* ── 4. Academic Departments ── */}
       <section className="py-12 border-b border-border">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border mb-8">
@@ -415,7 +416,7 @@ export default function CollegeLandingPage() {
               <span className="text-xs font-bold uppercase tracking-wider text-primary">Academic Offerings</span>
               <h2 className="text-2xl font-black text-foreground">Undergraduate B.Tech Programs</h2>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Curriculum programs under Bihar Engineering University
+                AICTE approved courses affiliated with Bihar Engineering University (BEU), Patna
               </p>
             </div>
             <Link
@@ -474,7 +475,7 @@ export default function CollegeLandingPage() {
         </div>
       </section>
 
-      {/* ── 8. Student Life, Facilities & Club Hub ── */}
+      {/* ── 5. Student Life & Campus Facilities ── */}
       <section className="py-12 bg-muted/20 border-b border-border">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border mb-8">
@@ -566,7 +567,7 @@ export default function CollegeLandingPage() {
         </div>
       </section>
 
-      {/* ── 9. Official Helplines & Safety Contacts ── */}
+      {/* ── 6. Helplines & Safety Contacts ── */}
       <section className="py-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="rounded-2xl border border-red-500/20 bg-red-500/5 p-6 transition-colors">
@@ -621,6 +622,7 @@ export default function CollegeLandingPage() {
           </div>
         </div>
       </section>
+
     </div>
   );
 }

@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import {
@@ -18,6 +20,8 @@ import {
   ArrowUpRight,
   ShieldAlert,
   FolderTree,
+  PhoneCall,
+  Sparkles,
 } from "lucide-react";
 
 export const Footer: React.FC = () => {
@@ -25,7 +29,7 @@ export const Footer: React.FC = () => {
     <footer className="border-t border-border bg-card text-muted-foreground text-xs transition-colors duration-200">
       
       {/* ── 1. Top Emergency & Grievance Alert Bar ── */}
-      <div className="border-b border-border/80 bg-secondary/50 py-3 px-4 sm:px-6 lg:px-8">
+      <div className="border-b border-border/80 bg-muted/40 py-3 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl flex flex-col md:flex-row items-center justify-between gap-3 text-[11px]">
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
             <span className="flex items-center gap-1.5 font-bold text-foreground">
@@ -40,11 +44,11 @@ export const Footer: React.FC = () => {
             </a>
             <span className="hidden sm:inline text-border">•</span>
             <span className="flex items-center gap-1">
-              Ambulance: <strong className="text-foreground font-mono">+91 94310-00112</strong>
+              Ambulance: <strong className="text-foreground font-mono">+91 1800-001-9912</strong>
             </span>
             <span className="hidden sm:inline text-border">•</span>
             <span className="flex items-center gap-1">
-              Control Room: <strong className="text-foreground font-mono">Ext. 101 / 102</strong>
+              Security Gate: <strong className="text-foreground font-mono">Ext. 101 / 102</strong>
             </span>
           </div>
 
@@ -53,7 +57,7 @@ export const Footer: React.FC = () => {
               href="/student/grievances/new"
               className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
             >
-              <AlertTriangle className="h-3 w-3" />
+              <AlertTriangle className="h-3 w-3 text-amber-500" />
               <span>Lodge Grievance</span>
             </Link>
             <span className="text-border">|</span>
@@ -61,7 +65,7 @@ export const Footer: React.FC = () => {
               href="/contact"
               className="font-semibold hover:text-foreground transition-colors"
             >
-              Anti-Ragging Squad
+              Anti-Ragging Cell
             </Link>
           </div>
         </div>
@@ -82,25 +86,25 @@ export const Footer: React.FC = () => {
                   Government Engineering College
                 </span>
                 <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">
-                  Autonomous Institution • Govt. of Bihar
+                  Kishanganj, Bihar • Affiliated to BEU Patna
                 </span>
               </div>
             </div>
 
             <p className="text-muted-foreground text-[11px] leading-relaxed pr-2">
-              Established under the Department of Science, Technology and Technical Education. 
-              Committed to technical excellence, industry research, and rural infrastructure transformation.
+              Established under the Department of Science, Technology and Technical Education, Government of Bihar. 
+              Approved by AICTE, New Delhi, and affiliated with Bihar Engineering University (BEU), Patna.
             </p>
 
             {/* Accreditation Registry Badges */}
             <div className="flex flex-wrap gap-2 pt-1">
-              <span className="inline-flex items-center gap-1 rounded-md bg-secondary px-2 py-1 text-[10px] font-bold text-foreground border border-border">
+              <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[10px] font-bold text-foreground border border-border">
                 <Award className="h-3 w-3 text-primary" />
-                AICTE ID: 1-432891901
+                AICTE Code: 1-XXXXXXXX
               </span>
-              <span className="inline-flex items-center gap-1 rounded-md bg-secondary px-2 py-1 text-[10px] font-bold text-foreground border border-border">
-                <ShieldCheck className="h-3 w-3 text-primary" />
-                AISHE: C-12894
+              <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <ShieldCheck className="h-3 w-3" />
+                BEU College Code: 116
               </span>
             </div>
 
@@ -108,15 +112,15 @@ export const Footer: React.FC = () => {
             <div className="pt-2 space-y-1.5 text-[11px]">
               <div className="flex items-start gap-2">
                 <MapPin className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
-                <span>Knowledge City, Campus Avenue, P.O. Engineering College, Pin — 800013</span>
+                <span>Mahesh Bathna, Kishanganj, Bihar — 855107</span>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="h-3.5 w-3.5 text-primary shrink-0" />
-                <span className="font-mono">principal@gecbihar.ac.in</span>
+                <span className="font-mono">principal@geckishanganj.ac.in</span>
               </div>
               <div className="flex items-center gap-2">
                 <Globe className="h-3.5 w-3.5 text-primary shrink-0" />
-                <span>Affiliated to Bihar Engineering University (BEU), Patna</span>
+                <span>Department of Science, Technology & Technical Education</span>
               </div>
             </div>
           </div>
@@ -130,12 +134,12 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2 text-[11px]">
               <li>
                 <Link href="/departments/cse" className="hover:text-foreground transition-colors">
-                  Computer Science (CSE)
+                  Computer Science & Engg. (CSE)
                 </Link>
               </li>
               <li>
                 <Link href="/departments/aiml" className="hover:text-foreground transition-colors">
-                  AI & Machine Learning
+                  AI & Machine Learning (AIML)
                 </Link>
               </li>
               <li>
@@ -145,12 +149,12 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link href="/departments/ee" className="hover:text-foreground transition-colors">
-                  Electrical Engg. (EE)
+                  Electrical Engineering (EE)
                 </Link>
               </li>
               <li>
                 <Link href="/departments/mech" className="hover:text-foreground transition-colors">
-                  Mechanical Engg. (ME)
+                  Mechanical Engineering (ME)
                 </Link>
               </li>
               <li>
@@ -160,7 +164,7 @@ export const Footer: React.FC = () => {
               </li>
               <li className="pt-1">
                 <Link href="/departments" className="font-semibold text-primary flex items-center gap-1 hover:underline">
-                  <span>Curriculum Directory</span>
+                  <span>Explore All Curriculums</span>
                   <ArrowUpRight className="h-3 w-3" />
                 </Link>
               </li>
@@ -175,33 +179,39 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2 text-[11px]">
               <li>
-                <Link href="/campus/hostels" className="hover:text-foreground transition-colors">
-                  Hostel Administration
+                <Link href="/campus/hostel" className="hover:text-foreground transition-colors">
+                  Residential Hostels (Boys/Girls)
                 </Link>
               </li>
               <li>
-                <Link href="/campus/central-library" className="hover:text-foreground transition-colors">
+                <Link href="/campus/mess" className="hover:text-foreground transition-colors">
+                  Dining & Mess Committee
+                </Link>
+              </li>
+              <li>
+                <Link href="/resources/library" className="hover:text-foreground transition-colors">
                   Central Digital Library
                 </Link>
               </li>
               <li>
-                <Link href="/campus/robotics-club" className="hover:text-foreground transition-colors">
-                  Technical & Coding Societies
+                <Link href="/campus/eyantra-club" className="hover:text-foreground transition-colors">
+                  e-Yantra Robotics Lab
                 </Link>
               </li>
               <li>
-                <Link href="/campus/sports-complex" className="hover:text-foreground transition-colors">
-                  Sports & Gymnasium
+                <Link href="/campus/sports-club" className="hover:text-foreground transition-colors">
+                  Athletic & Sports Grounds
                 </Link>
               </li>
               <li>
-                <Link href="/campus/medical-unit" className="hover:text-foreground transition-colors">
-                  Health Centre & Dispensary
+                <Link href="/resources/health" className="hover:text-foreground transition-colors">
+                  Dispensary & Health Centre
                 </Link>
               </li>
-              <li>
-                <Link href="/gallery" className="hover:text-foreground transition-colors">
-                  Campus Media Gallery
+              <li className="pt-1">
+                <Link href="/campus" className="font-semibold text-primary flex items-center gap-1 hover:underline">
+                  <span>View All Societies</span>
+                  <ArrowUpRight className="h-3 w-3" />
                 </Link>
               </li>
             </ul>
@@ -216,83 +226,90 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2 text-[11px]">
               <li>
                 <Link href="/results" className="hover:text-foreground transition-colors font-medium">
-                  Semester Results & Grades
+                  Semester Results & Grade Cards
                 </Link>
               </li>
               <li>
                 <Link href="/notices" className="hover:text-foreground transition-colors font-medium">
-                  Institutional Circulars
+                  Official Notices & Circulars
                 </Link>
               </li>
               <li>
                 <Link href="/resources" className="hover:text-foreground transition-colors">
-                  Syllabus & Course Handouts
+                  Academic Syllabi & Portals
                 </Link>
               </li>
               <li>
                 <Link href="/admission-help" className="hover:text-foreground transition-colors text-primary font-semibold">
-                  Reporting & Counseling Desk
+                  Admissions & Verification Desk
                 </Link>
               </li>
               <li>
                 <Link href="/student/grievances/track" className="hover:text-foreground transition-colors">
-                  Track Grievance Tickets
+                  Track Grievance Status
                 </Link>
               </li>
-              <li className="pt-1">
-                <Link 
-                  href="/sitemap-directory" 
-                  className="font-semibold text-primary flex items-center gap-1 hover:underline"
-                >
-                  <FolderTree className="h-3 w-3" />
-                  <span>Visual Site Directory</span>
+              <li>
+                <Link href="/contact" className="hover:text-foreground transition-colors">
+                  Campus Directory & Helplines
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Column 4: Official Administration & Portal Links */}
+          {/* Column 4: Official Portals & Authentication */}
           <div>
             <h4 className="font-bold text-foreground uppercase text-[11px] tracking-wider mb-3 flex items-center gap-1.5">
               <Lock className="h-3.5 w-3.5 text-primary" />
-              <span>Governance</span>
+              <span>Portals</span>
             </h4>
             <div className="space-y-2.5 text-[11px]">
               <div className="flex items-start gap-2">
                 <Clock className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-semibold text-foreground block">Academic Hours</span>
-                  <span>10:00 AM – 05:00 PM</span>
+                  <span className="font-semibold text-foreground block">Working Hours</span>
+                  <span>09:00 AM – 05:00 PM IST</span>
                 </div>
               </div>
 
               <div className="pt-2 border-t border-border space-y-1.5">
                 <Link
-                  href="/staff/login"
-                  className="w-full inline-flex items-center justify-between px-3 py-1.5 rounded-xl border border-border bg-secondary text-foreground font-semibold hover:bg-muted transition-colors"
+                  href="/student/login"
+                  className="w-full inline-flex items-center justify-between px-3 py-1.5 rounded-xl border border-border bg-background text-foreground font-semibold hover:border-primary hover:text-primary transition-colors shadow-xs"
                 >
                   <span className="flex items-center gap-1.5">
-                    <Lock className="h-3 w-3 text-primary" />
-                    Faculty Portal
+                    <GraduationCap className="h-3.5 w-3.5 text-primary" />
+                    Student Login
+                  </span>
+                  <ArrowUpRight className="h-3 w-3 opacity-60" />
+                </Link>
+
+                <Link
+                  href="/staff/login"
+                  className="w-full inline-flex items-center justify-between px-3 py-1.5 rounded-xl border border-border bg-background text-foreground font-semibold hover:border-primary hover:text-primary transition-colors shadow-xs"
+                >
+                  <span className="flex items-center gap-1.5">
+                    <Lock className="h-3.5 w-3.5 text-primary" />
+                    Staff Workspace
                   </span>
                   <ArrowUpRight className="h-3 w-3 opacity-60" />
                 </Link>
 
                 <Link
                   href="/admin"
-                  className="w-full inline-flex items-center justify-between px-3 py-1.5 rounded-xl border border-border bg-secondary text-foreground font-semibold hover:bg-muted transition-colors"
+                  className="w-full inline-flex items-center justify-between px-3 py-1.5 rounded-xl border border-border bg-background text-foreground font-semibold hover:border-primary hover:text-primary transition-colors shadow-xs"
                 >
                   <span className="flex items-center gap-1.5">
-                    <ShieldCheck className="h-3 w-3 text-primary" />
-                    Administration Panel
+                    <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                    Admin Console
                   </span>
                   <ArrowUpRight className="h-3 w-3 opacity-60" />
                 </Link>
               </div>
 
-              <div className="pt-1 flex items-center gap-1.5 text-primary font-semibold text-[10px]">
+              <div className="pt-1 flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold text-[10px]">
                 <Radio className="h-3 w-3 animate-pulse" />
-                <span>BEU Patna Affiliated Zone</span>
+                <span>BEU Examination Network</span>
               </div>
             </div>
           </div>
@@ -303,29 +320,24 @@ export const Footer: React.FC = () => {
         <div className="mt-12 border-t border-border pt-6 flex flex-col md:flex-row items-center justify-between text-[11px] text-muted-foreground gap-4">
           <div className="space-y-0.5 text-center md:text-left">
             <p className="font-medium text-foreground">
-              © 2026 Government Engineering College. All Institutional Rights Reserved.
+              © 2026 Government Engineering College, Kishanganj. All Institutional Rights Reserved.
             </p>
             <p className="text-[10px]">
-              Designed & Managed in compliance with the National Education Policy (NEP) guidelines.
+              Approved by AICTE, New Delhi • Affiliated with Bihar Engineering University (BEU), Patna.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-5 text-xs">
-            <Link href="/sitemap-directory" className="font-semibold text-foreground hover:text-primary transition-colors flex items-center gap-1">
-              <FolderTree className="h-3 w-3 text-primary" />
-              <span>Site Map Tree</span>
+            <Link href="/notices" className="hover:text-foreground transition-colors">
+              Public Notices
             </Link>
             <span className="text-border">|</span>
             <Link href="/contact" className="hover:text-foreground transition-colors">
-              Directory & Extension Desk
+              Helplines Desk
             </Link>
             <span className="text-border">|</span>
-            <Link href="/notices" className="hover:text-foreground transition-colors">
-              Tenders & Procurements
-            </Link>
-            <span className="text-border">|</span>
-            <Link href="/campus" className="hover:text-foreground transition-colors">
-              RTI Cell
+            <Link href="/admission-help" className="hover:text-foreground transition-colors">
+              Admissions 2026
             </Link>
             <span className="text-border">|</span>
             <Link

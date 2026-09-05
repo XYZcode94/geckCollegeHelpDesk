@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useUIStore } from "@/store/useUIStore";
@@ -15,9 +16,7 @@ import {
   Phone,
   BookOpen,
   FileSpreadsheet,
-  Image as GalleryIcon,
   Compass,
-  Code2,
   FileCheck,
   User,
   ChevronRight,
@@ -25,6 +24,8 @@ import {
   Layers,
   ShieldCheck,
   LogIn,
+  Home,
+  ExternalLink,
 } from "lucide-react";
 
 interface StudentSession {
@@ -84,7 +85,6 @@ export const Navbar: React.FC = () => {
 
   const staffDashboardRoute = ROLE_ROUTE_MAP[staff?.role || ""] || "/staff/dashboard";
 
-  // Mount check for hydration safety
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -92,10 +92,6 @@ export const Navbar: React.FC = () => {
   const isInternalWorkspace =
     (pathname.startsWith("/staff") && pathname !== "/staff/login") ||
     (pathname.startsWith("/admin") && pathname !== "/admin/login");
-
-  if (isInternalWorkspace) {
-    return null;
-  }
 
   useEffect(() => {
     let isMounted = true;
@@ -107,8 +103,8 @@ export const Navbar: React.FC = () => {
         } catch {
           if (isMounted) setStaff(null);
         }
-      } else {
-        if (isMounted) setStaff(null);
+      } else if (isMounted) {
+        setStaff(null);
       }
 
       const studentStored = localStorage.getItem("student_session");
@@ -131,14 +127,12 @@ export const Navbar: React.FC = () => {
             setStudent(null);
             localStorage.removeItem("student_session");
           }
-        } else if (res.status === 401 || res.status === 403) {
-          if (isMounted) {
-            setStudent(null);
-            localStorage.removeItem("student_session");
-          }
+        } else if (isMounted) {
+          setStudent(null);
+          localStorage.removeItem("student_session");
         }
       } catch {
-        // Fallback for unauthenticated visitors
+        // Unauthenticated guest
       }
     };
 
@@ -162,10 +156,8 @@ export const Navbar: React.FC = () => {
 
   useEffect(() => {
     if (isMobileMenuOpen) {
-      document.documentElement.style.overflow = "hidden";
       document.body.style.overflow = "hidden";
     } else {
-      document.documentElement.style.overflow = "";
       document.body.style.overflow = "";
     }
   }, [isMobileMenuOpen]);
@@ -174,6 +166,8 @@ export const Navbar: React.FC = () => {
     closeMobileMenu();
     setLoginDropdownOpen(false);
   }, [pathname, closeMobileMenu]);
+
+  if (isInternalWorkspace) return null;
 
   const departments = [
     { name: "Computer Science & Engg.", code: "CSE", href: "/departments/cse" },
@@ -185,58 +179,273 @@ export const Navbar: React.FC = () => {
   ];
 
   const campusLinks = [
-    { name: "Examination Results", href: "/results", icon: FileSpreadsheet, desc: "Semester marksheets & grade cards" },
-    { name: "Academic Resources", href: "/resources", icon: BookOpen, desc: "Syllabus, circulars & lecture notes" },
-    { name: "Campus Life & Clubs", href: "/campus", icon: Compass, desc: "Hostels, clubs, and sports utilities" },
-    { name: "Campus Gallery", href: "/gallery", icon: GalleryIcon, desc: "Labs, workshops & campus architecture" },
-    { name: "Portal Credits", href: "/developer", icon: Code2, desc: "Engineering & software credits" },
+    { name: "Academic Resources", href: "/resources", icon: BookOpen, desc: "Syllabus, circulars & repository" },
+    { name: "Campus Life & Hostels", href: "/campus", icon: Compass, desc: "Hostels, mess schedules & athletic grounds" },
+    { name: "Helpline & Anti-Ragging", href: "/contact", icon: Phone, desc: "Emergency lines & escalation desk" },
   ];
 
-  const isActive = (path: string) => {
-    if (path === "/") return pathname === "/";
-    return pathname.startsWith(path);
-  };
+  const isActive = (path: string) => (path === "/" ? pathname === "/" : pathname.startsWith(path));
 
-  // Prevent SSR/Client HTML layout mismatch during initial mount check
   if (!mounted) {
     return <div className="w-full border-b border-border bg-background/95 h-16" />;
   }
 
+  // Pure Portal Modal for Mobile Navigation
+  const mobileMenuModal = isMobileMenuOpen && mounted ? (
+    createPortal(
+      <div 
+        className="fixed inset-0 z-[100] flex flex-col bg-background/95 backdrop-blur-xl animate-in fade-in duration-200"
+        style={{ height: "100dvh" }}
+      >
+        {/* Drawer Header */}
+        <div className="flex items-center justify-between px-4 h-16 border-b border-border bg-card/50">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground font-black">
+              <GraduationCap className="h-5 w-5" />
+            </div>
+            <div>
+              <span className="text-xs font-black tracking-tight text-foreground block">GEC KISHANGANJ</span>
+              <span className="text-[9px] uppercase tracking-widest text-muted-foreground block">Navigation Portal</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <button
+              onClick={closeMobileMenu}
+              aria-label="Close navigation"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-muted text-foreground"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Drawer Content */}
+        <div className="flex-1 overflow-y-auto px-4 py-5 space-y-4">
+          
+          {/* User Account Tile */}
+          {student ? (
+            <Link
+              href="/student/profile"
+              onClick={closeMobileMenu}
+              className="flex items-center gap-3 p-3 rounded-xl border border-primary/30 bg-primary/5 text-foreground"
+            >
+              <div className="h-10 w-10 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm">
+                {student.fullName?.charAt(0) || <User className="h-4 w-4" />}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold truncate">{student.fullName}</p>
+                <p className="text-[10px] font-mono text-muted-foreground">Roll: {student.rollNo || student.regNo}</p>
+              </div>
+              <span className="text-xs font-semibold text-primary">Profile →</span>
+            </Link>
+          ) : staff ? (
+            <Link
+              href={staffDashboardRoute}
+              onClick={closeMobileMenu}
+              className="flex items-center gap-3 p-3 rounded-xl border border-indigo-500/30 bg-indigo-500/5 text-foreground"
+            >
+              <div className="h-10 w-10 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">
+                <Briefcase className="h-4 w-4" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold truncate">{staff.fullName}</p>
+                <p className="text-[10px] font-mono text-muted-foreground">{staff.role}</p>
+              </div>
+              <span className="text-xs font-semibold text-indigo-600">Workspace →</span>
+            </Link>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              <Link
+                href="/student/login"
+                onClick={closeMobileMenu}
+                className="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-xs"
+              >
+                <GraduationCap className="h-4 w-4" />
+                <span>Student Portal</span>
+              </Link>
+              <Link
+                href="/staff/login"
+                onClick={closeMobileMenu}
+                className="flex items-center justify-center gap-2 py-2.5 rounded-xl border border-border bg-card text-xs font-semibold text-foreground hover:bg-muted"
+              >
+                <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                <span>Staff Portal</span>
+              </Link>
+            </div>
+          )}
+
+          {/* Quick Primary Links Grid */}
+          <div className="grid grid-cols-2 gap-2">
+            <Link
+              href="/"
+              onClick={closeMobileMenu}
+              className={`flex items-center gap-2 p-3 rounded-xl border text-xs font-bold transition-colors ${
+                pathname === "/" ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-foreground"
+              }`}
+            >
+              <Home className="h-4 w-4" />
+              <span>Home</span>
+            </Link>
+            <Link
+              href="/notices"
+              onClick={closeMobileMenu}
+              className={`flex items-center gap-2 p-3 rounded-xl border text-xs font-bold transition-colors ${
+                isActive("/notices") ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-foreground"
+              }`}
+            >
+              <BellRing className="h-4 w-4" />
+              <span>Notices</span>
+            </Link>
+            <Link
+              href="/results"
+              onClick={closeMobileMenu}
+              className={`flex items-center gap-2 p-3 rounded-xl border text-xs font-bold transition-colors ${
+                isActive("/results") ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-foreground"
+              }`}
+            >
+              <FileSpreadsheet className="h-4 w-4" />
+              <span>Exam Results</span>
+            </Link>
+            <Link
+              href="/admission-help"
+              onClick={closeMobileMenu}
+              className={`flex items-center gap-2 p-3 rounded-xl border text-xs font-bold transition-colors ${
+                isActive("/admission-help") ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-foreground"
+              }`}
+            >
+              <FileCheck className="h-4 w-4" />
+              <span>Admissions</span>
+            </Link>
+          </div>
+
+          {/* Departments Accordion */}
+          <div className="rounded-xl border border-border bg-card overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setMobileDeptOpen(!mobileDeptOpen)}
+              className="w-full flex items-center justify-between p-3 text-xs font-bold text-foreground"
+            >
+              <div className="flex items-center gap-2">
+                <Building2 className="h-4 w-4 text-primary" />
+                <span>Academic Departments (6)</span>
+              </div>
+              <ChevronDown className={`h-3.5 w-3.5 transition-transform ${mobileDeptOpen ? "rotate-180" : ""}`} />
+            </button>
+            {mobileDeptOpen && (
+              <div className="border-t border-border px-2 py-1.5 space-y-1 bg-muted/30">
+                {departments.map((dept) => (
+                  <Link
+                    key={dept.href}
+                    href={dept.href}
+                    onClick={closeMobileMenu}
+                    className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs hover:bg-muted text-foreground"
+                  >
+                    <span>{dept.name}</span>
+                    <span className="font-mono text-[9px] bg-background px-1 py-0.5 rounded border border-border font-semibold">
+                      {dept.code}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Campus Services Accordion */}
+          <div className="rounded-xl border border-border bg-card overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setMobileCampusOpen(!mobileCampusOpen)}
+              className="w-full flex items-center justify-between p-3 text-xs font-bold text-foreground"
+            >
+              <div className="flex items-center gap-2">
+                <Compass className="h-4 w-4 text-primary" />
+                <span>Campus Services & Portals</span>
+              </div>
+              <ChevronDown className={`h-3.5 w-3.5 transition-transform ${mobileCampusOpen ? "rotate-180" : ""}`} />
+            </button>
+            {mobileCampusOpen && (
+              <div className="border-t border-border px-2 py-1.5 space-y-1 bg-muted/30">
+                {campusLinks.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={closeMobileMenu}
+                    className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs hover:bg-muted text-foreground"
+                  >
+                    <span>{item.name}</span>
+                    <ExternalLink className="h-3 w-3 text-muted-foreground opacity-60" />
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>,
+      document.body
+    )
+  ) : null;
+
   return (
     <>
-      <div className="w-full border-b border-border bg-background/95 backdrop-blur-md transition-colors">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <nav className="w-full border-b border-border bg-background/95 backdrop-blur-md">
+        <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between px-3 sm:px-6 lg:px-8">
           
-          <Link
-            href="/"
-            className="flex items-center gap-3 group shrink-0 focus-visible:outline-none"
-            onClick={closeMobileMenu}
-          >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs transition-transform group-hover:scale-105">
+          {/* Logo Section */}
+          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+            <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
               <GraduationCap className="h-5 w-5" />
             </div>
             <div className="flex flex-col">
-              <span className="text-sm sm:text-base font-black tracking-tight text-foreground leading-tight">
-                Government
+              <span className="text-xs sm:text-sm font-black tracking-tight text-foreground leading-tight">
+                GEC KISHANGANJ
               </span>
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest leading-none">
-                Engineering College
+              <span className="text-[9px] font-semibold text-muted-foreground uppercase tracking-wider hidden sm:block">
+                Govt. Engineering College
               </span>
             </div>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5">
+          {/* Desktop Navigation Links */}
+          <div className="hidden lg:flex items-center gap-1">
             <Link
               href="/"
-              className={`relative px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors ${
-                isActive("/")
-                  ? "bg-secondary text-primary font-bold shadow-xs"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                isActive("/") ? "bg-primary/10 text-primary font-bold" : "text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
               Home
             </Link>
 
+            <Link
+              href="/notices"
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                isActive("/notices") ? "bg-primary/10 text-primary font-bold" : "text-muted-foreground hover:text-foreground hover:bg-muted"
+              }`}
+            >
+              <BellRing className="h-3.5 w-3.5 text-amber-500" />
+              <span>Notices</span>
+            </Link>
+
+            <Link
+              href="/results"
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                isActive("/results") ? "bg-primary/10 text-primary font-bold" : "text-muted-foreground hover:text-foreground hover:bg-muted"
+              }`}
+            >
+              Results
+            </Link>
+
+            <Link
+              href="/admission-help"
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                isActive("/admission-help") ? "bg-primary/10 text-primary font-bold" : "text-muted-foreground hover:text-foreground hover:bg-muted"
+              }`}
+            >
+              Admissions
+            </Link>
+
+            {/* Departments Dropdown */}
             <div
               className="relative"
               onMouseEnter={() => {
@@ -249,84 +458,36 @@ export const Navbar: React.FC = () => {
             >
               <button
                 type="button"
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                  isActive("/departments")
-                    ? "bg-secondary text-primary font-bold"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+                  isActive("/departments") ? "bg-primary/10 text-primary font-bold" : "text-muted-foreground hover:text-foreground hover:bg-muted"
                 }`}
               >
-                <Building2 className="h-3.5 w-3.5" />
                 <span>Departments</span>
-                <ChevronDown
-                  className={`h-3 w-3 transition-transform duration-200 ${
-                    deptDropdownOpen ? "rotate-180 text-primary" : ""
-                  }`}
-                />
+                <ChevronDown className="h-3 w-3" />
               </button>
 
               {deptDropdownOpen && (
-                <div className="absolute left-0 top-full pt-2 w-72 z-50 animate-in fade-in duration-150">
-                  <div className="rounded-2xl border border-border bg-popover text-popover-foreground p-2 shadow-xl backdrop-blur-md">
-                    <Link
-                      href="/departments"
-                      onClick={() => setDeptDropdownOpen(false)}
-                      className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold text-primary bg-secondary hover:bg-muted mb-1.5 transition-colors"
-                    >
-                      <span className="flex items-center gap-1.5">
-                        <Layers className="h-3.5 w-3.5" />
-                        All Academic Programs
-                      </span>
-                      <ChevronRight className="h-3.5 w-3.5" />
-                    </Link>
-
-                    <div className="space-y-0.5">
-                      {departments.map((dept) => (
-                        <Link
-                          key={dept.href}
-                          href={dept.href}
-                          onClick={() => setDeptDropdownOpen(false)}
-                          className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs transition-colors ${
-                            pathname === dept.href
-                              ? "bg-secondary text-primary font-bold"
-                              : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                          }`}
-                        >
-                          <span className="truncate pr-2">{dept.name}</span>
-                          <span className="font-mono text-[10px] bg-background px-1.5 py-0.5 rounded border border-border text-foreground font-semibold">
-                            {dept.code}
-                          </span>
-                        </Link>
-                      ))}
-                    </div>
+                <div className="absolute left-0 top-full pt-1.5 w-64 z-50 animate-in fade-in duration-150">
+                  <div className="rounded-xl border border-border bg-card p-1.5 shadow-xl">
+                    {departments.map((dept) => (
+                      <Link
+                        key={dept.href}
+                        href={dept.href}
+                        onClick={() => setDeptDropdownOpen(false)}
+                        className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs text-muted-foreground hover:text-foreground hover:bg-muted"
+                      >
+                        <span>{dept.name}</span>
+                        <span className="font-mono text-[9px] bg-muted px-1.5 py-0.5 rounded border border-border">
+                          {dept.code}
+                        </span>
+                      </Link>
+                    ))}
                   </div>
                 </div>
               )}
             </div>
 
-            <Link
-              href="/notices"
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors ${
-                isActive("/notices")
-                  ? "bg-secondary text-primary font-bold"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
-              }`}
-            >
-              <BellRing className="h-3.5 w-3.5" />
-              <span>Notices</span>
-            </Link>
-
-            <Link
-              href="/admission-help"
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors ${
-                isActive("/admission-help")
-                  ? "bg-secondary text-primary font-bold"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
-              }`}
-            >
-              <FileCheck className="h-3.5 w-3.5" />
-              <span>Admissions</span>
-            </Link>
-
+            {/* Campus Hub Dropdown */}
             <div
               className="relative"
               onMouseEnter={() => {
@@ -339,375 +500,127 @@ export const Navbar: React.FC = () => {
             >
               <button
                 type="button"
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                  isActive("/campus") || isActive("/results") || isActive("/resources") || isActive("/gallery")
-                    ? "bg-secondary text-primary font-bold"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                }`}
+                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
               >
-                <Compass className="h-3.5 w-3.5" />
-                <span>Campus Hub</span>
-                <ChevronDown
-                  className={`h-3 w-3 transition-transform duration-200 ${
-                    campusDropdownOpen ? "rotate-180 text-primary" : ""
-                  }`}
-                />
+                <span>Campus Life</span>
+                <ChevronDown className="h-3 w-3" />
               </button>
 
               {campusDropdownOpen && (
-                <div className="absolute left-0 top-full pt-2 w-80 z-50 animate-in fade-in duration-150">
-                  <div className="rounded-2xl border border-border bg-popover text-popover-foreground p-2 shadow-xl backdrop-blur-md space-y-1">
-                    {campusLinks.map((item) => {
-                      const Icon = item.icon;
-                      const activeItem = pathname === item.href;
-                      return (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          onClick={() => setCampusDropdownOpen(false)}
-                          className={`flex items-start gap-3 rounded-xl p-2.5 text-xs transition-colors ${
-                            activeItem
-                              ? "bg-secondary text-primary font-semibold"
-                              : "hover:bg-muted text-foreground"
-                          }`}
-                        >
-                          <div
-                            className={`flex h-8 w-8 items-center justify-center rounded-lg shrink-0 mt-0.5 transition-colors ${
-                              activeItem
-                                ? "bg-primary text-primary-foreground"
-                                : "bg-muted text-primary"
-                            }`}
-                          >
-                            <Icon className="h-4 w-4" />
-                          </div>
-                          <div className="min-w-0">
-                            <span className="font-semibold block truncate">{item.name}</span>
-                            <span className="text-[11px] text-muted-foreground leading-tight line-clamp-1">
-                              {item.desc}
-                            </span>
-                          </div>
-                        </Link>
-                      );
-                    })}
+                <div className="absolute left-0 top-full pt-1.5 w-72 z-50 animate-in fade-in duration-150">
+                  <div className="rounded-xl border border-border bg-card p-1.5 shadow-xl space-y-0.5">
+                    {campusLinks.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setCampusDropdownOpen(false)}
+                        className="flex items-start gap-2.5 px-2.5 py-2 rounded-lg text-xs hover:bg-muted"
+                      >
+                        <item.icon className="h-4 w-4 text-primary mt-0.5" />
+                        <div>
+                          <p className="font-semibold text-foreground">{item.name}</p>
+                          <p className="text-[10px] text-muted-foreground">{item.desc}</p>
+                        </div>
+                      </Link>
+                    ))}
                   </div>
                 </div>
               )}
             </div>
-          </nav>
-
-          <div className="hidden sm:flex items-center gap-2.5 shrink-0">
-            {student ? (
-              <Link
-                href="/student/profile"
-                className="flex items-center gap-2.5 rounded-2xl border border-primary bg-secondary text-primary p-1.5 pr-3.5 font-bold transition-colors"
-                title="Open Student Dashboard"
-              >
-                <div className="relative h-7 w-7 rounded-xl overflow-hidden bg-background border border-border flex items-center justify-center text-xs shrink-0 font-bold uppercase">
-                  {student.profileImage ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={student.profileImage} alt={student.fullName} className="h-full w-full object-cover" />
-                  ) : (
-                    student.fullName?.charAt(0) || <User className="h-4 w-4" />
-                  )}
-                  <span className="absolute bottom-0 right-0 h-2 w-2 rounded-full bg-emerald-500 ring-1 ring-background animate-pulse" />
-                </div>
-                <div className="text-left leading-tight max-w-[110px]">
-                  <span className="block text-xs font-bold truncate">{student.fullName.split(" ")[0]}</span>
-                  <span className="block text-[10px] font-mono text-muted-foreground truncate">{student.rollNo || student.regNo}</span>
-                </div>
-              </Link>
-            ) : staff ? (
-              <Link
-                href={staffDashboardRoute}
-                className="flex items-center gap-2.5 rounded-2xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 p-1.5 pr-3.5 font-bold transition-colors"
-                title="Open Staff Workspace"
-              >
-                <div className="relative h-7 w-7 rounded-xl overflow-hidden bg-background border border-indigo-500/20 flex items-center justify-center text-xs shrink-0 font-bold uppercase">
-                  {staff.profileImage ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={staff.profileImage} alt={staff.fullName} className="h-full w-full object-cover" />
-                  ) : (
-                    staff.fullName?.charAt(0) || <Briefcase className="h-4 w-4" />
-                  )}
-                  <span className="absolute bottom-0 right-0 h-2 w-2 rounded-full bg-emerald-500 ring-1 ring-background animate-pulse" />
-                </div>
-                <div className="text-left leading-tight max-w-[110px]">
-                  <span className="block text-xs font-bold truncate">{staff.fullName.split(" ")[0]}</span>
-                  <span className="block text-[10px] font-mono text-muted-foreground truncate">{staff.role}</span>
-                </div>
-              </Link>
-            ) : (
-              <div className="relative" ref={loginDropdownRef}>
-                <button
-                  type="button"
-                  onClick={() => setLoginDropdownOpen(!loginDropdownOpen)}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-xs hover:opacity-95 transition cursor-pointer"
-                >
-                  <LogIn className="h-3.5 w-3.5" />
-                  <span>Portal Login</span>
-                  <ChevronDown className={`h-3 w-3 transition-transform ${loginDropdownOpen ? "rotate-180" : ""}`} />
-                </button>
-
-                {loginDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-48 rounded-2xl border border-border bg-card shadow-xl p-1.5 z-50 animate-in fade-in duration-150">
-                    <Link
-                      href="/student/login"
-                      onClick={() => setLoginDropdownOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-foreground hover:bg-muted transition"
-                    >
-                      <GraduationCap className="h-4 w-4 text-indigo-600" />
-                      <span>Student Login</span>
-                    </Link>
-
-                    <Link
-                      href="/staff/login"
-                      onClick={() => setLoginDropdownOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-foreground hover:bg-muted transition"
-                    >
-                      <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                      <span>Staff Login</span>
-                    </Link>
-                  </div>
-                )}
-              </div>
-            )}
-
-            <Link
-              href="/contact"
-              className={`hidden md:inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold transition-colors ${
-                pathname === "/contact" ? "border-primary bg-secondary text-primary" : "text-foreground hover:bg-muted"
-              }`}
-            >
-              <Phone className="h-3.5 w-3.5" />
-              <span>Helpdesk</span>
-            </Link>
-
-            <div className="pl-1 border-l border-border">
-              <ThemeToggle />
-            </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:hidden">
-            <ThemeToggle />
+          {/* Right Action Cluster */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            
+            {/* Direct High-Frequency Mobile Action: Notices */}
+            <Link
+              href="/notices"
+              aria-label="Campus Notices"
+              className="flex lg:hidden items-center justify-center h-8 w-8 rounded-lg border border-border bg-muted/50 text-foreground relative"
+            >
+              <BellRing className="h-4 w-4 text-amber-500" />
+              <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-amber-500 ring-2 ring-background" />
+            </Link>
+
+            {/* Direct High-Frequency Mobile Action: Results */}
+            <Link
+              href="/results"
+              aria-label="Exam Results"
+              className="flex lg:hidden items-center justify-center h-8 w-8 rounded-lg border border-border bg-muted/50 text-foreground"
+            >
+              <FileSpreadsheet className="h-4 w-4 text-primary" />
+            </Link>
+
+            {/* Desktop Auth Section */}
+            <div className="hidden sm:flex items-center gap-2">
+              {student ? (
+                <Link
+                  href="/student/profile"
+                  className="flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-2.5 py-1 text-xs font-bold text-primary"
+                >
+                  <User className="h-3.5 w-3.5" />
+                  <span className="truncate max-w-[90px]">{student.fullName.split(" ")[0]}</span>
+                </Link>
+              ) : staff ? (
+                <Link
+                  href={staffDashboardRoute}
+                  className="flex items-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-xs font-bold text-indigo-600"
+                >
+                  <Briefcase className="h-3.5 w-3.5" />
+                  <span className="truncate max-w-[90px]">{staff.fullName.split(" ")[0]}</span>
+                </Link>
+              ) : (
+                <div className="relative" ref={loginDropdownRef}>
+                  <button
+                    type="button"
+                    onClick={() => setLoginDropdownOpen(!loginDropdownOpen)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-xs font-bold text-primary-foreground hover:opacity-90 transition cursor-pointer"
+                  >
+                    <LogIn className="h-3.5 w-3.5" />
+                    <span>Login</span>
+                    <ChevronDown className="h-3 w-3" />
+                  </button>
+
+                  {loginDropdownOpen && (
+                    <div className="absolute right-0 mt-1.5 w-44 rounded-xl border border-border bg-card p-1 shadow-xl z-50">
+                      <Link
+                        href="/student/login"
+                        onClick={() => setLoginDropdownOpen(false)}
+                        className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold hover:bg-muted text-foreground"
+                      >
+                        <GraduationCap className="h-4 w-4 text-primary" />
+                        <span>Student Login</span>
+                      </Link>
+                      <Link
+                        href="/staff/login"
+                        onClick={() => setLoginDropdownOpen(false)}
+                        className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold hover:bg-muted text-foreground"
+                      >
+                        <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                        <span>Staff Login</span>
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <ThemeToggle />
+            </div>
+
+            {/* Mobile Hamburger Trigger */}
             <button
               onClick={toggleMobileMenu}
-              aria-label="Toggle Menu"
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card text-foreground transition-colors cursor-pointer"
+              aria-label="Toggle navigation drawer"
+              className="flex lg:hidden h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-foreground"
             >
-              {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              <Menu className="h-4 w-4" />
             </button>
           </div>
 
         </div>
-      </div>
+      </nav>
 
-      {isMobileMenuOpen && (
-        <div className="fixed inset-0 top-[calc(4rem+2.25rem)] z-50 bg-background/95 backdrop-blur-xl overflow-y-auto px-4 py-6 flex flex-col justify-between sm:hidden animate-in fade-in duration-200">
-          <div className="space-y-4">
-            {student ? (
-              <Link
-                href="/student/profile"
-                onClick={closeMobileMenu}
-                className="flex items-center gap-3.5 p-3.5 rounded-2xl border border-border bg-card"
-              >
-                <div className="relative h-12 w-12 rounded-xl overflow-hidden bg-secondary border border-border flex items-center justify-center text-sm font-bold text-foreground shrink-0 uppercase">
-                  {student.profileImage ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={student.profileImage} alt={student.fullName} className="h-full w-full object-cover" />
-                  ) : (
-                    student.fullName?.charAt(0) || <User className="h-5 w-5" />
-                  )}
-                  <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-card animate-pulse" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-foreground truncate">{student.fullName}</span>
-                    <span className="rounded-md bg-secondary text-primary px-1.5 py-0.5 text-[9px] font-bold">Active</span>
-                  </div>
-                  <span className="text-xs font-mono text-muted-foreground flex items-center gap-1 mt-0.5">
-                    <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0" />
-                    Roll: {student.rollNo || student.regNo}
-                  </span>
-                </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
-              </Link>
-            ) : staff ? (
-              <Link
-                href={staffDashboardRoute}
-                onClick={closeMobileMenu}
-                className="flex items-center gap-3.5 p-3.5 rounded-2xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-600"
-              >
-                <div className="relative h-12 w-12 rounded-xl overflow-hidden bg-background border border-indigo-500/20 flex items-center justify-center text-sm font-bold shrink-0 uppercase">
-                  {staff.profileImage ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={staff.profileImage} alt={staff.fullName} className="h-full w-full object-cover" />
-                  ) : (
-                    staff.fullName?.charAt(0) || <Briefcase className="h-5 w-5" />
-                  )}
-                  <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-card animate-pulse" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold truncate">{staff.fullName}</span>
-                    <span className="rounded-md bg-indigo-500/20 px-1.5 py-0.5 text-[9px] font-bold">{staff.role}</span>
-                  </div>
-                  <span className="text-xs font-mono text-muted-foreground block mt-0.5 truncate">
-                    Staff Workspace
-                  </span>
-                </div>
-                <ChevronRight className="h-4 w-4 shrink-0" />
-              </Link>
-            ) : (
-              <div className="grid grid-cols-2 gap-2">
-                <Link
-                  href="/student/login"
-                  onClick={closeMobileMenu}
-                  className="flex items-center justify-center gap-2 py-3 rounded-2xl bg-primary text-xs font-bold text-primary-foreground shadow-xs"
-                >
-                  <GraduationCap className="h-4 w-4" />
-                  <span>Student Login</span>
-                </Link>
-                <Link
-                  href="/staff/login"
-                  onClick={closeMobileMenu}
-                  className="flex items-center justify-center gap-2 py-3 rounded-2xl border border-border bg-card text-xs font-semibold text-foreground hover:bg-muted"
-                >
-                  <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                  <span>Staff Login</span>
-                </Link>
-              </div>
-            )}
-
-            <div className="grid grid-cols-2 gap-2">
-              <Link
-                href="/"
-                onClick={closeMobileMenu}
-                className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-xs font-bold transition-colors ${
-                  pathname === "/" ? "border-primary bg-secondary text-primary" : "border-border bg-card text-foreground hover:bg-muted"
-                }`}
-              >
-                Home
-              </Link>
-
-              <Link
-                href="/notices"
-                onClick={closeMobileMenu}
-                className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-xs font-bold transition-colors ${
-                  isActive("/notices") ? "border-primary bg-secondary text-primary" : "border-border bg-card text-foreground hover:bg-muted"
-                }`}
-              >
-                <BellRing className="h-3.5 w-3.5" />
-                Notices
-              </Link>
-
-              <Link
-                href="/admission-help"
-                onClick={closeMobileMenu}
-                className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-xs font-bold transition-colors ${
-                  isActive("/admission-help") ? "border-primary bg-secondary text-primary" : "border-border bg-card text-foreground hover:bg-muted"
-                }`}
-              >
-                <FileCheck className="h-3.5 w-3.5" />
-                Admissions
-              </Link>
-
-              <Link
-                href="/results"
-                onClick={closeMobileMenu}
-                className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-xs font-bold transition-colors ${
-                  isActive("/results") ? "border-primary bg-secondary text-primary" : "border-border bg-card text-foreground hover:bg-muted"
-                }`}
-              >
-                <FileSpreadsheet className="h-3.5 w-3.5" />
-                Results
-              </Link>
-            </div>
-
-            <div className="rounded-2xl border border-border bg-card overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setMobileDeptOpen(!mobileDeptOpen)}
-                className="w-full flex items-center justify-between p-3.5 text-xs font-bold text-foreground cursor-pointer"
-              >
-                <div className="flex items-center gap-2">
-                  <Building2 className="h-4 w-4 text-primary" />
-                  <span>Academic Departments (6)</span>
-                </div>
-                <ChevronDown className={`h-4 w-4 transition-transform ${mobileDeptOpen ? "rotate-180" : ""}`} />
-              </button>
-
-              {mobileDeptOpen && (
-                <div className="border-t border-border px-3 py-2 space-y-1 bg-muted/40">
-                  <Link href="/departments" onClick={closeMobileMenu} className="block py-2 text-xs font-bold text-primary border-b border-border">
-                    All Engineering Curriculums →
-                  </Link>
-                  {departments.map((dept) => (
-                    <Link
-                      key={dept.href}
-                      href={dept.href}
-                      onClick={closeMobileMenu}
-                      className={`flex items-center justify-between py-2 text-xs transition-colors ${
-                        pathname === dept.href ? "text-primary font-bold" : "text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      <span>{dept.name}</span>
-                      <span className="font-mono text-[10px] bg-background px-1.5 py-0.5 rounded border border-border text-foreground font-semibold">
-                        {dept.code}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="rounded-2xl border border-border bg-card overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setMobileCampusOpen(!mobileCampusOpen)}
-                className="w-full flex items-center justify-between p-3.5 text-xs font-bold text-foreground cursor-pointer"
-              >
-                <div className="flex items-center gap-2">
-                  <Compass className="h-4 w-4 text-primary" />
-                  <span>Campus Facilities & Services</span>
-                </div>
-                <ChevronDown className={`h-4 w-4 transition-transform ${mobileCampusOpen ? "rotate-180" : ""}`} />
-              </button>
-
-              {mobileCampusOpen && (
-                <div className="border-t border-border px-3 py-2 space-y-1 bg-muted/40">
-                  {campusLinks.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={closeMobileMenu}
-                        className={`flex items-center gap-2.5 py-2 text-xs transition-colors ${
-                          pathname === item.href ? "text-primary font-bold" : "text-muted-foreground hover:text-foreground"
-                        }`}
-                      >
-                        <Icon className="h-3.5 w-3.5 text-primary shrink-0" />
-                        <span>{item.name}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="pt-4 border-t border-border grid grid-cols-2 gap-2 mt-6">
-            <Link
-              href="/contact"
-              onClick={closeMobileMenu}
-              className="flex items-center justify-center gap-2 py-2.5 rounded-xl border border-border bg-card text-xs font-semibold text-foreground hover:bg-muted col-span-2"
-            >
-              <Phone className="h-3.5 w-3.5" />
-              <span>Helplines & Support</span>
-            </Link>
-          </div>
-        </div>
-      )}
+      {mobileMenuModal}
     </>
   );
 };
