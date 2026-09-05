@@ -37,6 +37,7 @@ const STRICT_COOKIE_OPTIONS = {
 // ============================================================
 
 export type StaffRoleType =
+  | "WEBMASTER"
   | "HOD"
   | "FACULTY"
   | "LAB_ASSISTANT"
