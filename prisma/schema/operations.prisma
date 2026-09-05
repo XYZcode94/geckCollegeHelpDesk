@@ -1,0 +1,145 @@
+model Notice {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  date        DateTime @default(now())
+  category    String
+  isImportant Boolean  @default(false)
+  fileType    String?
+  fileUrl     String?
+}
+
+model CampusStatus {
+  id            String   @id @default(cuid())
+  facilityId    String   @unique
+  facilityName  String
+  currentDetail String
+  status        String
+  updatedAt     DateTime @updatedAt
+}
+
+model Hostel {
+  id         String   @id @default(cuid())
+  code       String   @unique
+  name       String   @unique
+  gender     Gender
+  capacity   Int      @default(0)
+  wardenName String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([code])
+}
+
+model LibraryBook {
+  id              String     @id @default(cuid())
+  isbn            String     @unique
+  title           String
+  author          String
+  publisher       String?
+  edition         String?
+  totalCopies     Int        @default(1)
+  availableCopies Int        @default(1)
+  status          BookStatus @default(AVAILABLE)
+
+  transactions BookTransaction[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isbn])
+  @@index([title])
+}
+
+model BookTransaction {
+  id         String      @id @default(cuid())
+  bookId     String
+  book       LibraryBook @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  studentId  String
+  student    Student     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  issuedDate DateTime    @default(now())
+  dueDate    DateTime
+  returnDate DateTime?
+  status     String      @default("ISSUED")
+  fineAmount Float       @default(0.0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([bookId])
+  @@index([studentId])
+  @@index([status])
+}
+
+model Inquiry {
+  id         String   @id @default(cuid())
+  fullName   String
+  email      String
+  department String
+  subject    String
+  message    String
+  status     String   @default("PENDING")
+  createdAt  DateTime @default(now())
+}
+
+model GrievanceTicket {
+  id           String   @id @default(cuid())
+  ticketNumber String   @unique
+
+  studentId    String?
+  student      Student? @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  studentName  String
+  rollNumber   String
+  studentEmail String
+
+  category     String
+  subcategory  String?
+  clubName     String?
+  urgency      String   @default("Medium")
+  description  String
+  context      String?
+
+  assignedTo    String?
+  assignedStaff Staff?   @relation("AssignedStaffTickets", fields: [assignedTo], references: [id], onDelete: SetNull)
+  routingTag    String?
+
+  status       String   @default("PENDING")
+  adminRemarks String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([rollNumber])
+  @@index([studentEmail])
+  @@index([assignedTo])
+  @@index([category])
+  @@index([status])
+}
+
+model RoutingRule {
+  id              String   @id @default(cuid())
+  category        String
+  subcategory     String?
+
+  matchDepartment String?
+  matchHostel     String?
+  matchGender     Gender?
+  matchClub       String?
+
+  routingTag      String
+  assignedStaffId String
+  assignedStaff   Staff    @relation(fields: [assignedStaffId], references: [id], onDelete: Cascade)
+
+  priority        Int      @default(0)
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([category, subcategory])
+  @@index([routingTag])
+}
+
+model SiteAnalytics {
+  id    String @id @default("global_tracker")
+  count Int    @default(0)
+}

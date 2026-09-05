@@ -1,20 +1,27 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
 import { getAuthorizedStaff } from "@/lib/authorization";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
     const auth = await getAuthorizedStaff();
-    const allowedRoles = ["REGISTRAR", "DEAN", "CLERK", "ADMIN"];
+    const allowedRoles = ["REGISTRAR", "DEAN", "CLERK", "ADMIN", "WEBMASTER"];
     if (!auth || !allowedRoles.includes(auth.session.role)) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
     const notices = await prisma.notice.findMany({
-      orderBy: { date: "desc" },
+      orderBy: [
+        { isImportant: "desc" },
+        { date: "desc" },
+        { id: "desc" },
+      ],
     });
 
-    return NextResponse.json({ success: true, data: notices });
+    return NextResponse.json({ success: true, data: notices }, { status: 200 });
   } catch (error) {
     console.error("Registrar Notices GET Error:", error);
     return NextResponse.json({ success: false, message: "Internal server error." }, { status: 500 });
@@ -24,7 +31,7 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const auth = await getAuthorizedStaff();
-    const allowedRoles = ["REGISTRAR", "DEAN", "ADMIN"];
+    const allowedRoles = ["REGISTRAR", "DEAN", "ADMIN", "WEBMASTER"];
     if (!auth || !allowedRoles.includes(auth.session.role)) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
@@ -41,20 +48,24 @@ export async function POST(req: Request) {
 
     const notice = await prisma.notice.create({
       data: {
-        title: title.trim(),
-        description: description.trim(),
-        category: category || "Administrative",
+        title: String(title).trim(),
+        description: String(description).trim(),
+        category: category ? String(category).trim() : "Administrative",
         isImportant: Boolean(isImportant),
-        fileUrl: fileUrl || null,
-        fileType: fileType || null,
+        fileUrl: fileUrl ? String(fileUrl).trim() : null,
+        fileType: fileType ? String(fileType).trim() : null,
       },
     });
+
+    // Revalidate public landing and notices pages so ticker refreshes immediately
+    revalidatePath("/");
+    revalidatePath("/notices");
 
     return NextResponse.json({
       success: true,
       message: "Notice broadcasted successfully.",
       data: notice,
-    });
+    }, { status: 201 });
   } catch (error) {
     console.error("Registrar Notice POST Error:", error);
     return NextResponse.json({ success: false, message: "Internal server error." }, { status: 500 });
@@ -64,7 +75,7 @@ export async function POST(req: Request) {
 export async function DELETE(req: Request) {
   try {
     const auth = await getAuthorizedStaff();
-    const allowedRoles = ["REGISTRAR", "DEAN", "ADMIN"];
+    const allowedRoles = ["REGISTRAR", "DEAN", "ADMIN", "WEBMASTER"];
     if (!auth || !allowedRoles.includes(auth.session.role)) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
@@ -80,10 +91,14 @@ export async function DELETE(req: Request) {
       where: { id: noticeId },
     });
 
+    // Revalidate public caches
+    revalidatePath("/");
+    revalidatePath("/notices");
+
     return NextResponse.json({
       success: true,
       message: "Notice deleted successfully.",
-    });
+    }, { status: 200 });
   } catch (error) {
     console.error("Registrar Notice DELETE Error:", error);
     return NextResponse.json({ success: false, message: "Internal server error." }, { status: 500 });

@@ -1,0 +1,84 @@
+model FeeRecord {
+  id            String        @id @default(cuid())
+  studentId     String
+  student       Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  feeType       FeeType       @default(TUITION)
+  semester      Int
+  academicYear  String
+  totalAmount   Float
+  paidAmount    Float         @default(0.0)
+  dueAmount     Float
+  dueDate       DateTime
+  status        PaymentStatus @default(PENDING)
+  receiptNumber String?       @unique
+  paymentDate   DateTime?
+  paymentMode   String?
+  remarks       String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([studentId])
+  @@index([status])
+  @@index([receiptNumber])
+}
+
+model ScholarshipApplication {
+  id             String            @id @default(cuid())
+  studentId      String
+  student        Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  schemeName     String
+  scholarshipId  String?           @unique
+  sanctionAmount Float
+  academicYear   String
+  status         ScholarshipStatus @default(APPLIED)
+  sanctionDate   DateTime?
+  disbursedDate  DateTime?
+  remarks        String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([studentId])
+  @@index([status])
+}
+
+model VisitorLog {
+  id            String        @id @default(cuid())
+  visitorName   String
+  visitorPhone  String
+  purpose       String
+  whomToMeet    String
+  idProofType   String?
+  idProofNumber String?
+  vehicleNumber String?
+  entryTime     DateTime      @default(now())
+  exitTime      DateTime?
+  status        VisitorStatus @default(INSIDE)
+  gateNumber    String        @default("MAIN_GATE")
+  recordedById  String?
+  recordedBy    Staff?        @relation("StaffVisitorLogs", fields: [recordedById], references: [id], onDelete: SetNull)
+  remarks       String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([status])
+  @@index([entryTime])
+  @@index([visitorPhone])
+}
+
+model SecurityIncident {
+  id             String   @id @default(cuid())
+  incidentNumber String   @unique
+  title          String
+  location       String
+  severity       String   @default("MEDIUM")
+  description    String
+  reportedById   String?
+  reportedBy     Staff?   @relation("StaffSecurityIncidents", fields: [reportedById], references: [id], onDelete: SetNull)
+  status         String   @default("OPEN")
+  actionTaken    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([severity])
+  @@index([status])
+}

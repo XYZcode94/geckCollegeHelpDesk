@@ -24,9 +24,8 @@ import {
   Receipt,
   HelpCircle,
   ChevronRight,
-  Globe,
   Sparkles,
-  Layers,
+  Bell,
 } from "lucide-react";
 import type { StaffSession, StaffRoleType } from "@/lib/auth";
 
@@ -41,6 +40,7 @@ function getNavigationForRole(role: StaffRoleType | "WEBMASTER"): NavItem[] {
     case "WEBMASTER":
       return [
         { label: "Control Center", href: "/staff/webmaster/dashboard", icon: LayoutDashboard },
+        { label: "Notice Board & Ticker", href: "/staff/webmaster/notices", icon: Bell },
         { label: "Student Resources", href: "/staff/webmaster/resources", icon: BookOpen },
         { label: "Clubs & Facilities", href: "/staff/webmaster/campus", icon: Sparkles },
         { label: "Department Profiles", href: "/staff/webmaster/departments", icon: Building2 },
@@ -300,7 +300,7 @@ export function StaffShell({ staff, children }: StaffShellProps) {
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 md:hidden"
+          className="fixed inset-0 bg-black/40 backdrop-blur-xs z-40 md:hidden"
         />
       )}
 

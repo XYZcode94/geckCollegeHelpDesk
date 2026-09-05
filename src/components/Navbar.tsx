@@ -97,8 +97,6 @@ export const Navbar: React.FC = () => {
     return null;
   }
 
-  const loginDestination = `/student/login?from=${encodeURIComponent(pathname || "/")}`;
-
   useEffect(() => {
     let isMounted = true;
     const syncSessions = async () => {
@@ -201,14 +199,12 @@ export const Navbar: React.FC = () => {
 
   // Prevent SSR/Client HTML layout mismatch during initial mount check
   if (!mounted) {
-    return (
-      <header className="sticky top-0 z-50 w-full border-b border-border bg-background/85 h-16" />
-    );
+    return <div className="w-full border-b border-border bg-background/95 h-16" />;
   }
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full border-b border-border bg-background/85 backdrop-blur-md transition-colors">
+      <div className="w-full border-b border-border bg-background/95 backdrop-blur-md transition-colors">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           
           <Link
@@ -216,7 +212,7 @@ export const Navbar: React.FC = () => {
             className="flex items-center gap-3 group shrink-0 focus-visible:outline-none"
             onClick={closeMobileMenu}
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm transition-transform group-hover:scale-105">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs transition-transform group-hover:scale-105">
               <GraduationCap className="h-5 w-5" />
             </div>
             <div className="flex flex-col">
@@ -400,7 +396,6 @@ export const Navbar: React.FC = () => {
           </nav>
 
           <div className="hidden sm:flex items-center gap-2.5 shrink-0">
-            
             {student ? (
               <Link
                 href="/student/profile"
@@ -504,10 +499,10 @@ export const Navbar: React.FC = () => {
           </div>
 
         </div>
-      </header>
+      </div>
 
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 top-16 z-50 bg-background/95 backdrop-blur-xl overflow-y-auto px-4 py-6 flex flex-col justify-between sm:hidden animate-in fade-in duration-200">
+        <div className="fixed inset-0 top-[calc(4rem+2.25rem)] z-50 bg-background/95 backdrop-blur-xl overflow-y-auto px-4 py-6 flex flex-col justify-between sm:hidden animate-in fade-in duration-200">
           <div className="space-y-4">
             {student ? (
               <Link

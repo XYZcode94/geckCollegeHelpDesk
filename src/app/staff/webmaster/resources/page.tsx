@@ -21,7 +21,22 @@ import {
   X,
   AlertCircle,
   Layers,
+  Table as TableIcon,
+  ListPlus,
 } from "lucide-react";
+
+interface AttachmentItem {
+  name: string;
+  url: string;
+  size?: string;
+  type?: string;
+}
+
+interface DataMatrixState {
+  heading: string;
+  columns: string[];
+  rows: string[][];
+}
 
 interface StudentResourceItem {
   id: string;
@@ -29,12 +44,17 @@ interface StudentResourceItem {
   title: string;
   category: string;
   description?: string | null;
+  badge?: string | null;
+  guideline?: string | null;
   externalUrl?: string | null;
   fileUrl?: string | null;
   fileName?: string | null;
   inchargeName?: string | null;
   contactEmail?: string | null;
   contactPhone?: string | null;
+  features?: string[] | null;
+  dataMatrix?: DataMatrixState | null;
+  attachments?: AttachmentItem[] | null;
   isActive: boolean;
   updatedAt: string;
 }
@@ -58,26 +78,37 @@ export default function StudentResourcesManager() {
   const [categoryFilter, setCategoryFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
 
-  // Modal State
+  // Modal and Tab State
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<"general" | "table" | "downloads">("general");
   const [editingResource, setEditingResource] = useState<StudentResourceItem | null>(null);
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [uploadingFile, setUploadingFile] = useState(false);
 
   // Form State
   const [formData, setFormData] = useState({
     title: "",
     slug: "",
     category: RESOURCE_CATEGORIES[0],
+    badge: "Official Desk",
+    guideline: "",
     description: "",
     externalUrl: "",
-    fileName: "",
     inchargeName: "",
     contactEmail: "",
     contactPhone: "",
     isActive: true,
   });
+
+  // Hybrid JSON In-Memory States
+  const [featuresList, setFeaturesList] = useState<string[]>([]);
+  const [newFeatureText, setNewFeatureText] = useState("");
+
+  const [attachments, setAttachments] = useState<AttachmentItem[]>([]);
+  const [matrixHeading, setMatrixHeading] = useState("");
+  const [matrixColumns, setMatrixColumns] = useState<string[]>(["Column 1", "Column 2"]);
+  const [matrixRows, setMatrixRows] = useState<string[][]>([["", ""]]);
 
   const fetchResources = async () => {
     setLoading(true);
@@ -107,37 +138,58 @@ export default function StudentResourcesManager() {
 
   const openCreateModal = () => {
     setEditingResource(null);
-    setSelectedFile(null);
+    setActiveTab("general");
     setFormData({
       title: "",
       slug: "",
       category: RESOURCE_CATEGORIES[0],
+      badge: "Official Desk",
+      guideline: "",
       description: "",
       externalUrl: "",
-      fileName: "",
       inchargeName: "",
       contactEmail: "",
       contactPhone: "",
       isActive: true,
     });
+    setFeaturesList([]);
+    setAttachments([]);
+    setMatrixHeading("");
+    setMatrixColumns(["Column 1", "Column 2"]);
+    setMatrixRows([["", ""]]);
     setIsModalOpen(true);
   };
 
   const openEditModal = (item: StudentResourceItem) => {
     setEditingResource(item);
-    setSelectedFile(null);
+    setActiveTab("general");
     setFormData({
       title: item.title,
       slug: item.slug,
       category: item.category,
+      badge: item.badge || "Official Desk",
+      guideline: item.guideline || "",
       description: item.description || "",
       externalUrl: item.externalUrl || "",
-      fileName: item.fileName || "",
       inchargeName: item.inchargeName || "",
       contactEmail: item.contactEmail || "",
       contactPhone: item.contactPhone || "",
       isActive: item.isActive,
     });
+
+    setFeaturesList(Array.isArray(item.features) ? item.features : []);
+    setAttachments(Array.isArray(item.attachments) ? item.attachments : []);
+
+    if (item.dataMatrix && typeof item.dataMatrix === "object") {
+      setMatrixHeading(item.dataMatrix.heading || "");
+      setMatrixColumns(item.dataMatrix.columns && item.dataMatrix.columns.length > 0 ? item.dataMatrix.columns : ["Column 1", "Column 2"]);
+      setMatrixRows(item.dataMatrix.rows && item.dataMatrix.rows.length > 0 ? item.dataMatrix.rows : [["", ""]]);
+    } else {
+      setMatrixHeading("");
+      setMatrixColumns(["Column 1", "Column 2"]);
+      setMatrixRows([["", ""]]);
+    }
+
     setIsModalOpen(true);
   };
 
@@ -154,40 +206,119 @@ export default function StudentResourcesManager() {
     }));
   };
 
+  // Matrix Manipulation Handlers
+  const addMatrixColumn = () => {
+    setMatrixColumns((prev) => [...prev, `Column ${prev.length + 1}`]);
+    setMatrixRows((prev) => prev.map((row) => [...row, ""]));
+  };
+
+  const removeMatrixColumn = (idx: number) => {
+    if (matrixColumns.length <= 1) return;
+    setMatrixColumns((prev) => prev.filter((_, i) => i !== idx));
+    setMatrixRows((prev) => prev.map((row) => row.filter((_, i) => i !== idx)));
+  };
+
+  const addMatrixRow = () => {
+    setMatrixRows((prev) => [...prev, new Array(matrixColumns.length).fill("")]);
+  };
+
+  const removeMatrixRow = (idx: number) => {
+    if (matrixRows.length <= 1) return;
+    setMatrixRows((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const updateMatrixCell = (rIdx: number, cIdx: number, val: string) => {
+    setMatrixRows((prev) => {
+      const next = [...prev];
+      next[rIdx] = [...next[rIdx]];
+      next[rIdx][cIdx] = val;
+      return next;
+    });
+  };
+
+  // Multi-File Upload Handler
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingFile(true);
+    setActionError(null);
+    try {
+      const uploadData = new FormData();
+      uploadData.append("file", file);
+      uploadData.append("folder", "student-resources");
+
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: uploadData,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "File upload failed.");
+      }
+
+      const fileUrl = data.url || data.fileUrl;
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+      const ext = file.name.split(".").pop()?.toUpperCase() || "PDF";
+
+      setAttachments((prev) => [
+        ...prev,
+        {
+          name: file.name,
+          url: fileUrl,
+          size: `${sizeMb} MB`,
+          type: ext,
+        },
+      ]);
+    } catch (err: unknown) {
+      setActionError(err instanceof Error ? err.message : "Upload failed.");
+    } finally {
+      setUploadingFile(false);
+    }
+  };
+
+  const removeAttachment = (idx: number) => {
+    setAttachments((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const addFeature = () => {
+    if (!newFeatureText.trim()) return;
+    setFeaturesList((prev) => [...prev, newFeatureText.trim()]);
+    setNewFeatureText("");
+  };
+
+  const removeFeature = (idx: number) => {
+    setFeaturesList((prev) => prev.filter((_, i) => i !== idx));
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     setActionError(null);
 
     try {
-      let fileUrl = editingResource?.fileUrl || null;
-      let fileName = formData.fileName;
-
-      if (selectedFile) {
-        const uploadData = new FormData();
-        uploadData.append("file", selectedFile);
-        uploadData.append("folder", "student-resources");
-
-        const uploadRes = await fetch("/api/upload", {
-          method: "POST",
-          body: uploadData,
-        });
-        const uploadJson = await uploadRes.json();
-        if (!uploadRes.ok || !uploadJson.success) {
-          throw new Error(uploadJson.message || "File upload failed.");
-        }
-        fileUrl = uploadJson.url || uploadJson.fileUrl;
-        fileName = selectedFile.name;
-      }
+      const dataMatrixPayload =
+        matrixHeading.trim().length > 0 || matrixRows.some((r) => r.some((c) => c.trim().length > 0))
+          ? {
+              heading: matrixHeading.trim() || "Information Matrix",
+              columns: matrixColumns,
+              rows: matrixRows,
+            }
+          : {};
 
       const payload = {
         ...formData,
-        fileUrl,
-        fileName: fileName || null,
+        badge: formData.badge.trim() || null,
+        guideline: formData.guideline.trim() || null,
         externalUrl: formData.externalUrl.trim() || null,
         inchargeName: formData.inchargeName.trim() || null,
         contactEmail: formData.contactEmail.trim().toLowerCase() || null,
         contactPhone: formData.contactPhone.trim() || null,
+        features: featuresList,
+        dataMatrix: dataMatrixPayload,
+        attachments: attachments,
+        fileUrl: attachments.length > 0 ? attachments[0].url : null,
+        fileName: attachments.length > 0 ? attachments[0].name : null,
       };
 
       const url = editingResource
@@ -272,7 +403,7 @@ export default function StudentResourcesManager() {
 
   return (
     <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-6 pb-20">
-      {/* Action Header */}
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/80 pb-5">
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-primary font-semibold text-xs mb-1">
@@ -283,7 +414,7 @@ export default function StudentResourcesManager() {
             Student Resources CMS
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5 max-w-2xl">
-            Publish academic schedules, circular rotas, syllabus downloads, and support desk portals.
+            Manage academic portals, dynamic schedule tables, guidelines, and multi-file kits.
           </p>
         </div>
 
@@ -296,7 +427,6 @@ export default function StudentResourcesManager() {
         </button>
       </div>
 
-      {/* Error Banner */}
       {actionError && (
         <div className="flex items-center gap-2.5 p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs">
           <AlertCircle className="h-4 w-4 shrink-0" />
@@ -304,13 +434,13 @@ export default function StudentResourcesManager() {
         </div>
       )}
 
-      {/* Filter Row */}
+      {/* Filter Bar */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-card border border-border p-3 rounded-2xl shadow-xs">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground shrink-0" />
           <input
             type="text"
-            placeholder="Search resource titles, in-charge contacts, slugs..."
+            placeholder="Search resource titles, contacts, slugs..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-1.5 border border-input rounded-xl bg-background text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-xs"
@@ -353,7 +483,7 @@ export default function StudentResourcesManager() {
         </div>
       </div>
 
-      {/* Content Feed Table Container */}
+      {/* Main Table */}
       <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
         {loading ? (
           <div className="py-16 text-center text-xs text-muted-foreground flex flex-col items-center justify-center gap-2">
@@ -363,7 +493,7 @@ export default function StudentResourcesManager() {
         ) : filtered.length === 0 ? (
           <div className="p-12 text-center text-xs text-muted-foreground space-y-3">
             <Layers className="h-8 w-8 mx-auto text-muted-foreground/60" />
-            <p>No student resources match your filters. Click &quot;Add New Resource&quot; to publish an entry.</p>
+            <p>No student resources found. Click &quot;Add New Resource&quot; to publish an entry.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -371,145 +501,144 @@ export default function StudentResourcesManager() {
               <thead>
                 <tr className="border-b border-border bg-muted/20 text-muted-foreground font-semibold">
                   <th className="py-3 px-4 w-[35%]">Resource & Category</th>
-                  <th className="py-3 px-3 w-[25%]">Public Access / Asset</th>
+                  <th className="py-3 px-3 w-[25%]">Documents & Data</th>
                   <th className="py-3 px-3 w-[20%]">In-Charge Contact</th>
                   <th className="py-3 px-3 w-[10%]">Live Status</th>
                   <th className="py-3 px-4 text-right w-[10%]">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {filtered.map((item) => (
-                  <tr key={item.id} className="hover:bg-muted/30 transition-colors">
-                    <td className="py-3.5 px-4 min-w-0">
-                      <div className="font-bold text-foreground truncate">{item.title}</div>
-                      <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary/10 text-primary font-medium text-[10px]">
-                          {item.category}
-                        </span>
-                        <code className="text-[10px] text-muted-foreground font-mono truncate">
-                          /{item.slug}
-                        </code>
-                      </div>
-                      {item.description && (
-                        <p className="text-[11px] text-muted-foreground mt-1 line-clamp-2 break-words">
-                          {item.description}
-                        </p>
-                      )}
-                    </td>
-
-                    <td className="py-3.5 px-3 min-w-0">
-                      <div className="space-y-1">
-                        {item.fileUrl && (
-                          <a
-                            href={item.fileUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-primary hover:underline text-[11px] font-medium truncate max-w-full"
-                          >
-                            <FileText className="h-3.5 w-3.5 text-rose-500 shrink-0" />
-                            <span className="truncate">{item.fileName || "Download PDF"}</span>
-                          </a>
+                {filtered.map((item) => {
+                  const docCount = Array.isArray(item.attachments) ? item.attachments.length : item.fileUrl ? 1 : 0;
+                  const hasTable = item.dataMatrix && typeof item.dataMatrix === "object" && Object.keys(item.dataMatrix).length > 0;
+                  return (
+                    <tr key={item.id} className="hover:bg-muted/30 transition-colors">
+                      <td className="py-3.5 px-4 min-w-0">
+                        <div className="font-bold text-foreground truncate">{item.title}</div>
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary/10 text-primary font-medium text-[10px]">
+                            {item.category}
+                          </span>
+                          <code className="text-[10px] text-muted-foreground font-mono truncate">
+                            /{item.slug}
+                          </code>
+                        </div>
+                        {item.description && (
+                          <p className="text-[11px] text-muted-foreground mt-1 line-clamp-2 break-words">
+                            {item.description}
+                          </p>
                         )}
-                        {item.externalUrl && (
-                          <div className="truncate">
+                      </td>
+
+                      <td className="py-3.5 px-3 min-w-0">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-foreground">
+                              <FileText className="h-3.5 w-3.5 text-primary shrink-0" />
+                              <span>{docCount} Document{docCount !== 1 ? "s" : ""}</span>
+                            </span>
+                            {hasTable && (
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-muted text-muted-foreground text-[10px] font-mono">
+                                <TableIcon className="h-3 w-3" /> Matrix
+                              </span>
+                            )}
+                          </div>
+                          {item.externalUrl && (
                             <a
                               href={item.externalUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground text-[10px] truncate max-w-[180px]"
+                              className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground text-[10px] truncate max-w-[180px] block"
                             >
                               <ExternalLink className="h-3 w-3 shrink-0" />
                               <span className="truncate">{item.externalUrl}</span>
                             </a>
-                          </div>
-                        )}
-                        {!item.fileUrl && !item.externalUrl && (
-                          <span className="text-muted-foreground text-[10px]">No attachment</span>
-                        )}
-                      </div>
-                    </td>
-
-                    <td className="py-3.5 px-3 min-w-0">
-                      {item.inchargeName ? (
-                        <div className="space-y-0.5">
-                          <div className="font-medium text-foreground flex items-center gap-1 truncate">
-                            <User className="h-3 w-3 text-muted-foreground shrink-0" />
-                            <span className="truncate">{item.inchargeName}</span>
-                          </div>
-                          {item.contactEmail && (
-                            <div className="text-[10px] text-muted-foreground flex items-center gap-1 truncate">
-                              <Mail className="h-2.5 w-2.5 shrink-0" />
-                              <span className="truncate">{item.contactEmail}</span>
-                            </div>
-                          )}
-                          {item.contactPhone && (
-                            <div className="text-[10px] text-muted-foreground flex items-center gap-1 font-mono truncate">
-                              <Phone className="h-2.5 w-2.5 shrink-0" />
-                              <span className="truncate">{item.contactPhone}</span>
-                            </div>
                           )}
                         </div>
-                      ) : (
-                        <span className="text-muted-foreground text-[10px]">Unassigned</span>
-                      )}
-                    </td>
+                      </td>
 
-                    <td className="py-3.5 px-3 whitespace-nowrap">
-                      <button
-                        onClick={() => toggleStatus(item)}
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer border transition ${
-                          item.isActive
-                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20"
-                            : "bg-muted text-muted-foreground border-border hover:bg-muted/80"
-                        }`}
-                      >
-                        {item.isActive ? (
-                          <>
-                            <CheckCircle2 className="h-3 w-3" />
-                            <span>Published</span>
-                          </>
+                      <td className="py-3.5 px-3 min-w-0">
+                        {item.inchargeName ? (
+                          <div className="space-y-0.5">
+                            <div className="font-medium text-foreground flex items-center gap-1 truncate">
+                              <User className="h-3 w-3 text-muted-foreground shrink-0" />
+                              <span className="truncate">{item.inchargeName}</span>
+                            </div>
+                            {item.contactEmail && (
+                              <div className="text-[10px] text-muted-foreground flex items-center gap-1 truncate">
+                                <Mail className="h-2.5 w-2.5 shrink-0" />
+                                <span className="truncate">{item.contactEmail}</span>
+                              </div>
+                            )}
+                            {item.contactPhone && (
+                              <div className="text-[10px] text-muted-foreground flex items-center gap-1 font-mono truncate">
+                                <Phone className="h-2.5 w-2.5 shrink-0" />
+                                <span className="truncate">{item.contactPhone}</span>
+                              </div>
+                            )}
+                          </div>
                         ) : (
-                          <>
-                            <XCircle className="h-3 w-3" />
-                            <span>Draft</span>
-                          </>
+                          <span className="text-muted-foreground text-[10px]">Unassigned</span>
                         )}
-                      </button>
-                    </td>
+                      </td>
 
-                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                      <div className="flex items-center justify-end gap-1.5">
+                      <td className="py-3.5 px-3 whitespace-nowrap">
                         <button
-                          onClick={() => openEditModal(item)}
-                          className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
-                          title="Edit Resource"
+                          onClick={() => toggleStatus(item)}
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer border transition ${
+                            item.isActive
+                              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20"
+                              : "bg-muted text-muted-foreground border-border hover:bg-muted/80"
+                          }`}
                         >
-                          <Edit2 className="h-3.5 w-3.5" />
+                          {item.isActive ? (
+                            <>
+                              <CheckCircle2 className="h-3 w-3" />
+                              <span>Published</span>
+                            </>
+                          ) : (
+                            <>
+                              <XCircle className="h-3 w-3" />
+                              <span>Draft</span>
+                            </>
+                          )}
                         </button>
-                        <button
-                          onClick={() => handleDelete(item.id, item.title)}
-                          className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition cursor-pointer"
-                          title="Delete Resource"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            onClick={() => openEditModal(item)}
+                            className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
+                            title="Edit Resource"
+                          >
+                            <Edit2 className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(item.id, item.title)}
+                            className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition cursor-pointer"
+                            title="Delete Resource"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         )}
       </div>
 
-      {/* Editor Modal */}
+      {/* Comprehensive Editor Modal with Hybrid JSON Tabs */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
-          <div className="relative w-full max-w-xl rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4 text-foreground max-h-[90vh] flex flex-col">
+          <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4 text-foreground max-h-[92vh] flex flex-col">
             <div className="flex items-center justify-between border-b border-border/80 pb-3 shrink-0">
               <h2 className="text-base font-bold truncate pr-2">
-                {editingResource ? "Update Student Resource" : "Create Student Resource"}
+                {editingResource ? "Update Resource Details" : "Create New Resource"}
               </h2>
               <button
                 onClick={() => setIsModalOpen(false)}
@@ -519,135 +648,330 @@ export default function StudentResourcesManager() {
               </button>
             </div>
 
+            {/* Navigation Tabs */}
+            <div className="flex items-center gap-1 border-b border-border pb-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setActiveTab("general")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${
+                  activeTab === "general"
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-muted"
+                }`}
+              >
+                1. General & Lead Info
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("downloads")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${
+                  activeTab === "downloads"
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-muted"
+                }`}
+              >
+                2. Documents ({attachments.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("table")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${
+                  activeTab === "table"
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-muted"
+                }`}
+              >
+                3. Data Table Matrix
+              </button>
+            </div>
+
             <form onSubmit={handleSave} className="space-y-4 text-xs overflow-y-auto pr-1 flex-1">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="font-semibold text-foreground">Resource Title *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Academic Calendar 2026-27"
-                    value={formData.title}
-                    onChange={(e) => handleTitleChange(e.target.value)}
-                    className="w-full h-9 px-3 rounded-xl border border-input bg-background text-xs outline-none focus:border-primary shadow-xs"
-                  />
-                </div>
+              {/* TAB 1: General Info */}
+              {activeTab === "general" && (
+                <div className="space-y-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className="font-semibold text-foreground">Title *</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g., Syllabus & Curriculum"
+                        value={formData.title}
+                        onChange={(e) => handleTitleChange(e.target.value)}
+                        className="w-full h-9 px-3 rounded-xl border border-input bg-background text-xs outline-none focus:border-primary shadow-xs"
+                      />
+                    </div>
 
-                <div className="space-y-1">
-                  <label className="font-semibold text-foreground">URL Slug *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. academic-calendar-2026"
-                    value={formData.slug}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        slug: e.target.value.toLowerCase().replace(/\s+/g, "-"),
-                      })
-                    }
-                    className="w-full h-9 px-3 rounded-xl border border-input bg-background font-mono text-xs outline-none focus:border-primary shadow-xs"
-                  />
-                </div>
-              </div>
+                    <div className="space-y-1">
+                      <label className="font-semibold text-foreground">Slug *</label>
+                      <input
+                        type="text"
+                        required
+                        value={formData.slug}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            slug: e.target.value.toLowerCase().replace(/\s+/g, "-"),
+                          })
+                        }
+                        className="w-full h-9 px-3 rounded-xl border border-input bg-background font-mono text-xs outline-none focus:border-primary shadow-xs"
+                      />
+                    </div>
+                  </div>
 
-              <div className="space-y-1">
-                <label className="font-semibold text-foreground">Resource Category *</label>
-                <select
-                  value={formData.category}
-                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="w-full h-9 px-3 rounded-xl border border-input bg-background text-xs outline-none focus:border-primary shadow-xs cursor-pointer"
-                >
-                  {RESOURCE_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className="font-semibold text-foreground">Category *</label>
+                      <select
+                        value={formData.category}
+                        onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                        className="w-full h-9 px-3 rounded-xl border border-input bg-background text-xs outline-none focus:border-primary shadow-xs cursor-pointer"
+                      >
+                        {RESOURCE_CATEGORIES.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
-              <div className="space-y-1">
-                <label className="font-semibold text-foreground">Description & Overview</label>
-                <textarea
-                  rows={3}
-                  placeholder="Provide circular instructions, session rules, or venue details..."
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full p-2.5 rounded-xl border border-input bg-background text-xs outline-none focus:border-primary shadow-xs resize-none"
-                />
-              </div>
+                    <div className="space-y-1">
+                      <label className="font-semibold text-foreground">Header Badge</label>
+                      <input
+                        type="text"
+                        placeholder="e.g., AICTE Aligned, Open 24/7"
+                        value={formData.badge}
+                        onChange={(e) => setFormData({ ...formData, badge: e.target.value })}
+                        className="w-full h-9 px-3 rounded-xl border border-input bg-background text-xs outline-none focus:border-primary shadow-xs"
+                      />
+                    </div>
+                  </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="font-semibold text-foreground">
-                    Upload Attachment (PDF/Doc)
-                  </label>
-                  <label className="flex items-center justify-center gap-2 h-9 px-3 rounded-xl border border-dashed border-border bg-muted/20 hover:bg-muted/40 cursor-pointer transition">
-                    <Upload className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                    <span className="text-muted-foreground truncate max-w-[150px]">
-                      {selectedFile ? selectedFile.name : formData.fileName || "Choose file"}
-                    </span>
+                  <div className="space-y-1">
+                    <label className="font-semibold text-foreground">Official Alert / Guideline</label>
                     <input
-                      type="file"
-                      accept=".pdf,.doc,.docx"
-                      className="hidden"
-                      onChange={(e) => {
-                        if (e.target.files?.[0]) setSelectedFile(e.target.files[0]);
-                      }}
+                      type="text"
+                      placeholder="e.g., All circulars posted on this board constitute legally binding directives."
+                      value={formData.guideline}
+                      onChange={(e) => setFormData({ ...formData, guideline: e.target.value })}
+                      className="w-full h-9 px-3 rounded-xl border border-input bg-background text-xs outline-none focus:border-primary shadow-xs"
                     />
-                  </label>
-                </div>
+                  </div>
 
-                <div className="space-y-1">
-                  <label className="font-semibold text-foreground">
-                    External Link / Portal URL
-                  </label>
-                  <input
-                    type="url"
-                    placeholder="https://..."
-                    value={formData.externalUrl}
-                    onChange={(e) => setFormData({ ...formData, externalUrl: e.target.value })}
-                    className="w-full h-9 px-3 rounded-xl border border-input bg-background text-xs outline-none focus:border-primary shadow-xs"
-                  />
-                </div>
-              </div>
+                  <div className="space-y-1">
+                    <label className="font-semibold text-foreground">Overview & Summary</label>
+                    <textarea
+                      rows={3}
+                      value={formData.description}
+                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border border-input bg-background text-xs outline-none focus:border-primary shadow-xs resize-none"
+                    />
+                  </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                <div className="space-y-1">
-                  <label className="font-semibold text-foreground">In-Charge Name</label>
-                  <input
-                    type="text"
-                    placeholder="Dr. S. K. Verma"
-                    value={formData.inchargeName}
-                    onChange={(e) => setFormData({ ...formData, inchargeName: e.target.value })}
-                    className="w-full h-9 px-2.5 rounded-xl border border-input bg-background text-xs outline-none focus:border-primary shadow-xs"
-                  />
-                </div>
+                  {/* Feature Checklist */}
+                  <div className="space-y-2 border-t border-border pt-3">
+                    <label className="font-semibold text-foreground block">Key Facilities & Features</label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="Add a key highlight bullet..."
+                        value={newFeatureText}
+                        onChange={(e) => setNewFeatureText(e.target.value)}
+                        className="flex-1 h-8 px-3 rounded-xl border border-input bg-background text-xs outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={addFeature}
+                        className="px-3 h-8 rounded-xl bg-muted hover:bg-muted/80 text-foreground font-semibold flex items-center gap-1 cursor-pointer"
+                      >
+                        <ListPlus className="h-3.5 w-3.5" />
+                        <span>Add</span>
+                      </button>
+                    </div>
+                    <div className="space-y-1.5 max-h-32 overflow-y-auto">
+                      {featuresList.map((feat, idx) => (
+                        <div key={idx} className="flex items-center justify-between p-2 rounded-lg bg-muted/30 border border-border text-[11px]">
+                          <span className="truncate pr-2">{feat}</span>
+                          <button
+                            type="button"
+                            onClick={() => removeFeature(idx)}
+                            className="text-muted-foreground hover:text-destructive cursor-pointer shrink-0"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
 
-                <div className="space-y-1">
-                  <label className="font-semibold text-foreground">Contact Email</label>
-                  <input
-                    type="email"
-                    placeholder="counseling@gec.ac.in"
-                    value={formData.contactEmail}
-                    onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
-                    className="w-full h-9 px-2.5 rounded-xl border border-input bg-background text-xs outline-none focus:border-primary shadow-xs"
-                  />
+                  {/* Lead Information */}
+                  <div className="border-t border-border pt-3 space-y-2">
+                    <span className="font-semibold text-foreground block">Resource Lead & Coordinator</span>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <input
+                        type="text"
+                        placeholder="Name: Dr. Arvind Ramesh"
+                        value={formData.inchargeName}
+                        onChange={(e) => setFormData({ ...formData, inchargeName: e.target.value })}
+                        className="h-8 px-2.5 rounded-xl border border-input bg-background text-xs outline-none"
+                      />
+                      <input
+                        type="email"
+                        placeholder="Email: hod.cse@geckishanganj.ac.in"
+                        value={formData.contactEmail}
+                        onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
+                        className="h-8 px-2.5 rounded-xl border border-input bg-background text-xs outline-none"
+                      />
+                      <input
+                        type="tel"
+                        placeholder="Phone: 1800-001-9911"
+                        value={formData.contactPhone}
+                        onChange={(e) => setFormData({ ...formData, contactPhone: e.target.value })}
+                        className="h-8 px-2.5 rounded-xl border border-input bg-background text-xs outline-none"
+                      />
+                    </div>
+                  </div>
                 </div>
+              )}
 
-                <div className="space-y-1 sm:col-span-2 lg:col-span-1">
-                  <label className="font-semibold text-foreground">Contact Phone</label>
-                  <input
-                    type="tel"
-                    placeholder="9876543210"
-                    value={formData.contactPhone}
-                    onChange={(e) => setFormData({ ...formData, contactPhone: e.target.value })}
-                    className="w-full h-9 px-2.5 rounded-xl border border-input bg-background text-xs outline-none focus:border-primary shadow-xs"
-                  />
+              {/* TAB 2: Multi-File Downloads */}
+              {activeTab === "downloads" && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between p-3 rounded-xl border border-dashed border-border bg-muted/10">
+                    <div>
+                      <h4 className="font-bold text-foreground">Upload Document Kit</h4>
+                      <p className="text-muted-foreground text-[11px]">Upload PDFs, Handouts, Datesheets, or Circulars</p>
+                    </div>
+                    <label className="h-8 px-3 rounded-xl bg-primary text-primary-foreground font-bold inline-flex items-center gap-1.5 cursor-pointer hover:opacity-90">
+                      {uploadingFile ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+                      <span>{uploadingFile ? "Uploading..." : "Upload File"}</span>
+                      <input type="file" className="hidden" onChange={handleFileUpload} disabled={uploadingFile} />
+                    </label>
+                  </div>
+
+                  <div className="space-y-2">
+                    {attachments.map((doc, idx) => (
+                      <div key={idx} className="flex items-center justify-between p-3 rounded-xl border border-border bg-card">
+                        <div className="min-w-0 pr-2">
+                          <div className="font-semibold text-foreground truncate">{doc.name}</div>
+                          <div className="text-[10px] text-muted-foreground font-mono">{doc.type} • {doc.size}</div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeAttachment(idx)}
+                          className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer shrink-0"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    ))}
+                    {attachments.length === 0 && (
+                      <p className="text-center py-8 text-muted-foreground">No downloadable files attached yet.</p>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
 
-              <label className="flex items-center gap-2 p-2.5 rounded-xl border border-border bg-muted/20 cursor-pointer">
+              {/* TAB 3: Dynamic Data Matrix Table */}
+              {activeTab === "table" && (
+                <div className="space-y-4">
+                  <div className="space-y-1">
+                    <label className="font-semibold text-foreground">Table Title / Heading</label>
+                    <input
+                      type="text"
+                      placeholder="e.g., Credit Distribution Framework (Total: 160 Credits)"
+                      value={matrixHeading}
+                      onChange={(e) => setMatrixHeading(e.target.value)}
+                      className="w-full h-8 px-3 rounded-xl border border-input bg-background text-xs outline-none"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-2">
+                    <span className="font-bold text-foreground">Matrix Structure</span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={addMatrixColumn}
+                        className="px-2.5 py-1 rounded-lg border border-border hover:bg-muted text-xs font-semibold cursor-pointer"
+                      >
+                        + Add Column
+                      </button>
+                      <button
+                        type="button"
+                        onClick={addMatrixRow}
+                        className="px-2.5 py-1 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 text-xs font-semibold cursor-pointer"
+                      >
+                        + Add Row
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="overflow-x-auto border border-border rounded-xl">
+                    <table className="w-full text-xs">
+                      <thead>
+                        <tr className="bg-muted/40 border-b border-border">
+                          {matrixColumns.map((col, cIdx) => (
+                            <th key={cIdx} className="p-2">
+                              <div className="flex items-center gap-1">
+                                <input
+                                  type="text"
+                                  value={col}
+                                  onChange={(e) => {
+                                    const next = [...matrixColumns];
+                                    next[cIdx] = e.target.value;
+                                    setMatrixColumns(next);
+                                  }}
+                                  className="w-full bg-transparent font-bold border-b border-border/80 outline-none pb-0.5 text-foreground"
+                                />
+                                {matrixColumns.length > 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => removeMatrixColumn(cIdx)}
+                                    className="text-muted-foreground hover:text-destructive"
+                                  >
+                                    <X className="h-3 w-3" />
+                                  </button>
+                                )}
+                              </div>
+                            </th>
+                          ))}
+                          <th className="p-2 w-8"></th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border">
+                        {matrixRows.map((row, rIdx) => (
+                          <tr key={rIdx}>
+                            {row.map((cell, cIdx) => (
+                              <td key={cIdx} className="p-2">
+                                <input
+                                  type="text"
+                                  value={cell}
+                                  onChange={(e) => updateMatrixCell(rIdx, cIdx, e.target.value)}
+                                  className="w-full bg-transparent outline-none border border-input rounded-md px-2 py-1 text-foreground"
+                                />
+                              </td>
+                            ))}
+                            <td className="p-2 text-center">
+                              {matrixRows.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() => removeMatrixRow(rIdx)}
+                                  className="text-muted-foreground hover:text-destructive"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* Publish Checkbox */}
+              <label className="flex items-center gap-2 p-2.5 rounded-xl border border-border bg-muted/20 cursor-pointer mt-4">
                 <input
                   type="checkbox"
                   checked={formData.isActive}
@@ -655,10 +979,11 @@ export default function StudentResourcesManager() {
                   className="rounded border-border text-primary focus:ring-primary"
                 />
                 <span className="font-medium text-foreground">
-                  Publish immediately on public student resources page
+                  Publish immediately on public student resources portal
                 </span>
               </label>
 
+              {/* Action Buttons */}
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-border shrink-0">
                 <button
                   type="button"

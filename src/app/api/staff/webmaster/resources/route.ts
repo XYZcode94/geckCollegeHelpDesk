@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { verifyStaffSession } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { Prisma } from "@prisma/client";
 
 async function verifyWebmasterAuth() {
   const cookieStore = await cookies();
@@ -29,11 +30,11 @@ export async function GET() {
 
     return NextResponse.json({ success: true, resources }, { status: 200 });
   } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, message: error.message || "Failed to fetch resources" }, { status: 500 });
   }
 }
 
-// POST: Create a new resource
+// POST: Create a new resource with Hybrid JSON
 export async function POST(req: Request) {
   try {
     const session = await verifyWebmasterAuth();
@@ -47,12 +48,17 @@ export async function POST(req: Request) {
       slug,
       category,
       description,
+      badge,
+      guideline,
       externalUrl,
       fileUrl,
       fileName,
       inchargeName,
       contactEmail,
       contactPhone,
+      features,
+      dataMatrix,
+      attachments,
       isActive,
     } = body;
 
@@ -63,14 +69,16 @@ export async function POST(req: Request) {
       );
     }
 
+    const sanitizedSlug = String(slug).trim().toLowerCase();
+
     const existingSlug = await prisma.studentResource.findUnique({
-      where: { slug },
+      where: { slug: sanitizedSlug },
       select: { id: true },
     });
 
     if (existingSlug) {
       return NextResponse.json(
-        { success: false, message: `Resource with slug '${slug}' already exists.` },
+        { success: false, message: `Resource with slug '${sanitizedSlug}' already exists.` },
         { status: 409 }
       );
     }
@@ -78,22 +86,27 @@ export async function POST(req: Request) {
     const created = await prisma.studentResource.create({
       data: {
         title: String(title).trim(),
-        slug: String(slug).trim().toLowerCase(),
+        slug: sanitizedSlug,
         category: String(category).trim(),
         description: description ? String(description).trim() : null,
+        badge: badge ? String(badge).trim() : null,
+        guideline: guideline ? String(guideline).trim() : null,
         externalUrl: externalUrl ? String(externalUrl).trim() : null,
         fileUrl: fileUrl ? String(fileUrl).trim() : null,
         fileName: fileName ? String(fileName).trim() : null,
         inchargeName: inchargeName ? String(inchargeName).trim() : null,
         contactEmail: contactEmail ? String(contactEmail).trim().toLowerCase() : null,
         contactPhone: contactPhone ? String(contactPhone).trim() : null,
+        features: (Array.isArray(features) ? features : []) as Prisma.InputJsonValue,
+        dataMatrix: (dataMatrix && typeof dataMatrix === "object" ? dataMatrix : {}) as Prisma.InputJsonValue,
+        attachments: (Array.isArray(attachments) ? attachments : []) as Prisma.InputJsonValue,
         isActive: Boolean(isActive),
       },
     });
 
     return NextResponse.json({ success: true, resource: created }, { status: 201 });
   } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, message: error.message || "Failed to create resource" }, { status: 500 });
   }
 }
 
@@ -112,26 +125,32 @@ export async function PUT(req: Request) {
     }
 
     const body = await req.json();
+
     const updated = await prisma.studentResource.update({
       where: { id },
       data: {
-        title: body.title,
-        slug: body.slug,
-        category: body.category,
-        description: body.description,
-        externalUrl: body.externalUrl,
-        fileUrl: body.fileUrl,
-        fileName: body.fileName,
-        inchargeName: body.inchargeName,
-        contactEmail: body.contactEmail,
-        contactPhone: body.contactPhone,
-        isActive: body.isActive,
+        title: body.title !== undefined ? String(body.title).trim() : undefined,
+        slug: body.slug !== undefined ? String(body.slug).trim().toLowerCase() : undefined,
+        category: body.category !== undefined ? String(body.category).trim() : undefined,
+        description: body.description !== undefined ? (body.description ? String(body.description).trim() : null) : undefined,
+        badge: body.badge !== undefined ? (body.badge ? String(body.badge).trim() : null) : undefined,
+        guideline: body.guideline !== undefined ? (body.guideline ? String(body.guideline).trim() : null) : undefined,
+        externalUrl: body.externalUrl !== undefined ? (body.externalUrl ? String(body.externalUrl).trim() : null) : undefined,
+        fileUrl: body.fileUrl !== undefined ? (body.fileUrl ? String(body.fileUrl).trim() : null) : undefined,
+        fileName: body.fileName !== undefined ? (body.fileName ? String(body.fileName).trim() : null) : undefined,
+        inchargeName: body.inchargeName !== undefined ? (body.inchargeName ? String(body.inchargeName).trim() : null) : undefined,
+        contactEmail: body.contactEmail !== undefined ? (body.contactEmail ? String(body.contactEmail).trim().toLowerCase() : null) : undefined,
+        contactPhone: body.contactPhone !== undefined ? (body.contactPhone ? String(body.contactPhone).trim() : null) : undefined,
+        features: body.features !== undefined ? ((Array.isArray(body.features) ? body.features : []) as Prisma.InputJsonValue) : undefined,
+        dataMatrix: body.dataMatrix !== undefined ? ((body.dataMatrix && typeof body.dataMatrix === "object" ? body.dataMatrix : {}) as Prisma.InputJsonValue) : undefined,
+        attachments: body.attachments !== undefined ? ((Array.isArray(body.attachments) ? body.attachments : []) as Prisma.InputJsonValue) : undefined,
+        isActive: body.isActive !== undefined ? Boolean(body.isActive) : undefined,
       },
     });
 
     return NextResponse.json({ success: true, resource: updated }, { status: 200 });
   } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, message: error.message || "Failed to update resource" }, { status: 500 });
   }
 }
 
@@ -157,7 +176,7 @@ export async function PATCH(req: Request) {
 
     return NextResponse.json({ success: true, resource: updated }, { status: 200 });
   } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, message: error.message || "Failed to toggle status" }, { status: 500 });
   }
 }
 
@@ -178,6 +197,6 @@ export async function DELETE(req: Request) {
     await prisma.studentResource.delete({ where: { id } });
     return NextResponse.json({ success: true, message: "Resource deleted." }, { status: 200 });
   } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, message: error.message || "Failed to delete resource" }, { status: 500 });
   }
 }

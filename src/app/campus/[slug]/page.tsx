@@ -41,12 +41,10 @@ export default async function DedicatedCampusPage({ params }: Props) {
   );
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-12 transition-colors duration-300">
-      
+    <div className="min-h-screen bg-background text-foreground pb-16 transition-colors duration-300">
       {/* ── Compact Header Banner ─────────────────────────────────── */}
-      <header className="border-b border-border bg-card/60 backdrop-blur-sm py-6">
+      <header className="border-b border-border bg-card/60 backdrop-blur-xs py-6">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          
           {/* Breadcrumb Navigation */}
           <nav aria-label="Breadcrumbs" className="mb-3">
             <ol className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -71,7 +69,7 @@ export default async function DedicatedCampusPage({ params }: Props) {
           {/* Main Title & Lead Info */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1.5 max-w-3xl">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="inline-flex items-center gap-1 rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
                   <Layers className="h-3 w-3" />
                   {item.category}
@@ -93,7 +91,7 @@ export default async function DedicatedCampusPage({ params }: Props) {
             <div className="flex items-center gap-3 shrink-0">
               <a
                 href={`mailto:${item.coordinator.email}`}
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-sm hover:opacity-90 transition-all"
+                className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition-all"
               >
                 <Mail className="h-3.5 w-3.5" />
                 <span>Contact Coordinator</span>
@@ -106,12 +104,10 @@ export default async function DedicatedCampusPage({ params }: Props) {
       {/* ── Main Layout: 7 : 5 Balanced Grid ────────────────────────── */}
       <main className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          
           {/* ── Left Column: Facilities, Specs & Quick Directory (7 cols) ── */}
           <div className="lg:col-span-7 space-y-6">
-            
             {/* Key Benefits */}
-            <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
+            <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs">
               <div className="flex items-center gap-2 pb-3 mb-4 border-b border-border">
                 <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
                   <Sparkles className="h-4 w-4" />
@@ -140,7 +136,7 @@ export default async function DedicatedCampusPage({ params }: Props) {
             </section>
 
             {/* Operational Specs Grid */}
-            <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
+            <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs">
               <div className="flex items-center gap-2 pb-3 mb-4 border-b border-border">
                 <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
                   <Compass className="h-4 w-4" />
@@ -174,7 +170,7 @@ export default async function DedicatedCampusPage({ params }: Props) {
 
             {/* Other Campus Units Quick Navigation */}
             {otherFacilities.length > 0 && (
-              <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+              <section className="rounded-2xl border border-border bg-card p-5 shadow-xs">
                 <div className="flex items-center justify-between mb-3 pb-2 border-b border-border">
                   <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                     <Building className="h-3.5 w-3.5 text-primary" />
@@ -199,14 +195,12 @@ export default async function DedicatedCampusPage({ params }: Props) {
                 </div>
               </section>
             )}
-
           </div>
 
-          {/* ── Right Column: In-Charge Card & Grievance Card (5 cols) ── */}
-          <aside className="lg:col-span-5 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto space-y-4 pr-1 scrollbar-thin scrollbar-thumb-border">
-            
-            {/* 1. Slim Coordinator In-Charge Card */}
-            <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+          {/* ── Right Column: Sticky Sidebar with Coordinator & Grievance Card (5 cols) ── */}
+          <aside className="lg:col-span-5 space-y-4 lg:sticky lg:top-20 h-fit">
+            {/* 1. Coordinator In-Charge Card */}
+            <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
@@ -244,15 +238,13 @@ export default async function DedicatedCampusPage({ params }: Props) {
               </div>
             </div>
 
-            {/* 2. Grievance Card (Full width within its 5-col space) */}
+            {/* 2. Grievance Card */}
             <GrievanceCard
               contextTitle={item.name}
               categoryDefault={item.category}
               recipientEmail={item.coordinator.email}
             />
-
           </aside>
-
         </div>
       </main>
     </div>
