@@ -42,6 +42,19 @@ export type Permission =
   | "campus.status.manage";
 
 export const ROLE_PERMISSIONS: Record<StaffRoleType, Permission[]> = {
+  WEBMASTER: [
+    "profile.view",
+    "profile.update",
+    "department.view",
+    "department.manage",
+    "timetable.view",
+    "timetable.manage",
+    "hostel.view",
+    "hostel.manage",
+    "notices.publish",
+    "notices.delete",
+    "campus.status.manage",
+  ],
   HOD: [
     "profile.view",
     "profile.update",
