@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import BackToHome from "@/components/navigation/BackToHome";
+import { BackToHome } from "@/components/navigation/BackToHome";
 import {
   PhoneCall,
   ShieldAlert,
@@ -20,6 +20,9 @@ import {
   Building2,
   ExternalLink,
   ChevronDown,
+  Navigation,
+  CheckCircle,
+  Phone
 } from "lucide-react";
 
 const contactSchema = z.object({
@@ -103,51 +106,68 @@ export default function ContactPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-16 transition-colors duration-200">
-      {/* Header */}
-      <header className="border-b border-border bg-card/60 backdrop-blur-md py-5 sm:py-6">
+    <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
+      
+      {/* ── 1. Unified Institutional Header ── */}
+      <header className="border-b border-border bg-gradient-to-b from-muted/40 via-background to-background pt-6 pb-10 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between">
-            <BackToHome currentPage="Contact & Helplines" className="mb-2" />
-            <div className="flex items-center gap-2 text-[11px] font-mono font-semibold text-muted-foreground">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>DESK_ONLINE</span>
+          
+          <BackToHome currentPage="Contact & Public Helplines" />
+
+          <div className="mt-4 flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="max-w-3xl space-y-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 border border-primary/20 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                  <Building2 className="h-3 w-3" />
+                  Institutional Inquiries
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-md border border-emerald-500/20">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                  DESK_ONLINE
+                </span>
+                <span className="text-xs text-muted-foreground font-mono">
+                  GEC Kishanganj Response Hub
+                </span>
+              </div>
+
+              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground">
+                Campus Contact & Public Response Desk
+              </h1>
+
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
+                Dispatch official inquiries across academic engineering branches, hostel allotment offices, or connect directly with round-the-clock emergency safety dispatchers.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 self-start md:self-auto px-3.5 py-2 rounded-xl bg-card border border-border text-xs text-muted-foreground shadow-xs">
+              <Clock className="h-4 w-4 text-primary shrink-0" />
+              <span>Office: <strong>Mon–Fri, 09:00 AM – 05:00 PM</strong></span>
             </div>
           </div>
 
-          <div className="pt-2 space-y-1">
-            <div className="flex items-center gap-2 text-xs font-mono font-bold text-primary uppercase tracking-wider">
-              <Building2 className="h-3.5 w-3.5" />
-              <span>Institutional Response & Public Inquiries</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
-              Contact & Response Desk
-            </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed">
-              Dispatch official inquiries across academic engineering branches, hostel accommodation, student mess facilities, or connect directly with safety dispatchers.
-            </p>
-          </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 pt-6 sm:pt-8 sm:px-6 lg:px-8 space-y-8">
+      {/* ── 2. Content Layout ── */}
+      <main className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8 space-y-10">
+        
         {/* Priority Emergency Helplines */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
+        <section className="space-y-4">
+          <div className="flex items-center justify-between border-b border-border pb-2.5">
             <h2 className="text-xs sm:text-sm font-bold tracking-tight text-foreground flex items-center gap-2">
               <ShieldAlert className="h-4 w-4 text-destructive" />
-              <span>Priority Emergency Helplines (24/7)</span>
+              <span>Priority Campus Emergency Helplines (24/7 Active)</span>
             </h2>
             <span className="text-[10px] font-mono text-muted-foreground uppercase">Campus_Dispatch</span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             {emergencyHelplines.map((line, idx) => {
               const Icon = line.icon;
               return (
                 <div
                   key={idx}
-                  className="rounded-2xl border border-border bg-card p-4 shadow-sm hover:border-primary/40 transition-colors flex flex-col justify-between gap-3"
+                  className="rounded-2xl border border-border bg-card p-4 shadow-xs hover:border-primary/40 transition-colors flex flex-col justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${line.badge}`}>
@@ -155,13 +175,13 @@ export default function ContactPage() {
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-foreground truncate">{line.title}</p>
-                      <p className="text-[11px] text-muted-foreground">Emergency Line</p>
+                      <p className="text-[11px] text-muted-foreground">Direct Dial</p>
                     </div>
                   </div>
 
                   <a
                     href={`tel:${line.number}`}
-                    className="inline-flex items-center justify-center rounded-xl border border-border bg-muted/20 py-2 text-xs font-mono font-bold text-foreground hover:bg-muted/40 hover:text-primary transition-colors"
+                    className="inline-flex items-center justify-center rounded-xl border border-border bg-muted/20 py-2 text-xs font-mono font-bold text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors"
                   >
                     {line.number}
                   </a>
@@ -171,16 +191,17 @@ export default function ContactPage() {
           </div>
         </section>
 
-        {/* 7:5 Proportional Grid */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Inquiry Form */}
-          <div className="lg:col-span-7 rounded-2xl border border-border bg-card p-5 sm:p-7 shadow-sm space-y-5">
+        {/* 7:5 Proportional Grid: Inquiry Form (Left) vs Contacts & Medium Map (Right) */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          {/* Inquiry Form (7 Columns) */}
+          <div className="lg:col-span-7 rounded-2xl border border-border bg-card p-5 sm:p-7 shadow-xs space-y-5">
             <div className="border-b border-border pb-3.5">
               <h2 className="text-base sm:text-lg font-bold text-foreground tracking-tight">
                 Submit an Official Inquiry
               </h2>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Logged directly into departmental ticketing queues for administrative follow-up.
+                Logged directly into departmental ticketing queues for administrative resolution.
               </p>
             </div>
 
@@ -296,7 +317,7 @@ export default function ContactPage() {
                 <textarea
                   {...register("message")}
                   rows={4}
-                  placeholder="State your query clearly. If asking about admission, hostel allotment, or fees, mention your application/counseling roll number if available..."
+                  placeholder="State your query clearly. If asking about admission, hostel allotment, or fees, mention your application or roll number if available..."
                   className="w-full rounded-xl border border-border bg-background p-3 text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none transition-colors resize-none"
                 />
                 {errors.message && (
@@ -308,7 +329,7 @@ export default function ContactPage() {
                 <button
                   type="submit"
                   disabled={status === "loading"}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer"
                 >
                   {status === "loading" ? (
                     <>
@@ -326,23 +347,24 @@ export default function ContactPage() {
             </form>
           </div>
 
-          {/* Right Sidebar */}
+          {/* Right Column: Administrative Contacts & Medium Map (5 Columns) */}
           <aside className="lg:col-span-5 space-y-6">
+            
             {/* Campus Info Card */}
-            <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm space-y-4">
+            <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
               <div className="flex items-center gap-2 pb-3 border-b border-border">
                 <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
                   <Building2 className="h-4 w-4" />
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-foreground">
-                    Central Administrative Desk
+                    Central Administrative Block
                   </h3>
                   <p className="text-[11px] text-muted-foreground">Office hours & communications</p>
                 </div>
               </div>
 
-              <div className="space-y-3 text-xs text-muted-foreground">
+              <div className="space-y-2.5 text-xs text-muted-foreground">
                 <div className="rounded-xl border border-border/80 bg-muted/20 p-3 space-y-1">
                   <div className="flex items-center gap-2 text-foreground font-bold">
                     <MapPin className="h-3.5 w-3.5 text-primary" />
@@ -366,7 +388,7 @@ export default function ContactPage() {
                 <div className="rounded-xl border border-border/80 bg-muted/20 p-3 space-y-1">
                   <div className="flex items-center gap-2 text-foreground font-bold">
                     <Mail className="h-3.5 w-3.5 text-primary" />
-                    <span>General Correspondence</span>
+                    <span>Official Inquiries</span>
                   </div>
                   <span className="text-[11px] font-mono block text-foreground">
                     registrar@geckishanganj.ac.in
@@ -375,26 +397,27 @@ export default function ContactPage() {
               </div>
             </div>
 
-            {/* Google Map Card */}
-            <div className="rounded-2xl border border-border bg-card p-5 shadow-sm space-y-3">
+            {/* Medium-Sized Location Map Card */}
+            <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-border">
                 <div className="flex items-center gap-2 text-foreground text-xs font-bold">
-                  <MapPin className="h-4 w-4 text-primary" />
-                  <span>Campus Location</span>
+                  <Navigation className="h-4 w-4 text-primary" />
+                  <span>Campus Geographic Location</span>
                 </div>
 
                 <a
                   href="https://maps.google.com/?q=Govt.+Engineering+College+Kishanganj,+Mahesh+Bathna,+Bihar+855107"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
                 >
-                  <span>Open Maps</span>
+                  <span>Get Directions</span>
                   <ExternalLink className="h-3 w-3" />
                 </a>
               </div>
 
-              <div className="relative w-full h-44 sm:h-48 rounded-xl overflow-hidden border border-border bg-muted/30">
+              {/* Medium Map Container: h-60 on mobile, h-64 on tablet, h-72 on desktop */}
+              <div className="relative w-full h-60 sm:h-64 lg:h-72 rounded-xl overflow-hidden border border-border bg-muted/30 shadow-inner">
                 <iframe
                   title="Govt. Engineering College Kishanganj Location"
                   src="https://www.google.com/maps/embed?pb=!1m23!1m12!1m3!1d1437.6418373423169!2d87.93937334607423!3d26.149184238629875!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m8!3e6!4m0!4m5!1s0x39e511d49252272f%3A0x3b19e1b5f2bf4a28!2sGovt.%20Engineering%20College%20Kishanganj%2C%204WXQ%2BHJX%2C%20Mahesh%20Bathna%2C%20Bihar%20855107!3m2!1d26.148946!2d87.9390651!5e1!3m2!1sen!2sin!4v1788386057794!5m2!1sen!2sin"
@@ -409,12 +432,17 @@ export default function ContactPage() {
               </div>
 
               <div className="pt-1 flex items-center justify-between text-[10px] font-mono text-muted-foreground">
-                <span>LAT/LONG: 26.1489° N, 87.9391° E</span>
-                <span className="text-emerald-500 font-semibold">CAMPUS_GATE_OPEN</span>
+                <span>COORD: 26.1489° N, 87.9391° E</span>
+                <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  GATE_OPEN
+                </span>
               </div>
             </div>
+
           </aside>
         </section>
+
       </main>
     </div>
   );

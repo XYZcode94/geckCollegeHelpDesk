@@ -1,6 +1,8 @@
 import React from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DEPARTMENTS, Department as StaticDepartment } from "@/data/departments";
+import { BackToHome } from "@/components/navigation/BackToHome";
 import prisma from "@/lib/prisma";
 import { 
   Building2, 
@@ -14,9 +16,10 @@ import {
   Sparkles,
   Award,
   Layers,
-  FileText
+  FileText,
+  Calendar,
+  GraduationCap
 } from "lucide-react";
-import Link from "next/link";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -75,7 +78,6 @@ export default async function DepartmentDetailPage({ params }: Props) {
     DEPARTMENTS[normalizedId] || 
     Object.values(DEPARTMENTS).find((d) => d.code.toLowerCase() === normalizedId);
 
-  // If neither DB nor static registry matches, render 404
   if (!dbDept && !staticDept) {
     notFound();
   }
@@ -88,7 +90,7 @@ export default async function DepartmentDetailPage({ params }: Props) {
   
   const tagline = 
     staticDept?.tagline || 
-    "Advancing excellence in engineering education, innovation, and technological research.";
+    "Advancing excellence in engineering education, outcome-based curricula, and technical innovation.";
 
   const overview = 
     dbDept?.description || 
@@ -126,70 +128,93 @@ export default async function DepartmentDetailPage({ params }: Props) {
     labList = staticDept.labs;
   }
 
-  // Additional Highlights (Placement, Achievements, Clubs)
+  // Highlights (Placement, Achievements, Clubs)
   const placementStats = dbDept?.publicProfile?.placementStats || null;
   const achievements = dbDept?.publicProfile?.achievements || null;
   const clubActivities = dbDept?.publicProfile?.clubActivities || null;
 
-  // Faculty Members
+  // Faculty Members & Curriculum Schemes
   const facultyList = staticDept?.faculty || [];
-
-  // Curriculum Schemes
   const curriculumList = staticDept?.curriculum || [];
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-24 transition-colors">
+    <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
       
-      {/* ── Header Banner ─────────────────────────────────── */}
-      <section className="border-b border-border bg-card py-10 sm:py-12 transition-colors">
+      {/* ── 1. Unified Institutional Header ── */}
+      <header className="border-b border-border bg-gradient-to-b from-muted/40 via-background to-background pt-6 pb-10 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Link
-            href="/departments"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary mb-6 transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to All Departments
-          </Link>
+          
+          <nav aria-label="Breadcrumb" className="mb-4">
+            <ol className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <li>
+                <Link href="/departments" className="inline-flex items-center gap-1 hover:text-foreground transition-colors">
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>All Departments</span>
+                </Link>
+              </li>
+              <li>•</li>
+              <li className="font-semibold text-foreground">{code}</li>
+            </ol>
+          </nav>
 
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            <span className="inline-flex items-center rounded-md bg-primary/10 border border-primary/20 px-2.5 py-1 text-xs font-bold text-primary uppercase">
-              {code}
-            </span>
-            <span className="text-xs text-muted-foreground">
-              Est. {establishedYear} • Intake: {intakeCapacity} Seats/Year
-            </span>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-medium">
-              AICTE Approved • BEU Affiliated
-            </span>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="max-w-3xl space-y-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="inline-flex items-center rounded-md bg-primary/10 border border-primary/20 px-2.5 py-0.5 text-xs font-bold text-primary uppercase font-mono">
+                  {code}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  Est. {establishedYear} • Intake: {intakeCapacity} Seats/Year
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                  <CheckCircle2 className="h-3 w-3" /> AICTE Approved • BEU Patna
+                </span>
+              </div>
+
+              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground">
+                Department of {name}
+              </h1>
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
+                {tagline}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 self-start md:self-auto px-3.5 py-2 rounded-xl bg-card border border-border text-xs text-muted-foreground shadow-xs">
+              <Building2 className="h-4 w-4 text-primary shrink-0" />
+              <span>Academic Block • GEC Kishanganj</span>
+            </div>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
-            Department of {name}
-          </h1>
-          <p className="mt-3 max-w-3xl text-sm sm:text-base text-muted-foreground leading-relaxed">
-            {tagline}
-          </p>
         </div>
-      </section>
+      </header>
 
-      <main className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8 space-y-12">
+      {/* ── 2. Content Sections ── */}
+      <main className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8 space-y-10">
         
-        {/* ── Overview & Laboratories Grid ──────────────────── */}
-        <section className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        {/* ── Overview & In-Charge Contact ── */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* Program Overview */}
-          <div className="lg:col-span-2 rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs">
-            <h2 className="text-lg sm:text-xl font-bold mb-3 flex items-center gap-2 text-card-foreground">
-              <Building2 className="h-5 w-5 text-primary" />
-              Department Overview
-            </h2>
+          <div className="lg:col-span-8 rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs space-y-4">
+            <div className="flex items-center gap-2 pb-3 border-b border-border">
+              <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
+                <Building2 className="h-4 w-4" />
+              </div>
+              <div>
+                <h2 className="text-sm sm:text-base font-bold text-foreground">
+                  Departmental Overview & Objectives
+                </h2>
+                <p className="text-[11px] text-muted-foreground">Curricular mandate and institutional focus</p>
+              </div>
+            </div>
+
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">
               {overview}
             </p>
 
             {/* HOD Message Callout if present in CMS */}
             {hodMessage && (
-              <div className="mt-6 rounded-xl border border-primary/20 bg-primary/5 p-4 text-xs space-y-1">
+              <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-xs space-y-1">
                 <span className="font-bold text-primary block uppercase tracking-wider text-[10px]">
                   Message from Head of Department
                 </span>
@@ -199,40 +224,70 @@ export default async function DepartmentDetailPage({ params }: Props) {
               </div>
             )}
 
-            <div className="mt-8 pt-6 border-t border-border grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
+            <div className="pt-4 border-t border-border grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
               <div>
-                <span className="text-[11px] font-semibold text-muted-foreground uppercase">HOD In-Charge</span>
-                <p className="text-xs sm:text-sm font-bold text-foreground mt-0.5 truncate">{hodName}</p>
+                <span className="text-[10px] font-bold text-muted-foreground uppercase">HOD In-Charge</span>
+                <p className="text-xs font-bold text-foreground mt-0.5 truncate">{hodName}</p>
               </div>
               <div>
-                <span className="text-[11px] font-semibold text-muted-foreground uppercase">Core Faculty</span>
-                <p className="text-xs sm:text-sm font-bold text-foreground mt-0.5">
-                  {facultyList.length > 0 ? `${facultyList.length} Members` : "Faculty data coming soon"}
+                <span className="text-[10px] font-bold text-muted-foreground uppercase">Faculty Members</span>
+                <p className="text-xs font-bold text-foreground mt-0.5">
+                  {facultyList.length > 0 ? `${facultyList.length} Appointed` : "Roster in process"}
                 </p>
               </div>
               <div>
-                <span className="text-[11px] font-semibold text-muted-foreground uppercase">Affiliation</span>
-                <p className="text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                <span className="text-[10px] font-bold text-muted-foreground uppercase">Affiliated University</span>
+                <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
                   BEU Patna (AICTE)
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Laboratories & In-Charge Contact */}
-          <div className="space-y-6">
+          {/* Laboratories & In-Charge Contact Sidebar */}
+          <div className="lg:col-span-4 space-y-5">
             
-            {/* Labs Card */}
-            <div className="rounded-2xl border border-border bg-card p-6 shadow-xs">
-              <h2 className="text-base font-bold mb-4 flex items-center gap-2 text-card-foreground">
-                <FlaskConical className="h-5 w-5 text-primary" />
-                Specialized Laboratories
-              </h2>
+            {/* HOD Card */}
+            <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-3">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block border-b border-border pb-2">
+                Departmental Leadership
+              </span>
+              <div>
+                <div className="font-bold text-foreground text-sm">{hodName}</div>
+                <div className="text-[11px] text-primary font-medium">Head of Department ({code})</div>
+              </div>
+              <div className="space-y-2 pt-1 text-xs">
+                <a
+                  href={`mailto:${hodEmail}`}
+                  className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors truncate"
+                >
+                  <Mail className="h-3.5 w-3.5 text-primary shrink-0" />
+                  <span className="truncate font-mono text-[11px]">{hodEmail}</span>
+                </a>
+                <a
+                  href={`tel:${hodPhone}`}
+                  className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <Phone className="h-3.5 w-3.5 text-primary shrink-0" />
+                  <span className="font-mono text-[11px]">{hodPhone}</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Specialized Labs */}
+            <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+              <div className="flex items-center gap-2 pb-2.5 mb-3 border-b border-border">
+                <FlaskConical className="h-4 w-4 text-primary" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                  Specialized Laboratories
+                </h3>
+              </div>
+
               {labList.length > 0 ? (
-                <ul className="space-y-2.5">
+                <ul className="space-y-2 text-xs">
                   {labList.map((lab, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-xs text-muted-foreground">
-                      <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                    <li key={idx} className="flex items-start gap-2 text-muted-foreground">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
                       <span>{lab}</span>
                     </li>
                   ))}
@@ -244,39 +299,12 @@ export default async function DepartmentDetailPage({ params }: Props) {
               )}
             </div>
 
-            {/* HOD Quick Contact Box */}
-            <div className="rounded-2xl border border-border bg-card p-5 shadow-xs text-xs space-y-3">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block border-b border-border pb-2">
-                Departmental Desk & Contact
-              </span>
-              <div>
-                <div className="font-bold text-foreground text-sm">{hodName}</div>
-                <div className="text-[11px] text-muted-foreground">Head of Department ({code})</div>
-              </div>
-              <div className="space-y-1.5 pt-1">
-                <a
-                  href={`mailto:${hodEmail}`}
-                  className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors truncate"
-                >
-                  <Mail className="h-3.5 w-3.5 text-primary shrink-0" />
-                  <span className="truncate">{hodEmail}</span>
-                </a>
-                <a
-                  href={`tel:${hodPhone}`}
-                  className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
-                >
-                  <Phone className="h-3.5 w-3.5 text-primary shrink-0" />
-                  <span>{hodPhone}</span>
-                </a>
-              </div>
-            </div>
-
           </div>
         </section>
 
-        {/* ── Dynamic Highlights (Placements / Research / Student Hubs) ── */}
+        {/* ── Highlights (Placements / Research / Clubs) ── */}
         {(placementStats || achievements || clubActivities) && (
-          <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {placementStats && (
               <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-2">
                 <div className="flex items-center gap-2 text-primary font-bold text-xs">
@@ -293,7 +321,7 @@ export default async function DepartmentDetailPage({ params }: Props) {
               <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-2">
                 <div className="flex items-center gap-2 text-primary font-bold text-xs">
                   <Sparkles className="h-4 w-4" />
-                  <span>Key Achievements</span>
+                  <span>Key Departmental Achievements</span>
                 </div>
                 <p className="text-xs text-muted-foreground whitespace-pre-wrap leading-relaxed">
                   {achievements}
@@ -305,7 +333,7 @@ export default async function DepartmentDetailPage({ params }: Props) {
               <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-2">
                 <div className="flex items-center gap-2 text-primary font-bold text-xs">
                   <Layers className="h-4 w-4" />
-                  <span>Technical & Society Activities</span>
+                  <span>Technical Societies & Activities</span>
                 </div>
                 <p className="text-xs text-muted-foreground whitespace-pre-wrap leading-relaxed">
                   {clubActivities}
@@ -315,37 +343,37 @@ export default async function DepartmentDetailPage({ params }: Props) {
           </section>
         )}
 
-        {/* ── Faculty Directory ─────────────────────────────── */}
-        <section className="space-y-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
-              <Users className="h-5 w-5" />
+        {/* ── Faculty Directory ── */}
+        <section className="space-y-5">
+          <div className="flex items-center gap-2.5 pb-2 border-b border-border">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Users className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-lg sm:text-xl font-bold">Faculty Directory</h2>
-              <p className="text-xs text-muted-foreground">Distinguished professors, research scholars, and academic mentors</p>
+              <h2 className="text-base sm:text-lg font-bold">Faculty Mentors & Research Staff</h2>
+              <p className="text-xs text-muted-foreground">Department professors, assistant professors, and academic guides</p>
             </div>
           </div>
 
           {facultyList.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {facultyList.map((member, idx) => (
                 <div
                   key={idx}
-                  className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs flex flex-col justify-between hover:border-primary/40 transition-colors"
+                  className="rounded-2xl border border-border bg-card p-5 shadow-xs flex flex-col justify-between hover:border-primary/40 transition-colors"
                 >
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <span className="text-[10px] font-bold text-primary uppercase tracking-wider block">
                       {member.role}
                     </span>
-                    <h3 className="text-base font-bold text-foreground">{member.name}</h3>
+                    <h3 className="text-sm sm:text-base font-bold text-foreground">{member.name}</h3>
                     <p className="text-xs font-medium text-muted-foreground">{member.qualification}</p>
-                    <p className="text-xs text-muted-foreground pt-1.5">
+                    <p className="text-xs text-muted-foreground pt-1">
                       <span className="font-semibold text-foreground">Specialization:</span> {member.specialization}
                     </p>
                   </div>
 
-                  <div className="mt-5 pt-3 border-t border-border">
+                  <div className="mt-4 pt-3 border-t border-border">
                     <a
                       href={`mailto:${member.email}`}
                       className="inline-flex items-center gap-2 text-xs font-semibold text-primary hover:underline truncate max-w-full"
@@ -359,48 +387,48 @@ export default async function DepartmentDetailPage({ params }: Props) {
             </div>
           ) : (
             <div className="rounded-2xl border border-dashed border-border p-8 text-center text-xs text-muted-foreground">
-              Faculty member directory to be updated soon.
+              Faculty roster information will be updated shortly.
             </div>
           )}
         </section>
 
-        {/* ── Academic Curriculum Scheme ────────────────────── */}
-        <section className="space-y-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
-              <BookOpen className="h-5 w-5" />
+        {/* ── Curriculum & Semester Schemes ── */}
+        <section className="space-y-5">
+          <div className="flex items-center gap-2.5 pb-2 border-b border-border">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <BookOpen className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-lg sm:text-xl font-bold">Course Scheme & Curriculum</h2>
-              <p className="text-xs text-muted-foreground">Semester structure, subject codes, and course credits</p>
+              <h2 className="text-base sm:text-lg font-bold">Curriculum Scheme & Semester Credits</h2>
+              <p className="text-xs text-muted-foreground">Course codes and credit weightages under Bihar Engineering University</p>
             </div>
           </div>
 
           {curriculumList.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {curriculumList.map((sem, idx) => (
                 <div
                   key={idx}
-                  className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs flex flex-col justify-between"
+                  className="rounded-2xl border border-border bg-card p-5 shadow-xs flex flex-col justify-between"
                 >
                   <div>
-                    <h3 className="text-sm font-bold text-foreground mb-4 pb-2 border-b border-border flex items-center justify-between">
+                    <div className="text-xs font-bold text-foreground mb-3 pb-2 border-b border-border flex items-center justify-between">
                       <span>{sem.semester}</span>
-                      <span className="text-[11px] text-muted-foreground font-normal">
+                      <span className="text-[10px] font-mono text-muted-foreground font-normal">
                         {sem.courses.reduce((sum, c) => sum + c.credits, 0)} Total Credits
                       </span>
-                    </h3>
+                    </div>
 
-                    <div className="space-y-2.5">
+                    <div className="space-y-2">
                       {sem.courses.map((course, cIdx) => (
                         <div key={cIdx} className="text-xs flex items-start justify-between gap-3">
-                          <div>
+                          <div className="min-w-0">
                             <span className="font-mono text-[10px] font-bold text-primary block">
                               {course.code}
                             </span>
-                            <span className="font-medium text-foreground">{course.title}</span>
+                            <span className="font-medium text-foreground truncate block">{course.title}</span>
                           </div>
-                          <span className="shrink-0 px-1.5 py-0.5 rounded bg-muted text-[10px] font-semibold text-muted-foreground">
+                          <span className="shrink-0 px-1.5 py-0.5 rounded bg-muted text-[10px] font-mono font-semibold text-muted-foreground">
                             {course.credits} Cr
                           </span>
                         </div>
@@ -412,7 +440,7 @@ export default async function DepartmentDetailPage({ params }: Props) {
             </div>
           ) : (
             <div className="rounded-2xl border border-dashed border-border p-8 text-center text-xs text-muted-foreground">
-              Semester curriculum schemes to be updated soon.
+              Semester curriculum schemes will be published soon.
             </div>
           )}
         </section>

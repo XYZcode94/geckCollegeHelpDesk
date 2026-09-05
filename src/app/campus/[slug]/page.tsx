@@ -41,12 +41,14 @@ export default async function DedicatedCampusPage({ params }: Props) {
   );
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-16 transition-colors duration-300">
-      {/* ── Compact Header Banner ─────────────────────────────────── */}
-      <header className="border-b border-border bg-card/60 backdrop-blur-xs py-6">
+    <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
+      
+      {/* ── 1. Unified Institutional Header ── */}
+      <header className="border-b border-border bg-gradient-to-b from-muted/40 via-background to-background pt-6 pb-10 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* Breadcrumb Navigation */}
-          <nav aria-label="Breadcrumbs" className="mb-3">
+          
+          {/* Breadcrumbs */}
+          <nav aria-label="Breadcrumbs" className="mb-4">
             <ol className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <li>
                 <Link
@@ -57,67 +59,70 @@ export default async function DedicatedCampusPage({ params }: Props) {
                   <span>Campus Hub</span>
                 </Link>
               </li>
-              <li className="flex items-center">
-                <ChevronRight className="h-3 w-3 text-muted-foreground/40" />
-              </li>
-              <li className="text-foreground font-semibold truncate max-w-[200px] sm:max-w-none">
+              <li>•</li>
+              <li className="font-semibold text-foreground truncate max-w-[220px] sm:max-w-none">
                 {item.name}
               </li>
             </ol>
           </nav>
 
-          {/* Main Title & Lead Info */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="space-y-1.5 max-w-3xl">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="max-w-3xl space-y-2">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="inline-flex items-center gap-1 rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 border border-primary/20 px-2.5 py-0.5 text-xs font-semibold text-primary">
                   <Layers className="h-3 w-3" />
                   {item.category}
                 </span>
-                <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
-                  <ShieldCheck className="h-3 w-3" /> Active Facility
+                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                  <ShieldCheck className="h-3 w-3" /> Active Campus Unit
+                </span>
+                <span className="text-xs text-muted-foreground font-mono">
+                  Session 2026–2027
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground">
                 {item.name}
               </h1>
 
-              <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2">
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
                 {item.description}
               </p>
             </div>
 
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-2 self-start md:self-auto">
               <a
                 href={`mailto:${item.coordinator.email}`}
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition-all"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition-all"
               >
                 <Mail className="h-3.5 w-3.5" />
                 <span>Contact Coordinator</span>
               </a>
             </div>
           </div>
+
         </div>
       </header>
 
-      {/* ── Main Layout: 7 : 5 Balanced Grid ────────────────────────── */}
-      <main className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* ── Left Column: Facilities, Specs & Quick Directory (7 cols) ── */}
+      {/* ── 2. Main Content Grid (7 : 5 Layout) ── */}
+      <main className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          {/* Left Column: Benefits & Schedules (7 cols) */}
           <div className="lg:col-span-7 space-y-6">
-            {/* Key Benefits */}
-            <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs">
-              <div className="flex items-center gap-2 pb-3 mb-4 border-b border-border">
+            
+            {/* Key Facilities & Highlights */}
+            <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
+              <div className="flex items-center gap-2 pb-3 border-b border-border">
                 <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
                   <Sparkles className="h-4 w-4" />
                 </div>
                 <div>
                   <h2 className="text-sm sm:text-base font-bold text-card-foreground">
-                    Key Facilities & Student Benefits
+                    Key Facilities & Student Amenities
                   </h2>
                   <p className="text-[11px] text-muted-foreground">
-                    Core institutional utilities, amenities, and privileges
+                    Core services, privileges, and infrastructure details
                   </p>
                 </div>
               </div>
@@ -135,9 +140,9 @@ export default async function DedicatedCampusPage({ params }: Props) {
               </div>
             </section>
 
-            {/* Operational Specs Grid */}
-            <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs">
-              <div className="flex items-center gap-2 pb-3 mb-4 border-b border-border">
+            {/* Operational Schedules / Capacity Specifications */}
+            <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
+              <div className="flex items-center gap-2 pb-3 border-b border-border">
                 <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
                   <Compass className="h-4 w-4" />
                 </div>
@@ -146,7 +151,7 @@ export default async function DedicatedCampusPage({ params }: Props) {
                     {item.scheduleOrCapacity.heading}
                   </h2>
                   <p className="text-[11px] text-muted-foreground">
-                    Timetables, venue capacities, and usage guidelines
+                    Operating timetables, venue capacities, and usage guidelines
                   </p>
                 </div>
               </div>
@@ -155,7 +160,7 @@ export default async function DedicatedCampusPage({ params }: Props) {
                 {item.scheduleOrCapacity.items.map((entry, idx) => (
                   <div
                     key={idx}
-                    className="rounded-xl border border-border/80 p-3 bg-muted/10"
+                    className="rounded-xl border border-border/80 p-3 bg-muted/20"
                   >
                     <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
                       {entry.label}
@@ -174,9 +179,9 @@ export default async function DedicatedCampusPage({ params }: Props) {
                 <div className="flex items-center justify-between mb-3 pb-2 border-b border-border">
                   <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                     <Building className="h-3.5 w-3.5 text-primary" />
-                    Other Campus Groups & Facilities
+                    Other Campus Facilities & Societies
                   </span>
-                  <span className="text-[11px] text-muted-foreground font-mono">
+                  <span className="text-[10px] text-muted-foreground font-mono">
                     {otherFacilities.length} units
                   </span>
                 </div>
@@ -197,20 +202,21 @@ export default async function DedicatedCampusPage({ params }: Props) {
             )}
           </div>
 
-          {/* ── Right Column: Sticky Sidebar with Coordinator & Grievance Card (5 cols) ── */}
-          <aside className="lg:col-span-5 space-y-4 lg:sticky lg:top-20 h-fit">
-            {/* 1. Coordinator In-Charge Card */}
-            <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
+          {/* Right Column: Sticky Coordinator Desk & Grievance Card (5 cols) */}
+          <aside className="lg:col-span-5 space-y-5 lg:sticky lg:top-24 h-fit">
+            
+            {/* Coordinator In-Charge Card */}
+            <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
                     <UserCheck className="h-5 w-5" />
                   </div>
                   <div className="min-w-0">
                     <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
-                      Coordinator / Lead
+                      Faculty / Student In-Charge
                     </span>
-                    <h3 className="text-xs sm:text-sm font-bold text-foreground truncate">
+                    <h3 className="text-sm font-bold text-foreground truncate">
                       {item.coordinator.name}
                     </h3>
                     <p className="text-[11px] text-primary truncate font-medium">
@@ -238,13 +244,14 @@ export default async function DedicatedCampusPage({ params }: Props) {
               </div>
             </div>
 
-            {/* 2. Grievance Card */}
+            {/* Official Facility Grievance & Service Request Desk */}
             <GrievanceCard
               contextTitle={item.name}
               categoryDefault={item.category}
               recipientEmail={item.coordinator.email}
             />
           </aside>
+
         </div>
       </main>
     </div>
