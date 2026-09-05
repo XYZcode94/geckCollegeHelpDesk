@@ -9,8 +9,6 @@ import { Footer } from "@/components/Footer";
 export default function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
-  // Hide public headers and footers on internal workspaces
-  // (Keep them on login pages if desired)
   const isInternalWorkspace =
     (pathname.startsWith("/staff") && pathname !== "/staff/login") ||
     (pathname.startsWith("/admin") && pathname !== "/admin/login");
@@ -20,11 +18,15 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <>
-      <CampusStatusStrip />
-      <Navbar />
+    <div className="flex min-h-screen flex-col">
+      {/* Unified sticky container holding both the live ops strip and the main navigation */}
+      <header className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur-md transition-colors">
+        <CampusStatusStrip />
+        <Navbar />
+      </header>
+
       <main className="flex-1">{children}</main>
       <Footer />
-    </>
+    </div>
   );
 }

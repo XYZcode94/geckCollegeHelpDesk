@@ -15,6 +15,7 @@ export interface ResourceDetail {
     name: string;
     size: string;
     type: string;
+    url?: string;
   }[];
   contactPerson: {
     name: string;
@@ -33,12 +34,12 @@ export const resourcesData: Record<string, ResourceDetail> = {
     category: "Academic Support",
     badge: "Open 24/7",
     description: "State-of-the-art learning resource center housing extensive technical literature, journals, and digital research terminals.",
-    summary: "The Apex Central Library spans 4 floors with over 85,000 physical volumes, subscriptions to IEEE, ACM, Springer, and Elsevier, and dedicated quiet study carrels with high-speed internet.",
+    summary: "The Central Academic Library spans multiple floors with over 85,000 physical volumes, subscriptions to IEEE, ACM, Springer, and Elsevier, and dedicated quiet study carrels with high-speed internet.",
     keyFeatures: [
       "Access to IEEE Xplore, ScienceDirect & Scopus e-databases",
       "Automated RFID check-in and checkout kiosks",
-      "Air-conditioned reading hall open 24/7 during exam weeks",
-      "Reprography and thesis plagiarism check services"
+      "Air-conditioned reading hall open 24/7 during examination weeks",
+      "Reprography and thesis plagiarism verification services"
     ],
     tables: {
       heading: "Floor & Section Matrix",
@@ -53,13 +54,13 @@ export const resourcesData: Record<string, ResourceDetail> = {
     downloads: [
       { name: "Digital Library Access Setup Guide", size: "1.4 MB", type: "PDF" },
       { name: "Book Reservation & Renewal Rules", size: "450 KB", type: "PDF" },
-      { name: "IEEE Remote VPN Configuration Manual", size: "820 KB", type: "PDF" }
+      { name: "IEEE Remote Access Configuration Manual", size: "820 KB", type: "PDF" }
     ],
     contactPerson: {
       name: "Dr. Alok Verma",
       role: "Chief Librarian",
-      email: "library@apextech.edu",
-      phone: "+91 1800-123-4580",
+      email: "library@geckishanganj.ac.in",
+      phone: "+91 1800-001-9911",
       office: "Library Admin Block, Ground Floor"
     },
     importantNotice: "Students must present their active digital college ID card at RFID gates for entry after 09:00 PM."
@@ -79,12 +80,12 @@ export const resourcesData: Record<string, ResourceDetail> = {
       "Archive directory of preceding semester records"
     ],
     tables: {
-      heading: "Latest Active Circulars (Spring 2026)",
+      heading: "Latest Active Circulars (Academic Year 2026-27)",
       columns: ["Ref No.", "Date", "Subject / Notification", "Target Audience"],
       rows: [
         ["CIR-2026/89", "Aug 28, 2026", "Mid-Semester Examination Form Submission Window", "B.Tech All Branches (Sem III, V, VII)"],
         ["CIR-2026/88", "Aug 24, 2026", "National Merit Scholarship Application Portal Open", "1st & 2nd Year Enrolled Students"],
-        ["CIR-2026/87", "Aug 20, 2026", "Campus Placement Drive: Google & NVIDIA Registrations", "Final Year (CSE, AIML, ECE)"],
+        ["CIR-2026/87", "Aug 20, 2026", "Campus Placement Drive: Registrations Open", "Final Year (CSE, AIML, ECE)"],
         ["CIR-2026/86", "Aug 15, 2026", "Holiday Declaration: Independence Day Observance", "All Students & Staff"]
       ]
     },
@@ -95,8 +96,8 @@ export const resourcesData: Record<string, ResourceDetail> = {
     contactPerson: {
       name: "Prof. S. R. Chatterjee",
       role: "Dean of Academic Affairs",
-      email: "academics@apextech.edu",
-      phone: "+91 1800-123-4581",
+      email: "academics@geckishanganj.ac.in",
+      phone: "+91 1800-001-9911",
       office: "Administrative Block, Room 102"
     },
     importantNotice: "All circulars posted on this board constitute legally binding institute announcements."
@@ -108,11 +109,11 @@ export const resourcesData: Record<string, ResourceDetail> = {
     category: "Schedules",
     badge: "Official Schedule",
     description: "Detailed timeline of instructional days, examinations, technical festivals, and vacation periods.",
-    summary: "The Academic Calendar provides comprehensive scheduling for both Odd and Even semesters to facilitate semester planning and curriculum delivery.",
+    summary: "The Academic Calendar provides comprehensive scheduling for both Odd and Even semesters to facilitate curriculum delivery.",
     keyFeatures: [
       "Explicit breakdown of instructional days and minimum attendance cutoff points",
       "Dates for Mid-Term Exams, End-Semester Lab Vivas, and Final Theory Exams",
-      "Schedules for Apex TechFest 'Innovate 2026' and Annual Sports Meet",
+      "Schedules for Annual Technical Fest and Annual Sports Meet",
       "Gazetted institutional holiday lists"
     ],
     tables: {
@@ -121,9 +122,9 @@ export const resourcesData: Record<string, ResourceDetail> = {
       rows: [
         ["Commencement of Classes", "August 01, 2026", "—", "Teaching commences for Sem III, V, VII"],
         ["Mid-Semester Examinations", "October 06, 2026", "October 14, 2026", "Centralized slotting"],
-        ["Annual Tech Fest: 'Innovate 2026'", "November 05, 2026", "November 07, 2026", "Inter-college events"],
+        ["Annual Tech Fest: 'Utkarsh 2026'", "November 05, 2026", "November 07, 2026", "Inter-college events"],
         ["End-Semester Lab Practicals", "November 24, 2026", "November 30, 2026", "External examiner evaluations"],
-        ["Final Theory Examinations", "December 04, 2026", "December 22, 2026", "AICTE/University standardized"]
+        ["Final Theory Examinations", "December 04, 2026", "December 22, 2026", "AICTE/BEU standardized"]
       ]
     },
     downloads: [
@@ -133,8 +134,8 @@ export const resourcesData: Record<string, ResourceDetail> = {
     contactPerson: {
       name: "Dr. Kavita Kulkarni",
       role: "Academic Coordinator",
-      email: "academic.calendar@apextech.edu",
-      phone: "+91 1800-123-4582",
+      email: "academic.calendar@geckishanganj.ac.in",
+      phone: "+91 1800-001-9911",
       office: "Academic Section, Main Building"
     }
   },
@@ -170,8 +171,8 @@ export const resourcesData: Record<string, ResourceDetail> = {
     contactPerson: {
       name: "Dr. P. N. Mishra",
       role: "Controller of Examinations",
-      email: "coe@apextech.edu",
-      phone: "+91 1800-123-4583",
+      email: "coe@geckishanganj.ac.in",
+      phone: "+91 1800-001-9911",
       office: "Examination Wing, Block C"
     },
     importantNotice: "Admit cards must be stamped by the department HOD prior to entering the exam venue."
@@ -183,10 +184,10 @@ export const resourcesData: Record<string, ResourceDetail> = {
     category: "Academics",
     badge: "AICTE Aligned",
     description: "Credit structures, prerequisites, course outcomes, and elective course catalogs.",
-    summary: "Comprehensive four-year curriculum schemes designed in consultation with industry leaders to ensure mastery over fundamental principles and advanced domain specializations.",
+    summary: "Comprehensive four-year curriculum schemes designed in consultation with academic bodies and industry leaders to ensure mastery over core engineering domains.",
     keyFeatures: [
-      "Outcome-Based Education (OBE) curriculum aligned with Washington Accord",
-      "Interdisciplinary Open Electives across AI, Cloud, Smart Cities, and Robotics",
+      "Outcome-Based Education (OBE) curriculum aligned with national engineering frameworks",
+      "Interdisciplinary Open Electives across AI, Cloud Computing, Smart Infrastructure, and Robotics",
       "Mandatory capstone project and summer internship credit allocations",
       "Continuous internal assessment (CIA) grading distributions"
     ],
@@ -214,8 +215,8 @@ export const resourcesData: Record<string, ResourceDetail> = {
     contactPerson: {
       name: "Dr. B. K. Sengupta",
       role: "Head of Curriculum Development",
-      email: "curriculum@apextech.edu",
-      phone: "+91 1800-123-4584",
+      email: "curriculum@geckishanganj.ac.in",
+      phone: "+91 1800-001-9911",
       office: "Academic Council Chambers, Room 204"
     }
   },
@@ -253,8 +254,8 @@ export const resourcesData: Record<string, ResourceDetail> = {
     contactPerson: {
       name: "Prof. Arvind Trivedi",
       role: "Dean of Scheduling & Timetables",
-      email: "timetable@apextech.edu",
-      phone: "+91 1800-123-4585",
+      email: "timetable@geckishanganj.ac.in",
+      phone: "+91 1800-001-9911",
       office: "Academic Planning Office, Block B"
     }
   },
@@ -263,35 +264,35 @@ export const resourcesData: Record<string, ResourceDetail> = {
     slug: "alumni",
     title: "Alumni Network Portal",
     category: "Networking",
-    badge: "12,000+ Strong",
-    description: "Connect with global alumni across tech giants, research laboratories, and entrepreneurial startups.",
-    summary: "The Apex Alumni Network connects current students with over 12,000 graduates across Silicon Valley, India, Europe, and Southeast Asia for mentorship, mock interviews, and referrals.",
+    badge: "Active Network",
+    description: "Connect with graduates across technology firms, research laboratories, public sector units, and entrepreneurship.",
+    summary: "The GEC Kishanganj Alumni Association connects enrolled students with graduates for career mentorship, mock interviews, and technical guidance.",
     keyFeatures: [
       "1-on-1 Alumni Mentorship matching program for pre-final and final year students",
-      "Annual Global Alumni Meet & Regional City Chapters (Bangalore, Bay Area, London)",
-      "Exclusive alumni-referred job and internship portal",
-      "Apex Angel Network funding early-stage student tech startups"
+      "Annual Campus Alumni Meet & Regional Interactive Chapters",
+      "Alumni-guided webinars on competitive examinations (GATE, ESE) and industry placement",
+      "Student entrepreneurship guidance network"
     ],
     tables: {
-      heading: "Distinguished Alumni in Leadership",
-      columns: ["Alumnus Name", "Batch", "Current Designation", "Organization"],
+      heading: "Distinguished Alumni in Professional Leadership",
+      columns: ["Alumnus Name", "Branch", "Current Designation", "Organization"],
       rows: [
-        ["Pooja Singhal", "Class of 2015 (CSE)", "Staff Software Engineer", "Google, Mountain View"],
-        ["Rahul Deshmukh", "Class of 2017 (AIML)", "Senior Research Scientist", "DeepMind, London"],
-        ["Vikramaditya Roy", "Class of 2012 (ECE)", "Director of Hardware Engineering", "Qualcomm, San Diego"],
-        ["Siddharth Jain", "Class of 2018 (MECH)", "Founder & CEO", "VoltMotors Electric (Tech Unicorn)"]
+        ["Pooja Kumari", "CSE", "Software Development Engineer", "Leading Cloud Enterprise"],
+        ["Rahul Kumar", "AIML", "Data Scientist", "Analytics & AI Group"],
+        ["Vikramaditya Roy", "ECE", "Hardware Systems Engineer", "Semiconductor Solutions"],
+        ["Siddharth Singh", "MECH", "Operations & Project Manager", "Infrastructure Engineering"]
       ]
     },
     downloads: [
       { name: "Alumni Mentorship Application Booklet", size: "850 KB", type: "PDF" },
-      { name: "Annual Alumni Directory Highlights 2025-26", size: "2.4 MB", type: "PDF" }
+      { name: "Annual Alumni Association Report", size: "2.4 MB", type: "PDF" }
     ],
     contactPerson: {
       name: "Mrs. Shweta Anand",
       role: "Alumni Relations Officer",
-      email: "alumni@apextech.edu",
-      phone: "+91 1800-123-4586",
-      office: "Alumni Affairs Centre, Alumni House"
+      email: "alumni@geckishanganj.ac.in",
+      phone: "+91 1800-001-9911",
+      office: "Alumni Affairs Desk, Main Admin Block"
     }
   },
 
@@ -299,38 +300,38 @@ export const resourcesData: Record<string, ResourceDetail> = {
     slug: "career",
     title: "Career & Placement Cell",
     category: "Training",
-    badge: "92% Placed",
+    badge: "Active Placement Cell",
     description: "Industry internships, placement preparation bootcamps, coding contests, and recruitment drives.",
-    summary: "The Corporate Relations and Placement Division (CRPD) facilitates campus placements, training programs in Data Structures & System Design, and corporate guest lectures.",
+    summary: "The Training & Placement Cell facilitates recruitment drives, technical preparation workshops, and career counseling sessions for all engineering departments.",
     keyFeatures: [
-      "Over 180+ visiting Tier-1 multinational recruiters every academic season",
-      "Aptitude, soft-skills, and technical mock interview training bootcamps",
-      "Campus recruitment portal for real-time drive tracking and online testing",
-      "Summer internship stipend averages exceeding ₹45,000/month"
+      "Regular on-campus and pool-campus placement drives",
+      "Aptitude, reasoning, soft-skills, and technical mock interview training",
+      "Coordinated summer internship programs across government and industrial bodies",
+      "Guidance for higher studies and public sector engineering opportunities"
     ],
     tables: {
-      heading: "Recent Placement Statistics by Branch",
-      columns: ["Branch", "Placement %", "Average CTC", "Highest CTC", "Major Hiring Partners"],
+      heading: "Department Placement Overview",
+      columns: ["Department", "Major Placement Areas", "Key Industry Focus"],
       rows: [
-        ["Computer Science (CSE)", "96.4%", "8.5 LPA", "45.0 LPA", "Google, Microsoft, Amazon, Adobe"],
-        ["AI & Machine Learning (AIML)", "95.2%", "9.2 LPA", "48.0 LPA", "NVIDIA, OpenAI, Microsoft, Oracle"],
-        ["Electronics & Comm. (ECE)", "91.0%", "7.5 LPA", "32.0 LPA", "Qualcomm, Intel, Samsung Semiconductor, Texas Instruments"],
-        ["Electrical Eng. (EE)", "88.5%", "7.0 LPA", "28.0 LPA", "Schneider, ABB, Tata Power, Siemens"],
-        ["Mechanical Eng. (MECH)", "87.2%", "6.8 LPA", "25.0 LPA", "Tata Motors, Mahindra, L&T, GE Aerospace"],
-        ["Civil Engineering (Civil)", "85.0%", "6.5 LPA", "22.0 LPA", "L&T Construction, Afcons, Tata Projects"]
+        ["Computer Science & Engineering (CSE)", "Software Engineering, Cloud, Full Stack", "IT Services & Product Development"],
+        ["AI & Machine Learning (AIML)", "Data Analytics, Machine Learning, Automation", "Data Science & Applied Intelligence"],
+        ["Electronics & Comm. (ECE)", "Embedded Systems, IoT, Telecommunications", "VLSI & Core Electronics"],
+        ["Electrical Engineering (EE)", "Power Systems, Automation, Renewable Energy", "Energy & Core Engineering"],
+        ["Mechanical Engineering (MECH)", "Automotive, Manufacturing, Thermal Systems", "Industrial Plants & Automation"],
+        ["Civil Engineering (Civil)", "Structural Design, Highway Projects, Geotech", "Infrastructure Development"]
       ]
     },
     downloads: [
-      { name: "Annual Placement Report 2025-26", size: "3.8 MB", type: "PDF" },
+      { name: "Placement Brochure & Guidelines", size: "3.8 MB", type: "PDF" },
       { name: "Student Placement Policy & Code of Conduct", size: "540 KB", type: "PDF" },
-      { name: "Resume Formatting & ATS Preparation Template", size: "290 KB", type: "DOCX" }
+      { name: "Standard Technical Resume Template", size: "290 KB", type: "DOCX" }
     ],
     contactPerson: {
       name: "Mr. Rajan Saxena",
-      role: "Head of Corporate Relations & Placements",
-      email: "placements@apextech.edu",
-      phone: "+91 1800-123-4587",
-      office: "Placement Complex, 2nd Floor"
+      role: "Training & Placement Officer (TPO)",
+      email: "tpo@geckishanganj.ac.in",
+      phone: "+91 1800-001-9911",
+      office: "Training & Placement Cell, Block A"
     }
   },
 
@@ -339,36 +340,36 @@ export const resourcesData: Record<string, ResourceDetail> = {
     title: "Counseling & Student Wellness",
     category: "Support",
     badge: "100% Confidential",
-    description: "Professional psychological counseling, mental wellness workshops, and academic mentoring.",
-    summary: "Our Student Wellness Center provides a safe, non-judgmental space for students to seek guidance on academic stress, emotional well-being, and personal growth.",
+    description: "Academic mentoring, stress management guidance, and psychological counseling support.",
+    summary: "The Student Wellness Center provides a confidential, supportive environment for students to seek guidance on academic workload, personal challenges, and career navigation.",
     keyFeatures: [
-      "Licensed clinical psychologists available for private 1-on-1 counseling",
-      "Stress relief workshops, mindfulness sessions, and exam anxiety seminars",
-      "Peer mentoring network pairing junior students with trained senior buddies",
-      "Strict confidentiality policy adhering to medical privacy standards"
+      "Dedicated faculty advisors and professional student counseling support",
+      "Stress relief sessions and academic pressure mitigation workshops",
+      "Peer mentorship network connecting senior students with incoming batches",
+      "Strict confidentiality policy ensuring complete personal privacy"
     ],
     tables: {
-      heading: "Wellness Services & Schedule",
-      columns: ["Service", "Counselor / Specialist", "Availability", "Mode"],
+      heading: "Student Wellness Sessions & Availability",
+      columns: ["Service", "In-Charge / Advisor", "Availability", "Mode"],
       rows: [
-        ["Individual Psychological Support", "Dr. Shalini Rao (PhD, Clinical Psych)", "Mon-Fri (09:00 AM - 04:00 PM)", "In-Person / Online"],
-        ["Academic & Career Stress Guidance", "Prof. Aniket Bose", "Tue & Thu (02:00 PM - 05:00 PM)", "In-Person"],
-        ["Mindfulness & Meditation Circle", "Wellness Guild", "Every Wednesday (05:15 PM)", "Open Air Amphitheatre"],
-        ["24/7 Crisis Tele-Support", "Mental Health Helpline", "24 Hours / 7 Days", "Toll-Free Phone Helpline"]
+        ["Academic & Career Stress Guidance", "Faculty Advisory Cell", "Mon-Fri (02:00 PM - 05:00 PM)", "In-Person"],
+        ["Personal Counseling Support", "Student Counselor", "Tue & Thu (10:00 AM - 01:00 PM)", "In-Person / Confidential"],
+        ["Hostel Resident Wellness Check", "Warden Advisory Desk", "Wednesday (05:00 PM - 07:00 PM)", "Hostel Office"],
+        ["24/7 Crisis Tele-Support", "Institutional Helpline", "24 Hours / 7 Days", "Toll-Free Helpline"]
       ]
     },
     downloads: [
       { name: "Student Mental Wellness & Stress Toolkit", size: "1.7 MB", type: "PDF" },
-      { name: "Guide to Mindfulness for Engineering Students", size: "950 KB", type: "PDF" }
+      { name: "Academic Transition Guide for Freshers", size: "950 KB", type: "PDF" }
     ],
     contactPerson: {
       name: "Dr. Shalini Rao",
-      role: "Lead Student Psychologist",
-      email: "wellness@apextech.edu",
-      phone: "+91 1800-123-4588",
-      office: "Student Wellness Pavilion, East Wing"
+      role: "Student Counselor & Advisor",
+      email: "wellness@geckishanganj.ac.in",
+      phone: "+91 1800-001-9911",
+      office: "Student Wellness Center, East Wing"
     },
-    importantNotice: "All sessions are strictly confidential. No records are shared with academic departments or administrative divisions."
+    importantNotice: "All sessions are strictly confidential. No records are disclosed to unauthorized divisions."
   },
 
   health: {
@@ -376,71 +377,70 @@ export const resourcesData: Record<string, ResourceDetail> = {
     title: "Campus Health Services",
     category: "Medical",
     badge: "24/7 Emergency",
-    description: "On-campus medical infirmary, emergency doctors, outpatient care, and pharmacy facilities.",
-    summary: "The Apex Health Care Center is a fully equipped medical dispensary offering primary care, outpatient consultations, first aid, emergency stabilization, and ambulance dispatch.",
+    description: "On-campus dispensary, first-aid station, medical officer consultation, and emergency dispatch.",
+    summary: "The Campus Health Center provides primary medical care, first-aid support, routine diagnostic assessments, and immediate ambulance coordination for students and staff.",
     keyFeatures: [
-      "24/7 resident medical officer and nursing staff on duty",
-      "Fully equipped 12-bed observation ward and automated defibrillator (AED) units",
-      "Free basic medicines and primary health checkups for enrolled students",
-      "Dedicated high-dependency ambulance with life support on campus standby"
+      "On-duty Medical Officer and nursing assistance during campus hours",
+      "Observation beds, emergency medication kits, and first-aid facilities",
+      "Free basic health checkups and prescribed standard medicines",
+      "Dedicated government ambulance coordination on 24/7 standby"
     ],
     tables: {
-      heading: "Specialist OPD Clinic Roster",
-      columns: ["Specialty", "Attending Physician", "OPD Days & Timings", "Room No."],
+      heading: "Dispensary Consultation Schedule",
+      columns: ["Service", "Attending Medical Officer", "Timings", "Room No."],
       rows: [
-        ["General Medicine", "Dr. Hemant Joshi (MD)", "Mon to Sat (08:00 AM - 02:00 PM)", "OPD-1"],
-        ["Dentistry", "Dr. Priya Mehta (BDS)", "Mon, Wed, Fri (02:00 PM - 05:00 PM)", "Dental Suite"],
-        ["Ophthalmology", "Dr. S. K. Roy (MS, Eye)", "Tuesdays (10:00 AM - 01:00 PM)", "Eye Clinic"],
-        ["Orthopedics & Sports Injury", "Dr. A. N. Varma (MS)", "Thursdays (02:00 PM - 05:00 PM)", "OPD-2"]
+        ["General OPD Consultation", "Medical Officer", "Mon to Sat (09:00 AM - 02:00 PM)", "Dispensary Room 1"],
+        ["Emergency & First-Aid", "Nursing Staff on Duty", "24 Hours / 7 Days", "Emergency Ward"],
+        ["Routine Health Checkup", "Visiting Physician", "Wed & Fri (02:30 PM - 04:30 PM)", "Consultation Room"]
       ]
     },
     downloads: [
-      { name: "Student Health Insurance Policy Details", size: "1.5 MB", type: "PDF" },
-      { name: "Emergency Medical Procedures & Do's & Don'ts", size: "780 KB", type: "PDF" }
+      { name: "Student Health & Safety Handbook", size: "1.5 MB", type: "PDF" },
+      { name: "Emergency Medical Contacts & Protocol", size: "780 KB", type: "PDF" }
     ],
     contactPerson: {
       name: "Dr. Hemant Joshi",
-      role: "Chief Medical Officer",
-      email: "health@apextech.edu",
-      phone: "+91 1800-123-4589",
-      office: "Campus Health Centre, Ground Floor"
+      role: "Medical Officer In-Charge",
+      email: "medical@geckishanganj.ac.in",
+      phone: "+91 1800-001-9912",
+      office: "Campus Dispensary, Ground Floor"
     },
-    importantNotice: "In case of urgent medical crises on campus, call the 24/7 Ambulance Dispatch line at +91 1800-001-9912."
+    importantNotice: "In case of urgent medical crises on campus, contact the 24/7 Medical & Ambulance Dispatch line at +91 1800-001-9912."
   },
+
   "sports-facilities": {
     slug: "sports-facilities",
     title: "Sports & Athletic Facilities",
     category: "Campus Life",
-    badge: "Olympic Standard",
-    description: "Indoor and outdoor athletic infrastructure promoting physical wellness, competitive tournaments, and fitness training.",
-    summary: "Apex Institute features an Olympic-size track, FIFA-standard football field, multi-court indoor badminton hall, gymnasium, and certified sports coaches.",
+    badge: "Campus Grounds",
+    description: "Indoor and outdoor athletic infrastructure promoting fitness, inter-college tournaments, and recreation.",
+    summary: "Government Engineering College Kishanganj features expansive sports grounds supporting cricket, football, volleyball, badminton, athletics, and indoor recreation.",
     keyFeatures: [
-      "Floodlit outdoor stadium for cricket, football, and track events",
-      "Indoor sports complex with 4 wooden badminton courts and table tennis arena",
-      "Fully equipped fitness gymnasium with certified strength trainers",
-      "Annual Inter-College Sports Championship hosting 40+ institutions"
+      "Large central outdoor sports ground for cricket, football, and athletics",
+      "Dedicated volleyball and badminton playing courts",
+      "Indoor game facilities for table tennis, chess, and carrom",
+      "Annual Inter-Branch Sports Tournament fostering student sportsmanship"
     ],
     tables: {
-      heading: "Sports Arenas & Operating Timings",
-      columns: ["Facility / Arena", "Location", "Timings", "Equipment Issue"],
+      heading: "Sports Areas & Operating Timings",
+      columns: ["Facility / Arena", "Location", "Operating Hours", "Equipment Issue"],
       rows: [
-        ["Indoor Badminton Arena", "Sports Complex, Ground Floor", "06:00 AM - 09:00 PM", "Student ID Required"],
-        ["Main Football & Athletic Track", "East Campus Grounds", "05:30 AM - 08:30 PM", "Open Access"],
-        ["Strength & Fitness Gym", "Sports Complex, 1st Floor", "06:00 AM - 10:00 AM / 04:00 PM - 09:00 PM", "Gym Card Registration"],
-        ["Basketball & Volleyball Courts", "North Hostel Quad", "06:00 AM - 08:00 PM", "Ball Issue at Sports Desk"]
+        ["Main Sports Ground", "Central Campus Grounds", "05:30 AM - 07:30 PM", "Sports Room Issue"],
+        ["Badminton Courts", "Activity Complex", "06:00 AM - 08:30 PM", "Student ID Required"],
+        ["Volleyball Court", "Hostel Grounds", "06:00 AM - 07:30 PM", "Open Access"],
+        ["Indoor Games Arena", "Student Recreation Center", "04:00 PM - 08:30 PM", "Student ID Required"]
       ]
     },
     downloads: [
-      { name: "Sports Facility Membership Form", size: "420 KB", type: "PDF" },
-      { name: "Annual Athletic Meet Rulebook", size: "1.1 MB", type: "PDF" }
+      { name: "Sports Facility Guidelines", size: "420 KB", type: "PDF" },
+      { name: "Annual Sports Meet Schedule & Rules", size: "1.1 MB", type: "PDF" }
     ],
     contactPerson: {
       name: "Coach Mohan Das",
-      role: "Director of Physical Education & Sports",
-      email: "sports@apextech.edu",
-      phone: "+91 1800-123-4590",
-      office: "Sports Complex, Reception Desk"
+      role: "Sports Coordinator",
+      email: "sports@geckishanganj.ac.in",
+      phone: "+91 1800-001-9911",
+      office: "Sports Department, Main Building"
     }
-  },
-
+  }
 };

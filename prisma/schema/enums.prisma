@@ -1,0 +1,88 @@
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum AdmissionType {
+  REGULAR
+  LATERAL_ENTRY
+}
+
+enum ResidenceType {
+  HOSTELLER
+  DAY_SCHOLAR
+}
+
+enum StudentStatus {
+  ACTIVE
+  ALUMNI
+  DROPOUT
+}
+
+enum StaffRole {
+  HOD
+  FACULTY
+  LAB_ASSISTANT
+  HOSTEL_INCHARGE
+  WARDEN
+  MESS_INCHARGE
+  REGISTRAR
+  ACCOUNTANT
+  ACCOUNTANT_CLERK
+  DEAN
+  CLERK
+  LIBRARIAN
+  GUARD
+  OTHER
+  STAFF
+  ADMIN
+  WEBMASTER
+}
+
+enum StaffStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum EmploymentType {
+  PERMANENT
+  TEMPORARY
+  GUEST
+}
+
+enum BookStatus {
+  AVAILABLE
+  ISSUED
+  LOST
+  MAINTENANCE
+}
+
+enum FeeType {
+  TUITION
+  HOSTEL
+  MESS
+  EXAMINATION
+  LIBRARY_FINE
+  OTHER
+}
+
+enum PaymentStatus {
+  PENDING
+  PARTIAL
+  PAID
+  OVERDUE
+}
+
+enum ScholarshipStatus {
+  APPLIED
+  VERIFIED
+  APPROVED
+  DISBURSED
+  REJECTED
+}
+
+enum VisitorStatus {
+  INSIDE
+  CHECKED_OUT
+  REJECTED
+}

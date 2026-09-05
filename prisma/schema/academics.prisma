@@ -1,0 +1,89 @@
+model Department {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String   @unique
+  description String?
+
+  hodId String? @unique
+  hod   Staff?  @relation("DepartmentHOD", fields: [hodId], references: [id], onDelete: SetNull)
+
+  staff          Staff[]             @relation("StaffPrimaryDepartment")
+  sharedFaculty  FacultyDepartment[]
+  subjects       Subject[]
+  publicProfile  DepartmentProfile?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([code])
+}
+
+model DepartmentProfile {
+  id             String     @id @default(cuid())
+  departmentId   String     @unique
+  department     Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  hodName        String?
+  hodEmail       String?
+  hodPhone       String?
+  hodMessage     String?
+
+  labOverview    String?
+  facilities     String?
+  placementStats String?
+  achievements   String?
+  clubActivities String?
+  bannerImage    String?
+
+  // Hybrid JSON columns for dynamic faculty directories, lab suites, and curriculum schemes
+  facultyMembers Json?      @default("[]")
+  laboratories   Json?      @default("[]")
+  curriculum     Json?      @default("[]")
+
+  updatedAt      DateTime   @updatedAt
+}
+
+model FacultyDepartment {
+  id           String     @id @default(cuid())
+  staffId      String
+  departmentId String
+  staff        Staff      @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  assignedAt DateTime @default(now())
+
+  @@unique([staffId, departmentId])
+  @@index([staffId])
+  @@index([departmentId])
+}
+
+model Subject {
+  id           String     @id @default(cuid())
+  code         String     @unique
+  name         String
+  semester     Int        @default(1)
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  facultyAssignments FacultySubject[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([code])
+  @@index([departmentId])
+}
+
+model FacultySubject {
+  id        String   @id @default(cuid())
+  staffId   String
+  subjectId String
+  staff     Staff    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  subject   Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  assignedAt DateTime @default(now())
+
+  @@unique([staffId, subjectId])
+  @@index([staffId])
+  @@index([subjectId])
+}

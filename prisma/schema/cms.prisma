@@ -1,0 +1,85 @@
+model StudentResource {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  title        String
+  category     String
+  description  String?
+  badge        String?
+  guideline    String?
+  externalUrl  String?
+  fileUrl      String?
+  fileName     String?
+  inchargeName String?
+  contactEmail String?
+  contactPhone String?
+
+  // Hybrid JSON extensions for rich UI matrices & multi-file downloads
+  features     Json?    @default("[]")
+  dataMatrix   Json?    @default("{}")
+  attachments  Json?    @default("[]")
+
+  isActive     Boolean  @default(true)
+  updatedAt    DateTime @updatedAt
+  createdAt    DateTime @default(now())
+
+  @@index([category])
+  @@index([slug])
+}
+
+model CampusClub {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  name         String
+  category     String
+  description  String
+  bannerImage  String?
+  logoUrl      String?
+  facultyLead  String?
+  studentLead  String?
+  contactMail  String?
+  joinUrl      String?
+  achievements String?
+
+  // Hybrid JSON extensions for club highlights, schedule matrix, and key facilities
+  features     Json?    @default("[]")
+  scheduleInfo Json?    @default("{}")
+
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([slug])
+  @@index([category])
+}
+
+model HostelFacilityDetail {
+  id           String   @id @default(cuid())
+  hostelCode   String   @unique
+  overview     String
+  amenities    String
+  roomTypes    String?
+  feeStructure String?
+  ruleBookUrl  String?
+  images       String[]
+
+  // Hybrid JSON extensions for statistics, rules, and contact roasters
+  features     Json?    @default("[]")
+  stats        Json?    @default("{}")
+
+  updatedAt    DateTime @updatedAt
+}
+
+model MessMenu {
+  id          String   @id @default(cuid())
+  hostelCode  String
+  dayOfWeek   String
+  breakfast   String
+  lunch       String
+  snacks      String?
+  dinner      String
+  specialNote String?
+  updatedAt   DateTime @updatedAt
+
+  @@unique([hostelCode, dayOfWeek])
+  @@index([hostelCode])
+}

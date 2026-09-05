@@ -3,7 +3,8 @@ import Link from "next/link";
 import { BackToHome } from "@/components/navigation/BackToHome";
 import { 
   BookOpen, Bell, CalendarDays, Users2, FileSpreadsheet, 
-  GraduationCap, Clock, Briefcase, HeartHandshake, Stethoscope, ArrowRight 
+  GraduationCap, Clock, Briefcase, HeartHandshake, Stethoscope, 
+  Trophy, Award, ArrowRight 
 } from "lucide-react";
 
 interface ResourceCard {
@@ -14,19 +15,120 @@ interface ResourceCard {
   icon: React.ComponentType<{ className?: string }>;
   badge: string;
   actionText: string;
+  isExternal?: boolean;
+  externalUrl?: string;
 }
 
 const studentResources: ResourceCard[] = [
-  { id: "library", title: "Central Library Services", category: "Academic Support", description: "Access 85,000+ print volumes, IEEE/ACM digital repositories, and quiet study carrels.", icon: BookOpen, badge: "Open 24/7", actionText: "Access Digital Library" },
-  { id: "notices", title: "Official Notice Board", category: "Announcements", description: "Real-time updates regarding circulars, registration deadlines, and administrative orders.", icon: Bell, badge: "Updated Daily", actionText: "View All Circulars" },
-  { id: "calendar", title: "Academic Calendar 2026-27", category: "Schedules", description: "Comprehensive semester milestones, instructional days, mid-terms, and official holidays.", icon: CalendarDays, badge: "Official PDF", actionText: "Open Calendar Details" },
-  { id: "exams", title: "Exam Schedule & Seating", category: "Examinations", description: "Find semester exam datesheets, hall ticket downloads, and room allocation matrices.", icon: FileSpreadsheet, badge: "Spring 2026", actionText: "Check Datesheets" },
-  { id: "curriculum", title: "Syllabus & Curriculum", category: "Academics", description: "Full credit structures, electives catalogs, and course objectives for all 6 engineering branches.", icon: GraduationCap, badge: "AICTE Aligned", actionText: "Browse Syllabi" },
-  { id: "timetable", title: "Class & Lab Timetable", category: "Schedules", description: "Weekly lecture schedules, tutorial groups, and practical laboratory batch allotments.", icon: Clock, badge: "Semester I-VIII", actionText: "View Timetable" },
-  { id: "alumni", title: "Alumni Network Portal", category: "Networking", description: "Connect with 12,000+ alumni working across Fortune 500 tech firms and research institutes.", icon: Users2, badge: "Global Network", actionText: "Connect with Alumni" },
-  { id: "career", title: "Career & Placement Cell", category: "Training", description: "Internship postings, campus placement preparation kits, mock interviews, and resume reviews.", icon: Briefcase, badge: "92% Placement Rate", actionText: "Explore Opportunities" },
-  { id: "counseling", title: "Counseling & Student Wellness", category: "Support", description: "Confidential one-on-one psychological counseling, stress management, and academic mentoring.", icon: HeartHandshake, badge: "Confidential", actionText: "Book a Session" },
-  { id: "health", title: "Campus Health Services", category: "Medical", description: "24/7 on-campus infirmary, licensed medical practitioners, and emergency ambulance dispatch.", icon: Stethoscope, badge: "Emergency Ready", actionText: "Helpline & Details" },
+  { 
+    id: "library", 
+    title: "Central Library Services", 
+    category: "Academic Support", 
+    description: "Access 85,000+ print volumes, IEEE/ACM digital repositories, and quiet study carrels.", 
+    icon: BookOpen, 
+    badge: "Open 24/7", 
+    actionText: "Access Digital Library" 
+  },
+  { 
+    id: "notices", 
+    title: "Official Notice Board", 
+    category: "Announcements", 
+    description: "Real-time updates regarding circulars, registration deadlines, and administrative orders.", 
+    icon: Bell, 
+    badge: "Updated Daily", 
+    actionText: "View All Circulars" 
+  },
+  { 
+    id: "calendar", 
+    title: "Academic Calendar 2026-27", 
+    category: "Schedules", 
+    description: "Comprehensive semester milestones, instructional days, mid-terms, and official holidays.", 
+    icon: CalendarDays, 
+    badge: "Official Schedule", 
+    actionText: "Open Calendar Details" 
+  },
+  { 
+    id: "exams", 
+    title: "Exam Schedule & Seating", 
+    category: "Examinations", 
+    description: "Find semester exam datesheets, hall ticket downloads, and room allocation matrices.", 
+    icon: FileSpreadsheet, 
+    badge: "Academic Session", 
+    actionText: "Check Datesheets" 
+  },
+  { 
+    id: "curriculum", 
+    title: "Syllabus & Curriculum", 
+    category: "Academics", 
+    description: "Full credit structures, electives catalogs, and course objectives for all engineering branches.", 
+    icon: GraduationCap, 
+    badge: "AICTE Aligned", 
+    actionText: "Browse Syllabi" 
+  },
+  { 
+    id: "timetable", 
+    title: "Class & Lab Timetable", 
+    category: "Schedules", 
+    description: "Weekly lecture schedules, tutorial groups, and practical laboratory batch allotments.", 
+    icon: Clock, 
+    badge: "Semester I-VIII", 
+    actionText: "View Timetable" 
+  },
+  { 
+    id: "career", 
+    title: "Career & Placement Cell", 
+    category: "Training", 
+    description: "Internship postings, campus placement preparation kits, mock interviews, and resume reviews.", 
+    icon: Briefcase, 
+    badge: "Active Placement Cell", 
+    actionText: "Explore Opportunities" 
+  },
+  { 
+    id: "alumni", 
+    title: "Alumni Network Portal", 
+    category: "Networking", 
+    description: "Connect with graduates working across public sector units, tech enterprises, and research institutes.", 
+    icon: Users2, 
+    badge: "Active Network", 
+    actionText: "Connect with Alumni" 
+  },
+  { 
+    id: "sports-facilities", 
+    title: "Sports & Athletic Facilities", 
+    category: "Campus Life", 
+    description: "Multi-sport outdoor grounds, badminton courts, gymnasium, and inter-branch championship schedules.", 
+    icon: Trophy, 
+    badge: "Campus Grounds", 
+    actionText: "View Facilities" 
+  },
+  { 
+    id: "counseling", 
+    title: "Counseling & Student Wellness", 
+    category: "Support", 
+    description: "Confidential one-on-one academic mentoring, stress management, and psychological support.", 
+    icon: HeartHandshake, 
+    badge: "100% Confidential", 
+    actionText: "Book a Session" 
+  },
+  { 
+    id: "health", 
+    title: "Campus Health Services", 
+    category: "Medical", 
+    description: "24/7 on-campus infirmary, licensed medical officer, first aid, and ambulance dispatch.", 
+    icon: Stethoscope, 
+    badge: "24/7 Emergency", 
+    actionText: "Dispensary Details" 
+  },
+  { 
+    id: "campus/hostel", 
+    title: "Residential & Hostel Desk", 
+    category: "Accommodation", 
+    description: "Hostel wardens, room allotments, curfew guidelines, mess schedules, and residential inquiries.", 
+    icon: Award, 
+    badge: "Hostel Wing", 
+    actionText: "Open Residential Hub",
+    isExternal: false
+  },
 ];
 
 export default function ResourcesPage() {
@@ -48,21 +150,29 @@ export default function ResourcesPage() {
               Student Resources & Academic Portals
             </h1>
             <p className="mt-3 text-base text-muted-foreground">
-              Select any dedicated portal below for detailed schedules, downloadable guidelines, curriculum syllabi, and coordinator contacts.
+              Select any dedicated portal below for detailed schedules, downloadable guidelines, curriculum syllabi, and administrative desk contacts.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Grid of Resources */}
+      {/* Balanced 12-Card Grid (Exact 3x4 Layout) */}
       <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {studentResources.map((resource) => {
             const IconComponent = resource.icon;
+            
+            // Route 'notices' straight to the active circular board
+            const targetHref = resource.id === "notices"
+              ? "/notices"
+              : resource.id.startsWith("campus/")
+              ? `/${resource.id}`
+              : `/resources/${resource.id}`;
+
             return (
               <div
                 key={resource.id}
-                className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-primary/50 hover:shadow-md"
+                className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-xs transition-all hover:-translate-y-1 hover:border-primary/50 hover:shadow-md"
               >
                 <div>
                   <div className="flex items-center justify-between">
@@ -81,7 +191,7 @@ export default function ResourcesPage() {
                     <h2 className="mt-1 text-lg font-bold text-foreground group-hover:text-primary transition-colors">
                       {resource.title}
                     </h2>
-                    <p className="mt-2 text-sm text-muted-foreground">
+                    <p className="mt-2 text-sm text-muted-foreground line-clamp-3">
                       {resource.description}
                     </p>
                   </div>
@@ -89,7 +199,7 @@ export default function ResourcesPage() {
 
                 <div className="mt-6 pt-4 border-t border-border">
                   <Link
-                    href={`/resources/${resource.id}`}
+                    href={targetHref}
                     className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground transition-all group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground"
                   >
                     <span>{resource.actionText}</span>

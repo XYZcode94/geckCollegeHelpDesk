@@ -2,14 +2,20 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAuthorization } from "@/lib/authorization";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     const notices = await prisma.notice.findMany({
-      orderBy: { date: "desc" },
+      orderBy: [
+        { isImportant: "desc" },
+        { date: "desc" },
+        { id: "desc" },
+      ],
     });
     return NextResponse.json({ success: true, data: notices }, { status: 200 });
   } catch (error) {
-    console.error("Failed to fetch notices:", error);
+    console.error("Failed to fetch public notices:", error);
     return NextResponse.json(
       { success: false, message: "Internal server error." },
       { status: 500 }
@@ -36,12 +42,12 @@ export async function POST(request: Request) {
 
     const newNotice = await prisma.notice.create({
       data: {
-        title,
-        description,
-        category,
+        title: String(title).trim(),
+        description: String(description).trim(),
+        category: String(category).trim(),
         isImportant: Boolean(isImportant),
-        fileUrl: fileUrl || null,
-        fileType: fileType || null,
+        fileUrl: fileUrl ? String(fileUrl).trim() : null,
+        fileType: fileType ? String(fileType).trim() : null,
       },
     });
 

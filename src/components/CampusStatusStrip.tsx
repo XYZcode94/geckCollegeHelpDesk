@@ -148,16 +148,15 @@ export default function CampusStatusStrip() {
     accent: "text-primary",
     iconBg: "bg-primary/10 border-primary/20",
   };
-  const Icon = conf.icon;
 
   return (
     <aside
       aria-label="Live Campus Operations Strip"
-      className="border-b border-border/80 bg-card/75 backdrop-blur-md text-foreground transition-colors overflow-hidden select-none"
+      className="border-b border-border/80 bg-background/95 backdrop-blur-md text-foreground transition-colors overflow-hidden select-none"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-1.5">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-1.5">
         <div className="flex items-center justify-between gap-3">
           
           {/* Live Indicator Pill */}
@@ -174,7 +173,7 @@ export default function CampusStatusStrip() {
           </div>
 
           {/* Central Rotating Card Slide */}
-          <div className="relative flex-1 overflow-hidden h-9">
+          <div className="relative flex-1 overflow-hidden h-8 sm:h-9">
             {items.map((item, idx) => {
               const itemConf = facilityConfig[item.id] || {
                 icon: Radio,
@@ -201,9 +200,9 @@ export default function CampusStatusStrip() {
                     className="group inline-flex items-center gap-2.5 min-w-0 pr-2 hover:opacity-90 transition-opacity"
                   >
                     <div
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-transform duration-200 group-hover:scale-105 ${itemConf.iconBg}`}
+                      className={`flex h-6 w-6 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-lg border transition-transform duration-200 group-hover:scale-105 ${itemConf.iconBg}`}
                     >
-                      <ItemIcon className={`h-3.5 w-3.5 ${itemConf.accent}`} />
+                      <ItemIcon className={`h-3 w-3 sm:h-3.5 sm:w-3.5 ${itemConf.accent}`} />
                     </div>
 
                     <div className="flex items-center gap-2 min-w-0">

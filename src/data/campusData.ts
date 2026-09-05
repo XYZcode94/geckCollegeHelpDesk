@@ -27,23 +27,23 @@ export const campusFeaturesData: Record<string, CampusItemDetail> = {
     highlights: [
       "Non-AC room configurations (Single, Double, Triple sharing)",
       "Round-the-clock biometric security and CCTV monitoring",
-      "Common hall with power backup",
-      "Chilled Filter water 24/7"
+      "Common hall with continuous power backup",
+      "Chilled RO purified drinking water 24/7"
     ],
     scheduleOrCapacity: {
       heading: "Capacity & Residential Stats",
       items: [
         { label: "Total Capacity", value: "1,500+ Residents" },
         { label: "Hostel Blocks", value: "3 Boys Blocks, 2 Girls Blocks" },
-        { label: "Curfew Timing", value: "09:30 PM (Boy's) || 6:00 PM (Girl's)" },
-        { label: "Medical Support", value: "Government's Ambulance" }
+        { label: "Curfew Timing", value: "Boys: 09:30 PM • Girls: 06:00 PM" },
+        { label: "Medical Support", value: "Government Ambulance on Standby" }
       ]
     },
     coordinator: {
       name: "Prof. R. K. Agrawal",
       role: "Chief Hostel Warden",
-      email: "warden@apextech.edu",
-      phone: "+91 98765 11221"
+      email: "warden@geckishanganj.ac.in",
+      phone: "+91 1800-001-9911"
     }
   },
 
@@ -71,8 +71,8 @@ export const campusFeaturesData: Record<string, CampusItemDetail> = {
     coordinator: {
       name: "Mr. Satish Verma",
       role: "Mess Committee Supervisor",
-      email: "mess.admin@apextech.edu",
-      phone: "+91 98765 11222"
+      email: "mess@geckishanganj.ac.in",
+      phone: "+91 1800-001-9911"
     }
   },
 
@@ -94,14 +94,14 @@ export const campusFeaturesData: Record<string, CampusItemDetail> = {
         { label: "Active Members", value: "120+ Engineers" },
         { label: "Weekly Hack Night", value: "Every Friday (05:30 PM - 08:30 PM)" },
         { label: "Lab Location", value: "Robotics Block, Lab R-204" },
-        { label: "National Awards", value: "1st Place e-Yantra 2025 Finals" }
+        { label: "National Awards", value: "1st Place e-Yantra Finals" }
       ]
     },
     coordinator: {
       name: "Dr. Arvind Joshi",
       role: "Faculty In-Charge (ECE/Robotics)",
-      email: "eyantra@apextech.edu",
-      phone: "+91 98765 11223"
+      email: "eyantra@geckishanganj.ac.in",
+      phone: "+91 1800-001-9911"
     }
   },
 
@@ -122,28 +122,28 @@ export const campusFeaturesData: Record<string, CampusItemDetail> = {
       items: [
         { label: "Active Performers", value: "180+ Artists" },
         { label: "Jamming Sessions", value: "Tuesday & Thursday (05:00 PM - 07:30 PM)" },
-        { label: "Studio Studio", value: "Student Activity Center, Studio 3" },
+        { label: "Studio Location", value: "Student Activity Center, Studio 3" },
         { label: "Annual Fest", value: "'Sanskriti' (Held every February)" }
       ]
     },
     coordinator: {
       name: "Prof. Neha Sen",
       role: "Cultural Affairs Convener",
-      email: "cultural@apextech.edu",
-      phone: "+91 98765 11224"
+      email: "cultural@geckishanganj.ac.in",
+      phone: "+91 1800-001-9911"
     }
   },
 
   "sports-club": {
     slug: "sports-club",
-    name: "Apex Sports Club",
+    name: "GEC Sports Society",
     category: "Athletic Club",
     tagline: "Fostering Discipline, Athleticism & Team Spirit",
     description: "Coordinates college sports teams across cricket, football, basketball, badminton, chess, and track & field for university-level championships.",
     highlights: [
-      "Year-round athletic coaching camps with state-level certified coaches",
-      "Organizes the Annual Inter-Branch Sports Tournament ('Apex Champions Cup')",
-      "Fitness endurance conditioning and diet advice for student athletes",
+      "Year-round athletic coaching camps with certified sports instructors",
+      "Organizes the Annual Inter-Branch Sports Tournament ('Umang Champions Trophy')",
+      "Fitness endurance conditioning and diet guidance for student athletes",
       "College team sponsorship for All-India Inter-University Tournaments"
     ],
     scheduleOrCapacity: {
@@ -151,15 +151,15 @@ export const campusFeaturesData: Record<string, CampusItemDetail> = {
       items: [
         { label: "Varsity Athletes", value: "220+ Players" },
         { label: "Team Practice", value: "Daily (06:00 AM - 08:00 AM & 05:00 PM - 07:00 PM)" },
-        { label: "Home Ground", value: "Main Apex Stadium & Sports Complex" },
+        { label: "Home Ground", value: "Main Campus Stadium & Sports Ground" },
         { label: "Championships", value: "University Gold Champions (Football & Cricket)" }
       ]
     },
     coordinator: {
       name: "Coach Mohan Das",
       role: "Head Sports Coach",
-      email: "sportsclub@apextech.edu",
-      phone: "+91 98765 11225"
+      email: "sports@geckishanganj.ac.in",
+      phone: "+91 1800-001-9911"
     }
   },
 
@@ -172,7 +172,7 @@ export const campusFeaturesData: Record<string, CampusItemDetail> = {
     highlights: [
       "Weekly algorithmic coding contests with peer editorial breakdowns",
       "Full-stack Web & Mobile application development bootcamps",
-      "Annual 36-hour National Hackathon ('HackApex') with ₹2,00,000 in prizes",
+      "Annual 36-hour National Hackathon ('HackGEC') with awards and mentorship",
       "Direct guidance for Google Summer of Code (GSoC) and open-source contributions"
     ],
     scheduleOrCapacity: {
@@ -187,8 +187,8 @@ export const campusFeaturesData: Record<string, CampusItemDetail> = {
     coordinator: {
       name: "Dr. Ramesh Kumar",
       role: "Faculty Mentor (CSE/IT)",
-      email: "codex@apextech.edu",
-      phone: "+91 98765 11226"
+      email: "codex@geckishanganj.ac.in",
+      phone: "+91 1800-001-9911"
     }
   }
 };

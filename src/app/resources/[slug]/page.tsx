@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import prisma from "@/lib/prisma";
 import { resourcesData } from "@/data/resourcesData";
 import {
   ArrowLeft,
@@ -18,36 +19,145 @@ import {
   ArrowUpRight,
   Layers,
   Sparkles,
+  ExternalLink,
 } from "lucide-react";
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
+interface DataMatrixPayload {
+  heading?: string;
+  columns?: string[];
+  rows?: string[][];
+}
+
+interface AttachmentItemPayload {
+  name: string;
+  url?: string;
+  size?: string;
+  type?: string;
+}
+
 export async function generateStaticParams() {
-  return Object.keys(resourcesData).map((slug) => ({
-    slug: slug,
-  }));
+  const staticSlugs = Object.keys(resourcesData).map((slug) => ({ slug }));
+  try {
+    const dbResources = await prisma.studentResource.findMany({
+      where: { isActive: true },
+      select: { slug: true },
+    });
+    const combinedSlugs = Array.from(
+      new Set([...staticSlugs.map((s) => s.slug), ...dbResources.map((r) => r.slug)])
+    );
+    return combinedSlugs.map((slug) => ({ slug }));
+  } catch {
+    return staticSlugs;
+  }
 }
 
 export default async function DedicatedResourcePage({ params }: Props) {
   const { slug } = await params;
-  const resource = resourcesData[slug.toLowerCase()];
+  const normalizedSlug = slug.toLowerCase().trim();
 
-  if (!resource) {
+  // Redirect legacy notices resource directly to the live circular feed
+  if (normalizedSlug === "notices") {
+    redirect("/notices");
+  }
+
+  let dbResource = null;
+  try {
+    dbResource = await prisma.studentResource.findUnique({
+      where: { slug: normalizedSlug },
+    });
+  } catch {
+    dbResource = null;
+  }
+
+  const fallbackResource = resourcesData[normalizedSlug];
+
+  if (!dbResource && !fallbackResource) {
     notFound();
   }
 
-  const otherResources = Object.values(resourcesData).filter(
-    (item) => item.slug !== resource.slug
-  );
+  // Unified normalization layer prioritizing Database over Fallback Mock Data
+  const title = dbResource?.title || fallbackResource?.title || "";
+  const category = dbResource?.category || fallbackResource?.category || "Student Resources";
+  const badge = dbResource?.badge || fallbackResource?.badge || "Official Desk";
+  const description = dbResource?.description || fallbackResource?.description || "";
+  const summary = dbResource?.description || fallbackResource?.summary || "";
+  const guideline = dbResource?.guideline || fallbackResource?.importantNotice || null;
+
+  // Key Features Parsing
+  let keyFeatures: string[] = [];
+  if (dbResource?.features && Array.isArray(dbResource.features)) {
+    keyFeatures = (dbResource.features as unknown) as string[];
+  } else if (fallbackResource?.keyFeatures) {
+    keyFeatures = fallbackResource.keyFeatures;
+  }
+
+  // Data Matrix Parsing
+  let tableData: DataMatrixPayload | null = null;
+  if (
+    dbResource?.dataMatrix &&
+    typeof dbResource.dataMatrix === "object" &&
+    !Array.isArray(dbResource.dataMatrix) &&
+    Object.keys(dbResource.dataMatrix).length > 0
+  ) {
+    tableData = (dbResource.dataMatrix as unknown) as DataMatrixPayload;
+  } else if (fallbackResource?.tables) {
+    tableData = fallbackResource.tables as DataMatrixPayload;
+  }
+
+  // Downloadable Attachments Parsing
+  let downloads: AttachmentItemPayload[] = [];
+  if (dbResource?.attachments && Array.isArray(dbResource.attachments) && dbResource.attachments.length > 0) {
+    downloads = (dbResource.attachments as unknown) as AttachmentItemPayload[];
+  } else if (fallbackResource?.downloads && fallbackResource.downloads.length > 0) {
+    downloads = fallbackResource.downloads as AttachmentItemPayload[];
+  } else if (dbResource?.fileUrl) {
+    downloads = [
+      {
+        name: dbResource.fileName || "Official Document",
+        url: dbResource.fileUrl,
+        size: "Authorized File",
+        type: "PDF",
+      },
+    ];
+  }
+
+  // Contact In-Charge Information
+  const contactPerson = {
+    name: dbResource?.inchargeName || fallbackResource?.contactPerson?.name || "Administrative In-Charge",
+    role: fallbackResource?.contactPerson?.role || `${category} Coordinator`,
+    office: fallbackResource?.contactPerson?.office || "Administrative Block, Central Campus",
+    email: dbResource?.contactEmail || fallbackResource?.contactPerson?.email || "helpdesk@geckishanganj.ac.in",
+    phone: dbResource?.contactPhone || fallbackResource?.contactPerson?.phone || "+91 1800-001-9911",
+  };
+
+  // Fetch directory list for the right-hand sidebar
+  let allPortals: { slug: string; title: string }[] = [];
+  try {
+    const dbList = await prisma.studentResource.findMany({
+      where: { isActive: true },
+      select: { slug: true, title: true },
+      orderBy: { title: "asc" },
+    });
+    if (dbList.length > 0) {
+      allPortals = dbList;
+    } else {
+      allPortals = Object.values(resourcesData).map((r) => ({ slug: r.slug, title: r.title }));
+    }
+  } catch {
+    allPortals = Object.values(resourcesData).map((r) => ({ slug: r.slug, title: r.title }));
+  }
+
+  const otherResources = allPortals.filter((item) => item.slug !== normalizedSlug);
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-16 transition-colors duration-300">
-      {/* ── Compact Hero Header ─────────────────────────────────── */}
-      <header className="border-b border-border bg-card/60 backdrop-blur-sm py-6">
+      {/* ── Header Strip ─────────────────────────────────── */}
+      <header className="border-b border-border bg-card/60 backdrop-blur-xs py-6">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* Breadcrumb Navigation */}
           <nav aria-label="Breadcrumbs" className="mb-3">
             <ol className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <li>
@@ -63,21 +173,20 @@ export default async function DedicatedResourcePage({ params }: Props) {
                 <ChevronRight className="h-3 w-3 text-muted-foreground/40" />
               </li>
               <li className="text-foreground font-semibold truncate max-w-[200px] sm:max-w-none">
-                {resource.title}
+                {title}
               </li>
             </ol>
           </nav>
 
-          {/* Main Title & Action Strip */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1.5 max-w-3xl">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="inline-flex items-center gap-1 rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
                   <Layers className="h-3 w-3" />
-                  {resource.category}
+                  {category}
                 </span>
                 <span className="inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground bg-muted px-2 py-0.5 rounded-md border border-border">
-                  {resource.badge}
+                  {badge}
                 </span>
                 <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
                   <ShieldCheck className="h-3 w-3" /> Verified Portal
@@ -85,18 +194,29 @@ export default async function DedicatedResourcePage({ params }: Props) {
               </div>
 
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
-                {resource.title}
+                {title}
               </h1>
 
               <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2">
-                {resource.description}
+                {description}
               </p>
             </div>
 
             <div className="flex items-center gap-3 shrink-0">
+              {dbResource?.externalUrl && (
+                <a
+                  href={dbResource.externalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-semibold text-foreground hover:bg-muted transition-all"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  <span>External Portal</span>
+                </a>
+              )}
               <a
-                href={`mailto:${resource.contactPerson.email}`}
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-sm hover:opacity-90 transition-all"
+                href={`mailto:${contactPerson.email}`}
+                className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition-all"
               >
                 <Mail className="h-3.5 w-3.5" />
                 <span>Contact In-Charge</span>
@@ -106,15 +226,14 @@ export default async function DedicatedResourcePage({ params }: Props) {
         </div>
       </header>
 
-      {/* ── Main Layout (7:5 Ratio with Viewport Scrolled Sidebar) ── */}
+      {/* ── Main Layout ────────────────────────────────────────── */}
       <main className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
-        {/* Notice Alert if present */}
-        {resource.importantNotice && (
+        {guideline && (
           <div className="mb-6 flex items-start gap-2.5 rounded-xl border border-destructive/30 bg-destructive/10 p-3.5 text-destructive text-xs">
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
             <div className="leading-relaxed">
               <strong className="font-bold">Official Guideline: </strong>
-              {resource.importantNotice}
+              {guideline}
             </div>
           </div>
         )}
@@ -123,7 +242,7 @@ export default async function DedicatedResourcePage({ params }: Props) {
           {/* ── Left Column: Operations, Table & Downloads (7 cols) ── */}
           <div className="lg:col-span-7 space-y-6">
             {/* Overview & Key Facilities */}
-            <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
+            <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs">
               <div className="flex items-center gap-2 pb-3 mb-4 border-b border-border">
                 <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
                   <Sparkles className="h-4 w-4" />
@@ -139,37 +258,39 @@ export default async function DedicatedResourcePage({ params }: Props) {
               </div>
 
               <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground">
-                {resource.summary}
+                {summary}
               </p>
 
-              <div className="mt-5 border-t border-border pt-4">
-                <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-3">
-                  Key Facilities & Features
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {resource.keyFeatures.map((feat, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-start gap-2.5 rounded-xl border border-border/80 bg-muted/20 p-3 text-xs text-foreground"
-                    >
-                      <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
-                      <span className="leading-relaxed">{feat}</span>
-                    </div>
-                  ))}
+              {keyFeatures.length > 0 && (
+                <div className="mt-5 border-t border-border pt-4">
+                  <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-3">
+                    Key Facilities & Features
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {keyFeatures.map((feat, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-start gap-2.5 rounded-xl border border-border/80 bg-muted/20 p-3 text-xs text-foreground"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+                        <span className="leading-relaxed">{feat}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
             </section>
 
-            {/* Interactive Data Matrix / Table */}
-            {resource.tables && (
-              <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
+            {/* Interactive Data Matrix / Dynamic Table */}
+            {tableData && tableData.columns && tableData.columns.length > 0 && tableData.rows && tableData.rows.length > 0 && (
+              <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs">
                 <div className="flex items-center gap-2 pb-3 mb-4 border-b border-border">
                   <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
                     <Table className="h-4 w-4" />
                   </div>
                   <div>
                     <h2 className="text-sm sm:text-base font-bold text-card-foreground">
-                      {resource.tables.heading}
+                      {tableData.heading || "Structured Information Matrix"}
                     </h2>
                     <p className="text-[11px] text-muted-foreground">
                       Standardized structure matrix and schedules
@@ -177,19 +298,19 @@ export default async function DedicatedResourcePage({ params }: Props) {
                   </div>
                 </div>
 
-                <div className="overflow-x-auto rounded-xl border border-border">
+                <div className="overflow-x-auto rounded-xl border border-border min-w-[300px]">
                   <table className="w-full text-left text-xs text-muted-foreground">
                     <thead className="border-b border-border bg-muted/50 text-foreground font-semibold uppercase tracking-wider text-[10px]">
                       <tr>
-                        {resource.tables.columns.map((col, idx) => (
-                          <th key={idx} className="py-2.5 px-3">
+                        {tableData.columns.map((col, idx) => (
+                          <th key={idx} className="py-2.5 px-3 whitespace-nowrap">
                             {col}
                           </th>
                         ))}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
-                      {resource.tables.rows.map((row, rIdx) => (
+                      {tableData.rows.map((row, rIdx) => (
                         <tr key={rIdx} className="hover:bg-muted/40 transition-colors">
                           {row.map((cell, cIdx) => (
                             <td
@@ -210,8 +331,8 @@ export default async function DedicatedResourcePage({ params }: Props) {
             )}
 
             {/* Downloadable Documents */}
-            {resource.downloads && resource.downloads.length > 0 && (
-              <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
+            {downloads.length > 0 && (
+              <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs">
                 <div className="flex items-center gap-2 pb-3 mb-4 border-b border-border">
                   <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
                     <FileText className="h-4 w-4" />
@@ -227,33 +348,38 @@ export default async function DedicatedResourcePage({ params }: Props) {
                 </div>
 
                 <div className="space-y-2.5">
-                  {resource.downloads.map((doc, idx) => (
+                  {downloads.map((doc, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between rounded-xl border border-border/80 bg-muted/20 p-3 hover:border-primary/40 transition-colors"
+                      className="flex items-center justify-between rounded-xl border border-border/80 bg-muted/20 p-3 hover:border-primary/40 transition-colors gap-3"
                     >
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary font-bold text-[11px]">
-                          {doc.type}
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary font-bold text-[11px] shrink-0 uppercase">
+                          {doc.type || "PDF"}
                         </div>
-                        <div>
-                          <h4 className="text-xs font-semibold text-foreground">
+                        <div className="min-w-0">
+                          <h4 className="text-xs font-semibold text-foreground truncate">
                             {doc.name}
                           </h4>
-                          <span className="text-[10px] text-muted-foreground font-mono">
-                            Size: {doc.size}
-                          </span>
+                          {doc.size && (
+                            <span className="text-[10px] text-muted-foreground font-mono block">
+                              Size: {doc.size}
+                            </span>
+                          )}
                         </div>
                       </div>
 
-                      <button
-                        type="button"
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground shadow-sm hover:bg-primary/10 hover:text-primary transition-all"
+                      <a
+                        href={doc.url || "#"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        download
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground shadow-xs hover:bg-primary/10 hover:text-primary transition-all shrink-0"
                         title="Download Document"
                       >
                         <Download className="h-3.5 w-3.5" />
                         <span>Download</span>
-                      </button>
+                      </a>
                     </div>
                   ))}
                 </div>
@@ -261,10 +387,10 @@ export default async function DedicatedResourcePage({ params }: Props) {
             )}
           </div>
 
-          {/* ── Right Column: Viewport-Constrained Scrollable Box (5 cols) ── */}
-          <aside className="lg:col-span-5 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto space-y-4 pr-1 scrollbar-thin scrollbar-thumb-border">
-            {/* Resource In-Charge Card */}
-            <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-sm">
+          {/* ── Right Column: Sticky Sidebar (5 cols) ── */}
+          <aside className="lg:col-span-5 space-y-4 lg:sticky lg:top-20 h-fit">
+            {/* Resource Lead Card */}
+            <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs">
               <div className="flex items-center gap-3">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
                   <UserCheck className="h-5 w-5" />
@@ -274,10 +400,10 @@ export default async function DedicatedResourcePage({ params }: Props) {
                     Resource Lead
                   </span>
                   <h3 className="text-sm font-bold text-foreground truncate">
-                    {resource.contactPerson.name}
+                    {contactPerson.name}
                   </h3>
                   <p className="text-[11px] text-primary font-medium truncate">
-                    {resource.contactPerson.role}
+                    {contactPerson.role}
                   </p>
                 </div>
               </div>
@@ -285,30 +411,30 @@ export default async function DedicatedResourcePage({ params }: Props) {
               <div className="mt-4 space-y-2 border-t border-border pt-3 text-xs">
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
-                  <span className="text-[11px] truncate">{resource.contactPerson.office}</span>
+                  <span className="text-[11px] truncate">{contactPerson.office}</span>
                 </div>
 
                 <a
-                  href={`mailto:${resource.contactPerson.email}`}
+                  href={`mailto:${contactPerson.email}`}
                   className="flex items-center gap-2 rounded-lg bg-muted/20 p-2 text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <Mail className="h-3.5 w-3.5 text-primary shrink-0" />
-                  <span className="font-mono text-[11px] truncate">{resource.contactPerson.email}</span>
+                  <span className="font-mono text-[11px] truncate">{contactPerson.email}</span>
                 </a>
 
                 <a
-                  href={`tel:${resource.contactPerson.phone}`}
+                  href={`tel:${contactPerson.phone}`}
                   className="flex items-center gap-2 rounded-lg bg-muted/20 p-2 text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <Phone className="h-3.5 w-3.5 text-primary shrink-0" />
-                  <span className="font-mono text-[11px]">{resource.contactPerson.phone}</span>
+                  <span className="font-mono text-[11px]">{contactPerson.phone}</span>
                 </a>
               </div>
             </div>
 
-            {/* Directory / Other Portals Navigation */}
+            {/* Other Portals Directory */}
             {otherResources.length > 0 && (
-              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-sm">
+              <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs">
                 <div className="flex items-center justify-between mb-3 pb-2 border-b border-border">
                   <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Other Resources & Portals
@@ -319,16 +445,19 @@ export default async function DedicatedResourcePage({ params }: Props) {
                 </div>
 
                 <div className="space-y-1.5 text-xs">
-                  {otherResources.slice(0, 6).map((other) => (
-                    <Link
-                      key={other.slug}
-                      href={`/resources/${other.slug}`}
-                      className="flex items-center justify-between rounded-xl px-3 py-2 text-muted-foreground bg-muted/20 hover:bg-muted/60 hover:text-foreground transition-colors"
-                    >
-                      <span className="truncate">{other.title}</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-60" />
-                    </Link>
-                  ))}
+                  {otherResources.slice(0, 8).map((other) => {
+                    const targetHref = other.slug === "notices" ? "/notices" : `/resources/${other.slug}`;
+                    return (
+                      <Link
+                        key={other.slug}
+                        href={targetHref}
+                        className="flex items-center justify-between rounded-xl px-3 py-2 text-muted-foreground bg-muted/20 hover:bg-muted/60 hover:text-foreground transition-colors"
+                      >
+                        <span className="truncate">{other.title}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-60" />
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
             )}
