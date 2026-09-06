@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import CampusStatusStrip from "@/components/CampusStatusStrip";
 import { Navbar } from "@/components/Navbar";
@@ -8,6 +8,30 @@ import { Footer } from "@/components/Footer";
 
 export default function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [headerVisible, setHeaderVisible] = useState(true);
+  const previousScrollY = useRef(0);
+
+  useEffect(() => {
+    previousScrollY.current = window.scrollY;
+    let frame = 0;
+    const updateHeader = () => {
+      const currentScrollY = window.scrollY;
+      const delta = currentScrollY - previousScrollY.current;
+      // Avoid flickering from tiny wheel / trackpad movements.
+      if (currentScrollY < 72) setHeaderVisible(true);
+      else if (Math.abs(delta) > 8) setHeaderVisible(delta < 0);
+      previousScrollY.current = currentScrollY;
+      frame = 0;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(updateHeader);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [pathname]);
 
   const isInternalWorkspace =
     (pathname.startsWith("/staff") && pathname !== "/staff/login") ||
@@ -18,9 +42,9 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="site-frame flex min-h-screen flex-col">
       {/* Sticky header container holding the two operational tiers */}
-      <header className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur-md">
+      <header className={`sticky top-0 z-50 w-full bg-background/95 backdrop-blur-md transition-transform duration-300 ease-out ${headerVisible ? "translate-y-0" : "-translate-y-full"}`}>
         <CampusStatusStrip />
         <Navbar />
       </header>
