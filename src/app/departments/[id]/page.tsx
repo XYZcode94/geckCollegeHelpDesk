@@ -144,16 +144,16 @@ export default async function DepartmentDetailPage({ params }: Props) {
       <header className="border-b border-border bg-gradient-to-b from-muted/40 via-background to-background pt-6 pb-10 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           
-          <nav aria-label="Breadcrumb" className="mb-4">
-            <ol className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <nav aria-label="Breadcrumb" className="page-breadcrumb mb-5">
+            <ol className="flex items-center gap-2 text-xs text-muted-foreground">
               <li>
-                <Link href="/departments" className="inline-flex items-center gap-1 hover:text-foreground transition-colors">
+                <Link href="/departments" className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#d8c89e] bg-[#fffdf7] px-3.5 font-bold text-[#18263b] shadow-[0_4px_12px_rgba(9,22,42,.06)] transition hover:border-[#c99023] hover:bg-[#f8efd7]">
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>All Departments</span>
                 </Link>
               </li>
               <li>•</li>
-              <li className="font-semibold text-foreground">{code}</li>
+              <li className="rounded-full bg-[#eee8da] px-3 py-1.5 font-bold text-[#526176]">{code}</li>
             </ol>
           </nav>
 

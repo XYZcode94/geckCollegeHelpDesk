@@ -1,628 +1,78 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
+import gsap from "gsap";
+import { ArrowRight, ArrowUpRight, BookOpen, Building2, Check, ChevronDown, ChevronRight, Compass, Cpu, GraduationCap, Landmark, Sparkles, Wrench } from "lucide-react";
 import { DEPARTMENTS } from "@/data/departments";
-import {
-  Building2,
-  Bell,
-  ArrowRight,
-  BookOpen,
-  ShieldAlert,
-  Sparkles,
-  ChevronRight,
-  Compass,
-  Award,
-  Users,
-  ExternalLink,
-  Laptop,
-  CheckCircle2,
-  PhoneCall,
-  GraduationCap
-} from "lucide-react";
+import RecruiterMarquee from "@/components/RecruiterMarquee";
 
-interface Notice {
-  id: string;
-  title: string;
-  description: string;
-  isImportant: boolean;
-  category: string;
-  date: string;
-}
-
-interface DbDepartment {
-  id: string;
-  code: string;
-  name: string;
-  description?: string | null;
-  hod?: {
-    id: string;
-    fullName: string;
-    email: string;
-    phone?: string | null;
-  } | null;
-  publicProfile?: {
-    id: string;
-    hodName?: string | null;
-    hodEmail?: string | null;
-    hodPhone?: string | null;
-    labOverview?: string | null;
-    facilities?: string | null;
-    placementStats?: string | null;
-    laboratories?: string[] | null;
-  } | null;
-}
-
-interface UnifiedDepartmentCard {
-  id: string;
-  code: string;
-  name: string;
-  description: string;
-  hodName: string;
-  labs: string;
-  intakeText: string;
-  targetHref: string;
-}
+type Notice = { id: string; title: string; category: string };
+type Department = { id: string; code: string; name: string; description?: string | null; href: string };
+const reveal = { hidden: { opacity: 0, y: 30 }, show: { opacity: 1, y: 0, transition: { duration: .65, ease: [0.16, 1, .3, 1] as const } } };
+const meta = [Cpu, Building2, Wrench, Sparkles, Compass, BookOpen];
 
 export default function CollegeLandingPage() {
   const [notices, setNotices] = useState<Notice[]>([]);
-  const [dbDepartments, setDbDepartments] = useState<DbDepartment[]>([]);
+  const [openNoticeId, setOpenNoticeId] = useState<string | null>("__first__");
+  const [dbDepartments, setDbDepartments] = useState<Omit<Department, "href">[]>([]);
+  const heroRef = useRef<HTMLElement>(null);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
-    const fetchNotices = async () => {
-      try {
-        const res = await fetch("/api/notices");
-        const data = await res.json();
-        if (data.success && Array.isArray(data.data)) {
-          setNotices(data.data);
-        }
-      } catch (err) {
-        console.error("Failed to load announcements:", err);
-      }
-    };
-
-    const fetchDepartments = async () => {
-      try {
-        const res = await fetch("/api/departments");
-        const data = await res.json();
-        if (data.success && Array.isArray(data.departments) && data.departments.length > 0) {
-          setDbDepartments(data.departments);
-        }
-      } catch (err) {
-        console.error("Failed to load departments from database:", err);
-      }
-    };
-
-    fetchNotices();
-    fetchDepartments();
+    Promise.all([fetch("/api/notices").then(r => r.json()).catch(() => null), fetch("/api/departments").then(r => r.json()).catch(() => null)]).then(([n, d]) => {
+      if (n?.success && Array.isArray(n.data)) setNotices(n.data);
+      if (d?.success && Array.isArray(d.departments)) setDbDepartments(d.departments);
+    });
   }, []);
+  useLayoutEffect(() => {
+    if (reducedMotion || !heroRef.current) return;
+    const context = gsap.context(() => {
+      gsap.fromTo(".hero-reveal", { y: 38, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: .12, ease: "power3.out", delay: .1 });
+      gsap.to(".hero-photo", { scale: 1.07, duration: 12, ease: "none", repeat: -1, yoyo: true });
+    }, heroRef);
+    return () => context.revert();
+  }, [reducedMotion]);
 
-  const topNotice = notices.find((n) => n.isImportant) || notices[0] || null;
+  const departments: Department[] = (dbDepartments.length ? dbDepartments : Object.values(DEPARTMENTS).map(d => ({ id: d.id, code: d.code, name: d.name, description: d.overview }))).map(d => ({ ...d, href: `/departments/${Object.values(DEPARTMENTS).find(x => x.code === d.code)?.id || d.id}` }));
+  const noticeList = notices.length ? notices.slice(0, 3) : [{ id: "1", title: "B.Tech admissions — 2026 information", category: "Admissions" }, { id: "2", title: "Academic calendar, even semester", category: "Academic" }, { id: "3", title: "Registration open: Innovation Club", category: "Campus" }];
 
-  const displayedDepartments: UnifiedDepartmentCard[] =
-    dbDepartments.length > 0
-      ? dbDepartments.map((dept) => {
-          const matchedStatic = Object.values(DEPARTMENTS).find(
-            (s) => s.code.toLowerCase() === dept.code.toLowerCase()
-          );
+  return <div className="home-editorial overflow-x-hidden">
+    <section ref={heroRef} className="hero-editorial relative isolate min-h-[760px] overflow-hidden bg-[#09162a] text-white">
+      <div className="hero-photo absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/campus/hero.jpg')" }} />
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,16,34,.94)_0%,rgba(5,16,34,.64)_49%,rgba(5,16,34,.18)_100%)]" /><div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#09162a] to-transparent" />
+      <div className="relative mx-auto flex min-h-[760px] max-w-7xl flex-col justify-end px-5 pb-10 pt-32 sm:px-8 lg:px-12"><div className="max-w-3xl">
+        <p className="hero-reveal eyebrow text-[#e7b64b]"><span className="mr-2 inline-block h-2 w-2 rounded-full bg-current" /> BIHAR ENGINEERING UNIVERSITY · EST. 2017</p>
+        <h1 className="hero-reveal mt-5 font-serif text-6xl font-semibold leading-[.92] tracking-tight sm:text-7xl lg:text-8xl">Engineering<br />with <em className="not-italic text-[#dba637]">purpose.</em></h1>
+        <p className="hero-reveal mt-7 max-w-xl text-lg leading-relaxed text-slate-200 sm:text-xl">Government Engineering College Kishanganj is where curiosity becomes capability — and ambitious students build a better Bihar.</p>
+        <div className="hero-reveal mt-8 flex flex-wrap gap-3"><Link href="/admission-help" className="editorial-button">Admissions 2026 <ArrowRight size={17} /></Link><Link href="/departments" className="editorial-button editorial-button-ghost">Explore academics <ArrowUpRight size={17} /></Link></div>
+      </div><div className="hero-reveal mt-14 grid max-w-4xl grid-cols-2 gap-4 border-t border-white/25 pt-5 sm:grid-cols-4">{[["2017","Established"],["6","B.Tech branches"],["60","Seats per branch"],["Bihar","Built for progress"]].map(([a,b]) => <div key={b}><strong className="font-serif text-3xl text-[#e7b64b]">{a}</strong><span className="mt-1 block text-xs uppercase tracking-[.16em] text-slate-300">{b}</span></div>)}</div></div>
+    </section>
 
-          const hod =
-            dept.publicProfile?.hodName ||
-            dept.hod?.fullName ||
-            matchedStatic?.hodName ||
-            "To be appointed soon";
+    <MotionSection className="section-paper"><div className="section-grid items-center"><div><p className="eyebrow text-[#c99023]">A PUBLIC INSTITUTION, FORWARD-LOOKING</p><h2 className="display-title mt-4">Rooted in Bihar.<br /><span>Built for the world.</span></h2><p className="copy mt-6">GECK equips the next generation of engineers with deep technical foundations, a spirit of inquiry, and the confidence to solve meaningful problems.</p><ul className="mt-7 space-y-3 text-slate-600">{["Constituent college of Bihar Engineering University","Learning that meets the real world","A diverse, collaborative campus community"].map(x => <li key={x} className="flex gap-3"><Check className="mt-.5 h-5 w-5 text-[#cf9626]" />{x}</li>)}</ul><Link href="/departments" className="text-link mt-8">Meet our departments <ArrowRight /></Link></div><div className="relative pt-8 lg:pt-0"><div data-scroll-drop className="aspect-[1.28] rounded-[2rem] bg-cover bg-center shadow-2xl" style={{ backgroundImage: "url('/campus/library.jpg')" }} /><div className="absolute -bottom-5 -left-4 rounded-2xl border-4 border-[#f9e29c] bg-[#0b1930] px-5 py-3 text-sm font-semibold text-white shadow-xl sm:left-[-2rem]"><Landmark className="mr-2 inline h-5 w-5 text-[#e7b64b]" />Kishanganj, Bihar</div></div></div></MotionSection>
 
-          const description =
-            dept.description ||
-            matchedStatic?.overview ||
-            "Course overview and academic details to be updated soon.";
+    <section className="bg-[#09162a] py-24 text-white sm:py-32"><MotionSection><div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12"><p className="eyebrow text-[#dba637]">OUR COMPASS</p><h2 className="mt-4 max-w-2xl font-serif text-5xl font-semibold leading-tight sm:text-6xl">Knowledge in service of society.</h2><p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-300">We cultivate technically capable, ethical engineers ready to contribute to their communities and the wider world.</p><div className="mt-12 grid gap-5 md:grid-cols-3">{[["01","Our vision","To emerge as a center of excellence in engineering education, research, and innovation."],["02","Our mission","To create an inclusive environment where ideas, skills, and character grow together."],["03","Our promise","Learning with rigor. Leading with empathy. Building with purpose."]].map(([n,t,c],i) => <motion.article variants={reveal} key={t} className={`rounded-3xl border p-8 ${i === 1 ? "border-[#e3b349] bg-gradient-to-br from-[#d39a2a] to-[#e9c159] text-[#0b1930]" : "border-slate-700 bg-[#101f37]"}`}><span className="font-serif text-xl text-[#e7b64b]">{n}</span><h3 className="mt-1 font-serif text-2xl font-bold">{t}</h3><p className={`mt-5 leading-relaxed ${i === 1 ? "text-slate-800" : "text-slate-300"}`}>{c}</p></motion.article>)}</div></div></MotionSection></section>
 
-          let labsText = "Information coming soon";
-          if (dept.publicProfile?.labOverview) {
-            labsText = dept.publicProfile.labOverview;
-          } else if (
-            Array.isArray(dept.publicProfile?.laboratories) &&
-            dept.publicProfile.laboratories.length > 0
-          ) {
-            labsText = dept.publicProfile.laboratories.slice(0, 2).join(", ");
-          } else if (matchedStatic && matchedStatic.labs.length > 0) {
-            labsText = matchedStatic.labs.slice(0, 2).join(", ");
-          }
+    <MotionSection className="section-paper"><div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12"><p className="eyebrow text-[#c99023]">ACADEMIC EXCELLENCE</p><h2 className="display-title mt-4 max-w-3xl">Find your discipline. Shape your future.</h2><p className="copy mt-5 max-w-2xl">Six departments, one shared commitment: rigorous learning made relevant through practical experience.</p><div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{departments.slice(0,6).map((d,i) => { const Icon = meta[i] || Cpu; return <motion.div variants={reveal} key={d.id} className="group flex min-h-[25rem] flex-col rounded-3xl border border-slate-200 bg-white p-7 shadow-[0_14px_30px_rgba(9,22,42,.06)] transition hover:-translate-y-1 hover:border-[#dca538] hover:shadow-xl"><div className="flex justify-between"><span className="icon-tile"><Icon size={24} /></span><span className="font-serif text-3xl text-slate-200">0{i+1}</span></div><h3 className="mt-7 font-serif text-2xl font-bold text-[#101b2f]">{d.name}</h3><p className="mt-3 text-slate-500">{d.description || "Rigorous learning made relevant through practical experience."}</p><Link href={d.href} className="mt-auto flex items-center justify-between pt-7 text-[#c99023]"><span className="text-sm font-bold uppercase tracking-wider">Explore branch</span><ArrowUpRight /></Link></motion.div>})}</div></div></MotionSection>
 
-          const intakeText = matchedStatic
-            ? `${matchedStatic.intakeCapacity} Seats/Yr`
-            : "60 Seats/Yr";
+    <MotionSection className="section-paper pt-0"><div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[.9fr_1.1fr] lg:px-12"><div data-scroll-drop className="min-h-[430px] rounded-[2rem] bg-cover bg-center" style={{backgroundImage:"linear-gradient(0deg, rgba(9,22,42,.7), transparent 55%), url('/campus/hero.jpg')"}}><div className="flex h-full items-end p-7"><div className="rounded-xl bg-[#09162a]/90 px-5 py-4 text-white"><GraduationCap className="mb-2 text-[#e7b64b]" /><strong className="block text-lg">Undergraduate education</strong><span className="text-sm text-slate-300">B.Tech · 4 years</span></div></div></div><div className="py-4"><p className="eyebrow text-[#c99023]">PROGRAMMES</p><h2 className="display-title mt-4">Begin with a strong foundation.</h2><p className="copy mt-5">Our B.Tech programs blend enduring fundamentals with the tools and challenges of contemporary engineering.</p><div className="mt-7">{departments.slice(0,5).map((d,i) => <Link href={d.href} key={d.id} className="program-row"><span className="font-serif text-xl text-[#c99023]">0{i+1}</span><strong>{d.name}</strong><span className="ml-auto text-sm text-slate-500">4 years</span><ChevronRight className="ml-2 h-4 w-4 text-[#c99023]" /></Link>)}</div></div></div></MotionSection>
 
-          const routeId = matchedStatic ? matchedStatic.id : dept.id;
+    <section className="bg-[#f1eee6] py-24"><MotionSection><div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12"><p className="eyebrow text-[#c99023]">BEYOND THE CLASSROOM</p><h2 className="display-title mt-4 max-w-2xl">Inquiry is where learning comes alive.</h2><div className="mt-12 grid gap-6 md:grid-cols-2"><Story href="/campus" style="image-story-first" label="CAMPUS LIFE" title="Spaces that make room for possibility." text="Find your people, your questions, and room to build." action="Explore campus" /><Story href="/resources" style="image-story-second" label="RESEARCH" title="Ideas into impact." text="Labs, projects and resources for curious minds." action="Discover resources" /></div></div></MotionSection></section>
 
-          return {
-            id: dept.id,
-            code: dept.code,
-            name: dept.name,
-            description,
-            hodName: hod,
-            labs: labsText,
-            intakeText,
-            targetHref: `/departments/${routeId}`,
-          };
-        })
-      : Object.values(DEPARTMENTS).map((s) => ({
-          id: s.id,
-          code: s.code,
-          name: s.name,
-          description: s.overview,
-          hodName: s.hodName,
-          labs: s.labs.slice(0, 2).join(", "),
-          intakeText: `${s.intakeCapacity} Seats/Yr`,
-          targetHref: `/departments/${s.id}`,
-        }));
+    <MotionSection className="section-paper"><div className="mx-auto max-w-7xl rounded-[2rem] bg-[#09162a] px-7 py-12 text-white sm:px-12 sm:py-16 lg:px-16"><div className="grid gap-12 lg:grid-cols-2 lg:items-center"><div><p className="eyebrow text-[#e7b64b]">TRAINING & PLACEMENT</p><h2 className="mt-4 font-serif text-5xl font-semibold leading-tight">Prepared to make an impact.</h2><p className="mt-5 max-w-md text-lg leading-relaxed text-slate-300">From aptitude training and interviews to recruiter connections, we help students enter their careers with confidence.</p></div><div className="divide-y divide-slate-700">{[["85%","Placement rate"],["40+","Recruiting partners"],["6.2 LPA","Highest package"]].map(([n,l]) => <div key={l} className="flex items-center justify-between py-5"><strong className="font-serif text-4xl">{n}</strong><span className="text-slate-300">{l}</span></div>)}</div></div></div></MotionSection>
 
-  return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground transition-colors duration-300">
-      
-      {/* ── 1. Unified Institutional Hero Header ── */}
-      <section className="relative border-b border-border bg-gradient-to-b from-muted/40 via-background to-background pt-6 pb-12 sm:pt-8 sm:pb-16 overflow-hidden">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          
-          {/* Government Affiliation & AICTE Compliance Tagline */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-6 mb-6 border-b border-border/80 text-xs text-muted-foreground">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-semibold text-foreground">
-                बिहार सरकार | Government of Bihar
-              </span>
-              <span>•</span>
-              <span>Dept. of Science, Technology & Technical Education</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="font-mono text-[11px] bg-muted px-2 py-0.5 rounded border border-border">
-                AICTE Code: 1-XXXXXXXX
-              </span>
-              <span>•</span>
-              <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                <CheckCircle2 className="h-3.5 w-3.5" /> BEU Patna Affiliated
-              </span>
-            </div>
-          </div>
+    <section className="bg-[#f1eee6] py-20"><MotionSection><div className="mx-auto grid max-w-7xl gap-8 px-5 sm:px-8 lg:grid-cols-[.9fr_1.1fr] lg:px-12"><div><p className="eyebrow text-[#c99023]">NOTICE BOARD</p><h2 className="display-title mt-4">Stay connected to what’s next.</h2><p className="copy mt-5">Official announcements, academic dates and campus opportunities in one place.</p><Link href="/notices" className="text-link mt-7">All notices <ArrowRight /></Link></div><div className="rounded-3xl border border-slate-200 bg-white px-6">{noticeList.map((n,i) => <Link href="/notices" key={n.id} className="flex gap-4 border-b border-slate-200 py-6 last:border-0"><span className="font-serif text-xl text-[#c99023]">0{i+1}</span><div><span className="eyebrow text-slate-400">{n.category || "NOTICE"}</span><h3 className="mt-1 text-lg font-semibold text-[#101b2f]">{n.title}</h3></div><ArrowUpRight className="ml-auto mt-2 shrink-0 text-[#c99023]" /></Link>)}</div></div></MotionSection></section>
+    <NoticeAccordion notices={noticeList} openNoticeId={openNoticeId} onToggle={setOpenNoticeId} />
+    <RecruiterMarquee />
+  </div>;
+}
 
-          {/* Core Hero Content */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            
-            <div className="lg:col-span-8 space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 border border-primary/20 px-3.5 py-1 text-xs font-semibold text-primary">
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>Center of Engineering Excellence • Seemanchal, Bihar</span>
-              </div>
-
-              <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-foreground leading-[1.15]">
-                Empowering Technical Innovation, Research & Rural Progress
-              </h1>
-
-              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-2xl">
-                Government Engineering College Kishanganj offers outcome-based AICTE approved engineering programs, modern laboratory infrastructure, and dedicated campus incubation for Bihar’s next-generation engineers.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <Link
-                  href="/admission-help"
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs sm:text-sm font-bold text-primary-foreground shadow-sm hover:opacity-90 transition"
-                >
-                  <GraduationCap className="h-4 w-4" />
-                  <span>Admissions 2026</span>
-                </Link>
-                <Link
-                  href="/departments"
-                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-xs sm:text-sm font-bold text-foreground shadow-xs hover:bg-muted transition"
-                >
-                  <span>Explore 6 Departments</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/notices"
-                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-xs sm:text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition"
-                >
-                  <Bell className="h-4 w-4 text-amber-500" />
-                  <span>Circulars & Orders</span>
-                </Link>
-              </div>
-            </div>
-
-            {/* Quick Statistics Banner */}
-            <div className="lg:col-span-4 rounded-2xl border border-border bg-card/80 backdrop-blur-xs p-5 sm:p-6 shadow-xs space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-border">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  Institutional Profile
-                </span>
-                <span className="text-[10px] font-mono bg-primary/10 text-primary px-2 py-0.5 rounded font-bold">
-                  B.Tech Programs
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="p-3 rounded-xl bg-muted/40 border border-border/80">
-                  <div className="text-2xl font-black text-primary">6</div>
-                  <div className="text-xs font-bold text-foreground mt-0.5">Engineering Branches</div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5">CSE, AIML, ECE, EE, Mech, Civil</div>
-                </div>
-                <div className="p-3 rounded-xl bg-muted/40 border border-border/80">
-                  <div className="text-2xl font-black text-primary">40+</div>
-                  <div className="text-xs font-bold text-foreground mt-0.5">State Labs</div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5">e-Yantra Robotics, AI Suite</div>
-                </div>
-                <div className="p-3 rounded-xl bg-muted/40 border border-border/80">
-                  <div className="text-2xl font-black text-primary">33+</div>
-                  <div className="text-xs font-bold text-foreground mt-0.5">Acre Campus</div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5">Mahesh Bathna, Kishanganj</div>
-                </div>
-                <div className="p-3 rounded-xl bg-muted/40 border border-border/80">
-                  <div className="text-2xl font-black text-primary">100%</div>
-                  <div className="text-xs font-bold text-foreground mt-0.5">Hostel Allotment</div>
-                  <div className="text-[10px] text-muted-foreground mt-0.5">Separate Boys & Girls Wings</div>
-                </div>
-              </div>
-
-              <div className="pt-2">
-                <Link
-                  href="/results"
-                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-background py-2 text-xs font-bold text-foreground hover:bg-muted transition shadow-xs"
-                >
-                  <span>Check Semester Results</span>
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* ── 2. Unified Urgent Circular Marquee ── */}
-      <div className="bg-amber-500/10 border-b border-amber-500/20 px-4 py-2 text-xs text-amber-900 dark:text-amber-300">
-        <div className="mx-auto max-w-7xl flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 overflow-hidden">
-            <span className="shrink-0 font-bold uppercase rounded-md bg-amber-600 text-white px-2 py-0.5 text-[10px] tracking-wider">
-              Urgent Notice
-            </span>
-            <span className="truncate font-medium">
-              {topNotice ? (
-                `${topNotice.title}: ${topNotice.description}`
-              ) : (
-                "B.Tech 2026-27 Academic Registration & Physical Verification window is open at Academic Complex."
-              )}
-            </span>
-          </div>
-          <Link
-            href="/notices"
-            className="shrink-0 font-bold underline hover:opacity-80 text-[11px] whitespace-nowrap"
-          >
-            All Circulars →
-          </Link>
-        </div>
-      </div>
-
-      {/* ── 3. Principal's Message & Notice Board ── */}
-      <section className="py-12 bg-muted/20 border-b border-border">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            
-            {/* Principal's Desk */}
-            <div className="lg:col-span-5 rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
-              <div className="flex items-center gap-2 pb-3 border-b border-border">
-                <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-                  <Award className="h-4 w-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-foreground uppercase tracking-wide">
-                    From the Principal&apos;s Desk
-                  </h3>
-                  <p className="text-[11px] text-muted-foreground">Leadership message to prospective engineers</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <div className="h-14 w-14 rounded-2xl bg-muted border border-border flex items-center justify-center text-primary font-bold text-xl shrink-0">
-                  <Users className="h-7 w-7 text-muted-foreground/60" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-foreground">Principal, GEC Kishanganj</h4>
-                  <p className="text-xs text-primary font-medium">Ph.D., Senior Academic Administrator</p>
-                  <p className="text-[11px] text-muted-foreground">Govt. Engineering College Kishanganj</p>
-                </div>
-              </div>
-
-              <p className="text-xs text-muted-foreground leading-relaxed italic">
-                &ldquo;Welcome to Government Engineering College Kishanganj. Our institution strives to merge academic rigor with technical ingenuity. We provide a disciplined, ragging-free, and digitally empowered environment enabling the youth of Bihar to excel across engineering frontiers.&rdquo;
-              </p>
-
-              <div className="pt-2 border-t border-border flex items-center justify-between text-xs">
-                <span className="text-[11px] text-muted-foreground font-mono">principal@geckishanganj.ac.in</span>
-                <Link href="/contact" className="font-bold text-primary hover:underline inline-flex items-center gap-1">
-                  <span>Contact Office</span>
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            </div>
-
-            {/* Dynamic Notice Board */}
-            <div className="lg:col-span-7 rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-border">
-                <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-                    <Bell className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-foreground uppercase tracking-wide">
-                      Official Circulars Feed
-                    </h3>
-                    <p className="text-[11px] text-muted-foreground">Real-time circular updates from database</p>
-                  </div>
-                </div>
-                <Link
-                  href="/notices"
-                  className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1"
-                >
-                  <span>View All</span>
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-
-              <div className="space-y-2.5">
-                {notices.slice(0, 4).map((notice) => (
-                  <div
-                    key={notice.id}
-                    className="flex items-start justify-between p-3 rounded-xl border border-border bg-muted/20 hover:bg-muted/50 transition gap-3"
-                  >
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[9px] font-bold uppercase rounded bg-primary/10 text-primary px-1.5 py-0.5 border border-primary/20">
-                          {notice.category || "General"}
-                        </span>
-                        <span className="text-[10px] text-muted-foreground font-mono">
-                          {new Date(notice.date).toLocaleDateString("en-IN", {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                          })}
-                        </span>
-                      </div>
-                      <h4 className="text-xs font-bold text-foreground truncate">{notice.title}</h4>
-                      <p className="text-[11px] text-muted-foreground line-clamp-1">{notice.description}</p>
-                    </div>
-
-                    <Link
-                      href="/notices"
-                      className="shrink-0 p-1.5 rounded-lg border border-border hover:bg-background text-muted-foreground hover:text-primary transition"
-                      title="Read Circular"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
-                ))}
-                {notices.length === 0 && (
-                  <div className="text-center py-8 text-xs text-muted-foreground">
-                    Notice updates to be posted soon.
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 4. Academic Departments ── */}
-      <section className="py-12 border-b border-border">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border mb-8">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-primary">Academic Offerings</span>
-              <h2 className="text-2xl font-black text-foreground">Undergraduate B.Tech Programs</h2>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                AICTE approved courses affiliated with Bihar Engineering University (BEU), Patna
-              </p>
-            </div>
-            <Link
-              href="/departments"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline self-start sm:self-auto"
-            >
-              <span>Explore All Departments</span>
-              <ChevronRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {displayedDepartments.map((dept) => (
-              <div
-                key={dept.id}
-                className="group rounded-2xl border border-border bg-card p-5 shadow-xs hover:border-primary/50 hover:shadow-md transition flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between border-b border-border pb-3">
-                    <span className="font-mono text-xs font-bold text-foreground px-2 py-0.5 rounded bg-muted border border-border">
-                      {dept.code}
-                    </span>
-                    <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                      {dept.intakeText}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-4 text-base font-bold text-foreground group-hover:text-primary transition-colors">
-                    {dept.name}
-                  </h3>
-
-                  <div className="mt-3 space-y-1.5 text-xs text-muted-foreground">
-                    <p className="line-clamp-2">{dept.description}</p>
-                    <div className="pt-2">
-                      <span className="text-[10px] font-bold uppercase text-foreground">Laboratories: </span>
-                      <span className="text-[11px]">{dept.labs}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-5 pt-3 border-t border-border flex items-center justify-between">
-                  <span className="text-[11px] text-muted-foreground font-medium truncate max-w-[160px]">
-                    HOD: {dept.hodName}
-                  </span>
-                  <Link
-                    href={dept.targetHref}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline shrink-0"
-                  >
-                    <span>View Branch</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── 5. Student Life & Campus Facilities ── */}
-      <section className="py-12 bg-muted/20 border-b border-border">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border mb-8">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-primary">Campus Life</span>
-              <h2 className="text-2xl font-black text-foreground">Facilities & Student Societies</h2>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Technical clubs, robotics lab, sports grounds, and residential accommodations
-              </p>
-            </div>
-            <Link
-              href="/campus"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline self-start sm:self-auto"
-            >
-              <span>View All Facilities</span>
-              <ChevronRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            <Link
-              href="/campus/hostel"
-              className="group rounded-2xl border border-border bg-card p-5 shadow-xs hover:border-primary/40 transition flex flex-col justify-between"
-            >
-              <div>
-                <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-3">
-                  <Building2 className="h-5 w-5" />
-                </div>
-                <h3 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">Residential Hostels</h3>
-                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">Separate secure boys & girls blocks with power backup and RO water.</p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-border text-xs font-bold text-primary flex items-center justify-between">
-                <span>View Blocks</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </div>
-            </Link>
-
-            <Link
-              href="/campus/eyantra-club"
-              className="group rounded-2xl border border-border bg-card p-5 shadow-xs hover:border-primary/40 transition flex flex-col justify-between"
-            >
-              <div>
-                <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-3">
-                  <Laptop className="h-5 w-5" />
-                </div>
-                <h3 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">e-Yantra Robotics</h3>
-                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">Embedded systems, ROS2, computer vision, and national competitions.</p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-border text-xs font-bold text-primary flex items-center justify-between">
-                <span>Robotics Lab</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </div>
-            </Link>
-
-            <Link
-              href="/campus/sports-club"
-              className="group rounded-2xl border border-border bg-card p-5 shadow-xs hover:border-primary/40 transition flex flex-col justify-between"
-            >
-              <div>
-                <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-3">
-                  <Award className="h-5 w-5" />
-                </div>
-                <h3 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">GEC Sports Society</h3>
-                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">Cricket, football, volleyball courts, and annual inter-branch tourneys.</p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-border text-xs font-bold text-primary flex items-center justify-between">
-                <span>Sports Grounds</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </div>
-            </Link>
-
-            <Link
-              href="/resources/library"
-              className="group rounded-2xl border border-border bg-card p-5 shadow-xs hover:border-primary/40 transition flex flex-col justify-between"
-            >
-              <div>
-                <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-3">
-                  <BookOpen className="h-5 w-5" />
-                </div>
-                <h3 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">Central Library</h3>
-                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">85,000+ volumes, IEEE digital access, and 24/7 exam reading halls.</p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-border text-xs font-bold text-primary flex items-center justify-between">
-                <span>Digital Library</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </div>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 6. Helplines & Safety Contacts ── */}
-      <section className="py-10">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-red-500/20 bg-red-500/5 p-6 transition-colors">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-red-500/20 pb-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-600 text-white shrink-0">
-                  <ShieldAlert className="h-6 w-6" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-foreground">
-                    24/7 Campus Emergency & Student Helplines
-                  </h3>
-                  <p className="text-xs text-muted-foreground">
-                    Official response lines for medical ambulance, security gate, and anti-ragging cell.
-                  </p>
-                </div>
-              </div>
-              <Link
-                href="/contact"
-                className="inline-flex items-center justify-center rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white hover:bg-red-700 transition shadow-xs"
-              >
-                Contact & Response Desk
-              </Link>
-            </div>
-
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-              <div className="bg-card p-3 rounded-xl border border-border shadow-xs">
-                <span className="text-muted-foreground text-[10px] uppercase font-bold block">Medical Ambulance (24/7)</span>
-                <a href="tel:+9118000019912" className="text-sm font-extrabold text-red-600 dark:text-red-400 hover:underline">
-                  +91 1800-001-9912
-                </a>
-              </div>
-              <div className="bg-card p-3 rounded-xl border border-border shadow-xs">
-                <span className="text-muted-foreground text-[10px] uppercase font-bold block">Campus Security Gate</span>
-                <a href="tel:+9118000019911" className="text-sm font-extrabold text-foreground hover:underline">
-                  +91 1800-001-9911
-                </a>
-              </div>
-              <div className="bg-card p-3 rounded-xl border border-border shadow-xs">
-                <span className="text-muted-foreground text-[10px] uppercase font-bold block">Fire Safety Control</span>
-                <a href="tel:+9118000019913" className="text-sm font-extrabold text-foreground hover:underline">
-                  +91 1800-001-9913
-                </a>
-              </div>
-              <div className="bg-card p-3 rounded-xl border border-border shadow-xs">
-                <span className="text-muted-foreground text-[10px] uppercase font-bold block">Anti-Ragging Squad</span>
-                <a href="tel:+9118000019914" className="text-sm font-extrabold text-foreground hover:underline">
-                  +91 1800-001-9914
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-    </div>
-  );
+function MotionSection({children, className=""}:{children:React.ReactNode;className?:string}) { return <motion.section initial="hidden" whileInView="show" viewport={{once:true,amount:.15}} variants={reveal} className={className}>{children}</motion.section>; }
+function Story({href,style,label,title,text,action}:{href:string;style:string;label:string;title:string;text:string;action:string}) { return <Link href={href} data-scroll-drop className={`image-story ${style}`}><div><span className="eyebrow text-[#e7b64b]">{label}</span><h3>{title}</h3><p>{text}</p><span className="text-link text-[#e7b64b]">{action} <ArrowRight /></span></div></Link>; }
+function NoticeAccordion({ notices, openNoticeId, onToggle }: { notices: Notice[]; openNoticeId: string | null; onToggle: (id: string | null) => void }) {
+  return <section className="notice-accordion bg-[#f1eee6] py-20"><div className="mx-auto grid max-w-7xl gap-8 px-5 sm:px-8 lg:grid-cols-[.9fr_1.1fr] lg:px-12"><div><p className="eyebrow text-primary">NOTICE BOARD</p><h2 className="display-title mt-4">Stay connected to what&apos;s next.</h2><p className="copy mt-5">Official announcements, academic dates and campus opportunities in one place.</p><Link href="/notices" className="text-link mt-7">All notices <ArrowRight /></Link></div><div className="self-start overflow-hidden rounded-3xl border border-border bg-card">{notices.map((notice, index) => {
+    const isOpen = openNoticeId === "__first__" ? index === 0 : openNoticeId === notice.id;
+    return <article key={notice.id} className="border-b border-border last:border-0"><button type="button" aria-expanded={isOpen} onClick={() => onToggle(isOpen ? null : notice.id)} className="flex w-full items-start gap-4 px-6 py-5 text-left transition-colors hover:bg-muted"><span className="font-serif text-xl text-primary">0{index + 1}</span><span className="min-w-0 flex-1"><span className="eyebrow text-muted-foreground">{notice.category || "NOTICE"}</span><span className="mt-1 block text-lg font-semibold text-foreground">{notice.title}</span></span><ChevronDown className={`mt-1 h-5 w-5 shrink-0 text-primary transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} /></button><div className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}><div className="overflow-hidden"><div className="mx-6 border-t border-border pb-5 pt-4"><p className="text-sm leading-relaxed text-muted-foreground">View this official {notice.category?.toLowerCase() || "campus"} notice for dates, requirements, and updates.</p><Link href="/notices" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary">Read full notice <ArrowUpRight className="h-4 w-4" /></Link></div></div></div></article>;
+  })}</div></div></section>;
 }

@@ -187,7 +187,7 @@ export const Navbar: React.FC = () => {
   const isActive = (path: string) => (path === "/" ? pathname === "/" : pathname.startsWith(path));
 
   if (!mounted) {
-    return <div className="w-full border-b border-border bg-background/95 h-16" />;
+    return <div className="w-full border-b border-border bg-background/95 h-16 sm:h-[4.25rem]" />;
   }
 
   // Pure Portal Modal for Mobile Navigation
@@ -388,29 +388,29 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
-      <nav className="w-full border-b border-border bg-background/95 backdrop-blur-md">
-        <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between px-3 sm:px-6 lg:px-8">
+      <nav className="site-navbar w-full border-b border-border bg-background/95 backdrop-blur-md">
+        <div className="mx-auto flex h-16 sm:h-[4.25rem] max-w-7xl items-center justify-between px-4 sm:px-7 lg:px-10">
           
           {/* Logo Section */}
-          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-            <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
-              <GraduationCap className="h-5 w-5" />
+          <Link href="/" className="flex items-center gap-3 group shrink-0">
+            <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs transition-transform duration-300 group-hover:rotate-3 group-hover:scale-105">
+              <GraduationCap className="h-[1.15rem] w-[1.15rem]" />
             </div>
             <div className="flex flex-col">
-              <span className="text-xs sm:text-sm font-black tracking-tight text-foreground leading-tight">
+              <span className="text-[13px] sm:text-sm font-black tracking-tight text-foreground leading-tight">
                 GEC KISHANGANJ
               </span>
-              <span className="text-[9px] font-semibold text-muted-foreground uppercase tracking-wider hidden sm:block">
+              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-[.13em] hidden sm:block">
                 Govt. Engineering College
               </span>
             </div>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <div className="hidden lg:flex items-center gap-1">
+          <div className="hidden lg:flex items-center gap-1.5">
             <Link
               href="/"
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                 isActive("/") ? "bg-primary/10 text-primary font-bold" : "text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
@@ -419,7 +419,7 @@ export const Navbar: React.FC = () => {
 
             <Link
               href="/notices"
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                 isActive("/notices") ? "bg-primary/10 text-primary font-bold" : "text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
@@ -429,7 +429,7 @@ export const Navbar: React.FC = () => {
 
             <Link
               href="/results"
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                 isActive("/results") ? "bg-primary/10 text-primary font-bold" : "text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
@@ -438,7 +438,7 @@ export const Navbar: React.FC = () => {
 
             <Link
               href="/admission-help"
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                 isActive("/admission-help") ? "bg-primary/10 text-primary font-bold" : "text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
@@ -458,7 +458,7 @@ export const Navbar: React.FC = () => {
             >
               <button
                 type="button"
-                className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+                className={`flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
                   isActive("/departments") ? "bg-primary/10 text-primary font-bold" : "text-muted-foreground hover:text-foreground hover:bg-muted"
                 }`}
               >
@@ -467,7 +467,7 @@ export const Navbar: React.FC = () => {
               </button>
 
               {deptDropdownOpen && (
-                <div className="absolute left-0 top-full pt-1.5 w-64 z-50 animate-in fade-in duration-150">
+                <div className="nav-dropdown absolute left-0 top-full pt-1.5 w-64 z-50">
                   <div className="rounded-xl border border-border bg-card p-1.5 shadow-xl">
                     {departments.map((dept) => (
                       <Link
@@ -500,14 +500,14 @@ export const Navbar: React.FC = () => {
             >
               <button
                 type="button"
-                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+                className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
               >
                 <span>Campus Life</span>
                 <ChevronDown className="h-3 w-3" />
               </button>
 
               {campusDropdownOpen && (
-                <div className="absolute left-0 top-full pt-1.5 w-72 z-50 animate-in fade-in duration-150">
+                <div className="nav-dropdown absolute left-0 top-full pt-1.5 w-72 z-50">
                   <div className="rounded-xl border border-border bg-card p-1.5 shadow-xl space-y-0.5">
                     {campusLinks.map((item) => (
                       <Link
@@ -574,7 +574,7 @@ export const Navbar: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setLoginDropdownOpen(!loginDropdownOpen)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-xs font-bold text-primary-foreground hover:opacity-90 transition cursor-pointer"
+                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary text-xs font-bold text-primary-foreground hover:opacity-90 transition cursor-pointer shadow-sm"
                   >
                     <LogIn className="h-3.5 w-3.5" />
                     <span>Login</span>
@@ -582,7 +582,7 @@ export const Navbar: React.FC = () => {
                   </button>
 
                   {loginDropdownOpen && (
-                    <div className="absolute right-0 mt-1.5 w-44 rounded-xl border border-border bg-card p-1 shadow-xl z-50">
+                    <div className="nav-dropdown absolute right-0 mt-1.5 w-44 rounded-xl border border-border bg-card p-1 shadow-xl z-50">
                       <Link
                         href="/student/login"
                         onClick={() => setLoginDropdownOpen(false)}

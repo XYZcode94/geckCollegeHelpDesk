@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Manrope } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import SiteShell from "@/components/SiteShell";
+import SmoothScroll from "@/components/SmoothScroll";
+import ScrollTransitions from "@/components/ScrollTransitions";
 
-const inter = Inter({ 
+const manrope = Manrope({
   subsets: ["latin"],
   display: "swap",
 });
@@ -98,7 +100,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body
         suppressHydrationWarning
-        className={`${inter.className} min-h-screen flex flex-col bg-background text-foreground antialiased transition-colors duration-300`}
+        className={`${manrope.className} min-h-screen flex flex-col bg-background text-foreground antialiased transition-colors duration-300`}
       >
         <ThemeProvider
           attribute="class"
@@ -107,6 +109,8 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <SiteShell>{children}</SiteShell>
+          <SmoothScroll />
+          <ScrollTransitions />
         </ThemeProvider>
       </body>
     </html>
