@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
   GraduationCap,
@@ -24,11 +25,17 @@ import {
   Sparkles,
   Home,
   HeartPulse,
-  Users2,
+  Calendar,
+  Layers,
+  ChevronDown,
+  ClipboardCheck,
+  KeyRound,
+  RefreshCw,
 } from "lucide-react";
 import { validatePassword } from "@/lib/passwordValidator";
+import { getEligibleSemester, AdmissionType } from "@/lib/academicRules";
 
-type SignupStep = 1 | 2 | 3;
+type SignupStep = 1 | 2 | 3 | 4;
 
 type FormData = {
   fullName: string;
@@ -39,7 +46,7 @@ type FormData = {
   gender: "MALE" | "FEMALE" | "";
   department: string;
   branch: string;
-  admissionType: string;
+  admissionType: AdmissionType;
   admissionYear: string;
   currentSemester: string;
   academicYear: string;
@@ -57,10 +64,20 @@ type FormData = {
   confirmPassword: string;
 };
 
+const ACADEMIC_DEPARTMENTS = [
+  { name: "Computer Science & Engineering", code: "CSE" },
+  { name: "Artificial Intelligence & Machine Learning", code: "AIML" },
+  { name: "Electronics & Communication Engineering", code: "ECE" },
+  { name: "Electrical Engineering", code: "EE" },
+  { name: "Mechanical Engineering", code: "MECH" },
+  { name: "Civil Engineering", code: "CIVIL" },
+] as const;
+
 const STEP_METADATA = [
-  { step: 1, title: "Academic", desc: "Identity & Course", icon: Building2 },
-  { step: 2, title: "Contact", desc: "Residence & Phones", icon: Phone },
-  { step: 3, title: "Security", desc: "Password & Medical", icon: ShieldCheck },
+  { step: 1, title: "Academic", icon: Building2 },
+  { step: 2, title: "Contact", icon: Phone },
+  { step: 3, title: "Security", icon: ShieldCheck },
+  { step: 4, title: "Review & OTP", icon: ClipboardCheck },
 ];
 
 const HOSTEL_OPTIONS = {
@@ -72,6 +89,9 @@ export default function StudentSignupPage() {
   const router = useRouter();
   const [step, setStep] = useState<SignupStep>(1);
   const [loading, setLoading] = useState(false);
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
+  const [enteredOtp, setEnteredOtp] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -103,6 +123,18 @@ export default function StudentSignupPage() {
     confirmPassword: "",
   });
 
+  useEffect(() => {
+    const sem = getEligibleSemester(form.admissionYear, form.admissionType);
+    const startYear = parseInt(form.admissionYear, 10);
+    const duration = form.admissionType === "LATERAL_ENTRY" ? 3 : 4;
+
+    setForm((prev) => ({
+      ...prev,
+      currentSemester: sem.toString(),
+      academicYear: `${startYear}-${startYear + duration}`,
+    }));
+  }, [form.admissionYear, form.admissionType]);
+
   const updateForm = (field: keyof FormData, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
@@ -111,7 +143,6 @@ export default function StudentSignupPage() {
     setForm((prev) => ({
       ...prev,
       gender: newGender,
-      // Reset selected hostel if student changes gender to avoid invalid assignments
       hostelName: "",
     }));
   };
@@ -132,18 +163,18 @@ export default function StudentSignupPage() {
 
   const strengthBadge = useMemo(() => {
     if (!form.password) return null;
-    if (pwdScore <= 1) return { label: "Weak", color: "text-destructive bg-destructive/10 border-destructive/20" };
-    if (pwdScore <= 3) return { label: "Medium", color: "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20" };
-    return { label: "Strong", color: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20" };
+    if (pwdScore <= 1) return { label: "Weak", color: "text-rose-500 bg-rose-500/10 border-rose-500/20" };
+    if (pwdScore <= 3) return { label: "Medium", color: "text-amber-500 bg-amber-500/10 border-amber-500/20" };
+    return { label: "Strong", color: "text-emerald-500 bg-emerald-500/10 border-emerald-500/20" };
   }, [pwdScore, form.password]);
 
   const validateStep1 = () => {
     if (!form.fullName.trim()) {
-      setMessage({ type: "error", text: "Please enter your full legal name." });
+      setMessage({ type: "error", text: "Please enter your full legal name as on your 10th Marksheet or official ID card." });
       return false;
     }
     if (!/^[a-zA-Z\s.]{2,60}$/.test(form.fullName.trim())) {
-      setMessage({ type: "error", text: "Name must contain only alphabetical characters." });
+      setMessage({ type: "error", text: "Full name must only contain alphabetic letters, spaces, and periods." });
       return false;
     }
     if (!/^\d{8,16}$/.test(form.regNo.trim())) {
@@ -159,7 +190,7 @@ export default function StudentSignupPage() {
       return false;
     }
     if (!form.gender) {
-      setMessage({ type: "error", text: "Please select your gender (Male or Female)." });
+      setMessage({ type: "error", text: "Please specify your gender." });
       return false;
     }
     setMessage(null);
@@ -188,15 +219,15 @@ export default function StudentSignupPage() {
 
   const validateStep3 = () => {
     if (!form.emergencyContact.trim()) {
-      setMessage({ type: "error", text: "Emergency contact number is mandatory." });
+      setMessage({ type: "error", text: "Priority emergency SOS contact phone is mandatory." });
       return false;
     }
     if (!/^\+?[0-9]{10,13}$/.test(form.emergencyContact.trim())) {
-      setMessage({ type: "error", text: "Please provide a valid emergency contact phone number." });
+      setMessage({ type: "error", text: "Please provide a valid emergency phone number." });
       return false;
     }
     if (!isPasswordStrong) {
-      setMessage({ type: "error", text: "Please fulfill all security password complexity standards." });
+      setMessage({ type: "error", text: "Password does not meet required complexity standards." });
       return false;
     }
     if (form.password !== form.confirmPassword) {
@@ -207,89 +238,109 @@ export default function StudentSignupPage() {
     return true;
   };
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!validateStep3()) return;
+  const handleRequestOtp = async () => {
+    setOtpLoading(true);
+    setMessage(null);
+    try {
+      const res = await fetch("/api/auth/otp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: form.email,
+          fullName: form.fullName,
+          regNo: form.regNo,
+          rollNo: form.rollNo,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Failed to dispatch OTP.");
+      }
+
+      setOtpSent(true);
+      setMessage({ type: "success", text: `Verification code dispatched to ${form.email}` });
+    } catch (err: any) {
+      setMessage({ type: "error", text: err.message });
+    } finally {
+      setOtpLoading(false);
+    }
+  };
+
+  const handleFinalSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!enteredOtp || enteredOtp.length !== 6) {
+      setMessage({ type: "error", text: "Please enter the 6-digit confirmation code." });
+      return;
+    }
 
     setLoading(true);
     setMessage(null);
 
     try {
-      const { confirmPassword, ...signupData } = form;
-
-      // Exact route matching your file: src/app/api/auth/student/signup/route.ts
-      const response = await fetch("/api/auth/student/signup", {
+      const { confirmPassword, ...submissionPayload } = form;
+      const res = await fetch("/api/auth/student", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(signupData),
+        body: JSON.stringify({
+          action: "signup",
+          ...submissionPayload,
+          otp: enteredOtp,
+        }),
       });
 
-      let data: any = {};
-      const contentType = response.headers.get("content-type");
-      if (contentType && contentType.includes("application/json")) {
-        data = await response.json();
-      } else {
-        const rawText = await response.text();
-        throw new Error(`Server returned HTTP ${response.status}: ${rawText.slice(0, 80)}...`);
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Enrollment could not be completed.");
       }
 
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Registration failed.");
-      }
-
-      setMessage({
-        type: "success",
-        text: "Account created successfully! Redirecting to student login...",
-      });
+      setMessage({ type: "success", text: "Verification successful! Account created. Redirecting to login..." });
       setTimeout(() => {
         router.push("/student/login");
       }, 1500);
-    } catch (error) {
-      setMessage({
-        type: "error",
-        text: error instanceof Error ? error.message : "Unable to complete registration.",
-      });
+    } catch (err: any) {
+      setMessage({ type: "error", text: err.message });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-background text-foreground flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 transition-colors duration-300">
       <div className="mx-auto w-full max-w-3xl">
-        {/* Top Navigation */}
         <div className="flex items-center justify-between mb-6">
           <Link
             href="/student/login"
-            className="group inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+            className="group inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
           >
-            <span className="p-1.5 rounded-xl bg-card border border-border group-hover:bg-muted transition-colors">
+            <span className="p-2 rounded-xl bg-card border border-border group-hover:bg-muted transition-colors shadow-xs">
               <ArrowLeft className="h-3.5 w-3.5" />
             </span>
             Return to Login
           </Link>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-indigo-500/20 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-[11px] font-medium tracking-wide">
-            <Sparkles className="h-3 w-3" />
-            Academic Year 2026-2030
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/20 bg-primary/10 text-primary text-xs font-bold tracking-wide uppercase font-mono">
+            <Sparkles className="h-3.5 w-3.5" />
+            Session: {form.academicYear}
           </div>
         </div>
 
-        {/* Main Form Container */}
-        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xl">
-          {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6 mb-6">
-            <div className="flex items-center gap-3.5">
-              <div className="h-11 w-11 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-10 shadow-2xl transition-all">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 border-b border-border pb-6 mb-8">
+            <div className="flex items-center gap-4">
+              <div className="h-12 w-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 shadow-xs">
                 <GraduationCap className="h-6 w-6" />
               </div>
               <div>
-                <h1 className="text-xl font-bold tracking-tight text-foreground">Student Enrollment</h1>
-                <p className="text-xs text-muted-foreground mt-0.5">Government Engineering College Portal</p>
+                <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+                  Student Enrollment
+                </h1>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Government Engineering College Kishanganj
+                </p>
               </div>
             </div>
 
-            {/* Stepper Tabs */}
-            <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-muted/60 border border-border">
+            <div className="flex items-center gap-1 p-1 rounded-2xl bg-muted/60 border border-border shrink-0">
               {STEP_METADATA.map((item) => {
                 const Icon = item.icon;
                 const isActive = step === item.step;
@@ -303,239 +354,292 @@ export default function StudentSignupPage() {
                       if (item.step === 1) setStep(1);
                       if (item.step === 2 && validateStep1()) setStep(2);
                       if (item.step === 3 && validateStep1() && validateStep2()) setStep(3);
+                      if (item.step === 4 && validateStep1() && validateStep2() && validateStep3()) setStep(4);
                     }}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${isActive
-                        ? "bg-indigo-600 text-white shadow-sm"
+                    className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      isActive
+                        ? "bg-primary text-primary-foreground shadow-xs"
                         : isCompleted
-                          ? "text-foreground hover:bg-muted"
+                          ? "text-foreground hover:bg-muted/80"
                           : "text-muted-foreground hover:text-foreground"
-                      }`}
+                    }`}
                   >
-                    <Icon className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">{item.title}</span>
-                    <span className="sm:hidden font-mono">{item.step}</span>
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span className="hidden md:inline">{item.title}</span>
+                    <span className="md:hidden font-mono text-[11px]">{item.step}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Feedback Messages */}
           {message && (
             <div
-              className={`mb-6 p-3.5 rounded-2xl border text-xs flex items-center gap-3 ${message.type === "success"
+              className={`mb-6 p-4 rounded-2xl border text-xs flex items-center gap-3 animate-in fade-in duration-200 ${
+                message.type === "success"
                   ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
                   : "bg-destructive/10 border-destructive/30 text-destructive"
-                }`}
+              }`}
             >
               {message.type === "success" ? (
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
               ) : (
                 <AlertCircle className="h-4 w-4 shrink-0" />
               )}
-              <span>{message.text}</span>
+              <span className="leading-relaxed">{message.text}</span>
             </div>
           )}
 
-          {/* Steps Form */}
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* STEP 1: Academic Identity */}
+          <AnimatePresence mode="wait">
             {step === 1 && (
-              <div className="space-y-5">
-                <div>
-                  <h3 className="text-sm font-semibold text-foreground">Personal & Academic Credentials</h3>
-                  <p className="text-xs text-muted-foreground">Provide your official enrollment identifiers</p>
+              <motion.div
+                key="step1"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.2 }}
+                className="space-y-6"
+              >
+                <div className="border-b border-border/50 pb-3">
+                  <h2 className="text-sm font-bold text-foreground">Academic Identification & Degree</h2>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Enter credentials as allotted by BCECEB or State Technical Board.
+                  </p>
                 </div>
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-foreground">Full Name *</label>
-                    <div className="relative">
-                      <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                        Full Legal Name *
+                      </label>
+                      <span className="text-[10px] font-mono text-primary font-semibold">
+                        10th Marksheet / Official ID
+                      </span>
+                    </div>
+                    <div className="relative group">
+                      <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                       <input
                         type="text"
                         required
-                        placeholder="e.g. John Doe"
+                        placeholder="e.g. Rahul Kumar"
                         value={form.fullName}
                         onChange={(e) => updateForm("fullName", e.target.value.replace(/[^a-zA-Z\s.]/g, ""))}
-                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:border-indigo-600 focus:outline-none transition"
+                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition shadow-xs"
                       />
                     </div>
+                    <p className="text-[11px] text-muted-foreground leading-tight">
+                      Must match character-by-character with your <strong>Class 10th Certificate</strong> or <strong>Aadhaar Card</strong>.
+                    </p>
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-foreground">College Email Address *</label>
-                    <div className="relative">
-                      <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                      Verification Email *
+                    </label>
+                    <div className="relative group">
+                      <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                       <input
                         type="email"
                         required
-                        placeholder="student@college.edu.in"
+                        placeholder="student@geckishanganj.org"
                         value={form.email}
                         onChange={(e) => updateForm("email", e.target.value)}
-                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:border-indigo-600 focus:outline-none transition"
+                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition shadow-xs"
                       />
                     </div>
+                    <p className="text-[11px] text-muted-foreground leading-tight">
+                      A single-use OTP will be dispatched here to confirm ownership.
+                    </p>
                   </div>
                 </div>
 
-                {/* Required Gender Radio Selection */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-foreground flex items-center gap-1.5">
-                    <Users2 className="h-3.5 w-3.5 text-muted-foreground" />
-                    <span>Gender *</span>
+                  <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                    Gender *
                   </label>
                   <div className="grid grid-cols-2 gap-3">
-                    <label
-                      className={`flex items-center justify-center gap-2 p-2.5 rounded-xl border cursor-pointer text-xs font-medium transition ${form.gender === "MALE"
-                          ? "border-indigo-600 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold"
-                          : "border-border bg-muted/20 text-muted-foreground hover:bg-muted/40"
-                        }`}
+                    <button
+                      type="button"
+                      onClick={() => handleGenderChange("MALE")}
+                      className={`flex items-center justify-center gap-2.5 p-2.5 rounded-xl border text-xs font-bold transition shadow-xs cursor-pointer ${
+                        form.gender === "MALE"
+                          ? "border-primary bg-primary/10 text-primary ring-1 ring-primary"
+                          : "border-border bg-muted/20 text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+                      }`}
                     >
-                      <input
-                        type="radio"
-                        name="gender"
-                        value="MALE"
-                        checked={form.gender === "MALE"}
-                        onChange={() => handleGenderChange("MALE")}
-                        className="sr-only"
-                      />
+                      <User className="h-3.5 w-3.5" />
                       <span>Male</span>
-                    </label>
+                    </button>
 
-                    <label
-                      className={`flex items-center justify-center gap-2 p-2.5 rounded-xl border cursor-pointer text-xs font-medium transition ${form.gender === "FEMALE"
-                          ? "border-indigo-600 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold"
-                          : "border-border bg-muted/20 text-muted-foreground hover:bg-muted/40"
-                        }`}
+                    <button
+                      type="button"
+                      onClick={() => handleGenderChange("FEMALE")}
+                      className={`flex items-center justify-center gap-2.5 p-2.5 rounded-xl border text-xs font-bold transition shadow-xs cursor-pointer ${
+                        form.gender === "FEMALE"
+                          ? "border-primary bg-primary/10 text-primary ring-1 ring-primary"
+                          : "border-border bg-muted/20 text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+                      }`}
                     >
-                      <input
-                        type="radio"
-                        name="gender"
-                        value="FEMALE"
-                        checked={form.gender === "FEMALE"}
-                        onChange={() => handleGenderChange("FEMALE")}
-                        className="sr-only"
-                      />
+                      <User className="h-3.5 w-3.5" />
                       <span>Female</span>
-                    </label>
+                    </button>
                   </div>
                 </div>
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-foreground">Registration Number *</label>
-                    <div className="relative">
-                      <Hash className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                      BEU / University Reg Number *
+                    </label>
+                    <div className="relative group">
+                      <Hash className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                       <input
                         type="text"
                         required
                         placeholder="8-16 numeric digits"
                         value={form.regNo}
                         onChange={(e) => updateForm("regNo", e.target.value.replace(/\D/g, ""))}
-                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm font-mono text-foreground placeholder:text-muted-foreground focus:border-indigo-600 focus:outline-none transition"
+                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm font-mono text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition shadow-xs"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-foreground">Roll Number *</label>
-                    <div className="relative">
-                      <Hash className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                      Class Roll Number *
+                    </label>
+                    <div className="relative group">
+                      <Hash className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                       <input
                         type="text"
                         required
-                        placeholder="e.g. 22CSE045"
+                        placeholder="e.g. 23CSE012"
                         value={form.rollNo}
                         onChange={(e) =>
                           updateForm("rollNo", e.target.value.replace(/[^a-zA-Z0-9\-\/]/g, "").toUpperCase())
                         }
-                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm font-mono text-foreground placeholder:text-muted-foreground focus:border-indigo-600 focus:outline-none transition"
+                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm font-mono text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition shadow-xs"
                       />
                     </div>
                   </div>
                 </div>
 
-                <div className="grid sm:grid-cols-3 gap-4">
-                  <div className="sm:col-span-2 space-y-1.5">
-                    <label className="text-xs font-medium text-foreground">Academic Department</label>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                    Academic Department *
+                  </label>
+                  <div className="relative">
+                    <Layers className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                     <select
                       value={form.department}
                       onChange={(e) => {
                         updateForm("department", e.target.value);
                         updateForm("branch", e.target.value);
                       }}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:border-indigo-600 focus:outline-none transition cursor-pointer"
+                      className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition cursor-pointer appearance-none shadow-xs"
                     >
-                      <option>Computer Science & Engineering</option>
-                      <option>CSE (AI & ML)</option>
-                      <option>Civil Engineering</option>
-                      <option>Mechanical Engineering</option>
-                      <option>Electrical Engineering</option>
+                      {ACADEMIC_DEPARTMENTS.map((dept) => (
+                        <option key={dept.code} value={dept.name}>
+                          {dept.name} ({dept.code})
+                        </option>
+                      ))}
                     </select>
+                    <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                   </div>
+                </div>
 
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-foreground">Admission</label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1">
+                      <Calendar className="h-3 w-3 text-primary" />
+                      <span>Admission Year *</span>
+                    </label>
+                    <div className="relative">
                       <select
-                        value={form.admissionType}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          updateForm("admissionType", val);
-                          updateForm("currentSemester", val === "LATERAL_ENTRY" ? "3" : "1");
-                        }}
-                        className="w-full px-2.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:border-indigo-600 focus:outline-none transition cursor-pointer"
+                        value={form.admissionYear}
+                        onChange={(e) => updateForm("admissionYear", e.target.value)}
+                        className="w-full px-3 py-2.5 rounded-xl border border-border bg-background text-sm font-mono text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition cursor-pointer appearance-none shadow-xs"
                       >
-                        <option value="REGULAR">Regular</option>
-                        <option value="LATERAL_ENTRY">Lateral</option>
-                      </select>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-foreground">Semester</label>
-                      <select
-                        value={form.currentSemester}
-                        onChange={(e) => updateForm("currentSemester", e.target.value)}
-                        className="w-full px-2.5 py-2.5 rounded-xl border border-border bg-background text-sm font-mono text-foreground focus:border-indigo-600 focus:outline-none transition cursor-pointer"
-                      >
-                        {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
-                          <option key={s} value={s}>
-                            Sem {s}
+                        {[2026, 2025, 2024, 2023].map((yr) => (
+                          <option key={yr} value={yr.toString()}>
+                            {yr} Batch
                           </option>
                         ))}
                       </select>
+                      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                      Admission Type *
+                    </label>
+                    <div className="relative">
+                      <select
+                        value={form.admissionType}
+                        onChange={(e) => updateForm("admissionType", e.target.value)}
+                        className="w-full px-3 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition cursor-pointer appearance-none shadow-xs"
+                      >
+                        <option value="REGULAR">Regular (4-Year)</option>
+                        <option value="LATERAL_ENTRY">Lateral Entry (LE)</option>
+                      </select>
+                      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                        Current Semester
+                      </label>
+                      <span className="text-[10px] font-mono font-bold text-primary bg-primary/10 px-1.5 py-0.2 rounded">
+                        Auto-assigned
+                      </span>
+                    </div>
+                    <div className="w-full px-3 py-2.5 rounded-xl border border-border bg-muted/40 text-sm font-mono font-bold text-foreground shadow-xs flex items-center justify-between">
+                      <span>Semester {form.currentSemester}</span>
+                      <Lock className="h-3.5 w-3.5 text-muted-foreground" />
                     </div>
                   </div>
                 </div>
 
-                <div className="pt-2">
+                <div className="pt-3">
                   <button
                     type="button"
                     onClick={() => {
                       if (validateStep1()) setStep(2);
                     }}
-                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition shadow-sm"
+                    className="w-full flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-primary hover:opacity-90 text-primary-foreground font-bold text-xs uppercase tracking-wider transition shadow-xs cursor-pointer active:scale-[0.99]"
                   >
-                    Proceed to Contact Details
+                    <span>Proceed to Contact Details</span>
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 </div>
-              </div>
+              </motion.div>
             )}
 
-            {/* STEP 2: Contact & Residence */}
             {step === 2 && (
-              <div className="space-y-5">
-                <div>
-                  <h3 className="text-sm font-semibold text-foreground">Contact & Accommodation</h3>
-                  <p className="text-xs text-muted-foreground">Provide verified phone numbers and residence status</p>
+              <motion.div
+                key="step2"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.2 }}
+                className="space-y-6"
+              >
+                <div className="border-b border-border/50 pb-3">
+                  <h2 className="text-sm font-bold text-foreground">Contact & Accommodation</h2>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Residence details, student mobile phone, and parent contacts.
+                  </p>
                 </div>
 
-                {/* Residence Type Segmented Toggle */}
                 <div className="space-y-2">
-                  <label className="text-xs font-medium text-foreground">Campus Residence Type</label>
-                  <div className="grid grid-cols-2 gap-2 p-1.5 bg-muted/50 border border-border rounded-2xl">
+                  <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                    Campus Residence Type *
+                  </label>
+                  <div className="grid grid-cols-2 gap-2 p-1.5 bg-muted/40 border border-border rounded-2xl">
                     <button
                       type="button"
                       onClick={() => {
@@ -543,61 +647,69 @@ export default function StudentSignupPage() {
                         updateForm("hostelName", "");
                         updateForm("roomNumber", "");
                       }}
-                      className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold transition ${form.residenceType === "DAY_SCHOLAR"
-                          ? "bg-card text-foreground border border-border shadow-sm"
+                      className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                        form.residenceType === "DAY_SCHOLAR"
+                          ? "bg-card text-foreground border border-border shadow-xs"
                           : "text-muted-foreground hover:text-foreground"
-                        }`}
+                      }`}
                     >
                       <Home className="h-3.5 w-3.5" />
-                      Day Scholar
+                      <span>Day Scholar</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => updateForm("residenceType", "HOSTELLER")}
-                      className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-semibold transition ${form.residenceType === "HOSTELLER"
-                          ? "bg-indigo-600 text-white shadow-sm"
+                      className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                        form.residenceType === "HOSTELLER"
+                          ? "bg-primary text-primary-foreground shadow-xs"
                           : "text-muted-foreground hover:text-foreground"
-                        }`}
+                      }`}
                     >
                       <Building2 className="h-3.5 w-3.5" />
-                      Hostel Inmate
+                      <span>Hostel Inmate</span>
                     </button>
                   </div>
                 </div>
 
-                {/* Dynamic Gender-Filtered Hostel Selection (Boys Hostel 1-3 vs Girls Hostel 1-2) */}
                 {form.residenceType === "HOSTELLER" && (
-                  <div className="grid sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-indigo-500/5 border border-indigo-500/20">
+                  <div className="grid sm:grid-cols-2 gap-4 p-5 rounded-2xl bg-primary/5 border border-primary/20">
                     <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-foreground">
+                      <label className="text-xs font-bold text-foreground uppercase tracking-wider">
                         Allotted {form.gender === "MALE" ? "Boys" : "Girls"} Hostel *
                       </label>
-                      <select
-                        required
-                        value={form.hostelName}
-                        onChange={(e) => updateForm("hostelName", e.target.value)}
-                        className="w-full px-3.5 py-2 rounded-xl border border-border bg-background text-sm text-foreground focus:border-indigo-600 focus:outline-none transition cursor-pointer"
-                      >
-                        <option value="">
-                          {form.gender ? `Choose allotted ${form.gender === "MALE" ? "Boys" : "Girls"} hostel...` : "Select Gender in Step 1 first"}
-                        </option>
-                        {form.gender &&
-                          HOSTEL_OPTIONS[form.gender].map((hostel) => (
-                            <option key={hostel} value={hostel}>
-                              {hostel}
-                            </option>
-                          ))}
-                      </select>
+                      <div className="relative">
+                        <select
+                          required
+                          value={form.hostelName}
+                          onChange={(e) => updateForm("hostelName", e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition cursor-pointer appearance-none shadow-xs"
+                        >
+                          <option value="">
+                            {form.gender
+                              ? `Select allotted ${form.gender === "MALE" ? "Boys" : "Girls"} hostel...`
+                              : "Please specify gender in Step 1"}
+                          </option>
+                          {form.gender &&
+                            HOSTEL_OPTIONS[form.gender].map((hostel) => (
+                              <option key={hostel} value={hostel}>
+                                {hostel}
+                              </option>
+                            ))}
+                        </select>
+                        <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                      </div>
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-foreground">Room Number (Optional)</label>
+                      <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                        Room Number (Optional)
+                      </label>
                       <input
                         type="text"
                         placeholder="e.g. B-204"
                         value={form.roomNumber}
                         onChange={(e) => updateForm("roomNumber", e.target.value)}
-                        className="w-full px-3.5 py-2 rounded-xl border border-border bg-background text-sm font-mono text-foreground focus:border-indigo-600 focus:outline-none transition"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm font-mono text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition shadow-xs"
                       />
                     </div>
                   </div>
@@ -605,55 +717,71 @@ export default function StudentSignupPage() {
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-foreground">Student Phone Number</label>
-                    <input
-                      type="tel"
-                      placeholder="10-digit mobile number"
-                      value={form.phone}
-                      onChange={(e) => updateForm("phone", e.target.value.replace(/\D/g, ""))}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm font-mono text-foreground focus:border-indigo-600 focus:outline-none transition"
-                    />
+                    <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                      Student Phone Number
+                    </label>
+                    <div className="relative group">
+                      <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                      <input
+                        type="tel"
+                        placeholder="10-digit mobile number"
+                        value={form.phone}
+                        onChange={(e) => updateForm("phone", e.target.value.replace(/\D/g, ""))}
+                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm font-mono text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition shadow-xs"
+                      />
+                    </div>
                   </div>
+
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-foreground">Current Address</label>
+                    <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                      Current Residential Address
+                    </label>
                     <input
                       type="text"
                       placeholder="City, District, State"
                       value={form.currentAddress}
                       onChange={(e) => updateForm("currentAddress", e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:border-indigo-600 focus:outline-none transition"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition shadow-xs"
                     />
                   </div>
                 </div>
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-foreground">Guardian / Parent Name</label>
+                    <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                      Guardian / Parent Name
+                    </label>
                     <input
                       type="text"
-                      placeholder="e.g. Robert Doe"
+                      placeholder="e.g. Ramesh Chandra"
                       value={form.guardianName}
                       onChange={(e) => updateForm("guardianName", e.target.value.replace(/[^a-zA-Z\s.]/g, ""))}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:border-indigo-600 focus:outline-none transition"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition shadow-xs"
                     />
                   </div>
+
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-foreground">Guardian Contact Number</label>
-                    <input
-                      type="tel"
-                      placeholder="Parent mobile number"
-                      value={form.guardianPhone}
-                      onChange={(e) => updateForm("guardianPhone", e.target.value.replace(/\D/g, ""))}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm font-mono text-foreground focus:border-indigo-600 focus:outline-none transition"
-                    />
+                    <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                      Guardian Contact Phone
+                    </label>
+                    <div className="relative group">
+                      <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                      <input
+                        type="tel"
+                        placeholder="Parent mobile number"
+                        value={form.guardianPhone}
+                        onChange={(e) => updateForm("guardianPhone", e.target.value.replace(/\D/g, ""))}
+                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm font-mono text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition shadow-xs"
+                      />
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 pt-2">
+                <div className="flex items-center gap-3 pt-3">
                   <button
                     type="button"
                     onClick={() => setStep(1)}
-                    className="w-1/3 py-2.5 px-4 rounded-xl border border-border bg-background hover:bg-muted text-foreground font-semibold text-xs transition"
+                    className="w-1/3 py-2.5 px-4 rounded-xl border border-border bg-background hover:bg-muted text-foreground font-bold text-xs uppercase tracking-wider transition cursor-pointer"
                   >
                     Back
                   </button>
@@ -662,89 +790,107 @@ export default function StudentSignupPage() {
                     onClick={() => {
                       if (validateStep2()) setStep(3);
                     }}
-                    className="w-2/3 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition shadow-sm"
+                    className="w-2/3 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary hover:opacity-90 text-primary-foreground font-bold text-xs uppercase tracking-wider transition shadow-xs cursor-pointer active:scale-[0.99]"
                   >
-                    Continue to Security
+                    <span>Continue to Security</span>
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 </div>
-              </div>
+              </motion.div>
             )}
 
-            {/* STEP 3: Security & Health */}
             {step === 3 && (
-              <div className="space-y-5">
-                <div>
-                  <h3 className="text-sm font-semibold text-foreground">Account Protection & Health Profile</h3>
-                  <p className="text-xs text-muted-foreground">Configure your portal credentials and emergency details</p>
+              <motion.div
+                key="step3"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.2 }}
+                className="space-y-6"
+              >
+                <div className="border-b border-border/50 pb-3">
+                  <h2 className="text-sm font-bold text-foreground">Account Protection & Emergency Health</h2>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Configure strong encryption passwords and hospital SOS contacts.
+                  </p>
                 </div>
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-foreground">Blood Group</label>
-                    <select
-                      value={form.bloodGroup}
-                      onChange={(e) => updateForm("bloodGroup", e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:border-indigo-600 focus:outline-none transition cursor-pointer"
-                    >
-                      {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "Unknown"].map((g) => (
-                        <option key={g}>{g}</option>
-                      ))}
-                    </select>
+                    <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                      Blood Group
+                    </label>
+                    <div className="relative">
+                      <select
+                        value={form.bloodGroup}
+                        onChange={(e) => updateForm("bloodGroup", e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition cursor-pointer appearance-none shadow-xs"
+                      >
+                        {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "Unknown"].map((bg) => (
+                          <option key={bg}>{bg}</option>
+                        ))}
+                      </select>
+                      <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                    </div>
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-foreground">Emergency Phone Number *</label>
-                    <div className="relative">
-                      <HeartPulse className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-rose-500" />
+                    <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                      Priority Emergency SOS Phone *
+                    </label>
+                    <div className="relative group">
+                      <HeartPulse className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
                       <input
                         type="tel"
                         required
-                        placeholder="Priority SOS contact"
+                        placeholder="SOS phone number"
                         value={form.emergencyContact}
                         onChange={(e) => updateForm("emergencyContact", e.target.value.replace(/\D/g, ""))}
-                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm font-mono text-foreground focus:border-indigo-600 focus:outline-none transition"
+                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm font-mono text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition shadow-xs"
                       />
                     </div>
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-foreground">Pre-existing Medical Issues (Optional)</label>
+                  <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                    Pre-existing Medical Considerations (Optional)
+                  </label>
                   <textarea
                     rows={2}
-                    placeholder="e.g. Asthma, Allergies, or nil"
+                    placeholder="e.g. Asthma, allergies, or none"
                     value={form.medicalIssues}
                     onChange={(e) => updateForm("medicalIssues", e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl border border-border bg-background text-sm text-foreground focus:border-indigo-600 focus:outline-none transition resize-none placeholder:text-muted-foreground"
+                    className="w-full px-3.5 py-2 rounded-xl border border-border bg-background text-sm text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition resize-none placeholder:text-muted-foreground shadow-xs"
                   />
                 </div>
 
-                {/* Password Fields & Validator */}
-                <div className="p-4 rounded-2xl border border-border bg-muted/20 space-y-4">
+                <div className="p-5 rounded-2xl border border-border bg-muted/20 space-y-4">
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <div className="flex justify-between items-center">
-                        <label className="text-xs font-medium text-foreground">Password *</label>
+                        <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                          Password *
+                        </label>
                         {strengthBadge && (
                           <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${strengthBadge.color}`}>
                             {strengthBadge.label}
                           </span>
                         )}
                       </div>
-                      <div className="relative">
-                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <div className="relative group">
+                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                         <input
                           type={showPassword ? "text" : "password"}
                           value={form.password}
                           onChange={(e) => updateForm("password", e.target.value)}
                           placeholder="••••••••••••"
-                          className="w-full pl-10 pr-10 py-2 rounded-xl border border-border bg-background text-sm text-foreground focus:border-indigo-600 focus:outline-none transition"
+                          className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition shadow-xs"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
                         >
                           {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
@@ -752,20 +898,22 @@ export default function StudentSignupPage() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-foreground">Confirm Password *</label>
-                      <div className="relative">
-                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                        Confirm Password *
+                      </label>
+                      <div className="relative group">
+                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                         <input
                           type={showConfirmPassword ? "text" : "password"}
                           value={form.confirmPassword}
                           onChange={(e) => updateForm("confirmPassword", e.target.value)}
                           placeholder="••••••••••••"
-                          className="w-full pl-10 pr-10 py-2 rounded-xl border border-border bg-background text-sm text-foreground focus:border-indigo-600 focus:outline-none transition"
+                          className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition shadow-xs"
                         />
                         <button
                           type="button"
                           onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
                         >
                           {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
@@ -773,39 +921,38 @@ export default function StudentSignupPage() {
                     </div>
                   </div>
 
-                  {/* Strength Bar */}
                   <div className="space-y-2 pt-1">
                     <div className="grid grid-cols-4 gap-1.5">
                       {[1, 2, 3, 4].map((bar) => (
                         <div
                           key={bar}
-                          className={`h-1.5 rounded-full transition-all duration-300 ${pwdScore >= bar
+                          className={`h-1.5 rounded-full transition-all duration-300 ${
+                            pwdScore >= bar
                               ? pwdScore <= 1
                                 ? "bg-rose-500"
                                 : pwdScore <= 3
                                   ? "bg-amber-500"
                                   : "bg-emerald-500"
                               : "bg-muted"
-                            }`}
+                          }`}
                         />
                       ))}
                     </div>
 
-                    {/* Requirements Checklist */}
                     <div className="grid grid-cols-2 gap-2 text-[11px] text-muted-foreground pt-1">
-                      <span className={`flex items-center gap-1.5 ${pwdRules.minLength ? "text-emerald-600 dark:text-emerald-400 font-semibold" : ""}`}>
+                      <span className={`flex items-center gap-1.5 ${pwdRules.minLength ? "text-emerald-500 font-semibold" : ""}`}>
                         {pwdRules.minLength ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
                         8+ characters
                       </span>
-                      <span className={`flex items-center gap-1.5 ${pwdRules.hasUppercase ? "text-emerald-600 dark:text-emerald-400 font-semibold" : ""}`}>
+                      <span className={`flex items-center gap-1.5 ${pwdRules.hasUppercase ? "text-emerald-500 font-semibold" : ""}`}>
                         {pwdRules.hasUppercase ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
                         1 uppercase letter
                       </span>
-                      <span className={`flex items-center gap-1.5 ${pwdRules.hasNumber ? "text-emerald-600 dark:text-emerald-400 font-semibold" : ""}`}>
+                      <span className={`flex items-center gap-1.5 ${pwdRules.hasNumber ? "text-emerald-500 font-semibold" : ""}`}>
                         {pwdRules.hasNumber ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
                         1 numeric digit
                       </span>
-                      <span className={`flex items-center gap-1.5 ${pwdRules.hasSpecialChar ? "text-emerald-600 dark:text-emerald-400 font-semibold" : ""}`}>
+                      <span className={`flex items-center gap-1.5 ${pwdRules.hasSpecialChar ? "text-emerald-500 font-semibold" : ""}`}>
                         {pwdRules.hasSpecialChar ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
                         1 special symbol
                       </span>
@@ -813,39 +960,168 @@ export default function StudentSignupPage() {
                   </div>
                 </div>
 
-                {/* Submit Actions */}
-                <div className="flex items-center gap-3 pt-2">
+                <div className="flex items-center gap-3 pt-3">
                   <button
                     type="button"
                     onClick={() => setStep(2)}
-                    className="w-1/3 py-2.5 px-4 rounded-xl border border-border bg-background hover:bg-muted text-foreground font-semibold text-xs transition"
+                    className="w-1/3 py-2.5 px-4 rounded-xl border border-border bg-background hover:bg-muted text-foreground font-bold text-xs uppercase tracking-wider transition cursor-pointer"
                   >
                     Back
                   </button>
                   <button
-                    type="submit"
-                    disabled={loading || !isPasswordStrong || form.password !== form.confirmPassword}
-                    className="w-2/3 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-xs transition shadow-sm"
+                    type="button"
+                    onClick={() => {
+                      if (validateStep3()) setStep(4);
+                    }}
+                    className="w-2/3 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary hover:opacity-90 text-primary-foreground font-bold text-xs uppercase tracking-wider transition shadow-xs cursor-pointer active:scale-[0.99]"
+                  >
+                    <span>Proceed to Review & OTP</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </motion.div>
+            )}
+
+            {step === 4 && (
+              <motion.div
+                key="step4"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.2 }}
+                className="space-y-6"
+              >
+                <div className="border-b border-border/50 pb-3">
+                  <h2 className="text-sm font-bold text-foreground">Review Particulars & Confirm Identity</h2>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Data will only be written to institutional databases once your email OTP is validated.
+                  </p>
+                </div>
+
+                <div className="space-y-3.5">
+                  <div className="rounded-2xl border border-border bg-muted/20 p-4 space-y-2 text-xs">
+                    <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                      <span className="font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                        <Building2 className="h-3.5 w-3.5" />
+                        Academic Profile
+                      </span>
+                      <button type="button" onClick={() => setStep(1)} className="font-bold text-primary hover:underline">
+                        Edit
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div><span className="text-[10px] text-muted-foreground font-mono uppercase block">Legal Name</span><strong>{form.fullName}</strong></div>
+                      <div><span className="text-[10px] text-muted-foreground font-mono uppercase block">Email Address</span><strong>{form.email}</strong></div>
+                      <div><span className="text-[10px] text-muted-foreground font-mono uppercase block">University Reg No</span><strong className="font-mono">{form.regNo}</strong></div>
+                      <div><span className="text-[10px] text-muted-foreground font-mono uppercase block">Class Roll No</span><strong className="font-mono">{form.rollNo}</strong></div>
+                      <div><span className="text-[10px] text-muted-foreground font-mono uppercase block">Department</span><strong>{form.department}</strong></div>
+                      <div><span className="text-[10px] text-muted-foreground font-mono uppercase block">Admission Allotment</span><strong>{form.admissionYear} · {form.admissionType} (Sem {form.currentSemester})</strong></div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-border bg-muted/20 p-4 space-y-2 text-xs">
+                    <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                      <span className="font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                        <Phone className="h-3.5 w-3.5" />
+                        Residence & Guardians
+                      </span>
+                      <button type="button" onClick={() => setStep(2)} className="font-bold text-primary hover:underline">
+                        Edit
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div><span className="text-[10px] text-muted-foreground font-mono uppercase block">Residence Mode</span><strong>{form.residenceType === "HOSTELLER" ? `Hostel (${form.hostelName || "Allotted"})` : "Day Scholar"}</strong></div>
+                      <div><span className="text-[10px] text-muted-foreground font-mono uppercase block">Student Contact</span><strong className="font-mono">{form.phone || "Not Given"}</strong></div>
+                      <div className="col-span-2"><span className="text-[10px] text-muted-foreground font-mono uppercase block">Parent/Guardian</span><strong>{form.guardianName || "N/A"} {form.guardianPhone ? `(${form.guardianPhone})` : ""}</strong></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border-2 border-primary/30 bg-primary/5 p-5 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <KeyRound className="h-4 w-4 text-primary" />
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                        Email OTP Confirmation *
+                      </h3>
+                    </div>
+                    {otpSent && (
+                      <button
+                        type="button"
+                        onClick={handleRequestOtp}
+                        disabled={otpLoading}
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline cursor-pointer"
+                      >
+                        <RefreshCw className={`h-3 w-3 ${otpLoading ? "animate-spin" : ""}`} />
+                        <span>Resend Code</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {!otpSent ? (
+                    <div className="space-y-3">
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        To protect institutional enrollment integrity, click below to dispatch a 6-digit cryptographic verification code to <strong>{form.email}</strong>.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleRequestOtp}
+                        disabled={otpLoading}
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs uppercase tracking-wider shadow-xs hover:opacity-90 transition cursor-pointer"
+                      >
+                        {otpLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                        <span>Send 6-Digit OTP to {form.email}</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      <p className="text-xs text-muted-foreground">
+                        Enter the 6-digit confirmation code dispatched to <strong>{form.email}</strong>:
+                      </p>
+                      <input
+                        type="text"
+                        maxLength={6}
+                        placeholder="••••••"
+                        value={enteredOtp}
+                        onChange={(e) => setEnteredOtp(e.target.value.replace(/\D/g, ""))}
+                        className="w-full sm:w-48 text-center tracking-[8px] font-mono text-xl py-2 px-3 rounded-xl border-2 border-primary/40 bg-background text-foreground focus:border-primary focus:outline-none transition shadow-xs"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-3 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setStep(3)}
+                    className="w-1/3 py-2.5 px-4 rounded-xl border border-border bg-background hover:bg-muted text-foreground font-bold text-xs uppercase tracking-wider transition cursor-pointer"
+                  >
+                    Back
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleFinalSubmit}
+                    disabled={loading || !otpSent || enteredOtp.length !== 6}
+                    className="w-2/3 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed text-primary-foreground font-bold text-xs uppercase tracking-wider transition shadow-xs cursor-pointer active:scale-[0.99]"
                   >
                     {loading ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
                       <>
                         <ShieldCheck className="h-4 w-4" />
-                        <span>Complete Registration</span>
+                        <span>Verify & Complete Registration</span>
                       </>
                     )}
                   </button>
                 </div>
-              </div>
+              </motion.div>
             )}
-          </form>
+          </AnimatePresence>
         </div>
 
-        {/* Footer */}
         <p className="text-center text-xs text-muted-foreground mt-6">
-          Already registered?{" "}
-          <Link href="/student/login" className="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold">
+          Already registered on the platform?{" "}
+          <Link href="/student/login" className="text-primary hover:underline font-bold">
             Sign in to your account
           </Link>
         </p>

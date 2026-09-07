@@ -2,12 +2,12 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Mail, Loader2, AlertTriangle, CheckCircle2, ArrowLeft } from "lucide-react";
+import { Mail, Loader2, AlertTriangle, CheckCircle2, ArrowLeft, KeyRound, Building2, Sparkles } from "lucide-react";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState<{ type: "success" | "error", text: string } | null>(null);
+  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -18,16 +18,19 @@ export default function ForgotPasswordPage() {
       const res = await fetch("/api/auth/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email: email.trim() }),
       });
 
       const data = await res.json();
 
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "Failed to request reset link.");
+        throw new Error(data.message || "Failed to request password reset link.");
       }
 
-      setMessage({ type: "success", text: "If an account exists, a password reset link has been sent to your email." });
+      setMessage({
+        type: "success",
+        text: "Check your inbox! We've sent a reset link if your email is registered. Don't forget to check your spam folder.",
+      });
       setEmail("");
     } catch (err: any) {
       setMessage({ type: "error", text: err.message });
@@ -37,56 +40,106 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 bg-background">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md space-y-4">
+    <div className="min-h-screen bg-background text-foreground flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 transition-colors duration-300">
+      <div className="mx-auto w-full max-w-md space-y-6">
         
-        <Link href="/student/login" className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-indigo-600">
-          <ArrowLeft className="h-4 w-4" /> Back to Login
-        </Link>
+        {/* Top Eyebrow & Institutional Identity */}
+        <div className="flex items-center justify-between">
+          <Link
+            href="/student/login"
+            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors group"
+          >
+            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+            <span>Back to Login</span>
+          </Link>
 
-        <div className="bg-card py-8 px-4 shadow-xl border border-border rounded-3xl sm:px-10 space-y-6">
-          
-          <div className="text-center">
-            <h2 className="text-2xl font-black text-foreground">Reset Password</h2>
-            <p className="text-xs text-muted-foreground mt-1">Enter your registered email to receive a secure link.</p>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-primary/20 bg-primary/10 text-primary text-[11px] font-bold tracking-wide uppercase">
+            <Sparkles className="h-3 w-3" />
+            Account Recovery
+          </div>
+        </div>
+
+        {/* Form Container */}
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xl">
+          <div className="flex items-center gap-3.5 border-b border-border pb-6 mb-6">
+            <div className="h-11 w-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+              <KeyRound className="h-6 w-6" />
+            </div>
+            <div>
+              <h1 className="font-serif text-2xl font-bold tracking-tight text-foreground">
+                Reset Password
+              </h1>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Enter your registered university email to receive a recovery link
+              </p>
+            </div>
           </div>
 
           {message && (
-            <div className={`p-4 rounded-xl border text-sm flex items-start gap-2.5 ${
-              message.type === "success" ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "border-destructive/20 bg-destructive/10 text-destructive"
-            }`}>
-              {message.type === "success" ? <CheckCircle2 className="h-5 w-5 shrink-0" /> : <AlertTriangle className="h-5 w-5 shrink-0" />}
-              <span className="leading-tight">{message.text}</span>
+            <div
+              className={`mb-5 p-3.5 rounded-2xl border text-xs flex items-start gap-2.5 animate-in fade-in duration-200 ${
+                message.type === "success"
+                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                  : "border-destructive/30 bg-destructive/10 text-destructive"
+              }`}
+            >
+              {message.type === "success" ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
+              ) : (
+                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+              )}
+              <span className="leading-relaxed">{message.text}</span>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4 text-sm">
-            <div>
-              <label className="block font-bold text-muted-foreground mb-1">Registered Email Address</label>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                Registered Email Address *
+              </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-border bg-background focus:border-indigo-600 focus:outline-none"
-                  placeholder="student@college.edu.in"
+                  placeholder="student@geckishanganj.ac.in"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition shadow-xs"
                 />
               </div>
+              <p className="text-[11px] text-muted-foreground">
+                Ensure this is the primary email linked with your official university enrollment.
+              </p>
             </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full flex justify-center items-center gap-2 bg-indigo-600 text-white font-bold py-2.5 rounded-xl hover:bg-indigo-700 disabled:opacity-50"
-            >
-              {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-              <span>Send Reset Link</span>
-            </button>
+            <div className="pt-2">
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed text-primary-foreground font-bold text-xs uppercase tracking-wider transition shadow-xs cursor-pointer"
+              >
+                {loading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <span>Send Secure Reset Link</span>
+                )}
+              </button>
+            </div>
           </form>
 
+          <div className="mt-6 pt-5 border-t border-border text-center text-xs text-muted-foreground">
+            Remembered your credentials?{" "}
+            <Link href="/student/login" className="font-bold text-primary hover:underline">
+              Sign In
+            </Link>
+          </div>
         </div>
+
+        {/* Security Notice */}
+        <p className="text-center text-[11px] font-mono text-muted-foreground">
+          Single-use cryptographic recovery tokens expire 15 minutes after issuance.
+        </p>
       </div>
     </div>
   );

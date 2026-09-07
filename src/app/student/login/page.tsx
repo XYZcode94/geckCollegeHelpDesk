@@ -114,7 +114,7 @@ function LoginContent() {
   if (checkingStaff) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="animate-spin h-7 w-7 text-indigo-600" />
+        <Loader2 className="animate-spin h-7 w-7 text-primary" />
       </div>
     );
   }
@@ -124,15 +124,15 @@ function LoginContent() {
     const targetDashboard = ROLE_ROUTE_MAP[activeStaff.role] || "/staff/dashboard";
 
     return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
+      <div className="min-h-screen bg-background text-foreground flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8 transition-colors duration-300">
         <div className="mx-auto w-full max-w-md">
           <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xl text-center space-y-5">
-            <div className="h-12 w-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 mx-auto">
+            <div className="h-12 w-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mx-auto">
               <Briefcase className="h-6 w-6" />
             </div>
             <div className="space-y-1">
-              <h1 className="text-lg font-bold">Active Staff Session Detected</h1>
-              <p className="text-xs text-muted-foreground">
+              <h1 className="text-lg font-bold font-serif">Active Staff Session Detected</h1>
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 You are currently logged in as <span className="font-semibold text-foreground">{activeStaff.fullName}</span> ({activeStaff.role}). 
                 Browsing the student portal requires signing out of your staff workspace first.
               </p>
@@ -142,7 +142,7 @@ function LoginContent() {
               <button
                 type="button"
                 onClick={handleStaffLogout}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-destructive hover:bg-destructive/90 text-destructive-foreground font-semibold text-xs transition shadow-sm cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-destructive hover:bg-destructive/90 text-destructive-foreground font-bold text-xs transition shadow-xs cursor-pointer"
               >
                 <LogOut className="h-4 w-4" />
                 <span>Sign Out of Staff Account</span>
@@ -150,7 +150,7 @@ function LoginContent() {
 
               <Link
                 href={targetDashboard}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-border bg-card hover:bg-muted font-semibold text-xs transition"
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-border bg-card hover:bg-muted/60 font-semibold text-xs transition"
               >
                 <span>Return to Staff Workspace</span>
               </Link>
@@ -162,14 +162,14 @@ function LoginContent() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-background text-foreground flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 transition-colors duration-300">
       <div className="mx-auto w-full max-w-md">
         <div className="flex items-center justify-between mb-6">
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-            <Building2 className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+            <Building2 className="h-3.5 w-3.5 text-primary" />
             <span>Government Engineering College</span>
           </div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-indigo-500/20 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-[11px] font-medium tracking-wide">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-primary/20 bg-primary/10 text-primary text-[11px] font-bold tracking-wide uppercase">
             <Sparkles className="h-3 w-3" />
             Portal Access
           </div>
@@ -177,12 +177,12 @@ function LoginContent() {
 
         <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xl">
           <div className="flex items-center gap-3.5 border-b border-border pb-6 mb-6">
-            <div className="h-11 w-11 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+            <div className="h-11 w-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
               <GraduationCap className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight text-foreground">Student Sign In</h1>
-              <p className="text-xs text-muted-foreground mt-0.5">Access your academic records & services</p>
+              <h1 className="font-serif text-2xl font-bold tracking-tight text-foreground">Student Sign In</h1>
+              <p className="text-xs text-muted-foreground mt-0.5">Access your academic records, schedules & services</p>
             </div>
           </div>
 
@@ -195,7 +195,9 @@ function LoginContent() {
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-foreground">Student Identifier *</label>
+              <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                Student Identifier *
+              </label>
               <div className="relative">
                 <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <input
@@ -204,7 +206,7 @@ function LoginContent() {
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="Roll No / Reg No / Email"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:border-indigo-600 focus:outline-none transition"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition shadow-xs"
                 />
               </div>
               <p className="text-[11px] text-muted-foreground">
@@ -214,10 +216,12 @@ function LoginContent() {
 
             <div className="space-y-1.5">
               <div className="flex justify-between items-center">
-                <label className="text-xs font-medium text-foreground">Password *</label>
+                <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                  Password *
+                </label>
                 <Link
                   href="/student/forgot-password"
-                  className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                  className="text-[11px] font-bold text-primary hover:underline"
                 >
                   Forgot Password?
                 </Link>
@@ -230,12 +234,13 @@ function LoginContent() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:border-indigo-600 focus:outline-none transition"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition shadow-xs"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -246,7 +251,7 @@ function LoginContent() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-xs transition shadow-sm cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed text-primary-foreground font-bold text-xs uppercase tracking-wider transition shadow-xs cursor-pointer"
               >
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -265,14 +270,14 @@ function LoginContent() {
             Don&apos;t have an account yet?{" "}
             <Link
               href={`/student/signup?from=${encodeURIComponent(safeRedirectUrl)}`}
-              className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1"
+              className="font-bold text-primary hover:underline inline-flex items-center gap-1"
             >
               Enroll here
             </Link>
           </div>
         </div>
 
-        <p className="text-center text-[11px] text-muted-foreground mt-6">
+        <p className="text-center text-[11px] font-mono text-muted-foreground mt-6">
           Protected by role-based session tokens & encrypted database credentials.
         </p>
       </div>
@@ -285,7 +290,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center bg-background">
-          <Loader2 className="animate-spin h-7 w-7 text-indigo-600" />
+          <Loader2 className="animate-spin h-7 w-7 text-primary" />
         </div>
       }
     >

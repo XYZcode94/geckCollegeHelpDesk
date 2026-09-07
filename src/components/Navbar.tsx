@@ -20,13 +20,13 @@ import {
   Compass,
   FileCheck,
   User,
-  ChevronRight,
   Briefcase,
-  Layers,
   ShieldCheck,
   LogIn,
   Home,
   ExternalLink,
+  Sparkles,
+  ArrowRight,
 } from "lucide-react";
 
 interface StudentSession {
@@ -201,83 +201,135 @@ export const Navbar: React.FC = () => {
   const mobileMenuModal = isMobileMenuOpen && mounted
     ? createPortal(
       <div className="fixed inset-0 z-[100] flex flex-col bg-background/95 backdrop-blur-xl animate-in fade-in duration-200" style={{ height: "100dvh" }}>
-        <div className="flex items-center justify-between px-4 h-16 border-b border-border bg-card/50">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-card border border-border p-1">
+        <div className="flex items-center justify-between px-5 h-16 border-b border-border bg-card/60">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-card border border-border p-1 shadow-xs">
               <Image src="/logo.png" width={28} height={28} className="h-7 w-7 object-contain" alt="GEC Kishanganj logo" />
             </div>
             <div>
-              <span className="text-xs font-black tracking-tight text-foreground block">GEC KISHANGANJ</span>
-              <span className="text-[9px] uppercase tracking-widest text-muted-foreground block">Navigation Portal</span>
+              <span className="font-serif text-sm font-bold tracking-tight text-foreground block">GEC KISHANGANJ</span>
+              <span className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground block">Institutional Navigation</span>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <button onClick={closeMobileMenu} aria-label="Close navigation" className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-muted text-foreground cursor-pointer">
-              <X className="h-5 w-5" />
+            <button
+              onClick={closeMobileMenu}
+              aria-label="Close navigation"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-muted/60 text-foreground hover:bg-muted transition cursor-pointer"
+            >
+              <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 py-5 space-y-4">
+        <div className="flex-1 overflow-y-auto px-5 py-6 space-y-5">
           {student ? (
-            <Link href="/student/profile" onClick={closeMobileMenu} className="flex items-center gap-3 p-3 rounded-xl border border-primary/30 bg-primary/5 text-foreground">
-              <div className="h-10 w-10 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm">
+            <Link
+              href="/student/profile"
+              onClick={closeMobileMenu}
+              className="flex items-center gap-3.5 p-3.5 rounded-2xl border border-primary/30 bg-primary/5 text-foreground shadow-xs"
+            >
+              <div className="h-10 w-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm shadow-xs">
                 {student.fullName?.charAt(0) || <User className="h-4 w-4" />}
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold truncate">{student.fullName}</p>
                 <p className="text-[10px] font-mono text-muted-foreground">Roll: {student.rollNo || student.regNo}</p>
               </div>
-              <span className="text-xs font-semibold text-primary">Profile →</span>
+              <span className="text-xs font-bold text-primary flex items-center gap-1">
+                Profile <ArrowRight className="h-3 w-3" />
+              </span>
             </Link>
           ) : staff ? (
-            <Link href={staffDashboardRoute} onClick={closeMobileMenu} className="flex items-center gap-3 p-3 rounded-xl border border-indigo-500/30 bg-indigo-500/5 text-foreground">
-              <div className="h-10 w-10 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">
+            <Link
+              href={staffDashboardRoute}
+              onClick={closeMobileMenu}
+              className="flex items-center gap-3.5 p-3.5 rounded-2xl border border-primary/30 bg-primary/5 text-foreground shadow-xs"
+            >
+              <div className="h-10 w-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm shadow-xs">
                 <Briefcase className="h-4 w-4" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold truncate">{staff.fullName}</p>
                 <p className="text-[10px] font-mono text-muted-foreground">{staff.role}</p>
               </div>
-              <span className="text-xs font-semibold text-indigo-600">Workspace →</span>
+              <span className="text-xs font-bold text-primary flex items-center gap-1">
+                Workspace <ArrowRight className="h-3 w-3" />
+              </span>
             </Link>
           ) : (
-            <div className="grid grid-cols-2 gap-2">
-              <Link href="/student/login" onClick={closeMobileMenu} className="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-xs">
-                <Image src="/logo.png" width={16} height={16} className="h-4 w-4 object-contain brightness-0 invert" alt="Student portal" />
+            <div className="grid grid-cols-2 gap-2.5">
+              <Link
+                href="/student/login"
+                onClick={closeMobileMenu}
+                className="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-primary text-xs font-bold text-primary-foreground shadow-xs transition-opacity hover:opacity-90"
+              >
+                <User className="h-3.5 w-3.5" />
                 <span>Student Portal</span>
               </Link>
-              <Link href="/staff/login" onClick={closeMobileMenu} className="flex items-center justify-center gap-2 py-2.5 rounded-xl border border-border bg-card text-xs font-semibold text-foreground hover:bg-muted">
-                <ShieldCheck className="h-4 w-4 text-emerald-600" />
+              <Link
+                href="/staff/login"
+                onClick={closeMobileMenu}
+                className="flex items-center justify-center gap-2 py-2.5 rounded-xl border border-border bg-card text-xs font-bold text-foreground hover:bg-muted/60 transition-colors shadow-xs"
+              >
+                <ShieldCheck className="h-3.5 w-3.5 text-primary" />
                 <span>Staff Portal</span>
               </Link>
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-2">
-            <Link href="/" onClick={closeMobileMenu} className={`flex items-center gap-2 p-3 rounded-xl border text-xs font-bold transition-colors ${pathname === "/" ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-foreground"}`}>
+          <div className="grid grid-cols-2 gap-2.5">
+            <Link
+              href="/"
+              onClick={closeMobileMenu}
+              className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs font-bold transition-colors ${
+                pathname === "/" ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-foreground"
+              }`}
+            >
               <Home className="h-4 w-4" />
               <span>Home</span>
             </Link>
-            <Link href="/notices" onClick={closeMobileMenu} className={`flex items-center gap-2 p-3 rounded-xl border text-xs font-bold transition-colors ${isActive("/notices") ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-foreground"}`}>
+            <Link
+              href="/notices"
+              onClick={closeMobileMenu}
+              className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs font-bold transition-colors ${
+                isActive("/notices") ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-foreground"
+              }`}
+            >
               <BellRing className="h-4 w-4" />
               <span>Notices</span>
             </Link>
-            <Link href="/results" onClick={closeMobileMenu} className={`flex items-center gap-2 p-3 rounded-xl border text-xs font-bold transition-colors ${isActive("/results") ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-foreground"}`}>
+            <Link
+              href="/results"
+              onClick={closeMobileMenu}
+              className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs font-bold transition-colors ${
+                isActive("/results") ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-foreground"
+              }`}
+            >
               <FileSpreadsheet className="h-4 w-4" />
               <span>Exam Results</span>
             </Link>
-            <Link href="/admission-help" onClick={closeMobileMenu} className={`flex items-center gap-2 p-3 rounded-xl border text-xs font-bold transition-colors ${isActive("/admission-help") ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-foreground"}`}>
+            <Link
+              href="/admission-help"
+              onClick={closeMobileMenu}
+              className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs font-bold transition-colors ${
+                isActive("/admission-help") ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-foreground"
+              }`}
+            >
               <FileCheck className="h-4 w-4" />
               <span>Admissions</span>
             </Link>
           </div>
 
-          <div className="rounded-xl border border-border bg-card overflow-hidden">
-            <button type="button" onClick={() => setMobileDeptOpen(!mobileDeptOpen)} className="w-full flex items-center justify-between p-3 text-xs font-bold text-foreground cursor-pointer">
-              <div className="flex items-center gap-2">
+          <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
+            <button
+              type="button"
+              onClick={() => setMobileDeptOpen(!mobileDeptOpen)}
+              className="w-full flex items-center justify-between p-3.5 text-xs font-bold text-foreground cursor-pointer"
+            >
+              <div className="flex items-center gap-2.5">
                 <Building2 className="h-4 w-4 text-primary" />
                 <span>Academic Departments (6)</span>
               </div>
@@ -285,20 +337,31 @@ export const Navbar: React.FC = () => {
             </button>
 
             {mobileDeptOpen && (
-              <div className="border-t border-border px-2 py-1.5 space-y-1 bg-muted/30">
+              <div className="border-t border-border px-2 py-1.5 space-y-1 bg-muted/20">
                 {departments.map((dept) => (
-                  <Link key={dept.href} href={dept.href} onClick={closeMobileMenu} className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs hover:bg-muted text-foreground">
+                  <Link
+                    key={dept.href}
+                    href={dept.href}
+                    onClick={closeMobileMenu}
+                    className="flex items-center justify-between px-3 py-2 rounded-xl text-xs hover:bg-muted/60 text-foreground transition-colors"
+                  >
                     <span>{dept.name}</span>
-                    <span className="font-mono text-[9px] bg-background px-1 py-0.5 rounded border border-border font-semibold">{dept.code}</span>
+                    <span className="font-mono text-[9px] bg-background px-1.5 py-0.5 rounded border border-border font-bold text-muted-foreground">
+                      {dept.code}
+                    </span>
                   </Link>
                 ))}
               </div>
             )}
           </div>
 
-          <div className="rounded-xl border border-border bg-card overflow-hidden">
-            <button type="button" onClick={() => setMobileCampusOpen(!mobileCampusOpen)} className="w-full flex items-center justify-between p-3 text-xs font-bold text-foreground cursor-pointer">
-              <div className="flex items-center gap-2">
+          <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
+            <button
+              type="button"
+              onClick={() => setMobileCampusOpen(!mobileCampusOpen)}
+              className="w-full flex items-center justify-between p-3.5 text-xs font-bold text-foreground cursor-pointer"
+            >
+              <div className="flex items-center gap-2.5">
                 <Compass className="h-4 w-4 text-primary" />
                 <span>Campus Services & Portals</span>
               </div>
@@ -306,9 +369,14 @@ export const Navbar: React.FC = () => {
             </button>
 
             {mobileCampusOpen && (
-              <div className="border-t border-border px-2 py-1.5 space-y-1 bg-muted/30">
+              <div className="border-t border-border px-2 py-1.5 space-y-1 bg-muted/20">
                 {campusLinks.map((item) => (
-                  <Link key={item.href} href={item.href} onClick={closeMobileMenu} className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs hover:bg-muted text-foreground">
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={closeMobileMenu}
+                    className="flex items-center justify-between px-3 py-2 rounded-xl text-xs hover:bg-muted/60 text-foreground transition-colors"
+                  >
                     <span>{item.name}</span>
                     <ExternalLink className="h-3 w-3 text-muted-foreground opacity-60" />
                   </Link>
@@ -324,54 +392,99 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
-      <nav className="site-navbar w-full border-b border-border bg-background/95 backdrop-blur-md">
+      <nav className="site-navbar sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur-md transition-colors">
         <div className="mx-auto flex h-16 sm:h-[4.25rem] max-w-7xl items-center justify-between px-4 sm:px-7 lg:px-10">
+          
+          {/* Institutional Brand */}
           <Link href="/" className="flex items-center gap-3 group shrink-0">
-            <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-card border border-border p-1 shadow-xs transition-transform duration-300 group-hover:rotate-3 group-hover:scale-105">
+            <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-card border border-border p-1 shadow-xs transition-transform duration-300 group-hover:scale-105">
               <Image src="/logo.png" width={32} height={32} className="h-8 w-8 object-contain" alt="GEC Kishanganj logo" priority />
             </div>
 
             <div className="flex flex-col">
-              <span className="text-[13px] sm:text-sm font-black tracking-tight text-foreground leading-tight">
+              <span className="font-serif text-[13px] sm:text-base font-extrabold tracking-tight text-foreground leading-tight">
                 GEC KISHANGANJ
               </span>
-              <span className="text-[9px] font-semibold text-muted-foreground uppercase tracking-[.13em] hidden sm:block">
-                (Dept. Of Science, Technology & Technical Education, Govt. Of Bihar)
+              <span className="text-[9px] font-mono font-semibold text-muted-foreground uppercase tracking-[.12em] hidden sm:block">
+                Dept. of Science, Tech & Tech Education, Govt. of Bihar
               </span>
             </div>
           </Link>
 
+          {/* Desktop Navigation Links */}
           <div className="hidden lg:flex items-center gap-1.5">
-            <Link href="/" className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${isActive("/") ? "bg-primary/10 text-primary font-bold" : "text-muted-foreground hover:text-foreground hover:bg-muted"}`}>
+            <Link
+              href="/"
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors ${
+                isActive("/") ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+              }`}
+            >
               Home
             </Link>
 
-            <Link href="/notices" className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${isActive("/notices") ? "bg-primary/10 text-primary font-bold" : "text-muted-foreground hover:text-foreground hover:bg-muted"}`}>
-              <BellRing className="h-3.5 w-3.5 text-amber-500" />
+            <Link
+              href="/notices"
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors ${
+                isActive("/notices") ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+              }`}
+            >
+              <BellRing className="h-3.5 w-3.5 text-primary" />
               <span>Notices</span>
             </Link>
 
-            <Link href="/results" className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${isActive("/results") ? "bg-primary/10 text-primary font-bold" : "text-muted-foreground hover:text-foreground hover:bg-muted"}`}>
+            <Link
+              href="/results"
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors ${
+                isActive("/results") ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+              }`}
+            >
               Results
             </Link>
 
-            <Link href="/admission-help" className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${isActive("/admission-help") ? "bg-primary/10 text-primary font-bold" : "text-muted-foreground hover:text-foreground hover:bg-muted"}`}>
+            <Link
+              href="/admission-help"
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors ${
+                isActive("/admission-help") ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+              }`}
+            >
               Admissions
             </Link>
 
-            <div className="relative" onMouseEnter={() => { if (deptTimerRef.current) clearTimeout(deptTimerRef.current); setDeptDropdownOpen(true); }} onMouseLeave={() => { deptTimerRef.current = setTimeout(() => setDeptDropdownOpen(false), 120); }}>
-              <button type="button" className={`flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${isActive("/departments") ? "bg-primary/10 text-primary font-bold" : "text-muted-foreground hover:text-foreground hover:bg-muted"}`}>
+            {/* Department Dropdown */}
+            <div
+              className="relative"
+              onMouseEnter={() => {
+                if (deptTimerRef.current) clearTimeout(deptTimerRef.current);
+                setDeptDropdownOpen(true);
+              }}
+              onMouseLeave={() => {
+                deptTimerRef.current = setTimeout(() => setDeptDropdownOpen(false), 120);
+              }}
+            >
+              <button
+                type="button"
+                className={`flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors ${
+                  isActive("/departments") ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                }`}
+              >
                 <span>Departments</span>
                 <ChevronDown className="h-3 w-3" />
               </button>
 
               {deptDropdownOpen && (
-                <div className="nav-dropdown absolute left-0 top-full pt-1.5 w-64 z-50">
-                  <div className="rounded-xl border border-border bg-card p-1.5 shadow-xl">
+                <div className="absolute left-0 top-full pt-1.5 w-64 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
+                  <div className="rounded-2xl border border-border bg-card p-1.5 shadow-xl">
                     {departments.map((dept) => (
-                      <Link key={dept.href} href={dept.href} onClick={() => setDeptDropdownOpen(false)} className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs text-muted-foreground hover:text-foreground hover:bg-muted">
-                        <span>{dept.name}</span>
-                        <span className="font-mono text-[9px] bg-muted px-1.5 py-0.5 rounded border border-border">{dept.code}</span>
+                      <Link
+                        key={dept.href}
+                        href={dept.href}
+                        onClick={() => setDeptDropdownOpen(false)}
+                        className="flex items-center justify-between px-3 py-2 rounded-xl text-xs text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+                      >
+                        <span className="font-medium">{dept.name}</span>
+                        <span className="font-mono text-[9px] font-bold bg-muted px-1.5 py-0.5 rounded border border-border text-foreground">
+                          {dept.code}
+                        </span>
                       </Link>
                     ))}
                   </div>
@@ -379,20 +492,38 @@ export const Navbar: React.FC = () => {
               )}
             </div>
 
-            <div className="relative" onMouseEnter={() => { if (campusTimerRef.current) clearTimeout(campusTimerRef.current); setCampusDropdownOpen(true); }} onMouseLeave={() => { campusTimerRef.current = setTimeout(() => setCampusDropdownOpen(false), 120); }}>
-              <button type="button" className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer">
+            {/* Campus Life Dropdown */}
+            <div
+              className="relative"
+              onMouseEnter={() => {
+                if (campusTimerRef.current) clearTimeout(campusTimerRef.current);
+                setCampusDropdownOpen(true);
+              }}
+              onMouseLeave={() => {
+                campusTimerRef.current = setTimeout(() => setCampusDropdownOpen(false), 120);
+              }}
+            >
+              <button
+                type="button"
+                className="flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground hover:bg-muted/60 cursor-pointer transition-colors"
+              >
                 <span>Campus Life</span>
                 <ChevronDown className="h-3 w-3" />
               </button>
 
               {campusDropdownOpen && (
-                <div className="nav-dropdown absolute left-0 top-full pt-1.5 w-72 z-50">
-                  <div className="rounded-xl border border-border bg-card p-1.5 shadow-xl space-y-0.5">
+                <div className="absolute left-0 top-full pt-1.5 w-72 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
+                  <div className="rounded-2xl border border-border bg-card p-2 shadow-xl space-y-0.5">
                     {campusLinks.map((item) => (
-                      <Link key={item.href} href={item.href} onClick={() => setCampusDropdownOpen(false)} className="flex items-start gap-2.5 px-2.5 py-2 rounded-lg text-xs hover:bg-muted">
-                        <item.icon className="h-4 w-4 text-primary mt-0.5" />
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setCampusDropdownOpen(false)}
+                        className="flex items-start gap-3 p-2.5 rounded-xl text-xs hover:bg-muted/60 transition-colors"
+                      >
+                        <item.icon className="h-4 w-4 text-primary mt-0.5 shrink-0" />
                         <div>
-                          <p className="font-semibold text-foreground">{item.name}</p>
+                          <p className="font-bold text-foreground">{item.name}</p>
                           <p className="text-[10px] text-muted-foreground">{item.desc}</p>
                         </div>
                       </Link>
@@ -403,43 +534,70 @@ export const Navbar: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <Link href="/notices" aria-label="Campus Notices" className="flex lg:hidden items-center justify-center h-8 w-8 rounded-lg border border-border bg-muted/50 text-foreground relative">
-              <BellRing className="h-4 w-4 text-amber-500" />
-              <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-amber-500 ring-2 ring-background" />
+          {/* Right Action Bar */}
+          <div className="flex items-center gap-2">
+            <Link
+              href="/notices"
+              aria-label="Campus Notices"
+              className="flex lg:hidden items-center justify-center h-8 w-8 rounded-xl border border-border bg-card text-foreground relative"
+            >
+              <BellRing className="h-3.5 w-3.5 text-primary" />
+              <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-primary ring-2 ring-background" />
             </Link>
 
-            <Link href="/results" aria-label="Exam Results" className="flex lg:hidden items-center justify-center h-8 w-8 rounded-lg border border-border bg-muted/50 text-foreground">
-              <FileSpreadsheet className="h-4 w-4 text-primary" />
+            <Link
+              href="/results"
+              aria-label="Exam Results"
+              className="flex lg:hidden items-center justify-center h-8 w-8 rounded-xl border border-border bg-card text-foreground"
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5 text-primary" />
             </Link>
 
             <div className="hidden sm:flex items-center gap-2">
               {student ? (
-                <Link href="/student/profile" className="flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-2.5 py-1 text-xs font-bold text-primary">
+                <Link
+                  href="/student/profile"
+                  className="flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary/10 transition-colors"
+                >
                   <User className="h-3.5 w-3.5" />
-                  <span className="truncate max-w-[90px]">{student.fullName.split(" ")[0]}</span>
+                  <span className="truncate max-w-[100px]">{student.fullName.split(" ")[0]}</span>
                 </Link>
               ) : staff ? (
-                <Link href={staffDashboardRoute} className="flex items-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-xs font-bold text-indigo-600">
+                <Link
+                  href={staffDashboardRoute}
+                  className="flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary/15 transition-colors"
+                >
                   <Briefcase className="h-3.5 w-3.5" />
-                  <span className="truncate max-w-[90px]">{staff.fullName.split(" ")[0]}</span>
+                  <span className="truncate max-w-[100px]">{staff.fullName.split(" ")[0]}</span>
                 </Link>
               ) : (
                 <div className="relative" ref={loginDropdownRef}>
-                  <button type="button" onClick={() => setLoginDropdownOpen(!loginDropdownOpen)} className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary text-xs font-bold text-primary-foreground hover:opacity-90 transition cursor-pointer shadow-sm">
+                  <button
+                    type="button"
+                    onClick={() => setLoginDropdownOpen(!loginDropdownOpen)}
+                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary text-xs font-bold uppercase tracking-wider text-primary-foreground hover:opacity-90 transition cursor-pointer shadow-xs"
+                  >
                     <LogIn className="h-3.5 w-3.5" />
                     <span>Login</span>
                     <ChevronDown className="h-3 w-3" />
                   </button>
 
                   {loginDropdownOpen && (
-                    <div className="nav-dropdown absolute right-0 mt-1.5 w-44 rounded-xl border border-border bg-card p-1 shadow-xl z-50">
-                      <Link href="/student/login" onClick={() => setLoginDropdownOpen(false)} className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold hover:bg-muted text-foreground">
-                        <Image src="/logo.png" width={16} height={16} className="h-4 w-4 object-contain shrink-0" alt="Student login" />
+                    <div className="absolute right-0 mt-1.5 w-48 rounded-2xl border border-border bg-card p-1.5 shadow-xl z-50 animate-in fade-in slide-in-from-top-1 duration-150">
+                      <Link
+                        href="/student/login"
+                        onClick={() => setLoginDropdownOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold hover:bg-muted/60 text-foreground transition-colors"
+                      >
+                        <User className="h-3.5 w-3.5 text-primary shrink-0" />
                         <span>Student Login</span>
                       </Link>
-                      <Link href="/staff/login" onClick={() => setLoginDropdownOpen(false)} className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold hover:bg-muted text-foreground">
-                        <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
+                      <Link
+                        href="/staff/login"
+                        onClick={() => setLoginDropdownOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold hover:bg-muted/60 text-foreground transition-colors"
+                      >
+                        <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0" />
                         <span>Staff Login</span>
                       </Link>
                     </div>
@@ -450,10 +608,16 @@ export const Navbar: React.FC = () => {
               <ThemeToggle />
             </div>
 
-            <button onClick={toggleMobileMenu} aria-label="Toggle navigation drawer" className="flex lg:hidden h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-foreground cursor-pointer">
+            {/* Mobile Drawer Trigger */}
+            <button
+              onClick={toggleMobileMenu}
+              aria-label="Toggle navigation drawer"
+              className="flex lg:hidden h-8 w-8 items-center justify-center rounded-xl border border-border bg-card text-foreground cursor-pointer hover:bg-muted/60 transition"
+            >
               <Menu className="h-4 w-4" />
             </button>
           </div>
+
         </div>
       </nav>
 

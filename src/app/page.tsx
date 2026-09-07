@@ -335,16 +335,18 @@ export default function CollegeLandingPage() {
       </section>
 
       {/* ── 4. Vision, Mission & About Logo ── */}
-      <section className="bg-[#09162a] py-24 text-white sm:py-32">
+      {/* ── 4. Vision, Mission & About Logo ── */}
+      <section className="border-t border-border bg-background py-20 text-foreground transition-colors duration-300 sm:py-28">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <p className="eyebrow text-[#dba637]">OUR COMPASS</p>
-          <h2 className="mt-4 max-w-2xl font-serif text-5xl font-semibold leading-tight sm:text-6xl">
+          <p className="eyebrow text-primary">OUR COMPASS</p>
+          <h2 className="mt-4 max-w-2xl font-serif text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
             Knowledge in service of society.
           </h2>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-300">
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             We cultivate technically capable, ethical engineers ready to contribute to their communities and the wider world.
           </p>
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
+
+          <div className="mt-12 grid gap-6 md:grid-cols-3">
             {[
               [
                 "01",
@@ -354,27 +356,44 @@ export default function CollegeLandingPage() {
               [
                 "02",
                 "Our mission",
-                "To create knowledge for the benefit of society through collaborative and individual efforts.To provide students with a comprehensive education while assisting them in developing their professional skills and acquiring the top skills in their fields.Meet the industrial and technological needs of the eastern region of Bihar and be a catalyst of development inclusive of all stakeholgers in the country.To raise a generation of empathic engineers work towards making human society more ecologically sustainable.",
+                "To create knowledge for the benefit of society through collaborative and individual efforts. To provide students with a comprehensive education while assisting them in developing their professional skills and acquiring the top skills in their fields. Meet the industrial and technological needs of the eastern region of Bihar and be a catalyst of development inclusive of all stakeholders in the country. To raise a generation of empathic engineers working towards making human society more ecologically sustainable.",
               ],
               [
                 "03",
                 "About logo",
-                "The new Government Engineering College Kishanganj logo was created in September 2022 with assistance from college students by Dr. Sandeep Agarwal, Assistant Professor of the Department of Physics, and approved by Dr. Neeraj Kumar, Principal. The vision and mission were included in the design of the new logo.The logo features an open book stands for book knowledge, which is imparted to students by teachers represented by the traditional Indian oil lamp. Further lamp brightens the student’s understanding of even the tiniest subject in science—the classical atomic description of the atom—for the growth of mankind with the technological advancement in the field of engineering, which is symbolized by the gear on the exterior.",
+                "The new Government Engineering College Kishanganj logo was created in September 2022 with assistance from college students by Dr. Sandeep Agarwal, Assistant Professor of the Department of Physics, and approved by Dr. Neeraj Kumar, Principal. The vision and mission were included in the design of the new logo. The logo features an open book for book knowledge imparted to students by teachers represented by the traditional Indian oil lamp. Further lamp brightens the student’s understanding of science—the classical atomic description of the atom—symbolized by the exterior engineering gear.",
               ],
             ].map(([n, t, c], i) => (
               <article
                 key={t}
-                className={`rounded-3xl border p-8 transition-all ${
+                className={`group flex flex-col justify-between rounded-3xl border p-7 sm:p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg ${
                   i === 1
-                    ? "border-[#e3b349] bg-gradient-to-br from-[#d39a2a] to-[#e9c159] text-[#0b1930]"
-                    : "border-slate-700 bg-[#101f37]"
+                    ? "border-primary/40 bg-gradient-to-br from-primary/15 via-primary/5 to-transparent shadow-xs"
+                    : "border-border bg-card shadow-xs"
                 }`}
               >
-                <span className="font-serif text-xl text-[#ffb300]">{n}</span>
-                <h3 className="mt-1 font-serif text-2xl font-bold">{t}</h3>
-                <p className={`mt-5 leading-relaxed text-sm ${i === 1 ? "text-slate-800 font-medium" : "text-slate-300"}`}>
-                  {c}
-                </p>
+                <div>
+                  <div className="flex items-center justify-between border-b border-border/60 pb-4">
+                    <span className="font-serif text-2xl font-black text-primary">{n}</span>
+                    <span
+                      className={`font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${
+                        i === 1
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-muted-foreground"
+                      }`}
+                    >
+                      {i === 1 ? "CORE MANDATE" : "PILLAR"}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-5 font-serif text-2xl font-bold tracking-tight text-foreground transition-colors group-hover:text-primary">
+                    {t}
+                  </h3>
+
+                  <p className="mt-4 text-xs sm:text-sm leading-relaxed text-muted-foreground">
+                    {c}
+                  </p>
+                </div>
               </article>
             ))}
           </div>
@@ -557,28 +576,28 @@ export default function CollegeLandingPage() {
         </div>
       </div>
 
-      {/* ── 9. Training & Placement ── */}
-      <section className="section-paper">
-        <div className="mx-auto max-w-7xl rounded-[2rem] bg-[#09162a] px-7 py-12 text-white sm:px-12 sm:py-16 lg:px-16">
+      {/* ── 9. Training & Placement (Seamless, Borderless & Theme-Adaptive) ── */}
+      <section className="bg-background py-20 text-foreground transition-colors duration-300 sm:py-28">
+        <div className="mx-auto max-w-7xl rounded-[2.5rem] bg-muted/40 px-7 py-12 text-foreground transition-colors duration-300 sm:px-12 sm:py-16 lg:px-16">
           <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
             <div>
-              <p className="eyebrow text-[#e7b64b]">TRAINING & PLACEMENT</p>
-              <h2 className="mt-4 font-serif text-5xl font-semibold leading-tight">
+              <p className="eyebrow text-primary">TRAINING & PLACEMENT</p>
+              <h2 className="mt-4 font-serif text-4xl font-semibold leading-tight text-foreground sm:text-5xl">
                 Prepared to make an impact.
               </h2>
-              <p className="mt-5 max-w-md text-lg leading-relaxed text-slate-300">
+              <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
                 From aptitude training and interviews to recruiter connections, we help students enter their careers with confidence.
               </p>
             </div>
-            <div className="divide-y divide-slate-700">
+            <div className="divide-y divide-border/40">
               {[
                 ["85%", "Placement rate"],
                 ["40+", "Recruiting partners"],
                 ["6.2 LPA", "Highest package"],
               ].map(([n, l]) => (
-                <div key={l} className="flex items-center justify-between py-5">
-                  <strong className="font-serif text-4xl text-[#e7b64b]">{n}</strong>
-                  <span className="text-slate-300 text-sm">{l}</span>
+                <div key={l} className="flex items-center justify-between py-5 first:pt-0 last:pb-0">
+                  <strong className="font-serif text-4xl text-primary">{n}</strong>
+                  <span className="text-sm font-medium text-muted-foreground">{l}</span>
                 </div>
               ))}
             </div>
