@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
+import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import SiteShell from "@/components/SiteShell";
@@ -111,6 +112,7 @@ export default function RootLayout({
           <SiteShell>{children}</SiteShell>
           <SmoothScroll />
           <ScrollTransitions />
+          <Analytics />
         </ThemeProvider>
       </body>
     </html>

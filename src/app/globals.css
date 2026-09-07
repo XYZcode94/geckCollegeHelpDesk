@@ -92,8 +92,7 @@
 @media (max-width: 800px) { .section-paper { padding: 4.5rem 0; } .section-grid { grid-template-columns: 1fr; gap: 3rem; padding: 0 1.5rem; } .hero-editorial, .hero-editorial > div.relative { min-height: 670px; } .hero-editorial h1 { font-size: clamp(3.6rem, 16vw, 5.7rem); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
-/* Shared public page treatment. These rules deliberately build on existing utility
-   classes, allowing every current route and detail page to adopt the new identity. */
+/* Shared public page treatment */
 .site-frame { background: #fbfaf8; color: #1d1a17; }
 .site-frame > header { border-color: #e6e1da; box-shadow: none; }
 .site-frame .site-navbar { background: rgba(251, 250, 248, .94); }
@@ -137,7 +136,7 @@
 @media (min-width: 768px) { .footer-links summary { pointer-events: none; } }
 @media (max-width: 767px) { .minimal-footer { margin-top: 1.5rem; } .minimal-footer .footer-links { border-top: 1px solid rgba(255,255,255,.12); padding-top: 1rem; } .minimal-footer .footer-links:not([open]) > div { display: none; } .minimal-footer .footer-links summary svg { display: block; } .minimal-footer .footer-links[open] summary svg { transform: rotate(180deg); } }
 
-/* Recruiting-partner marquee: the doubled list creates a seamless right-to-left loop. */
+/* Recruiting-partner marquee */
 .recruiter-marquee { overflow: hidden; padding: 5rem 0 3.5rem; background: var(--background); border-top: 1px solid var(--border); }
 .recruiter-marquee-heading { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; margin-bottom: 2.4rem; }
 .recruiter-marquee h2 { max-width: 36rem; margin: 0; color: var(--foreground); font-size: clamp(1.65rem, 3vw, 2.45rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.05; }
@@ -154,7 +153,51 @@
 .dark .recruiter-marquee h2 { color: #f5f1eb; }
 .dark .recruiter-marquee-name { color: #b9af9f; }
 
-/* Unify the landing page's original hand-authored gold utilities with the light token. */
+/* Campus Visual Gallery Marquee (No Edge Blur/Mask) */
+.gallery-marquee {
+  overflow: hidden;
+  padding: 5rem 0 4rem;
+  background: var(--background);
+  border-top: 1px solid var(--border);
+  position: relative;
+}
+.gallery-marquee-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 2.2rem;
+}
+.gallery-marquee-window {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+}
+.gallery-marquee-track {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  width: max-content;
+  padding: 0.75rem 0;
+  animation: gallery-marquee-scroll 34s linear infinite;
+}
+.gallery-marquee-window:hover .gallery-marquee-track,
+.gallery-marquee-window:focus-within .gallery-marquee-track {
+  animation-play-state: paused;
+}
+@keyframes gallery-marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-marquee-track { animation: none; }
+}
+@media (max-width: 640px) {
+  .gallery-marquee { padding: 3.5rem 0 2.5rem; }
+  .gallery-marquee-heading { display: block; margin-bottom: 1.8rem; }
+}
+
+/* Unify gold utilities with light token */
 html:not(.dark) .home-editorial [class*="text-[#e7b64b]"],
 html:not(.dark) .home-editorial [class*="text-[#dba637]"],
 html:not(.dark) .home-editorial [class*="text-[#c99023]"],
@@ -165,10 +208,8 @@ html:not(.dark) .home-editorial [class*="bg-[#f1eee6]"] { background-color: #f5f
 html:not(.dark) .home-editorial [class*="bg-[#09162a]"] { background-color: #1d1a17; }
 html:not(.dark) .home-editorial [class*="shadow-[0_14px_30px"] { box-shadow: none; }
 html:not(.dark) .home-editorial [class*="border-slate-200"] { border-color: #e6e1da; }
-/* Superseded static notice layout; the interactive accordion follows immediately after it. */
-.home-editorial > section:nth-of-type(8) { display: none; }
 
-/* Light footer follows the same quiet, bordered treatment as the reference. */
+/* Light footer */
 html:not(.dark) .site-frame footer,
 html:not(.dark) .site-footer { background: #fbfaf8 !important; color: #625b53; border-top: 1px solid #e6e1da; }
 html:not(.dark) .site-footer::before { height: 1px; background: #e6e1da; }
@@ -189,7 +230,7 @@ html:not(.dark) .site-footer [class*="text-[#09162a]"] { color: #fffaf6; }
 html:not(.dark) .site-footer .border-white\/10 { border-color: #e6e1da; }
 
 .dark {
-  /* Warm editorial night: ink-black ground, bone text and a purposeful ember accent. */
+  /* Warm editorial night */
   --background: #090908;
   --foreground: #f5f1eb;
   
@@ -219,7 +260,7 @@ html:not(.dark) .site-footer .border-white\/10 { border-color: #e6e1da; }
   --ring: #ff9b61;
 }
 
-/* Keep the editorial layer tied to the theme tokens instead of its light-only values. */
+/* Dark mode overrides */
 .dark .home-editorial,
 .dark .section-paper,
 .dark .site-frame,
@@ -280,8 +321,6 @@ html:not(.dark) .site-footer .border-white\/10 { border-color: #e6e1da; }
 .dark .site-frame [class~="text-indigo-600"] { color: #ff9b61; }
 .dark .site-frame [class*="bg-[#e0ad42]"],
 .dark .site-frame [class*="bg-[#e7b64b]"] { background-color: var(--primary); }
-/* Never infer text colour from a text utility alone: it may sit on a dark surface.
-   Restrict the ink treatment to elements that actually have an orange fill. */
 .dark .site-frame [class*="bg-[#e0ad42]"][class*="text-[#09162a]"],
 .dark .site-frame [class*="bg-[#e7b64b]"][class*="text-[#09162a]"] { color: var(--primary-foreground); }
 .dark .home-editorial [class*="bg-[#f1eee6]"] { background-color: var(--background); color: var(--foreground); }
@@ -310,8 +349,7 @@ html:not(.dark) .site-footer .border-white\/10 { border-color: #e6e1da; }
 .dark .site-frame select:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 .dark .site-frame a.group:hover > :first-child { box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 24%, transparent); }
 
-/* Reference-inspired dark-mode finish: quiet black surfaces and one warm accent.
-   These selectors cover existing editorial utilities with fixed light/navy values. */
+/* Reference-inspired dark-mode finish */
 .dark .site-footer,
 .dark .site-frame footer { background: #0a0908 !important; color: #eee8de; }
 .dark .site-footer::before { background: linear-gradient(90deg, transparent, #ff8438 18%, #ff9b61 50%, #ff8438 82%, transparent); }
