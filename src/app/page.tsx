@@ -229,12 +229,12 @@ export default function CollegeLandingPage() {
         </div>
       </section>
 
-      {/* ── 2. Official High-Priority Notice Board (Fold 2 - Under Hero) ── */}
+      {/* ── 2. Official Notice Board (Fold 2) ── */}
       <section className="border-b border-border bg-card py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <div className="grid gap-8 lg:grid-cols-[.85fr_1.15fr] items-start">
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 px-3 py-0.5 text-xs font-bold text-amber-700 dark:text-amber-400">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-3 py-0.5 text-xs font-bold text-primary">
                 <Bell className="h-3.5 w-3.5" />
                 <span>OFFICIAL BULLETIN & CIRCULARS</span>
               </div>
@@ -314,7 +314,7 @@ export default function CollegeLandingPage() {
       <section className="section-paper">
         <div className="section-grid items-center">
           <div>
-            <p className="eyebrow text-[#c99023]">A PUBLIC INSTITUTION, FORWARD-LOOKING</p>
+            <p className="eyebrow text-primary">A PUBLIC INSTITUTION, FORWARD-LOOKING</p>
             <h2 className="display-title mt-4">Rooted in Bihar.<br /><span>Built for the world.</span></h2>
             <p className="copy mt-6">
               Government Engineering College Kishanganj is working under the Department of Science, Technology & Technical Education and is affiliated with Bihar Engineering University (BEU), Patna. It was established by the Government of Bihar under the “Saat Nishchaya Scheme” with the motive of facilitating the contribution of youth towards economic and social betterment through the development of higher education and strengthening the supply of skilled workers in the state. The institute campus is located in Mahesh Bathana, Kishanganj, on the bank of the River Mahananda. The institute is approved by AICTE, New Delhi.
@@ -326,8 +326,8 @@ export default function CollegeLandingPage() {
               className="aspect-[1.28] rounded-[2rem] bg-cover bg-center shadow-2xl"
               style={{ backgroundImage: "url('/campus/library.jpg')" }}
             />
-            <div className="absolute -bottom-5 -left-4 rounded-2xl border-4 border-[#f9e29c] bg-[#0b1930] px-5 py-3 text-sm font-semibold text-white shadow-xl sm:-left-8">
-              <Landmark className="mr-2 inline h-5 w-5 text-[#e7b64b]" />
+            <div className="absolute -bottom-5 -left-4 rounded-2xl border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground shadow-xl sm:-left-8">
+              <Landmark className="mr-2 inline h-5 w-5 text-primary" />
               Kishanganj, Bihar
             </div>
           </div>
@@ -384,40 +384,40 @@ export default function CollegeLandingPage() {
       {/* ── 5. Campus Ecosystem & Core Infrastructure Pillars ── */}
       <section className="section-paper">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <p className="eyebrow text-[#c99023]">CAMPUS ECOSYSTEM & CAPABILITY</p>
+          <p className="eyebrow text-primary">CAMPUS ECOSYSTEM & CAPABILITY</p>
           <h2 className="display-title mt-4 max-w-3xl">Engineered for practical mastery.</h2>
           <p className="copy mt-5 max-w-2xl">
             Beyond theoretical coursework, our infrastructure empowers undergraduates through hands-on fabrication, embedded experimentation, and computational research.
           </p>
 
-          <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {academicPillars.map((pillar) => {
               const Icon = pillar.icon;
               return (
                 <div
                   key={pillar.title}
-                  className="group flex min-h-[21rem] flex-col justify-between rounded-3xl border border-slate-200 bg-white p-7 shadow-[0_14px_30px_rgba(9,22,42,.06)] transition hover:-translate-y-1 hover:border-[#dca538] hover:shadow-xl"
+                  className="group flex min-h-[21rem] flex-col justify-between rounded-3xl border border-border bg-card p-7 shadow-xs transition hover:-translate-y-1 hover:border-primary hover:shadow-lg"
                 >
                   <div>
-                    <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                    <div className="flex items-center justify-between border-b border-border pb-4">
                       <span className="icon-tile">
-                        <Icon size={22} className="text-[#09162a]" />
+                        <Icon size={22} className="text-primary" />
                       </span>
-                      <span className="font-mono text-[11px] font-bold tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                      <span className="font-mono text-[11px] font-bold tracking-wider px-2.5 py-1 rounded bg-muted text-muted-foreground border border-border">
                         {pillar.tag}
                       </span>
                     </div>
-                    <h3 className="mt-5 font-serif text-2xl font-bold text-[#101b2f] group-hover:text-[#c99023] transition-colors">
+                    <h3 className="mt-5 font-serif text-2xl font-bold text-foreground group-hover:text-primary transition-colors">
                       {pillar.title}
                     </h3>
-                    <p className="mt-2.5 text-xs leading-relaxed text-slate-500">
+                    <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
                       {pillar.desc}
                     </p>
                   </div>
 
                   <Link
                     href={pillar.href}
-                    className="mt-6 flex items-center justify-between pt-4 border-t border-slate-100 text-[#c99023]"
+                    className="mt-6 flex items-center justify-between pt-4 border-t border-border text-primary"
                   >
                     <span className="text-xs font-bold uppercase tracking-wider">{pillar.linkText}</span>
                     <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -434,11 +434,11 @@ export default function CollegeLandingPage() {
         <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[.9fr_1.1fr] lg:px-12">
           <div
             data-scroll-drop
-            className="min-h-[430px] rounded-[2rem] bg-cover bg-center"
-            style={{ backgroundImage: "linear-gradient(0deg, rgba(9,22,42,.7), transparent 55%), url('/campus/hero.jpg')" }}
+            className="min-h-[430px] rounded-[2rem] bg-cover bg-center overflow-hidden relative shadow-md"
+            style={{ backgroundImage: "linear-gradient(0deg, rgba(9,22,42,.75), transparent 55%), url('/campus/hero.jpg')" }}
           >
             <div className="flex h-full items-end p-7">
-              <div className="rounded-xl bg-[#09162a]/90 px-5 py-4 text-white">
+              <div className="rounded-xl bg-[#09162a]/90 border border-white/10 px-5 py-4 text-white backdrop-blur-md">
                 <GraduationCap className="mb-2 text-[#e7b64b]" />
                 <strong className="block text-lg">Undergraduate education</strong>
                 <span className="text-sm text-slate-300">B.Tech · 4 years</span>
@@ -446,7 +446,7 @@ export default function CollegeLandingPage() {
             </div>
           </div>
           <div className="py-4">
-            <p className="eyebrow text-[#c99023]">PROGRAMMES</p>
+            <p className="eyebrow text-primary">PROGRAMMES</p>
             <h2 className="display-title mt-4">Begin with a strong foundation.</h2>
             <p className="copy mt-5">
               Our B.Tech programs blend enduring fundamentals with the tools and challenges of contemporary engineering.
@@ -456,12 +456,12 @@ export default function CollegeLandingPage() {
                 <Link
                   href={d.href}
                   key={d.id}
-                  className="program-row flex items-center p-3 rounded-xl hover:bg-slate-100 transition-colors"
+                  className="program-row flex items-center p-3 rounded-xl hover:bg-muted/50 transition-colors"
                 >
-                  <span className="font-serif text-lg text-[#c99023] w-8">0{i + 1}</span>
-                  <strong className="text-sm text-[#09162a] flex-1">{d.name}</strong>
-                  <span className="text-xs text-slate-400 font-mono">4 years</span>
-                  <ChevronRight className="ml-2 h-4 w-4 text-[#c99023]" />
+                  <span className="font-serif text-lg font-bold text-primary w-8">0{i + 1}</span>
+                  <strong className="text-sm text-foreground flex-1 font-semibold">{d.name}</strong>
+                  <span className="text-xs text-muted-foreground font-mono">4 years</span>
+                  <ChevronRight className="ml-2 h-4 w-4 text-primary" />
                 </Link>
               ))}
             </div>
@@ -470,9 +470,9 @@ export default function CollegeLandingPage() {
       </section>
 
       {/* ── 7. Beyond the Classroom ── */}
-      <section className="bg-[#f1eee6] py-24">
+      <section className="bg-muted/40 border-y border-border py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <p className="eyebrow text-[#c99023]">BEYOND THE CLASSROOM</p>
+          <p className="eyebrow text-primary">BEYOND THE CLASSROOM</p>
           <h2 className="display-title mt-4 max-w-2xl">Inquiry is where learning comes alive.</h2>
           <div className="mt-12 grid gap-6 md:grid-cols-2">
             <Story
@@ -495,7 +495,7 @@ export default function CollegeLandingPage() {
         </div>
       </section>
 
-      {/* ── 8. Visual Gallery Marquee (Clean Edges, No Fade/Blur) ── */}
+      {/* ── 8. Visual Gallery Marquee ── */}
       <div className="gallery-marquee">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <div className="gallery-marquee-heading">
@@ -523,16 +523,13 @@ export default function CollegeLandingPage() {
                 href="/gallery"
                 className="group relative h-72 sm:h-80 w-80 sm:w-[26rem] shrink-0 overflow-hidden rounded-3xl bg-slate-900 border border-border/80 shadow-md transition-all duration-300 hover:shadow-xl hover:-translate-y-1 block"
               >
-                {/* Background Photo */}
                 <div
                   className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-105"
                   style={{ backgroundImage: `url('${item.image}')` }}
                 />
 
-                {/* Dark Contrast Scrim: permanently readable regardless of photo */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/50 to-black/25" />
 
-                {/* Card Header Tag */}
                 <div className="relative z-10 p-5 flex items-center justify-between">
                   <span className="inline-block text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/15 text-white backdrop-blur-md border border-white/20">
                     {item.tag}
@@ -542,7 +539,6 @@ export default function CollegeLandingPage() {
                   </div>
                 </div>
 
-                {/* Bottom Content Area */}
                 <div className="absolute inset-x-0 bottom-0 z-10 p-6">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400 block mb-1">
                     {item.category}
