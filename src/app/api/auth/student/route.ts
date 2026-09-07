@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { createStudentSession } from "@/lib/auth";
+import { verifyOTP } from "@/lib/otpUtils";
+import { getEligibleSemester, AdmissionType } from "@/lib/academicRules";
+import { sendWelcomeEmail } from "@/lib/emailUtils";
 
 const PATTERNS = {
   name: /^[a-zA-Z\s.]{2,60}$/,
@@ -11,7 +14,7 @@ const PATTERNS = {
   phone: /^\+?[0-9]{10,13}$/,
 };
 
-const VALID_ADMISSION_TYPES = [
+const VALID_ADMISSION_TYPES: AdmissionType[] = [
   "REGULAR",
   "LATERAL_ENTRY",
 ];
@@ -24,15 +27,13 @@ const VALID_RESIDENCE_TYPES = [
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-
     const { action } = body;
 
     /*
      * ============================================================
-     * 1. STUDENT SIGNUP
+     * 1. STUDENT SIGNUP (SECURED WITH OTP & RIGID ACADEMIC RULES)
      * ============================================================
      */
-
     if (action === "signup") {
       const {
         regNo,
@@ -40,6 +41,7 @@ export async function POST(request: Request) {
         fullName,
         email,
         phone,
+        gender,
         department,
         branch,
         admissionType,
@@ -57,559 +59,339 @@ export async function POST(request: Request) {
         medicalIssues,
         emergencyContact,
         password,
+        otp,
       } = body;
 
       /*
        * ------------------------------------------------------------
-       * MANDATORY FIELD VALIDATION
+       * 1. MANDATORY FIELDS & OTP PRESENCE
        * ------------------------------------------------------------
        */
-
       if (
         !fullName ||
         !regNo ||
         !rollNo ||
         !email ||
+        !gender ||
         !department ||
-        !password
+        !admissionYear ||
+        !emergencyContact ||
+        !password ||
+        !otp
       ) {
         return NextResponse.json(
           {
             success: false,
-            message:
-              "Please fill in all mandatory fields.",
+            message: "Please fill in all mandatory fields including the verification code.",
           },
-          {
-            status: 400,
-          }
+          { status: 400 }
         );
       }
 
       /*
        * ------------------------------------------------------------
-       * NORMALIZE INPUT DATA
+       * 2. DATA NORMALIZATION
        * ------------------------------------------------------------
        */
-
       const cleanFullName = String(fullName).trim();
-
-      const cleanRegNo = String(regNo)
-        .trim()
-        .toUpperCase();
-
-      const cleanRollNo = String(rollNo)
-        .trim()
-        .toUpperCase();
-
-      const cleanEmail = String(email)
-        .trim()
-        .toLowerCase();
-
-      const cleanPhone = phone
-        ? String(phone).trim()
-        : null;
-
-      const cleanGuardianPhone = guardianPhone
-        ? String(guardianPhone).trim()
-        : null;
-
-      const cleanEmergencyContact = emergencyContact
-        ? String(emergencyContact).trim()
-        : null;
-
+      const cleanRegNo = String(regNo).trim().toUpperCase();
+      const cleanRollNo = String(rollNo).trim().toUpperCase();
+      const cleanEmail = String(email).trim().toLowerCase();
+      const cleanPhone = phone ? String(phone).trim() : null;
+      const cleanGuardianPhone = guardianPhone ? String(guardianPhone).trim() : null;
+      const cleanEmergencyContact = String(emergencyContact).trim();
       const cleanDepartment = String(department).trim();
-
-      const cleanBranch = branch
-        ? String(branch).trim()
-        : cleanDepartment;
+      const cleanBranch = branch ? String(branch).trim() : cleanDepartment;
+      const cleanOtp = String(otp).trim();
 
       /*
        * ------------------------------------------------------------
-       * NAME VALIDATION
+       * 3. VERIFY OTP (STRICT SECURITY CHECK)
        * ------------------------------------------------------------
        */
+      const otpResult = verifyOTP(cleanEmail, cleanOtp);
+      if (!otpResult.success) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: otpResult.message,
+          },
+          { status: 400 }
+        );
+      }
 
+      /*
+       * ------------------------------------------------------------
+       * 4. LEGAL IDENTITY VALIDATION
+       * ------------------------------------------------------------
+       */
       if (!PATTERNS.name.test(cleanFullName)) {
         return NextResponse.json(
           {
             success: false,
-            message:
-              "Name must contain only letters, spaces, and periods and must be between 2 and 60 characters.",
+            message: "Legal name must match your Class 10th certificate or official ID (2 to 60 characters with letters, spaces, and periods).",
           },
-          {
-            status: 400,
-          }
+          { status: 400 }
         );
       }
 
-      /*
-       * ------------------------------------------------------------
-       * REGISTRATION NUMBER VALIDATION
-       * ------------------------------------------------------------
-       */
+      if (!["MALE", "FEMALE"].includes(gender)) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Please select a valid gender (Male or Female).",
+          },
+          { status: 400 }
+        );
+      }
 
       if (!PATTERNS.regNo.test(cleanRegNo)) {
         return NextResponse.json(
           {
             success: false,
-            message:
-              "Registration Number must contain only 8 to 16 digits.",
+            message: "Registration Number must contain only 8 to 16 numeric digits.",
           },
-          {
-            status: 400,
-          }
+          { status: 400 }
         );
       }
-
-      /*
-       * ------------------------------------------------------------
-       * ROLL NUMBER VALIDATION
-       * ------------------------------------------------------------
-       */
 
       if (!PATTERNS.rollNo.test(cleanRollNo)) {
         return NextResponse.json(
           {
             success: false,
-            message:
-              "Roll Number must contain 4 to 15 valid alphanumeric characters.",
+            message: "Roll Number must contain 4 to 15 valid alphanumeric characters.",
           },
-          {
-            status: 400,
-          }
+          { status: 400 }
         );
       }
-
-      /*
-       * ------------------------------------------------------------
-       * EMAIL VALIDATION
-       * ------------------------------------------------------------
-       */
 
       if (!PATTERNS.email.test(cleanEmail)) {
         return NextResponse.json(
           {
             success: false,
-            message:
-              "Please enter a valid email address.",
+            message: "Please enter a valid email address.",
           },
-          {
-            status: 400,
-          }
+          { status: 400 }
         );
       }
 
-      /*
-       * ------------------------------------------------------------
-       * PHONE VALIDATION
-       * ------------------------------------------------------------
-       */
-
-      if (
-        cleanPhone &&
-        !PATTERNS.phone.test(cleanPhone)
-      ) {
+      if (cleanPhone && !PATTERNS.phone.test(cleanPhone)) {
         return NextResponse.json(
           {
             success: false,
-            message:
-              "Phone number must contain a valid 10 to 13 digit number.",
+            message: "Student phone number must be a valid 10 to 13 digit number.",
           },
-          {
-            status: 400,
-          }
+          { status: 400 }
         );
       }
 
-      /*
-       * ------------------------------------------------------------
-       * GUARDIAN PHONE VALIDATION
-       * ------------------------------------------------------------
-       */
-
-      if (
-        cleanGuardianPhone &&
-        !PATTERNS.phone.test(cleanGuardianPhone)
-      ) {
+      if (cleanGuardianPhone && !PATTERNS.phone.test(cleanGuardianPhone)) {
         return NextResponse.json(
           {
             success: false,
-            message:
-              "Guardian phone number must contain a valid 10 to 13 digit number.",
+            message: "Guardian phone number must be a valid 10 to 13 digit number.",
           },
-          {
-            status: 400,
-          }
+          { status: 400 }
         );
       }
 
-      /*
-       * ------------------------------------------------------------
-       * EMERGENCY CONTACT VALIDATION
-       * ------------------------------------------------------------
-       */
-
-      if (
-        cleanEmergencyContact &&
-        !PATTERNS.phone.test(cleanEmergencyContact)
-      ) {
+      if (!PATTERNS.phone.test(cleanEmergencyContact)) {
         return NextResponse.json(
           {
             success: false,
-            message:
-              "Emergency contact must contain a valid 10 to 13 digit number.",
+            message: "Priority emergency SOS contact must be a valid 10 to 13 digit number.",
           },
-          {
-            status: 400,
-          }
+          { status: 400 }
         );
       }
 
-      /*
-       * ------------------------------------------------------------
-       * PASSWORD VALIDATION
-       * ------------------------------------------------------------
-       */
-
-      if (
-        typeof password !== "string" ||
-        password.length < 8
-      ) {
+      if (typeof password !== "string" || password.length < 8) {
         return NextResponse.json(
           {
             success: false,
-            message:
-              "Password must be at least 8 characters long.",
+            message: "Password must be at least 8 characters long and comply with security requirements.",
           },
-          {
-            status: 400,
-          }
+          { status: 400 }
         );
       }
 
       /*
        * ------------------------------------------------------------
-       * ADMISSION TYPE VALIDATION
+       * 5. RIGID ACADEMIC MATRIX VALIDATION
        * ------------------------------------------------------------
        */
-
-      const finalAdmissionType =
-        admissionType || "REGULAR";
-
-      if (
-        !VALID_ADMISSION_TYPES.includes(
-          finalAdmissionType
-        )
-      ) {
+      const finalAdmissionType = (admissionType || "REGULAR") as AdmissionType;
+      if (!VALID_ADMISSION_TYPES.includes(finalAdmissionType)) {
         return NextResponse.json(
           {
             success: false,
-            message:
-              "Invalid admission type.",
+            message: "Invalid admission type provided.",
           },
-          {
-            status: 400,
-          }
+          { status: 400 }
         );
       }
 
-      /*
-       * ------------------------------------------------------------
-       * RESIDENCE TYPE VALIDATION
-       * ------------------------------------------------------------
-       */
-
-      const finalResidenceType =
-        residenceType || "DAY_SCHOLAR";
-
-      if (
-        !VALID_RESIDENCE_TYPES.includes(
-          finalResidenceType
-        )
-      ) {
+      const parsedAdmissionYear = Number.parseInt(String(admissionYear), 10);
+      if (![2026, 2025, 2024, 2023].includes(parsedAdmissionYear)) {
         return NextResponse.json(
           {
             success: false,
-            message:
-              "Invalid residence type.",
+            message: "Admission year must be between 2023 and 2026.",
           },
-          {
-            status: 400,
-          }
+          { status: 400 }
         );
       }
 
-      /*
-       * ------------------------------------------------------------
-       * ADMISSION YEAR
-       * ------------------------------------------------------------
-       */
+      const expectedSemester = getEligibleSemester(
+        String(parsedAdmissionYear),
+        finalAdmissionType
+      );
 
-      const parsedAdmissionYear =
-        Number.parseInt(
-          String(admissionYear),
-          10
-        );
-
-      const finalAdmissionYear =
-        Number.isInteger(parsedAdmissionYear)
-          ? parsedAdmissionYear
-          : new Date().getFullYear();
-
-      if (
-        finalAdmissionYear < 2000 ||
-        finalAdmissionYear >
-          new Date().getFullYear() + 1
-      ) {
+      const parsedSemester = Number.parseInt(String(currentSemester), 10);
+      if (parsedSemester !== expectedSemester) {
         return NextResponse.json(
           {
             success: false,
-            message:
-              "Invalid admission year.",
+            message: `Academic progression error: Year ${parsedAdmissionYear} (${finalAdmissionType}) can only be registered for Semester ${expectedSemester}.`,
           },
-          {
-            status: 400,
-          }
+          { status: 400 }
         );
       }
 
-      /*
-       * ------------------------------------------------------------
-       * CURRENT SEMESTER
-       * ------------------------------------------------------------
-       */
-
-      const parsedSemester =
-        Number.parseInt(
-          String(currentSemester),
-          10
-        );
-
-      const defaultSemester =
-        finalAdmissionType === "LATERAL_ENTRY"
-          ? 3
-          : 1;
-
-      const finalCurrentSemester =
-        Number.isInteger(parsedSemester)
-          ? parsedSemester
-          : defaultSemester;
-
-      if (
-        finalCurrentSemester < 1 ||
-        finalCurrentSemester > 8
-      ) {
-        return NextResponse.json(
-          {
-            success: false,
-            message:
-              "Current semester must be between 1 and 8.",
-          },
-          {
-            status: 400,
-          }
-        );
-      }
-
-      /*
-       * ------------------------------------------------------------
-       * ACADEMIC YEAR
-       * ------------------------------------------------------------
-       */
-
+      const duration = finalAdmissionType === "LATERAL_ENTRY" ? 3 : 4;
       const finalAcademicYear =
-        academicYear?.trim() ||
-        `${finalAdmissionYear}-${finalAdmissionYear + 4}`;
+        academicYear?.trim() || `${parsedAdmissionYear}-${parsedAdmissionYear + duration}`;
 
       /*
        * ------------------------------------------------------------
-       * CHECK FOR DUPLICATE STUDENT
+       * 6. RESIDENCE VALIDATION
        * ------------------------------------------------------------
        */
-
-      const existingStudent =
-        await prisma.student.findFirst({
-          where: {
-            OR: [
-              {
-                regNo: cleanRegNo,
-              },
-              {
-                rollNo: cleanRollNo,
-              },
-              {
-                email: cleanEmail,
-              },
-            ],
+      const finalResidenceType = residenceType || "DAY_SCHOLAR";
+      if (!VALID_RESIDENCE_TYPES.includes(finalResidenceType)) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Invalid residence type.",
           },
-        });
+          { status: 400 }
+        );
+      }
+
+      if (finalResidenceType === "HOSTELLER" && !hostelName?.trim()) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Allotted hostel name is mandatory for hosteller candidates.",
+          },
+          { status: 400 }
+        );
+      }
+
+      /*
+       * ------------------------------------------------------------
+       * 7. DUPLICATE ACCOUNT RECORD VERIFICATION
+       * ------------------------------------------------------------
+       */
+      const existingStudent = await prisma.student.findFirst({
+        where: {
+          OR: [
+            { regNo: cleanRegNo },
+            { rollNo: cleanRollNo },
+            { email: cleanEmail },
+          ],
+        },
+      });
 
       if (existingStudent) {
-        let duplicateField =
-          "Student account";
-
-        if (
-          existingStudent.regNo ===
-          cleanRegNo
-        ) {
-          duplicateField =
-            "Registration Number";
-        } else if (
-          existingStudent.rollNo ===
-          cleanRollNo
-        ) {
-          duplicateField =
-            "Roll Number";
-        } else if (
-          existingStudent.email ===
-          cleanEmail
-        ) {
+        let duplicateField = "Student account";
+        if (existingStudent.regNo === cleanRegNo) {
+          duplicateField = "Registration Number";
+        } else if (existingStudent.rollNo === cleanRollNo) {
+          duplicateField = "Roll Number";
+        } else if (existingStudent.email === cleanEmail) {
           duplicateField = "Email";
         }
 
         return NextResponse.json(
           {
             success: false,
-            message:
-              `${duplicateField} is already registered.`,
+            message: `${duplicateField} is already registered on the institutional portal.`,
           },
-          {
-            status: 409,
-          }
+          { status: 409 }
         );
       }
 
       /*
        * ------------------------------------------------------------
-       * HASH PASSWORD
+       * 8. HASH PASSWORD & PERSIST RECORD
        * ------------------------------------------------------------
        */
+      const passwordHash = await bcrypt.hash(password, 12);
 
-      const passwordHash =
-        await bcrypt.hash(
-          password,
-          12
-        );
+      const student = await prisma.student.create({
+        data: {
+          regNo: cleanRegNo,
+          rollNo: cleanRollNo,
+          fullName: cleanFullName,
+          email: cleanEmail,
+          phone: cleanPhone,
+          gender,
+          passwordHash,
+          department: cleanDepartment,
+          branch: cleanBranch,
+          admissionType: finalAdmissionType,
+          admissionYear: parsedAdmissionYear,
+          currentSemester: expectedSemester.toString(),
+          academicYear: finalAcademicYear,
+          residenceType: finalResidenceType,
+          hostelName:
+            finalResidenceType === "HOSTELLER" ? hostelName.trim() : null,
+          roomNumber:
+            finalResidenceType === "HOSTELLER" && roomNumber
+              ? String(roomNumber).trim()
+              : null,
+          currentAddress: currentAddress?.trim() || null,
+          permanentAddress: permanentAddress?.trim() || currentAddress?.trim() || null,
+          guardianName: guardianName?.trim() || null,
+          guardianPhone: cleanGuardianPhone,
+          bloodGroup: bloodGroup || "Unknown",
+          medicalIssues: medicalIssues?.trim() || null,
+          emergencyContact: cleanEmergencyContact,
+        },
+      });
 
       /*
        * ------------------------------------------------------------
-       * CREATE STUDENT ACCOUNT
+       * 9. DISPATCH ASYNC WELCOME NOTIFICATION EMAIL
        * ------------------------------------------------------------
        */
-
-      const student =
-        await prisma.student.create({
-          data: {
-            regNo: cleanRegNo,
-
-            rollNo: cleanRollNo,
-
-            fullName: cleanFullName,
-
-            email: cleanEmail,
-
-            phone: cleanPhone,
-
-            passwordHash,
-
-            department:
-              cleanDepartment,
-
-            branch:
-              cleanBranch,
-
-            admissionType:
-              finalAdmissionType,
-
-            admissionYear:
-              finalAdmissionYear,
-
-            currentSemester:
-              finalCurrentSemester,
-
-            academicYear:
-              finalAcademicYear,
-
-            residenceType:
-              finalResidenceType,
-
-            hostelName:
-              finalResidenceType ===
-              "HOSTELLER"
-                ? hostelName?.trim() || null
-                : null,
-
-            roomNumber:
-              finalResidenceType ===
-              "HOSTELLER"
-                ? roomNumber?.trim() || null
-                : null,
-
-            currentAddress:
-              currentAddress?.trim() ||
-              null,
-
-            permanentAddress:
-              permanentAddress?.trim() ||
-              null,
-
-            guardianName:
-              guardianName?.trim() ||
-              null,
-
-            guardianPhone:
-              cleanGuardianPhone,
-
-            bloodGroup:
-              bloodGroup || null,
-
-            medicalIssues:
-              medicalIssues?.trim() ||
-              null,
-
-            emergencyContact:
-              cleanEmergencyContact,
-          },
-        });
-
-      /*
-       * ------------------------------------------------------------
-       * SUCCESS RESPONSE
-       * ------------------------------------------------------------
-       */
+      sendWelcomeEmail({
+        email: student.email,
+        fullName: student.fullName,
+        regNo: student.regNo,
+        rollNo: student.rollNo,
+        department: student.department,
+        currentSemester: student.currentSemester,
+      }).catch((emailError) => {
+        console.error("[Post-Signup Welcome Email Error]:", emailError);
+      });
 
       return NextResponse.json(
         {
           success: true,
-
-          message:
-            "Student account registered successfully.",
-
+          message: "Student account enrolled and verified successfully.",
           student: {
             id: student.id,
-
-            fullName:
-              student.fullName,
-
-            regNo:
-              student.regNo,
-
-            rollNo:
-              student.rollNo,
-
-            email:
-              student.email,
-
-            department:
-              student.department,
-
-            currentSemester:
-              student.currentSemester,
+            fullName: student.fullName,
+            regNo: student.regNo,
+            rollNo: student.rollNo,
+            email: student.email,
+            department: student.department,
+            currentSemester: student.currentSemester,
           },
         },
-        {
-          status: 201,
-        }
+        { status: 201 }
       );
     }
 
@@ -618,268 +400,122 @@ export async function POST(request: Request) {
      * 2. STUDENT LOGIN
      * ============================================================
      */
-
     if (action === "login") {
-      const {
-        identifier,
-        password,
-      } = body;
+      const { identifier, password } = body;
 
-      /*
-       * ------------------------------------------------------------
-       * CREDENTIAL VALIDATION
-       * ------------------------------------------------------------
-       */
-
-      if (
-        !identifier ||
-        !password
-      ) {
+      if (!identifier || !password) {
         return NextResponse.json(
           {
             success: false,
-            message:
-              "Please provide your identifier and password.",
+            message: "Please provide your identifier and password.",
           },
-          {
-            status: 400,
-          }
+          { status: 400 }
         );
       }
 
-      if (
-        typeof password !== "string"
-      ) {
+      if (typeof password !== "string") {
         return NextResponse.json(
           {
             success: false,
-            message:
-              "Invalid credentials.",
+            message: "Invalid credentials.",
           },
-          {
-            status: 400,
-          }
+          { status: 400 }
         );
       }
 
-      /*
-       * ------------------------------------------------------------
-       * NORMALIZE IDENTIFIER
-       * ------------------------------------------------------------
-       */
+      const cleanIdentifier = String(identifier).trim();
+      const cleanUpper = cleanIdentifier.toUpperCase();
+      const cleanLower = cleanIdentifier.toLowerCase();
 
-      const cleanIdentifier =
-        String(identifier).trim();
-
-      const cleanUpper =
-        cleanIdentifier.toUpperCase();
-
-      const cleanLower =
-        cleanIdentifier.toLowerCase();
-
-      /*
-       * ------------------------------------------------------------
-       * FIND STUDENT
-       * ------------------------------------------------------------
-       */
-
-      const student =
-        await prisma.student.findFirst({
-          where: {
-            OR: [
-              {
-                regNo: cleanUpper,
-              },
-              {
-                rollNo: cleanUpper,
-              },
-              {
-                email: cleanLower,
-              },
-            ],
-          },
-        });
-
-      /*
-       * ------------------------------------------------------------
-       * GENERIC LOGIN ERROR
-       *
-       * Prevents account enumeration.
-       * ------------------------------------------------------------
-       */
+      const student = await prisma.student.findFirst({
+        where: {
+          OR: [
+            { regNo: cleanUpper },
+            { rollNo: cleanUpper },
+            { email: cleanLower },
+          ],
+        },
+      });
 
       if (!student) {
         return NextResponse.json(
           {
             success: false,
-            message:
-              "Invalid identifier or password.",
+            message: "Invalid identifier or password.",
           },
-          {
-            status: 401,
-          }
+          { status: 401 }
         );
       }
 
-      /*
-       * ------------------------------------------------------------
-       * VERIFY PASSWORD
-       * ------------------------------------------------------------
-       */
-
-      const isPasswordValid =
-        await bcrypt.compare(
-          password,
-          student.passwordHash
-        );
+      const isPasswordValid = await bcrypt.compare(
+        password,
+        student.passwordHash
+      );
 
       if (!isPasswordValid) {
         return NextResponse.json(
           {
             success: false,
-            message:
-              "Invalid identifier or password.",
+            message: "Invalid identifier or password.",
           },
-          {
-            status: 401,
-          }
+          { status: 401 }
         );
       }
 
-      /*
-       * ------------------------------------------------------------
-       * CREATE AUTHENTICATED SESSION
-       * ------------------------------------------------------------
-       */
-
-      await createStudentSession(
-        student.id,
-        student.email
-      );
-
-      /*
-       * ------------------------------------------------------------
-       * LOGIN SUCCESS
-       * ------------------------------------------------------------
-       */
+      await createStudentSession(student.id, student.email);
 
       return NextResponse.json(
         {
           success: true,
-
-          message:
-            "Login successful.",
-
+          message: "Login successful.",
           student: {
             id: student.id,
-
-            fullName:
-              student.fullName,
-
-            regNo:
-              student.regNo,
-
-            rollNo:
-              student.rollNo,
-
-            email:
-              student.email,
-
-            department:
-              student.department,
-
-            branch:
-              student.branch,
-
-            currentSemester:
-              student.currentSemester,
-
-            academicYear:
-              student.academicYear,
-
-            residenceType:
-              student.residenceType,
-
-            bloodGroup:
-              student.bloodGroup,
+            fullName: student.fullName,
+            regNo: student.regNo,
+            rollNo: student.rollNo,
+            email: student.email,
+            department: student.department,
+            branch: student.branch,
+            currentSemester: student.currentSemester,
+            academicYear: student.academicYear,
+            residenceType: student.residenceType,
+            bloodGroup: student.bloodGroup,
           },
         },
-        {
-          status: 200,
-        }
+        { status: 200 }
       );
     }
 
     /*
      * ============================================================
-     * 3. FORGOT PASSWORD
+     * 3. FORGOT PASSWORD (DELEGATION NOTICE)
      * ============================================================
-     *
-     * IMPORTANT:
-     *
-     * Password must NOT be directly changed using only
-     * Reg No, Roll No, or Email.
-     *
-     * A secure implementation requires:
-     *
-     * Request Reset
-     *        ↓
-     * Generate OTP / Reset Token
-     *        ↓
-     * Send OTP to verified Email
-     *        ↓
-     * Verify OTP
-     *        ↓
-     * Allow Password Reset
-     *
-     * This route intentionally does not directly reset passwords.
      */
-
     if (action === "forgot-password") {
       return NextResponse.json(
         {
           success: false,
-
-          message:
-            "Password reset requires OTP or verified email confirmation. Direct password reset is not enabled.",
+          message: "Password reset requires email token verification. Use /api/auth/forgot-password.",
         },
-        {
-          status: 501,
-        }
+        { status: 400 }
       );
     }
 
-    /*
-     * ============================================================
-     * INVALID ACTION
-     * ============================================================
-     */
-
     return NextResponse.json(
       {
         success: false,
-        message:
-          "Invalid action.",
+        message: "Invalid action requested.",
       },
-      {
-        status: 400,
-      }
+      { status: 400 }
     );
   } catch (error) {
-    console.error(
-      "Student Auth API Error:",
-      error
-    );
-
+    console.error("Student Auth API Error:", error);
     return NextResponse.json(
       {
         success: false,
-        message:
-          "Internal server error occurred.",
+        message: "Internal server error occurred.",
       },
-      {
-        status: 500,
-      }
+      { status: 500 }
     );
   }
 }

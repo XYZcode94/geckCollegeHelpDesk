@@ -176,6 +176,21 @@
 .recruiter-marquee-name::after { content: ""; width: .42rem; height: .42rem; margin-left: clamp(2.5rem, 6vw, 6.5rem); border-radius: 999px; background: var(--primary); }
 .recruiter-marquee-window:hover .recruiter-marquee-track { animation-play-state: paused; }
 @keyframes recruiter-marquee-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes marquee-seamless {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+.animate-marquee-infinite {
+  display: flex;
+  flex-shrink: 0;
+  animation: marquee-seamless 30s linear infinite;
+}
+
 
 /* Campus Visual Gallery Marquee */
 .gallery-marquee {

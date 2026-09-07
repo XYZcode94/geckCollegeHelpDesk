@@ -41,8 +41,20 @@ export async function POST(request: Request) {
       },
     });
 
-    // 3. Create the reset link
-    const resetLink = `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/reset-password?token=${resetToken}&email=${encodeURIComponent(cleanEmail)}`;
+    // 3. Dynamic Base URL Resolution
+    // Prioritizes NEXT_PUBLIC_APP_URL, falls back to incoming request host headers, then production domain
+    const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
+    const protocol = request.headers.get("x-forwarded-proto") || "https";
+    const headerOrigin = host ? `${protocol}://${host}` : null;
+
+    const baseUrl = (
+      process.env.NEXT_PUBLIC_APP_URL ||
+      headerOrigin ||
+      "https://www.geckishanganj.org"
+    ).replace(/\/+$/, "");
+
+    // Points to the actual student reset password route
+    const resetLink = `${baseUrl}/student/reset-password?token=${resetToken}&email=${encodeURIComponent(cleanEmail)}`;
 
     // 4. Configure Gmail SMTP Transporter
     const transporter = nodemailer.createTransport({
@@ -59,30 +71,34 @@ export async function POST(request: Request) {
     await transporter.sendMail({
       from: process.env.EMAIL_FROM || process.env.EMAIL_SERVER_USER,
       to: cleanEmail,
-      subject: "Password Reset Request — Student Portal",
+      subject: "Password Reset Request — Student Portal | GEC Kishanganj",
       html: `
-        <div style="font-family: Arial, sans-serif; max-width: 500px; margin: auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 16px; background-color: #ffffff;">
-          <h2 style="color: #4f46e5; margin-bottom: 8px;">Reset Your Password</h2>
-          <p style="color: #475569; font-size: 14px; line-height: 1.6;">
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 520px; margin: auto; padding: 32px 24px; border: 1px solid #e2e8f0; border-radius: 20px; background-color: #ffffff;">
+          <div style="margin-bottom: 20px;">
+            <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #d97706;">GEC KISHANGANJ</span>
+            <h2 style="color: #0f172a; font-size: 22px; font-weight: 800; margin: 4px 0 0 0;">Reset Your Password</h2>
+          </div>
+
+          <p style="color: #475569; font-size: 14px; line-height: 1.6; margin: 0 0 20px 0;">
             Hello <strong>${student.fullName}</strong>,<br />
-            We received a request to reset your password for your student portal account.
+            We received a request to reset the password for your student portal account. Click the button below to choose a new password.
           </p>
 
-          <div style="text-align: center; margin: 24px 0;">
-            <a href="${resetLink}" style="background-color: #4f46e5; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 10px; font-weight: bold; font-size: 14px; display: inline-block;">
+          <div style="text-align: center; margin: 28px 0;">
+            <a href="${resetLink}" style="background-color: #d97706; color: #ffffff; text-decoration: none; padding: 13px 28px; border-radius: 12px; font-weight: 700; font-size: 13px; letter-spacing: 0.05em; display: inline-block;">
               Reset Password
             </a>
           </div>
 
-          <p style="color: #64748b; font-size: 12px; line-height: 1.5;">
+          <p style="color: #64748b; font-size: 12px; line-height: 1.6; margin: 0 0 10px 0;">
             Or copy and paste this link into your browser:<br />
-            <a href="${resetLink}" style="color: #4f46e5; word-break: break-all;">${resetLink}</a>
+            <a href="${resetLink}" style="color: #d97706; word-break: break-all; text-decoration: underline;">${resetLink}</a>
           </p>
 
-          <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
+          <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0 16px 0;" />
 
-          <p style="color: #94a3b8; font-size: 11px; margin: 0;">
-            This link is valid for 15 minutes. If you did not request this, you can safely ignore this email.
+          <p style="color: #94a3b8; font-size: 11px; line-height: 1.5; margin: 0;">
+            This single-use link expires in 15 minutes. If you did not initiate this request, you can safely disregard this email.
           </p>
         </div>
       `,
