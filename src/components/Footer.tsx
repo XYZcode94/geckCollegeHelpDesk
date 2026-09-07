@@ -175,7 +175,7 @@ export const Footer = () => (
           </span>
           <div className="flex items-center gap-2">
             <a
-              href="https://twitter.com"
+              href="https://x.com/GECkishanganj"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Twitter / X"
@@ -186,7 +186,7 @@ export const Footer = () => (
               </svg>
             </a>
             <a
-              href="https://facebook.com"
+              href="https://www.facebook.com/profile.php?id=100084218806546"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Facebook"
