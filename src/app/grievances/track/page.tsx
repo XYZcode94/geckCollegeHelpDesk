@@ -1,263 +1,484 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useCallback, useEffect, useState, Suspense } from "react";
 import Link from "next/link";
-import { useSearchParams, usePathname } from "next/navigation";
-import { BackToHome } from "@/components/navigation/BackToHome";
-import { 
-  Search, 
-  ShieldCheck, 
-  Clock, 
-  CheckCircle2, 
-  XCircle, 
-  AlertTriangle, 
-  Building2, 
-  Calendar,
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import {
+  ArrowLeft,
+  Plus,
+  Search,
+  Clock3,
+  CheckCircle2,
+  XCircle,
+  AlertTriangle,
   Loader2,
-  LogIn,
-  Ticket as TicketIcon,
-  Sparkles,
   Inbox,
-  User
+  Copy,
+  Check,
+  ArrowUpRight,
+  FileText,
 } from "lucide-react";
 
 interface Ticket {
   id: string;
   ticketNumber: string;
-  studentName: string;
-  rollNumber: string;
+  studentName?: string;
+  rollNumber?: string;
   context: string;
   category: string;
-  urgency: string;
+  urgency?: string;
   description: string;
   status: "PENDING" | "IN_PROGRESS" | "RESOLVED" | "REJECTED";
-  adminRemarks?: string;
+  adminRemarks?: string | null;
   createdAt: string;
 }
 
+type QueryType = "ticket" | "roll";
+
+function StatusBadge({ status }: { status: Ticket["status"] }) {
+  const config = {
+    RESOLVED: {
+      label: "Resolved",
+      icon: CheckCircle2,
+      className:
+        "bg-emerald-500/10 text-emerald-600 border-emerald-500/25 dark:text-emerald-400",
+    },
+    IN_PROGRESS: {
+      label: "In Progress",
+      icon: Clock3,
+      className:
+        "bg-primary/10 text-primary border-primary/25",
+    },
+    REJECTED: {
+      label: "Declined",
+      icon: XCircle,
+      className:
+        "bg-destructive/10 text-destructive border-destructive/25",
+    },
+    PENDING: {
+      label: "Pending Review",
+      icon: AlertTriangle,
+      className:
+        "bg-secondary text-secondary-foreground border-border",
+    },
+  }[status];
+
+  const Icon = config.icon;
+
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] ${config.className}`}
+    >
+      <Icon
+        className={`h-3.5 w-3.5 ${
+          status === "IN_PROGRESS" ? "animate-spin" : ""
+        }`}
+      />
+      {config.label}
+    </span>
+  );
+}
+
+function TicketCard({
+  ticket,
+  onCopy,
+  copied,
+}: {
+  ticket: Ticket;
+  onCopy: (value: string) => void;
+  copied: boolean;
+}) {
+  const formattedDate = new Date(ticket.createdAt).toLocaleDateString(
+    "en-US",
+    {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }
+  );
+
+  return (
+    <article className="group relative overflow-hidden rounded-[1.4rem] border border-border bg-card transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40">
+      <div className="absolute inset-y-0 left-0 w-1 bg-primary opacity-70 transition-opacity group-hover:opacity-100" />
+
+      <div className="p-5 sm:p-7">
+        <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-start sm:justify-between">
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="eyebrow text-[9px] text-primary">
+                Grievance Reference
+              </span>
+
+              <span className="h-1 w-1 rounded-full bg-border" />
+
+              <span className="text-[10px] font-semibold text-muted-foreground">
+                Filed {formattedDate}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-2 rounded-lg border border-border bg-secondary px-3 py-1.5">
+                <span className="font-mono text-xs font-extrabold tracking-tight text-foreground sm:text-sm">
+                  {ticket.ticketNumber}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => onCopy(ticket.ticketNumber)}
+                  aria-label="Copy ticket ID"
+                  title="Copy ticket ID"
+                  className="text-muted-foreground transition-colors hover:text-primary cursor-pointer"
+                >
+                  {copied ? (
+                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                </button>
+              </div>
+
+              <StatusBadge status={ticket.status} />
+            </div>
+          </div>
+
+          <div className="hidden sm:grid icon-tile shrink-0">
+            <FileText className="h-4.5 w-4.5" />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2 py-5">
+          <span className="rounded-md border border-primary/20 bg-accent px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-accent-foreground">
+            {ticket.context || "Campus Grievance"}
+          </span>
+
+          <span className="rounded-md border border-border bg-secondary px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em] text-secondary-foreground">
+            {ticket.category || "General"}
+          </span>
+
+          {ticket.urgency && (
+            <span className="rounded-md border border-border bg-background px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+              {ticket.urgency} Priority
+            </span>
+          )}
+        </div>
+
+        <div className="max-w-3xl">
+          <span className="eyebrow mb-2 block text-[9px] text-muted-foreground">
+            Submitted Concern
+          </span>
+
+          <p className="whitespace-pre-wrap break-words text-sm font-medium leading-7 text-foreground">
+            {ticket.description}
+          </p>
+        </div>
+
+        {ticket.adminRemarks && (
+          <div className="mt-6 overflow-hidden rounded-xl border border-primary/20 bg-accent/50">
+            <div className="flex items-center gap-2 border-b border-primary/10 px-4 py-3">
+              <div className="grid h-6 w-6 place-items-center rounded-md bg-primary text-primary-foreground">
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </div>
+
+              <span className="eyebrow text-[9px] text-primary">
+                Official Update
+              </span>
+            </div>
+
+            <p className="whitespace-pre-wrap px-4 py-4 text-xs font-medium leading-6 text-accent-foreground sm:text-sm">
+              {ticket.adminRemarks}
+            </p>
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function EmptyState() {
+  return (
+    <div className="rounded-[1.4rem] border border-dashed border-border bg-card/50 px-6 py-16 text-center">
+      <div className="icon-tile mx-auto">
+        <Inbox className="h-6 w-6" />
+      </div>
+
+      <div className="mx-auto mt-5 max-w-md space-y-2">
+        <h3 className="text-lg font-extrabold tracking-tight text-foreground">
+          No grievance records found
+        </h3>
+
+        <p className="text-sm leading-6 text-muted-foreground">
+          We could not find a ticket matching that reference or roll number.
+          Check the value and try again.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function LoadingState() {
+  return (
+    <div className="rounded-[1.4rem] border border-border bg-card px-6 py-16 text-center">
+      <div className="icon-tile mx-auto">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+
+      <div className="mt-5 space-y-1">
+        <p className="text-sm font-extrabold text-foreground">
+          Checking your grievance records
+        </p>
+
+        <p className="text-xs leading-5 text-muted-foreground">
+          Connecting to the institutional grievance directory...
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function TrackContent() {
+  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const initialTicket = searchParams.get("ticket") || "";
 
-  const [queryType, setQueryType] = useState<"ticket" | "roll">(initialTicket ? "ticket" : "roll");
-  const [searchValue, setSearchValue] = useState(initialTicket);
+  const initialTicket = searchParams.get("ticket") || "";
+  const initialRoll = searchParams.get("roll") || "";
+
+  const [queryType, setQueryType] = useState<QueryType>(
+    initialTicket ? "ticket" : "roll"
+  );
+
+  const [searchValue, setSearchValue] = useState(
+    initialTicket || initialRoll || ""
+  );
+
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const currentPathWithParams = searchValue.trim()
-    ? `${pathname}?${queryType === "ticket" ? "ticket" : "roll"}=${encodeURIComponent(searchValue)}`
-    : pathname;
+  const fetchStatus = useCallback(
+    async (
+      type: QueryType = queryType,
+      value: string = searchValue
+    ) => {
+      const sanitized = value.trim();
 
-  const fetchStatus = async (type = queryType, val = searchValue) => {
-    if (!val.trim()) return;
-    setLoading(true);
-    setSearched(true);
+      if (!sanitized) return;
 
-    try {
-      const param = type === "ticket" 
-        ? `ticketNumber=${encodeURIComponent(val)}` 
-        : `rollNumber=${encodeURIComponent(val)}`;
-      const res = await fetch(`/api/grievance/track?${param}`);
-      const data = await res.json();
+      setLoading(true);
+      setSearched(true);
 
-      if (data.success && Array.isArray(data.tickets)) {
-        setTickets(data.tickets);
-      } else {
+      const params = new URLSearchParams();
+      params.set(type === "ticket" ? "ticket" : "roll", sanitized);
+
+      router.replace(`${pathname}?${params.toString()}`, {
+        scroll: false,
+      });
+
+      try {
+        const queryParam =
+          type === "ticket"
+            ? `ticketNumber=${encodeURIComponent(sanitized)}`
+            : `rollNumber=${encodeURIComponent(sanitized)}`;
+
+        const response = await fetch(
+          `/api/grievance/track?${queryParam}`
+        );
+
+        const data = await response.json();
+
+        if (data.success && Array.isArray(data.tickets)) {
+          setTickets(data.tickets);
+        } else {
+          setTickets([]);
+        }
+      } catch {
         setTickets([]);
+      } finally {
+        setLoading(false);
       }
-    } catch {
-      setTickets([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+    },
+    [pathname, queryType, router, searchValue]
+  );
 
   useEffect(() => {
     if (initialTicket) {
+      setQueryType("ticket");
+      setSearchValue(initialTicket);
       fetchStatus("ticket", initialTicket);
+    } else if (initialRoll) {
+      setQueryType("roll");
+      setSearchValue(initialRoll);
+      fetchStatus("roll", initialRoll);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialTicket]);
+  }, [initialTicket, initialRoll, fetchStatus]);
 
-  const getStatusBadge = (status: Ticket["status"]) => {
-    switch (status) {
-      case "RESOLVED":
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/10 px-2.5 py-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            Resolved
-          </span>
-        );
-      case "IN_PROGRESS":
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-blue-500/10 px-2.5 py-0.5 text-xs font-bold text-blue-600 dark:text-blue-400 border border-blue-500/20">
-            <Clock className="h-3.5 w-3.5" />
-            Under Review
-          </span>
-        );
-      case "REJECTED":
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-destructive/10 px-2.5 py-0.5 text-xs font-bold text-destructive border border-destructive/20">
-            <XCircle className="h-3.5 w-3.5" />
-            Declined
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-500/10 px-2.5 py-0.5 text-xs font-bold text-amber-600 dark:text-amber-400 border border-amber-500/20">
-            <AlertTriangle className="h-3.5 w-3.5" />
-            Pending Action
-          </span>
-        );
+  const handleCopy = async (ticketNumber: string) => {
+    try {
+      await navigator.clipboard.writeText(ticketNumber);
+      setCopiedId(ticketNumber);
+
+      window.setTimeout(() => {
+        setCopiedId(null);
+      }, 2000);
+    } catch {
+      // Ignore clipboard write restrictions in restricted environments
     }
   };
 
+  const changeQueryType = (type: QueryType) => {
+    setQueryType(type);
+    setSearchValue("");
+    setSearched(false);
+    setTickets([]);
+
+    const params = new URLSearchParams();
+    params.set(type === "ticket" ? "ticket" : "roll", "");
+
+    router.replace(`${pathname}?${params.toString()}`, {
+      scroll: false,
+    });
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Query Selector Tabs & Search Box */}
-      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3.5">
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-muted/40 border border-border/80">
+    <div className="space-y-8">
+      <section className="relative overflow-hidden rounded-[1.75rem] border border-border bg-card shadow-xs">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
+
+        <div className="relative p-5 sm:p-7 lg:p-8">
+          <div className="mb-6 max-w-2xl">
+            <span className="eyebrow text-[9px] text-primary">
+              Ticket Directory
+            </span>
+
+            <h2 className="mt-2 text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+              Find your grievance
+            </h2>
+
+            <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
+              Enter your roll number or grievance reference to view the latest
+              status and administrative updates.
+            </p>
+          </div>
+
+          <div className="mb-4 inline-flex rounded-xl border border-border bg-secondary p-1">
             <button
               type="button"
-              onClick={() => { setQueryType("roll"); setSearchValue(""); }}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              onClick={() => changeQueryType("roll")}
+              className={`rounded-lg px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] transition-all cursor-pointer ${
                 queryType === "roll"
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Track by Roll No.
+              Roll Number
             </button>
+
             <button
               type="button"
-              onClick={() => { setQueryType("ticket"); setSearchValue(""); }}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              onClick={() => changeQueryType("ticket")}
+              className={`rounded-lg px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] transition-all cursor-pointer ${
                 queryType === "ticket"
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Track by Ticket ID
+              Ticket ID
             </button>
           </div>
 
-          <Link
-            href={`/student/login?from=${encodeURIComponent(currentPathWithParams)}`}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
-          >
-            <LogIn className="h-3.5 w-3.5" />
-            <span>Student Dashboard Login</span>
-          </Link>
-        </div>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="group relative flex-1">
+              <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary" />
 
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <input
-              type="text"
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && fetchStatus()}
-              placeholder={
-                queryType === "ticket"
-                  ? "Enter Unique Reference (e.g. GRV-2026-A8F9)"
-                  : "Enter Student Roll Number (e.g. 23EC104)"
-              }
-              className="w-full rounded-xl border border-border bg-background pl-10 pr-4 py-2 text-xs sm:text-sm text-foreground focus:border-primary focus:outline-none transition-all placeholder:text-muted-foreground/60"
-            />
-          </div>
-          <button
-            type="button"
-            onClick={() => fetchStatus()}
-            disabled={loading}
-            className="rounded-xl bg-primary px-5 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 disabled:opacity-50 transition-all flex items-center gap-1.5 shrink-0 cursor-pointer"
-          >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-            <span>Lookup</span>
-          </button>
-        </div>
-      </div>
+              <input
+                type="text"
+                value={searchValue}
+                onChange={(e) => setSearchValue(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    fetchStatus();
+                  }
+                }}
+                placeholder={
+                  queryType === "ticket"
+                    ? "Enter ticket ID · TKT-BBFCD1"
+                    : "Enter student roll number · 23CSE012"
+                }
+                className="h-12 w-full rounded-xl border border-input bg-background pl-11 pr-4 font-mono text-xs text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/10 sm:text-sm"
+              />
+            </div>
 
-      {/* Results Section */}
-      {loading ? (
-        <div className="rounded-2xl border border-border bg-card p-12 text-center text-muted-foreground space-y-3">
-          <Loader2 className="h-7 w-7 animate-spin text-primary mx-auto" />
-          <p className="text-xs sm:text-sm font-medium">Querying centralized grievance repository...</p>
-        </div>
-      ) : searched && tickets.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border bg-card/50 p-12 text-center text-muted-foreground space-y-3">
-          <div className="h-12 w-12 rounded-2xl bg-muted border border-border flex items-center justify-center mx-auto text-muted-foreground/60">
-            <Inbox className="h-6 w-6" />
-          </div>
-          <h3 className="text-sm font-bold text-foreground">No Tickets Found</h3>
-          <p className="text-xs max-w-sm mx-auto">
-            No grievance submission corresponds to this reference identifier or student roll number.
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {tickets.map((t) => (
-            <article
-              key={t.id}
-              className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs hover:border-primary/40 transition-all space-y-4"
+            <button
+              type="button"
+              onClick={() => fetchStatus()}
+              disabled={loading || !searchValue.trim()}
+              className="editorial-button h-12 justify-center rounded-xl px-6 cursor-pointer disabled:pointer-events-none disabled:opacity-50"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3.5">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono text-xs sm:text-sm font-black text-foreground bg-muted px-2.5 py-0.5 rounded-md border border-border">
-                      {t.ticketNumber}
-                    </span>
-                    <span className="text-xs font-semibold text-foreground">
-                      {t.studentName}
-                    </span>
-                    <span className="font-mono text-xs text-muted-foreground">
-                      ({t.rollNumber})
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3 text-[11px] text-muted-foreground pt-0.5">
-                    <span className="flex items-center gap-1">
-                      <Building2 className="h-3 w-3 text-primary" />
-                      {t.context}
-                    </span>
-                    <span>•</span>
-                    <span className="flex items-center gap-1 font-mono">
-                      <Calendar className="h-3 w-3" />
-                      {new Date(t.createdAt).toLocaleDateString("en-IN", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })}
-                    </span>
-                  </div>
-                </div>
-
-                {getStatusBadge(t.status)}
-              </div>
-
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">
-                  Reported Issue:
-                </span>
-                <p className="text-xs sm:text-sm text-foreground leading-relaxed bg-muted/20 p-3.5 rounded-xl border border-border whitespace-pre-wrap">
-                  {t.description}
-                </p>
-              </div>
-
-              {t.adminRemarks && (
-                <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-primary block">
-                    Administrative Action & Resolution Notes:
-                  </span>
-                  <p className="text-xs text-foreground leading-relaxed whitespace-pre-wrap">
-                    {t.adminRemarks}
-                  </p>
-                </div>
+              {loading ? (
+                <Loader2 className="h-4 w-4 animate-spin text-primary-foreground" />
+              ) : (
+                <Search className="h-4 w-4" />
               )}
-            </article>
-          ))}
+
+              <span>Track Status</span>
+            </button>
+          </div>
+
+          <div className="mt-4 flex items-center gap-2 text-[10px] font-semibold text-muted-foreground">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            Secure institutional lookup
+          </div>
+        </div>
+      </section>
+
+      {loading ? (
+        <LoadingState />
+      ) : searched && tickets.length === 0 ? (
+        <EmptyState />
+      ) : tickets.length > 0 ? (
+        <section className="space-y-4">
+          <div className="flex items-end justify-between gap-4 px-1">
+            <div>
+              <span className="eyebrow text-[9px] text-muted-foreground">
+                Search Results
+              </span>
+
+              <h2 className="mt-1 text-lg font-extrabold tracking-tight text-foreground">
+                {tickets.length}{" "}
+                {tickets.length === 1 ? "grievance" : "grievances"} found
+              </h2>
+            </div>
+
+            <span className="hidden text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground sm:block">
+              Latest records
+            </span>
+          </div>
+
+          <div className="space-y-4">
+            {tickets.map((ticket) => (
+              <TicketCard
+                key={ticket.id}
+                ticket={ticket}
+                onCopy={handleCopy}
+                copied={copiedId === ticket.ticketNumber}
+              />
+            ))}
+          </div>
+        </section>
+      ) : (
+        <div className="rounded-[1.4rem] border border-border bg-card/40 px-6 py-14 text-center">
+          <div className="icon-tile mx-auto opacity-80">
+            <Search className="h-5 w-5" />
+          </div>
+
+          <p className="mt-4 text-sm font-bold text-foreground">
+            Search your grievance records
+          </p>
+
+          <p className="mt-1 text-xs text-muted-foreground">
+            Your submitted tickets will appear here.
+          </p>
         </div>
       )}
     </div>
@@ -266,47 +487,66 @@ function TrackContent() {
 
 export default function GrievanceTrackingPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
-      {/* ── 1. Unified Institutional Header ── */}
-      <header className="border-b border-border bg-gradient-to-b from-muted/40 via-background to-background pt-6 pb-10 sm:pb-12">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          
-          <BackToHome currentPage="Grievance Redressal Tracking" />
+    <div className="home-editorial min-h-screen pb-24">
+      <div className="mx-auto max-w-5xl px-4 pt-7 sm:px-6 sm:pt-10 lg:px-8">
+        <Link
+          href="/student/profile"
+          className="text-link border-b-0 pb-0 text-xs text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="h-3.5 w-3.5 text-primary" />
+          Back to Dashboard
+        </Link>
 
-          <div className="mt-4 space-y-2">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 border border-primary/20 px-2.5 py-0.5 text-xs font-semibold text-primary">
-                <ShieldCheck className="h-3 w-3" />
-                Student Redressal Desk
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-md bg-muted border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground font-mono">
-                Real-time Status Tracking
-              </span>
-            </div>
+        <header className="relative border-b border-border pb-8 pt-7 sm:pb-10 sm:pt-9">
+          <div className="absolute right-0 top-5 hidden text-[clamp(4rem,10vw,8rem)] font-black leading-none tracking-[-0.08em] text-border/40 lg:block select-none pointer-events-none">
+            TRACK
+          </div>
 
-            <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground">
-              Grievance & Redressal Tracking
+          <div className="relative max-w-3xl">
+            <span className="eyebrow text-primary">
+              Student Services / Grievances
+            </span>
+
+            <h1 className="display-title mt-3">
+              Know where your <span>grievance</span> stands.
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
-              Monitor real-time resolution stages, committee remarks, and administrative updates for your submitted campus queries.
+
+            <p className="copy mt-4 max-w-2xl">
+              Follow every submitted concern from initial review through
+              resolution. Use your ticket reference or student roll number to
+              access the latest institutional update.
             </p>
           </div>
 
-        </div>
-      </header>
+          <div className="relative mt-6">
+            <Link
+              href="/student/grievances/new"
+              className="editorial-button"
+            >
+              <Plus className="h-4 w-4 stroke-[3]" />
+              File New Grievance
+            </Link>
+          </div>
+        </header>
 
-      {/* ── 2. Content ── */}
-      <main className="mx-auto max-w-4xl px-4 pt-8 sm:px-6 lg:px-8">
-        <Suspense
-          fallback={
-            <div className="text-center py-20">
-              <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto" />
-            </div>
-          }
-        >
-          <TrackContent />
-        </Suspense>
-      </main>
+        <main className="pt-8">
+          <Suspense
+            fallback={
+              <div className="flex flex-col items-center justify-center py-20">
+                <div className="icon-tile">
+                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                </div>
+
+                <p className="mt-4 text-xs font-mono text-muted-foreground">
+                  Loading grievance portal...
+                </p>
+              </div>
+            }
+          >
+            <TrackContent />
+          </Suspense>
+        </main>
+      </div>
     </div>
   );
 }
