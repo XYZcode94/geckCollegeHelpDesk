@@ -267,8 +267,8 @@ export async function POST(request: Request) {
 
     const finalSemester =
       Number.isNaN(parsedSemester) ||
-      parsedSemester < 1 ||
-      parsedSemester > 8
+        parsedSemester < 1 ||
+        parsedSemester > 8
         ? defaultSemester
         : parsedSemester;
 
@@ -291,9 +291,8 @@ export async function POST(request: Request) {
         return NextResponse.json(
           {
             success: false,
-            message: `Please select your allotted ${
-              normalizedGender === "MALE" ? "Boys" : "Girls"
-            } hostel.`,
+            message: `Please select your allotted ${normalizedGender === "MALE" ? "Boys" : "Girls"
+              } hostel.`,
           },
           { status: 400 }
         );
@@ -330,45 +329,48 @@ export async function POST(request: Request) {
         fullName: cleanFullName,
         email: cleanEmail,
         phone: phone?.trim() || null,
-        gender: normalizedGender as "MALE" | "FEMALE",
+        gender: (normalizedGender as "MALE" | "FEMALE") || null,
         passwordHash,
 
         department: department.trim(),
         branch: branch?.trim() || department.trim(),
 
         admissionType: finalAdmissionType,
-        admissionYear: finalAdmissionYear,
-        currentSemester: finalSemester,
+        admissionYear: Number.parseInt(String(finalAdmissionYear), 10),
+        currentSemester: Number.parseInt(String(finalSemester), 10),
         academicYear: finalAcademicYear,
 
         residenceType: finalResidenceType,
-        hostelName: finalHostelName,
+        hostelName:
+          finalResidenceType === "HOSTELLER"
+            ? finalHostelName?.trim() || null
+            : null,
 
         roomNumber:
           finalResidenceType === "HOSTELLER"
             ? roomNumber?.trim() || null
             : null,
 
-        currentAddress:
-          currentAddress?.trim() || null,
+        currentAddress: currentAddress?.trim() || null,
+        permanentAddress: permanentAddress?.trim() || null,
 
-        permanentAddress:
-          permanentAddress?.trim() || null,
+        guardianName: guardianName?.trim() || null,
+        guardianPhone: guardianPhone?.trim() || null,
 
-        guardianName:
-          guardianName?.trim() || null,
-
-        guardianPhone:
-          guardianPhone?.trim() || null,
-
-        bloodGroup:
-          bloodGroup?.trim() || null,
-
-        medicalIssues:
-          medicalIssues?.trim() || null,
-
-        emergencyContact:
-          emergencyContact?.trim() || null,
+        bloodGroup: bloodGroup?.trim() || null,
+        medicalIssues: medicalIssues?.trim() || null,
+        emergencyContact: emergencyContact?.trim() || null,
+      },
+      select: {
+        id: true,
+        fullName: true,
+        regNo: true,
+        rollNo: true,
+        email: true,
+        department: true,
+        currentSemester: true,
+        gender: true,      // Add this
+        hostelName: true,  // Add this
       },
     });
 

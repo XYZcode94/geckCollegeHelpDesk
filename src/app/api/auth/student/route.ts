@@ -336,28 +336,38 @@ export async function POST(request: Request) {
           fullName: cleanFullName,
           email: cleanEmail,
           phone: cleanPhone,
-          gender,
+          gender: gender || null,
           passwordHash,
           department: cleanDepartment,
           branch: cleanBranch,
           admissionType: finalAdmissionType,
           admissionYear: parsedAdmissionYear,
-          currentSemester: expectedSemester.toString(),
+          currentSemester: expectedSemester, // Pass directly as number (Int)
           academicYear: finalAcademicYear,
           residenceType: finalResidenceType,
           hostelName:
-            finalResidenceType === "HOSTELLER" ? hostelName.trim() : null,
+            finalResidenceType === "HOSTELLER" ? hostelName?.trim() || null : null,
           roomNumber:
             finalResidenceType === "HOSTELLER" && roomNumber
               ? String(roomNumber).trim()
               : null,
           currentAddress: currentAddress?.trim() || null,
-          permanentAddress: permanentAddress?.trim() || currentAddress?.trim() || null,
+          permanentAddress:
+            permanentAddress?.trim() || currentAddress?.trim() || null,
           guardianName: guardianName?.trim() || null,
           guardianPhone: cleanGuardianPhone,
-          bloodGroup: bloodGroup || "Unknown",
+          bloodGroup: bloodGroup?.trim() || "Unknown",
           medicalIssues: medicalIssues?.trim() || null,
           emergencyContact: cleanEmergencyContact,
+        },
+        select: {
+          id: true,
+          fullName: true,
+          regNo: true,
+          rollNo: true,
+          email: true,
+          department: true,
+          currentSemester: true,
         },
       });
 
