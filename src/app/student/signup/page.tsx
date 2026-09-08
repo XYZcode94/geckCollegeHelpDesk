@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
+import { generatePassword } from "@/lib/passwordGenerator";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -156,6 +157,7 @@ export default function StudentSignupPage() {
     let score = 0;
     if (pwdRules.minLength) score++;
     if (pwdRules.hasUppercase) score++;
+    if (pwdRules.hasLowercase) score++;
     if (pwdRules.hasNumber) score++;
     if (pwdRules.hasSpecialChar) score++;
     return score;
@@ -356,13 +358,12 @@ export default function StudentSignupPage() {
                       if (item.step === 3 && validateStep1() && validateStep2()) setStep(3);
                       if (item.step === 4 && validateStep1() && validateStep2() && validateStep3()) setStep(4);
                     }}
-                    className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                      isActive
-                        ? "bg-primary text-primary-foreground shadow-xs"
-                        : isCompleted
-                          ? "text-foreground hover:bg-muted/80"
-                          : "text-muted-foreground hover:text-foreground"
-                    }`}
+                    className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${isActive
+                      ? "bg-primary text-primary-foreground shadow-xs"
+                      : isCompleted
+                        ? "text-foreground hover:bg-muted/80"
+                        : "text-muted-foreground hover:text-foreground"
+                      }`}
                   >
                     <Icon className="h-3.5 w-3.5 shrink-0" />
                     <span className="hidden md:inline">{item.title}</span>
@@ -375,11 +376,10 @@ export default function StudentSignupPage() {
 
           {message && (
             <div
-              className={`mb-6 p-4 rounded-2xl border text-xs flex items-center gap-3 animate-in fade-in duration-200 ${
-                message.type === "success"
-                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
-                  : "bg-destructive/10 border-destructive/30 text-destructive"
-              }`}
+              className={`mb-6 p-4 rounded-2xl border text-xs flex items-center gap-3 animate-in fade-in duration-200 ${message.type === "success"
+                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+                : "bg-destructive/10 border-destructive/30 text-destructive"
+                }`}
             >
               {message.type === "success" ? (
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -462,11 +462,10 @@ export default function StudentSignupPage() {
                     <button
                       type="button"
                       onClick={() => handleGenderChange("MALE")}
-                      className={`flex items-center justify-center gap-2.5 p-2.5 rounded-xl border text-xs font-bold transition shadow-xs cursor-pointer ${
-                        form.gender === "MALE"
-                          ? "border-primary bg-primary/10 text-primary ring-1 ring-primary"
-                          : "border-border bg-muted/20 text-muted-foreground hover:bg-muted/40 hover:text-foreground"
-                      }`}
+                      className={`flex items-center justify-center gap-2.5 p-2.5 rounded-xl border text-xs font-bold transition shadow-xs cursor-pointer ${form.gender === "MALE"
+                        ? "border-primary bg-primary/10 text-primary ring-1 ring-primary"
+                        : "border-border bg-muted/20 text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+                        }`}
                     >
                       <User className="h-3.5 w-3.5" />
                       <span>Male</span>
@@ -475,11 +474,10 @@ export default function StudentSignupPage() {
                     <button
                       type="button"
                       onClick={() => handleGenderChange("FEMALE")}
-                      className={`flex items-center justify-center gap-2.5 p-2.5 rounded-xl border text-xs font-bold transition shadow-xs cursor-pointer ${
-                        form.gender === "FEMALE"
-                          ? "border-primary bg-primary/10 text-primary ring-1 ring-primary"
-                          : "border-border bg-muted/20 text-muted-foreground hover:bg-muted/40 hover:text-foreground"
-                      }`}
+                      className={`flex items-center justify-center gap-2.5 p-2.5 rounded-xl border text-xs font-bold transition shadow-xs cursor-pointer ${form.gender === "FEMALE"
+                        ? "border-primary bg-primary/10 text-primary ring-1 ring-primary"
+                        : "border-border bg-muted/20 text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+                        }`}
                     >
                       <User className="h-3.5 w-3.5" />
                       <span>Female</span>
@@ -647,11 +645,10 @@ export default function StudentSignupPage() {
                         updateForm("hostelName", "");
                         updateForm("roomNumber", "");
                       }}
-                      className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                        form.residenceType === "DAY_SCHOLAR"
-                          ? "bg-card text-foreground border border-border shadow-xs"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
+                      className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${form.residenceType === "DAY_SCHOLAR"
+                        ? "bg-card text-foreground border border-border shadow-xs"
+                        : "text-muted-foreground hover:text-foreground"
+                        }`}
                     >
                       <Home className="h-3.5 w-3.5" />
                       <span>Day Scholar</span>
@@ -659,11 +656,10 @@ export default function StudentSignupPage() {
                     <button
                       type="button"
                       onClick={() => updateForm("residenceType", "HOSTELLER")}
-                      className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                        form.residenceType === "HOSTELLER"
-                          ? "bg-primary text-primary-foreground shadow-xs"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
+                      className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${form.residenceType === "HOSTELLER"
+                        ? "bg-primary text-primary-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground"
+                        }`}
                     >
                       <Building2 className="h-3.5 w-3.5" />
                       <span>Hostel Inmate</span>
@@ -896,45 +892,82 @@ export default function StudentSignupPage() {
                         </button>
                       </div>
                     </div>
-
                     <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-foreground uppercase tracking-wider">
-                        Confirm Password *
-                      </label>
-                      <div className="relative group">
-                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                        <input
-                          type={showConfirmPassword ? "text" : "password"}
-                          value={form.confirmPassword}
-                          onChange={(e) => updateForm("confirmPassword", e.target.value)}
-                          placeholder="••••••••••••"
-                          className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition shadow-xs"
-                        />
+                      <div className="flex items-center justify-between gap-3">
+                        <label
+                          htmlFor="confirm-password"
+                          className="text-xs font-bold text-foreground uppercase tracking-wider"
+                        >
+                          Confirm Password *
+                        </label>
+
                         <button
                           type="button"
-                          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                          onClick={() => {
+                            const generated = generatePassword(16);
+
+                            setForm((prev) => ({
+                              ...prev,
+                              password: generated,
+                              confirmPassword: "",
+                            }));
+
+                            setShowPassword(true);
+                            setShowConfirmPassword(false);
+                          }}
+                          className="shrink-0 inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] font-bold text-primary bg-primary/10 hover:bg-primary/15 border border-primary/15 transition-colors cursor-pointer"
                         >
-                          {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          <RefreshCw className="h-3 w-3" />
+                          <span>Generate</span>
+                        </button>
+                      </div>
+
+                      <div className="relative group">
+                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+
+                        <input
+                          id="confirm-password"
+                          type={showConfirmPassword ? "text" : "password"}
+                          value={form.confirmPassword}
+                          onChange={(e) =>
+                            updateForm("confirmPassword", e.target.value)
+                          }
+                          placeholder="••••••••••••"
+                          className="w-full pl-10 pr-11 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition shadow-xs"
+                        />
+
+                        <button
+                          type="button"
+                          aria-label={
+                            showConfirmPassword
+                              ? "Hide confirm password"
+                              : "Show confirm password"
+                          }
+                          onClick={() => setShowConfirmPassword((prev) => !prev)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                        >
+                          {showConfirmPassword ? (
+                            <EyeOff className="h-4 w-4" />
+                          ) : (
+                            <Eye className="h-4 w-4" />
+                          )}
                         </button>
                       </div>
                     </div>
                   </div>
-
                   <div className="space-y-2 pt-1">
                     <div className="grid grid-cols-4 gap-1.5">
-                      {[1, 2, 3, 4].map((bar) => (
+                      {[1, 2, 3, 4, 5].map((bar) => (
                         <div
                           key={bar}
-                          className={`h-1.5 rounded-full transition-all duration-300 ${
-                            pwdScore >= bar
-                              ? pwdScore <= 1
-                                ? "bg-rose-500"
-                                : pwdScore <= 3
-                                  ? "bg-amber-500"
-                                  : "bg-emerald-500"
-                              : "bg-muted"
-                          }`}
+                          className={`h-1.5 rounded-full transition-all duration-300 ${pwdScore >= bar
+                            ? pwdScore <= 1
+                              ? "bg-rose-500"
+                              : pwdScore <= 3
+                                ? "bg-amber-500"
+                                : "bg-emerald-500"
+                            : "bg-muted"
+                            }`}
                         />
                       ))}
                     </div>
@@ -947,6 +980,10 @@ export default function StudentSignupPage() {
                       <span className={`flex items-center gap-1.5 ${pwdRules.hasUppercase ? "text-emerald-500 font-semibold" : ""}`}>
                         {pwdRules.hasUppercase ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
                         1 uppercase letter
+                      </span>
+                      <span className={`flex items-center gap-1.5 ${pwdRules.hasLowercase ? "text-emerald-500 font-semibold" : ""}`}>
+                        {pwdRules.hasLowercase ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+                        1 lowercase letter
                       </span>
                       <span className={`flex items-center gap-1.5 ${pwdRules.hasNumber ? "text-emerald-500 font-semibold" : ""}`}>
                         {pwdRules.hasNumber ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
