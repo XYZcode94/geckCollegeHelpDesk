@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getAuthorizedStaff } from "@/lib/authorization";
+import { GrievanceStatus, PaymentStatus } from "@prisma/client";
+
+const ALLOWED_ROLES = ["ACCOUNTANT", "ACCOUNTANT_CLERK", "CLERK", "REGISTRAR", "ADMIN", "SUPER_ADMIN"];
 
 export async function GET() {
   try {
     const auth = await getAuthorizedStaff();
-    const allowedRoles = ["ACCOUNTANT", "ACCOUNTANT_CLERK", "CLERK", "REGISTRAR", "ADMIN"];
-    if (!auth || !allowedRoles.includes(auth.session.role)) {
+    if (!auth || !ALLOWED_ROLES.includes(auth.session.role)) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
@@ -21,9 +23,13 @@ export async function GET() {
       prisma.feeRecord.aggregate({ _sum: { paidAmount: true } }),
       prisma.feeRecord.aggregate({
         _sum: { dueAmount: true },
-        where: { status: { in: ["PENDING", "PARTIAL", "OVERDUE"] } },
+        where: {
+          status: {
+            in: [PaymentStatus.PENDING, PaymentStatus.PARTIAL, PaymentStatus.OVERDUE],
+          },
+        },
       }),
-      prisma.feeRecord.count({ where: { status: "OVERDUE" } }),
+      prisma.feeRecord.count({ where: { status: PaymentStatus.OVERDUE } }),
       prisma.scholarshipApplication.count({ where: { status: "APPLIED" } }),
       prisma.grievanceTicket.count({
         where: {
@@ -33,7 +39,7 @@ export async function GET() {
             { description: { contains: "Dues", mode: "insensitive" } },
             { description: { contains: "Scholarship", mode: "insensitive" } },
           ],
-          status: { in: ["PENDING", "IN_PROGRESS"] },
+          status: { in: [GrievanceStatus.PENDING, GrievanceStatus.IN_PROGRESS] },
         },
       }),
       prisma.feeRecord.findMany({

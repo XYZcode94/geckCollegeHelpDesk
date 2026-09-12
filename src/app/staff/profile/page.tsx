@@ -56,6 +56,7 @@ export default function StaffProfilePage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
 
   // Notification Banner
@@ -71,9 +72,10 @@ export default function StaffProfilePage() {
       try {
         const res = await fetch("/api/staff/profile");
         const data = await res.json();
-        if (data.success && data.staff) {
-          setStaff(data.staff);
-          setPhoneInput(data.staff.phone || "");
+        const profileData = data.staff || data.profile || data.data;
+        if (data.success && profileData) {
+          setStaff(profileData);
+          setPhoneInput(profileData.phone || "");
         }
       } catch {
         showNotification("error", "Failed to retrieve employee profile data.");
@@ -124,7 +126,7 @@ export default function StaffProfilePage() {
     const cleanNumber = phoneInput.trim();
     const phoneRegex = /^[+]?[(]?[0-9]{3}[)]?[-\s.]?[0-9]{3}[-\s.]?[0-9]{4,6}$/;
     if (!phoneRegex.test(cleanNumber.replace(/\s+/g, ""))) {
-      showNotification("error", "Please provide a valid 10-digit mobile contact number.");
+      showNotification("error", "Please provide a valid contact number (10+ digits).");
       return;
     }
 
@@ -202,15 +204,18 @@ export default function StaffProfilePage() {
     );
   }
 
+  const rawJoining = staff.dateOfJoining || staff.joiningDate;
+
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-16 pt-2">
+    <div className="max-w-6xl mx-auto space-y-6 pb-16 pt-2 text-foreground">
       {/* Dynamic Feedback Banner */}
       {banner && (
         <div
-          className={`flex items-center gap-2.5 rounded-2xl p-4 text-xs font-semibold shadow-sm border animate-in fade-in slide-in-from-top-2 duration-200 ${banner.type === "success"
-            ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400"
-            : "bg-destructive/10 border-destructive/20 text-destructive"
-            }`}
+          className={`flex items-center gap-2.5 rounded-2xl p-4 text-xs font-semibold shadow-xs border transition-all ${
+            banner.type === "success"
+              ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400"
+              : "bg-destructive/10 border-destructive/20 text-destructive"
+          }`}
         >
           {banner.type === "success" ? (
             <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -221,9 +226,8 @@ export default function StaffProfilePage() {
         </div>
       )}
 
-      {/* ── Top Institutional ID Card ── */}
-      <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-card p-6 sm:p-8 shadow-sm">
-        {/* Soft background ambient gradient */}
+      {/* Top Institutional ID Card */}
+      <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xs">
         <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
 
         <div className="relative flex flex-col sm:flex-row items-center sm:items-start gap-6">
@@ -265,11 +269,11 @@ export default function StaffProfilePage() {
             </p>
 
             <div className="pt-2 flex flex-wrap items-center justify-center sm:justify-start gap-3 sm:gap-4 text-xs font-mono text-muted-foreground">
-              <div className="flex items-center gap-1.5 bg-muted/40 px-2.5 py-1 rounded-lg border border-border/50">
+              <div className="flex items-center gap-1.5 bg-muted/40 px-2.5 py-1 rounded-lg border border-border">
                 <UserCheck className="h-3.5 w-3.5 text-primary" />
                 <span>{staff.employeeId}</span>
               </div>
-              <div className="flex items-center gap-1.5 bg-muted/40 px-2.5 py-1 rounded-lg border border-border/50">
+              <div className="flex items-center gap-1.5 bg-muted/40 px-2.5 py-1 rounded-lg border border-border">
                 <Mail className="h-3.5 w-3.5 text-primary" />
                 <span className="truncate max-w-[200px]">{staff.email}</span>
               </div>
@@ -282,35 +286,34 @@ export default function StaffProfilePage() {
         </div>
       </div>
 
-      {/* ── Operational Grid Layout (7 : 5) ── */}
+      {/* Operational Grid Layout (7 : 5) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column (7 cols): Institutional Record & Contact Information */}
+        {/* Left Column: Master Record & Contact Info */}
         <div className="lg:col-span-7 space-y-6">
-
           {/* Institutional Master Record */}
-          <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-sm space-y-4">
-            <div className="flex items-center gap-2 border-b border-border/60 pb-3">
+          <div className="rounded-3xl border border-border bg-card p-6 shadow-xs space-y-4">
+            <div className="flex items-center gap-2 border-b border-border pb-3">
               <div className="p-1.5 rounded-xl bg-primary/10 text-primary">
                 <Building2 className="h-4 w-4" />
               </div>
               <div>
                 <h3 className="text-sm font-bold text-foreground">Institutional Master Record</h3>
-                <p className="text-[11px] text-muted-foreground">Official record governed by college administration</p>
+                <p className="text-[11px] text-muted-foreground">Official employment record governed by registry</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div className="rounded-2xl border border-border/60 bg-muted/20 p-3.5 space-y-1">
+              <div className="rounded-2xl border border-border bg-muted/20 p-3.5 space-y-1">
                 <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Employee ID</span>
                 <div className="font-mono text-xs font-bold text-foreground">{staff.employeeId}</div>
               </div>
 
-              <div className="rounded-2xl border border-border/60 bg-muted/20 p-3.5 space-y-1">
+              <div className="rounded-2xl border border-border bg-muted/20 p-3.5 space-y-1">
                 <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Official Email</span>
                 <div className="font-mono text-xs text-foreground truncate">{staff.email}</div>
               </div>
 
-              <div className="rounded-2xl border border-border/60 bg-muted/20 p-3.5 space-y-1">
+              <div className="rounded-2xl border border-border bg-muted/20 p-3.5 space-y-1">
                 <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Employment Status</span>
                 <div className="font-semibold text-foreground flex items-center gap-1.5">
                   <Briefcase className="h-3.5 w-3.5 text-primary" />
@@ -318,17 +321,20 @@ export default function StaffProfilePage() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-border/60 bg-muted/20 p-3.5 space-y-1">
+              <div className="rounded-2xl border border-border bg-muted/20 p-3.5 space-y-1">
                 <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Date of Joining</span>
-                <div className="font-semibold text-foreground flex items-center gap-1.5">
+                <div
+                  className="font-semibold text-foreground flex items-center gap-1.5"
+                  suppressHydrationWarning
+                >
                   <Calendar className="h-3.5 w-3.5 text-primary" />
                   <span>
-                    {staff.dateOfJoining || staff.joiningDate
-                      ? new Date(staff.dateOfJoining || staff.joiningDate!).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      })
+                    {rawJoining
+                      ? new Date(rawJoining).toLocaleDateString("en-US", {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        })
                       : "Verified Roster"}
                   </span>
                 </div>
@@ -337,15 +343,15 @@ export default function StaffProfilePage() {
           </div>
 
           {/* Contact Information (Self-Service) */}
-          <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-sm space-y-4">
-            <div className="flex items-center justify-between border-b border-border/60 pb-3">
+          <div className="rounded-3xl border border-border bg-card p-6 shadow-xs space-y-4">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-2">
                 <div className="p-1.5 rounded-xl bg-primary/10 text-primary">
                   <Phone className="h-4 w-4" />
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-foreground">Contact Information (Self-Service)</h3>
-                  <p className="text-[11px] text-muted-foreground">Primary direct communication channel for campus dispatch</p>
+                  <p className="text-[11px] text-muted-foreground">Primary mobile dispatch number for urgent notifications</p>
                 </div>
               </div>
 
@@ -360,9 +366,8 @@ export default function StaffProfilePage() {
               )}
             </div>
 
-            {/* State 1: Configured (Display + Update Button) */}
             {staff.phone && !isEditingPhone && (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-border/70 bg-muted/20 p-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-border bg-muted/20 p-4">
                 <div className="space-y-0.5">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Primary Mobile Number</span>
                   <div className="font-mono text-sm font-bold text-foreground tracking-wider">{staff.phone}</div>
@@ -374,7 +379,7 @@ export default function StaffProfilePage() {
                     setPhoneInput(staff.phone || "");
                     setIsEditingPhone(true);
                   }}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold hover:bg-muted hover:text-primary transition-all cursor-pointer shadow-xs"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold hover:bg-muted text-foreground transition-all cursor-pointer shadow-xs"
                 >
                   <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
                   <span>Update Number</span>
@@ -382,12 +387,11 @@ export default function StaffProfilePage() {
               </div>
             )}
 
-            {/* State 2: Empty (Add Button) */}
             {!staff.phone && !isEditingPhone && (
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-dashed border-border bg-muted/10 p-4">
                 <div className="space-y-0.5">
                   <p className="text-xs font-semibold text-foreground">No official contact number configured</p>
-                  <p className="text-[11px] text-muted-foreground">Add a mobile number so dispatchers can route emergency tickets.</p>
+                  <p className="text-[11px] text-muted-foreground">Add a phone number so campus security and operations can contact you.</p>
                 </div>
 
                 <button
@@ -404,7 +408,6 @@ export default function StaffProfilePage() {
               </div>
             )}
 
-            {/* State 3: Active Form */}
             {isEditingPhone && (
               <form onSubmit={handlePhoneSubmit} className="space-y-3 pt-1">
                 <div className="space-y-1.5">
@@ -416,7 +419,7 @@ export default function StaffProfilePage() {
                     value={phoneInput}
                     onChange={(e) => setPhoneInput(e.target.value)}
                     placeholder="+91 9876543210"
-                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-mono text-foreground focus:border-primary focus:outline-none transition-colors"
+                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-colors"
                   />
                 </div>
 
@@ -448,16 +451,16 @@ export default function StaffProfilePage() {
           </div>
         </div>
 
-        {/* Right Column (5 cols): Security & Password Rotation */}
+        {/* Right Column: Security Credentials */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-sm space-y-5">
-            <div className="flex items-center gap-2 border-b border-border/60 pb-3">
+          <div className="rounded-3xl border border-border bg-card p-6 shadow-xs space-y-5">
+            <div className="flex items-center gap-2 border-b border-border pb-3">
               <div className="p-1.5 rounded-xl bg-primary/10 text-primary">
                 <KeyRound className="h-4 w-4" />
               </div>
               <div>
                 <h3 className="text-sm font-bold text-foreground">Update Account Password</h3>
-                <p className="text-[11px] text-muted-foreground">Rotate your credentials to secure departmental operations</p>
+                <p className="text-[11px] text-muted-foreground">Rotate credentials to safeguard administrative tools</p>
               </div>
             </div>
 
@@ -472,7 +475,7 @@ export default function StaffProfilePage() {
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
                     placeholder="Enter current password"
-                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2 pr-9 text-xs text-foreground focus:border-primary focus:outline-none transition-colors"
+                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2 pr-9 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-colors"
                   />
                   <button
                     type="button"
@@ -493,8 +496,8 @@ export default function StaffProfilePage() {
                     required
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Min 8 chars, 1 uppercase, 1 symbol"
-                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2 pr-9 text-xs text-foreground focus:border-primary focus:outline-none transition-colors"
+                    placeholder="Min. 8 chars, 1 uppercase, 1 symbol"
+                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2 pr-9 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-colors"
                   />
                   <button
                     type="button"
@@ -509,25 +512,34 @@ export default function StaffProfilePage() {
               {/* Confirm New Password */}
               <div className="space-y-1.5">
                 <label className="block text-[11px] font-semibold text-muted-foreground">Confirm New Password *</label>
-                <input
-                  type="password"
-                  required
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Re-enter new password"
-                  className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-xs text-foreground focus:border-primary focus:outline-none transition-colors"
-                />
+                <div className="relative">
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    required
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Re-enter new password"
+                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2 pr-9 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                  >
+                    {showConfirmPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                  </button>
+                </div>
               </div>
 
               {/* Password Requirement Rules */}
-              <div className="rounded-2xl border border-border/60 bg-muted/20 p-3 space-y-1 text-[11px] text-muted-foreground font-mono">
+              <div className="rounded-2xl border border-border bg-muted/20 p-3 space-y-1 text-[11px] text-muted-foreground font-mono">
                 <div className="font-sans font-bold text-foreground text-[10px] uppercase pb-0.5">Policy Requirements</div>
                 <div className="flex items-center gap-1.5">
-                  <Sparkles className="h-3 w-3 text-primary" />
+                  <Sparkles className="h-3 w-3 text-primary shrink-0" />
                   <span>8+ characters with mixed case</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Sparkles className="h-3 w-3 text-primary" />
+                  <Sparkles className="h-3 w-3 text-primary shrink-0" />
                   <span>At least 1 number & 1 special character</span>
                 </div>
               </div>

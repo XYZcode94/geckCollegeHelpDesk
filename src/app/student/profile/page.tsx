@@ -11,6 +11,7 @@ import {
   GraduationCap,
   HeartPulse,
   AlertTriangle,
+  AlertCircle,
   CheckCircle2,
   XCircle,
   Loader2,
@@ -33,14 +34,23 @@ import {
   Layers,
   MapPin,
   Clock,
+  Building,
 } from "lucide-react";
+
+export type GrievanceStatus =
+  | "PENDING"
+  | "IN_PROGRESS"
+  | "RESOLVED"
+  | "REJECTED"
+  | "ESCALATED";
 
 interface ComplaintItem {
   id: string;
   ticketNumber: string;
   createdAt: string;
   description: string;
-  status: "PENDING" | "RESOLVED" | "IN_PROGRESS" | string;
+  category?: string;
+  status: GrievanceStatus | string;
 }
 
 interface StudentProfile {
@@ -62,11 +72,14 @@ interface StudentProfile {
   guardianName?: string | null;
   guardianPhone?: string | null;
   currentAddress?: string | null;
+  permanentAddress?: string | null;
   bloodGroup?: string | null;
   medicalIssues?: string | null;
   emergencyContact?: string | null;
   profileImage?: string | null;
 }
+
+const PHONE_REGEX = /^\+?[0-9]{10,13}$/;
 
 export default function StudentProfilePage() {
   const router = useRouter();
@@ -91,12 +104,13 @@ export default function StudentProfilePage() {
   // Edit Modal State
   const [isEditing, setIsEditing] = useState(false);
   const [editLoading, setEditLoading] = useState(false);
+  const [modalError, setModalError] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<Partial<StudentProfile>>({});
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
 
   const fetchProfileData = useCallback(async () => {
     try {
-      const res = await fetch("/api/student/profile", { cache: "no-store" });
+      const res = await fetch("/api/auth/student/profile", { cache: "no-store" });
 
       if (res.status === 401 || res.status === 403) {
         localStorage.removeItem("student_session");
@@ -139,7 +153,6 @@ export default function StudentProfilePage() {
     window.location.href = "/student/login";
   };
 
-  // ImageUploader Callback Handler
   const handlePhotoChange = async (newImageUrl: string | null) => {
     setProfile((prev) => (prev ? { ...prev, profileImage: newImageUrl } : null));
 
@@ -151,7 +164,7 @@ export default function StudentProfilePage() {
         localStorage.setItem("student_session", JSON.stringify(parsed));
       }
 
-      await fetch("/api/student/profile", {
+      await fetch("/api/auth/student/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ profileImage: newImageUrl }),
@@ -181,21 +194,57 @@ export default function StudentProfilePage() {
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
+    setModalError(null);
+
+    const cleanPhone = editForm.phone?.trim() || null;
+    const cleanEmergency = editForm.emergencyContact?.trim() || null;
+    const cleanGuardianPhone = editForm.guardianPhone?.trim() || null;
+
+    if (cleanPhone && !PHONE_REGEX.test(cleanPhone)) {
+      setModalError("Primary student phone number must contain 10 to 13 digits.");
+      return;
+    }
+
+    if (!cleanEmergency) {
+      setModalError("Priority Emergency SOS contact is required.");
+      return;
+    }
+
+    if (!PHONE_REGEX.test(cleanEmergency)) {
+      setModalError("Emergency contact must contain 10 to 13 digits.");
+      return;
+    }
+
+    if (cleanGuardianPhone && !PHONE_REGEX.test(cleanGuardianPhone)) {
+      setModalError("Guardian phone number must contain 10 to 13 digits.");
+      return;
+    }
+
+    const isHosteller = editForm.residenceType === "HOSTELLER";
+    if (isHosteller && !editForm.hostelName?.trim()) {
+      setModalError("Hostel block name is required for campus hostellers.");
+      return;
+    }
+
     setEditLoading(true);
 
     try {
       const payload = {
-        phone: editForm.phone?.trim() || null,
+        phone: cleanPhone,
+        residenceType: editForm.residenceType || "DAY_SCHOLAR",
+        hostelName: isHosteller ? editForm.hostelName?.trim() || null : null,
+        roomNumber: isHosteller ? editForm.roomNumber?.trim() || null : null,
         currentAddress: editForm.currentAddress?.trim() || null,
+        permanentAddress: editForm.permanentAddress?.trim() || null,
         guardianName: editForm.guardianName?.trim() || null,
-        guardianPhone: editForm.guardianPhone?.trim() || null,
+        guardianPhone: cleanGuardianPhone,
         bloodGroup: editForm.bloodGroup || null,
         medicalIssues: editForm.medicalIssues?.trim() || null,
-        emergencyContact: editForm.emergencyContact?.trim() || null,
+        emergencyContact: cleanEmergency,
         profileImage: editForm.profileImage || profile?.profileImage || null,
       };
 
-      const res = await fetch("/api/student/profile", {
+      const res = await fetch("/api/auth/student/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -208,7 +257,7 @@ export default function StudentProfilePage() {
       localStorage.setItem("student_session", JSON.stringify(data.student));
       setIsEditing(false);
     } catch (err: any) {
-      alert(err.message || "Failed to update profile");
+      setModalError(err.message || "Failed to update profile records.");
     } finally {
       setEditLoading(false);
     }
@@ -242,15 +291,21 @@ export default function StudentProfilePage() {
 
   return (
     <div className="min-h-screen bg-background pb-16 text-foreground transition-colors duration-200">
-      {/* ── Top Header Identity Card ── */}
+      {/* Top Header Identity Card */}
       <header className="border-b border-border bg-card/40 backdrop-blur-md pt-5 pb-7">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          
-          {/* Breadcrumbs & Global Status */}
           <div className="flex items-center justify-between pb-3">
             <BackToHome currentPage="Profile" className="!mb-0" />
 
             <div className="flex items-center gap-2">
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted/40 hover:bg-muted px-3 py-1 text-xs font-semibold text-foreground transition"
+              >
+                <span>Dashboard Overview</span>
+                <ArrowRight className="h-3 w-3" />
+              </Link>
+
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 Verified
@@ -258,11 +313,8 @@ export default function StudentProfilePage() {
             </div>
           </div>
 
-          {/* Student Profile Header Strip */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pt-3">
             <div className="flex items-center gap-5 min-w-0">
-              
-              {/* Clean Framed Avatar Slot with ImageUploader */}
               <div className="shrink-0">
                 <ImageUploader
                   currentImageUrl={profile.profileImage}
@@ -274,7 +326,6 @@ export default function StudentProfilePage() {
                 />
               </div>
 
-              {/* Bio & Academic Identity */}
               <div className="space-y-1.5 min-w-0">
                 <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground capitalize truncate">
                   {profile.fullName}
@@ -288,7 +339,9 @@ export default function StudentProfilePage() {
                   <span>•</span>
                   <span>Semester {profile.currentSemester}</span>
                   <span>•</span>
-                  <span className="capitalize">{profile.admissionType?.replace(/_/g, " ").toLowerCase()}</span>
+                  <span className="capitalize">
+                    {profile.admissionType?.replace(/_/g, " ").toLowerCase()}
+                  </span>
                 </div>
 
                 <div className="flex flex-wrap gap-2 pt-1 font-mono text-[11px]">
@@ -302,12 +355,12 @@ export default function StudentProfilePage() {
               </div>
             </div>
 
-            {/* Header Action Buttons */}
             <div className="flex items-center gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={() => {
                   setEditForm(profile);
+                  setModalError(null);
                   setIsEditing(true);
                 }}
                 className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-semibold text-foreground shadow-sm hover:bg-muted/70 transition-colors cursor-pointer"
@@ -329,13 +382,11 @@ export default function StudentProfilePage() {
         </div>
       </header>
 
-      {/* ── Strict 7:5 Ratio Proportional Layout ── */}
+      {/* 7:5 Ratio Proportional Layout */}
       <main className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
         <div className="flex flex-col lg:flex-row gap-6 items-start w-full">
-          
-          {/* ── Left Column (7/12 share = 58.33%) ── */}
+          {/* Left Column (58.33% share) */}
           <div className="w-full lg:w-[58.333%] min-w-0 space-y-6">
-            
             {/* Academic Information Card */}
             <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
               <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-border">
@@ -345,7 +396,9 @@ export default function StudentProfilePage() {
                   </div>
                   <div>
                     <h2 className="text-sm font-bold text-foreground">Academic Information</h2>
-                    <p className="text-[11px] text-muted-foreground">University enrollment & program records</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      University enrollment & program records
+                    </p>
                   </div>
                 </div>
                 <span className="text-[10px] font-mono text-muted-foreground uppercase font-bold tracking-wider">
@@ -419,7 +472,9 @@ export default function StudentProfilePage() {
                       <Home className="h-3 w-3 text-primary" /> Campus Housing Allotment
                     </span>
                     <span className="rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
-                      {profile.residenceType === "HOSTELLER" ? "Hostel Resident" : "Day Scholar"}
+                      {profile.residenceType === "HOSTELLER"
+                        ? "Hostel Resident"
+                        : "Day Scholar"}
                     </span>
                   </div>
                   <div className="text-xs font-semibold text-foreground flex items-center gap-1.5 pt-0.5">
@@ -445,13 +500,15 @@ export default function StudentProfilePage() {
                   </div>
                   <div>
                     <h2 className="text-sm font-bold text-foreground">Support & Grievances</h2>
-                    <p className="text-[11px] text-muted-foreground">Historical records of redressal queries</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      Historical records of redressal queries
+                    </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <Link
-                    href="/student/grievances/track"
+                    href="/student/grievances"
                     className="inline-flex items-center gap-1 rounded-xl border border-border bg-muted/30 px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted transition-colors"
                   >
                     <span>View All</span>
@@ -487,12 +544,14 @@ export default function StudentProfilePage() {
                           <span className="font-mono font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded text-[10px]">
                             {item.ticketNumber}
                           </span>
-                          <span className="text-[10px] text-muted-foreground font-mono flex items-center gap-1">
+                          <span className="text-[10px] text-muted-foreground font-mono flex items-center gap-1" suppressHydrationWarning>
                             <Clock className="h-2.5 w-2.5" />
                             {new Date(item.createdAt).toLocaleDateString()}
                           </span>
                         </div>
-                        <p className="text-foreground font-medium truncate text-xs">{item.description}</p>
+                        <p className="text-foreground font-medium truncate text-xs">
+                          {item.description}
+                        </p>
                       </div>
 
                       <span
@@ -501,6 +560,10 @@ export default function StudentProfilePage() {
                             ? "bg-amber-500/10 text-amber-600 border-amber-500/20"
                             : item.status === "RESOLVED"
                             ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
+                            : item.status === "REJECTED"
+                            ? "bg-destructive/10 text-destructive border-destructive/20"
+                            : item.status === "ESCALATED"
+                            ? "bg-purple-500/10 text-purple-600 border-purple-500/20"
                             : "bg-blue-500/10 text-blue-600 border-blue-500/20"
                         }`}
                       >
@@ -511,10 +574,10 @@ export default function StudentProfilePage() {
 
                   <div className="pt-2 text-center">
                     <Link
-                      href="/student/grievances/track"
+                      href="/student/grievances"
                       className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline transition-colors"
                     >
-                      <span>Open redressal tracking ledger</span>
+                      <span>Open redressal tracking ledger ({totalComplaints})</span>
                       <ExternalLink className="h-3 w-3" />
                     </Link>
                   </div>
@@ -523,9 +586,8 @@ export default function StudentProfilePage() {
             </section>
           </div>
 
-          {/* ── Right Column (5/12 share = 41.66%) ── */}
+          {/* Right Column (41.66% share) */}
           <aside className="w-full lg:w-[41.666%] min-w-0 space-y-6">
-            
             {/* Medical & Emergency Diagnostic Panel */}
             <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
               <div className="flex items-center gap-2.5 pb-3.5 mb-4 border-b border-border">
@@ -534,7 +596,9 @@ export default function StudentProfilePage() {
                 </div>
                 <div>
                   <h2 className="text-sm font-bold text-foreground">Medical & Emergency</h2>
-                  <p className="text-[11px] text-muted-foreground">Critical health profile credentials</p>
+                  <p className="text-[11px] text-muted-foreground">
+                    Critical health profile credentials
+                  </p>
                 </div>
               </div>
 
@@ -553,7 +617,7 @@ export default function StudentProfilePage() {
                 {/* Emergency Contact */}
                 <div className="rounded-xl border border-border/80 bg-muted/20 p-3.5 space-y-0.5">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
-                    Emergency Phone Number
+                    Priority Emergency SOS Contact
                   </span>
                   <span className="font-bold text-foreground font-mono text-sm block">
                     {profile.emergencyContact || "Not Recorded"}
@@ -566,7 +630,8 @@ export default function StudentProfilePage() {
                     Documented Allergies & Conditions
                   </span>
                   <p className="text-muted-foreground text-xs leading-relaxed pt-0.5">
-                    {profile.medicalIssues || "No known allergies or medical issues recorded on file."}
+                    {profile.medicalIssues ||
+                      "No known allergies or medical issues recorded on file."}
                   </p>
                 </div>
               </div>
@@ -612,22 +677,23 @@ export default function StudentProfilePage() {
                 <span>Campus Assistance Desk</span>
               </div>
               <p className="text-muted-foreground text-[11px] leading-relaxed">
-                For ambulance dispatch or security support, contact the Campus Emergency Control Room through internal extension 101.
+                For ambulance dispatch or security support, contact the Campus Emergency Control
+                Room through internal extension 101.
               </p>
             </div>
           </aside>
         </div>
       </main>
 
-      {/* ── Edit Profile Modal ── */}
+      {/* Edit Profile Modal */}
       {isEditing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
                 <h3 className="text-base font-bold text-foreground">Edit Student Information</h3>
                 <p className="text-[11px] text-muted-foreground">
-                  Update primary contact, guardian details, and emergency health record
+                  Update primary contact, residential allocation, guardian details, and emergency health record
                 </p>
               </div>
               <button
@@ -639,7 +705,14 @@ export default function StudentProfilePage() {
               </button>
             </div>
 
-            <form onSubmit={handleSaveProfile} className="space-y-3 text-xs">
+            {modalError && (
+              <div className="p-3 bg-destructive/10 border border-destructive/20 text-destructive text-xs rounded-xl flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{modalError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSaveProfile} className="space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="font-semibold text-muted-foreground">Phone Number</label>
@@ -647,13 +720,14 @@ export default function StudentProfilePage() {
                     type="tel"
                     value={editForm.phone || ""}
                     onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                    placeholder="10-digit mobile"
                     className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none font-mono"
                   />
                 </div>
                 <div className="space-y-1">
                   <label className="font-semibold text-muted-foreground">Blood Group</label>
                   <select
-                    value={editForm.bloodGroup || "O+"}
+                    value={editForm.bloodGroup || "Unknown"}
                     onChange={(e) => setEditForm({ ...editForm, bloodGroup: e.target.value })}
                     className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none cursor-pointer"
                   >
@@ -666,13 +740,101 @@ export default function StudentProfilePage() {
                 </div>
               </div>
 
+              {/* Campus Residence Mode Switcher */}
+              <div className="space-y-1.5 border-t border-border pt-3">
+                <label className="font-semibold text-muted-foreground">
+                  Residential Accommodations
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEditForm({
+                        ...editForm,
+                        residenceType: "DAY_SCHOLAR",
+                        hostelName: null,
+                        roomNumber: null,
+                      })
+                    }
+                    className={`py-2 px-3 rounded-xl border font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                      editForm.residenceType === "DAY_SCHOLAR"
+                        ? "bg-primary text-primary-foreground border-primary shadow-xs"
+                        : "bg-background text-muted-foreground border-border hover:text-foreground"
+                    }`}
+                  >
+                    <Home className="h-3.5 w-3.5" />
+                    <span>Day Scholar</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEditForm({
+                        ...editForm,
+                        residenceType: "HOSTELLER",
+                        hostelName:
+                          editForm.hostelName ||
+                          (profile.gender === "FEMALE" ? "Girls Hostel" : "Boys Hostel"),
+                      })
+                    }
+                    className={`py-2 px-3 rounded-xl border font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                      editForm.residenceType === "HOSTELLER"
+                        ? "bg-primary text-primary-foreground border-primary shadow-xs"
+                        : "bg-background text-muted-foreground border-border hover:text-foreground"
+                    }`}
+                  >
+                    <Building className="h-3.5 w-3.5" />
+                    <span>Hosteller</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Conditional Hosteller Inputs */}
+              {editForm.residenceType === "HOSTELLER" && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-muted/20 border border-border rounded-xl">
+                  <div className="space-y-1">
+                    <label className="font-semibold text-muted-foreground">Hostel Block Name *</label>
+                    <input
+                      type="text"
+                      required
+                      value={editForm.hostelName || ""}
+                      onChange={(e) => setEditForm({ ...editForm, hostelName: e.target.value })}
+                      placeholder="e.g. Boys Hostel 1"
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="font-semibold text-muted-foreground">Room Number</label>
+                    <input
+                      type="text"
+                      value={editForm.roomNumber || ""}
+                      onChange={(e) => setEditForm({ ...editForm, roomNumber: e.target.value })}
+                      placeholder="e.g. B-204"
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none font-mono"
+                    />
+                  </div>
+                </div>
+              )}
+
               <div className="space-y-1">
                 <label className="font-semibold text-muted-foreground">Current Residence Address</label>
                 <input
                   type="text"
                   value={editForm.currentAddress || ""}
                   onChange={(e) => setEditForm({ ...editForm, currentAddress: e.target.value })}
-                  placeholder="City, State"
+                  placeholder="Local hostel or rental accommodation"
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="font-semibold text-muted-foreground">Permanent Family Address</label>
+                <input
+                  type="text"
+                  value={editForm.permanentAddress || ""}
+                  onChange={(e) => setEditForm({ ...editForm, permanentAddress: e.target.value })}
+                  placeholder="Native hometown residential address"
                   className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                 />
               </div>
@@ -693,19 +855,21 @@ export default function StudentProfilePage() {
                     type="tel"
                     value={editForm.guardianPhone || ""}
                     onChange={(e) => setEditForm({ ...editForm, guardianPhone: e.target.value })}
+                    placeholder="10-digit mobile"
                     className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none font-mono"
                   />
                 </div>
               </div>
 
               <div className="border-t border-border pt-3 space-y-1">
-                <label className="font-semibold text-muted-foreground">Emergency Contact *</label>
+                <label className="font-semibold text-destructive">Priority Emergency SOS Contact *</label>
                 <input
                   type="tel"
                   required
                   value={editForm.emergencyContact || ""}
                   onChange={(e) => setEditForm({ ...editForm, emergencyContact: e.target.value })}
-                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none font-mono"
+                  placeholder="Immediate emergency contact number"
+                  className="w-full rounded-xl border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-foreground focus:border-destructive focus:outline-none font-mono"
                 />
               </div>
 
@@ -733,7 +897,11 @@ export default function StudentProfilePage() {
                   disabled={editLoading}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-1.5 font-bold text-primary-foreground shadow-sm hover:opacity-90 disabled:opacity-50 transition-all cursor-pointer"
                 >
-                  {editLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+                  {editLoading ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Save className="h-3.5 w-3.5" />
+                  )}
                   <span>Save Changes</span>
                 </button>
               </div>
@@ -742,7 +910,7 @@ export default function StudentProfilePage() {
         </div>
       )}
 
-      {/* ── Change Email OTP Modal ── */}
+      {/* Change Email OTP Modal */}
       {profile && (
         <ChangeEmailModal
           isOpen={isEmailModalOpen}

@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
+import { verifyOTP } from "@/lib/otpUtils";
+import { getEligibleSemester, AdmissionType } from "@/lib/academicRules";
+import { sendWelcomeEmail } from "@/lib/emailUtils";
 
 const PATTERNS = {
   name: /^[a-zA-Z\s.]{2,60}$/,
@@ -13,7 +16,6 @@ const PATTERNS = {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-
     const {
       regNo,
       rollNo,
@@ -25,7 +27,6 @@ export async function POST(request: Request) {
       branch,
       admissionType,
       admissionYear,
-      currentSemester,
       academicYear,
       residenceType,
       hostelName,
@@ -38,6 +39,7 @@ export async function POST(request: Request) {
       medicalIssues,
       emergencyContact,
       password,
+      otp,
     } = body;
 
     if (
@@ -47,25 +49,34 @@ export async function POST(request: Request) {
       !email ||
       !gender ||
       !department ||
-      !password
+      !password ||
+      !otp
     ) {
       return NextResponse.json(
         {
           success: false,
-          message: "Please fill in all required fields including Gender.",
+          message: "Please fill in all required fields including Gender and verification OTP.",
         },
-        {
-          status: 400,
-        }
+        { status: 400 }
       );
     }
 
-    const cleanFullName = fullName.trim();
-    const cleanRegNo = regNo.trim().toUpperCase();
-    const cleanRollNo = rollNo.trim().toUpperCase();
-    const cleanEmail = email.trim().toLowerCase();
+    const cleanFullName = String(fullName).trim();
+    const cleanRegNo = String(regNo).trim().toUpperCase();
+    const cleanRollNo = String(rollNo).trim().toUpperCase();
+    const cleanEmail = String(email).trim().toLowerCase();
+    const cleanOtp = String(otp).trim();
 
-    // Strict validation for Gender
+    // 1. Enforce OTP Verification across all signup routes
+    const otpResult = verifyOTP(cleanEmail, cleanOtp);
+    if (!otpResult.success) {
+      return NextResponse.json(
+        { success: false, message: otpResult.message },
+        { status: 400 }
+      );
+    }
+
+    // 2. Gender validation
     const normalizedGender = String(gender).trim().toUpperCase();
     if (normalizedGender !== "MALE" && normalizedGender !== "FEMALE") {
       return NextResponse.json(
@@ -73,248 +84,114 @@ export async function POST(request: Request) {
           success: false,
           message: "Gender must be selected as either Male or Female.",
         },
-        {
-          status: 400,
-        }
+        { status: 400 }
       );
     }
 
     if (!PATTERNS.name.test(cleanFullName)) {
       return NextResponse.json(
-        {
-          success: false,
-          message:
-            "Full name must contain only letters, spaces, and periods.",
-        },
-        {
-          status: 400,
-        }
+        { success: false, message: "Full name must contain only letters, spaces, and periods (2-60 chars)." },
+        { status: 400 }
       );
     }
 
     if (!PATTERNS.regNo.test(cleanRegNo)) {
       return NextResponse.json(
-        {
-          success: false,
-          message:
-            "Registration Number must contain 8 to 16 digits.",
-        },
-        {
-          status: 400,
-        }
+        { success: false, message: "Registration Number must contain 8 to 16 digits." },
+        { status: 400 }
       );
     }
 
     if (!PATTERNS.rollNo.test(cleanRollNo)) {
       return NextResponse.json(
-        {
-          success: false,
-          message:
-            "Roll Number must contain 4 to 15 valid characters.",
-        },
-        {
-          status: 400,
-        }
+        { success: false, message: "Roll Number must contain 4 to 15 valid characters." },
+        { status: 400 }
       );
     }
 
     if (!PATTERNS.email.test(cleanEmail)) {
       return NextResponse.json(
-        {
-          success: false,
-          message: "Please enter a valid email address.",
-        },
-        {
-          status: 400,
-        }
-      );
-    }
-
-    if (phone && !PATTERNS.phone.test(phone.trim())) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            "Phone number must contain 10 to 13 digits.",
-        },
-        {
-          status: 400,
-        }
-      );
-    }
-
-    if (
-      guardianPhone &&
-      !PATTERNS.phone.test(guardianPhone.trim())
-    ) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            "Guardian phone number must contain 10 to 13 digits.",
-        },
-        {
-          status: 400,
-        }
-      );
-    }
-
-    if (
-      emergencyContact &&
-      !PATTERNS.phone.test(emergencyContact.trim())
-    ) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            "Emergency contact must contain 10 to 13 digits.",
-        },
-        {
-          status: 400,
-        }
+        { success: false, message: "Please enter a valid email address." },
+        { status: 400 }
       );
     }
 
     if (password.length < 8) {
       return NextResponse.json(
-        {
-          success: false,
-          message:
-            "Password must contain at least 8 characters.",
-        },
-        {
-          status: 400,
-        }
+        { success: false, message: "Password must contain at least 8 characters." },
+        { status: 400 }
       );
     }
 
+    // 3. Duplicate checks
     const existingStudent = await prisma.student.findFirst({
       where: {
         OR: [
-          {
-            regNo: cleanRegNo,
-          },
-          {
-            rollNo: cleanRollNo,
-          },
-          {
-            email: cleanEmail,
-          },
+          { regNo: cleanRegNo },
+          { rollNo: cleanRollNo },
+          { email: cleanEmail },
         ],
       },
     });
 
     if (existingStudent) {
-      if (existingStudent.regNo === cleanRegNo) {
-        return NextResponse.json(
-          {
-            success: false,
-            message:
-              "A student account already exists with this Registration Number.",
-          },
-          {
-            status: 409,
-          }
-        );
-      }
+      const duplicateField =
+        existingStudent.regNo === cleanRegNo
+          ? "Registration Number"
+          : existingStudent.rollNo === cleanRollNo
+          ? "Roll Number"
+          : "Email Address";
 
-      if (existingStudent.rollNo === cleanRollNo) {
-        return NextResponse.json(
-          {
-            success: false,
-            message:
-              "A student account already exists with this Roll Number.",
-          },
-          {
-            status: 409,
-          }
-        );
-      }
-
-      if (existingStudent.email === cleanEmail) {
-        return NextResponse.json(
-          {
-            success: false,
-            message:
-              "A student account already exists with this Email Address.",
-          },
-          {
-            status: 409,
-          }
-        );
-      }
+      return NextResponse.json(
+        {
+          success: false,
+          message: `A student account already exists with this ${duplicateField}.`,
+        },
+        { status: 409 }
+      );
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
 
-    const parsedAdmissionYear = Number.parseInt(admissionYear);
-
+    const parsedAdmissionYear = Number.parseInt(String(admissionYear), 10);
     const finalAdmissionYear = Number.isNaN(parsedAdmissionYear)
       ? new Date().getFullYear()
       : parsedAdmissionYear;
 
-    const finalAdmissionType =
-      admissionType === "LATERAL_ENTRY"
-        ? "LATERAL_ENTRY"
-        : "REGULAR";
+    const finalAdmissionType: AdmissionType =
+      admissionType === "LATERAL_ENTRY" ? "LATERAL_ENTRY" : "REGULAR";
 
-    const parsedSemester = Number.parseInt(currentSemester);
-
-    const defaultSemester =
-      finalAdmissionType === "LATERAL_ENTRY"
-        ? 3
-        : 1;
-
-    const finalSemester =
-      Number.isNaN(parsedSemester) ||
-        parsedSemester < 1 ||
-        parsedSemester > 8
-        ? defaultSemester
-        : parsedSemester;
-
-    const finalAcademicYear =
-      academicYear?.trim() ||
-      `${finalAdmissionYear}-${finalAdmissionYear + 4}`;
+    const finalSemester = getEligibleSemester(
+      String(finalAdmissionYear),
+      finalAdmissionType
+    );
 
     const finalResidenceType =
-      residenceType === "HOSTELLER"
-        ? "HOSTELLER"
-        : "DAY_SCHOLAR";
+      residenceType === "HOSTELLER" ? "HOSTELLER" : "DAY_SCHOLAR";
 
-    // Dynamic validation & assignment for multi-hostel support
     let finalHostelName: string | null = null;
-
     if (finalResidenceType === "HOSTELLER") {
       const cleanHostel = hostelName ? String(hostelName).trim() : "";
-
       if (!cleanHostel) {
         return NextResponse.json(
           {
             success: false,
-            message: `Please select your allotted ${normalizedGender === "MALE" ? "Boys" : "Girls"
-              } hostel.`,
+            message: `Please select your allotted ${normalizedGender === "MALE" ? "Boys" : "Girls"} hostel.`,
           },
           { status: 400 }
         );
       }
 
-      // Security check: Never permit cross-gender assignment
       if (normalizedGender === "MALE" && cleanHostel.toLowerCase().includes("girl")) {
         return NextResponse.json(
-          {
-            success: false,
-            message: "Male students cannot be registered to a Girls Hostel.",
-          },
+          { success: false, message: "Male students cannot be registered to a Girls Hostel." },
           { status: 400 }
         );
       }
 
       if (normalizedGender === "FEMALE" && cleanHostel.toLowerCase().includes("boy")) {
         return NextResponse.json(
-          {
-            success: false,
-            message: "Female students cannot be registered to a Boys Hostel.",
-          },
+          { success: false, message: "Female students cannot be registered to a Boys Hostel." },
           { status: 400 }
         );
       }
@@ -322,44 +199,40 @@ export async function POST(request: Request) {
       finalHostelName = cleanHostel;
     }
 
+    const duration = finalAdmissionType === "LATERAL_ENTRY" ? 3 : 4;
+    const finalAcademicYear =
+      academicYear?.trim() || `${finalAdmissionYear}-${finalAdmissionYear + duration}`;
+
     const student = await prisma.student.create({
       data: {
         regNo: cleanRegNo,
         rollNo: cleanRollNo,
         fullName: cleanFullName,
         email: cleanEmail,
-        phone: phone?.trim() || null,
-        gender: (normalizedGender as "MALE" | "FEMALE") || null,
+        phone: phone ? String(phone).trim() : null,
+        gender: normalizedGender as "MALE" | "FEMALE",
         passwordHash,
+        status: "ACTIVE",
 
-        department: department.trim(),
-        branch: branch?.trim() || department.trim(),
+        department: String(department).trim(),
+        branch: branch ? String(branch).trim() : String(department).trim(),
 
         admissionType: finalAdmissionType,
-        admissionYear: Number.parseInt(String(finalAdmissionYear), 10),
-        currentSemester: Number.parseInt(String(finalSemester), 10),
+        admissionYear: finalAdmissionYear,
+        currentSemester: finalSemester,
         academicYear: finalAcademicYear,
 
         residenceType: finalResidenceType,
-        hostelName:
-          finalResidenceType === "HOSTELLER"
-            ? finalHostelName?.trim() || null
-            : null,
+        hostelName: finalResidenceType === "HOSTELLER" ? finalHostelName : null,
+        roomNumber: finalResidenceType === "HOSTELLER" && roomNumber ? String(roomNumber).trim() : null,
 
-        roomNumber:
-          finalResidenceType === "HOSTELLER"
-            ? roomNumber?.trim() || null
-            : null,
-
-        currentAddress: currentAddress?.trim() || null,
-        permanentAddress: permanentAddress?.trim() || null,
-
-        guardianName: guardianName?.trim() || null,
-        guardianPhone: guardianPhone?.trim() || null,
-
-        bloodGroup: bloodGroup?.trim() || null,
-        medicalIssues: medicalIssues?.trim() || null,
-        emergencyContact: emergencyContact?.trim() || null,
+        currentAddress: currentAddress ? String(currentAddress).trim() : null,
+        permanentAddress: permanentAddress ? String(permanentAddress).trim() : null,
+        guardianName: guardianName ? String(guardianName).trim() : null,
+        guardianPhone: guardianPhone ? String(guardianPhone).trim() : null,
+        bloodGroup: bloodGroup ? String(bloodGroup).trim() : null,
+        medicalIssues: medicalIssues ? String(medicalIssues).trim() : null,
+        emergencyContact: emergencyContact ? String(emergencyContact).trim() : null,
       },
       select: {
         id: true,
@@ -369,41 +242,33 @@ export async function POST(request: Request) {
         email: true,
         department: true,
         currentSemester: true,
-        gender: true,      // Add this
-        hostelName: true,  // Add this
+        gender: true,
+        hostelName: true,
       },
     });
+
+    sendWelcomeEmail({
+      email: student.email,
+      fullName: student.fullName,
+      regNo: student.regNo,
+      rollNo: student.rollNo,
+      department: student.department,
+      currentSemester: student.currentSemester,
+    }).catch((err) => console.error("Welcome Email Dispatch Failed:", err));
 
     return NextResponse.json(
       {
         success: true,
-        message:
-          "Student account registered successfully. You can now login.",
-        student: {
-          id: student.id,
-          fullName: student.fullName,
-          regNo: student.regNo,
-          rollNo: student.rollNo,
-          email: student.email,
-          gender: student.gender,
-          hostelName: student.hostelName,
-        },
+        message: "Student account registered successfully. You can now login.",
+        student,
       },
-      {
-        status: 201,
-      }
+      { status: 201 }
     );
   } catch (error) {
     console.error("Student Signup Error:", error);
-
     return NextResponse.json(
-      {
-        success: false,
-        message: "Unable to create student account.",
-      },
-      {
-        status: 500,
-      }
+      { success: false, message: "Unable to create student account." },
+      { status: 500 }
     );
   }
 }

@@ -1,14 +1,18 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getAuthorizedStaff } from "@/lib/authorization";
+import { GrievanceStatus } from "@prisma/client";
+
+const ALLOWED_ROLES = ["REGISTRAR", "DEAN", "CLERK", "ADMIN", "SUPER_ADMIN"];
 
 export async function GET() {
   try {
     const auth = await getAuthorizedStaff();
-    const allowedRoles = ["REGISTRAR", "DEAN", "CLERK", "ADMIN"];
-    if (!auth || !allowedRoles.includes(auth.session.role)) {
+    if (!auth || !ALLOWED_ROLES.includes(auth.session.role)) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
+
+    const staffId = auth.session.staffId || auth.session.id;
 
     const [
       totalStudents,
@@ -25,8 +29,8 @@ export async function GET() {
       prisma.notice.count(),
       prisma.grievanceTicket.count({
         where: {
-          category: { in: ["ADMINISTRATIVE", "ACADEMIC", "FACILITY"] },
-          status: { in: ["PENDING", "IN_PROGRESS"] },
+          category: { in: ["ADMINISTRATIVE", "ACADEMIC", "FACILITY", "OTHER"] },
+          status: { in: [GrievanceStatus.PENDING, GrievanceStatus.IN_PROGRESS] },
         },
       }),
       prisma.notice.findMany({
@@ -35,7 +39,20 @@ export async function GET() {
       }),
       prisma.grievanceTicket.findMany({
         where: {
-          category: { in: ["ADMINISTRATIVE", "ACADEMIC", "FACILITY"] },
+          category: { in: ["ADMINISTRATIVE", "ACADEMIC", "FACILITY", "OTHER"] },
+        },
+        include: {
+          assignedStaff: {
+            select: {
+              id: true,
+              fullName: true,
+              designation: true,
+            },
+          },
+          history: {
+            orderBy: { createdAt: "desc" },
+            take: 3,
+          },
         },
         orderBy: { createdAt: "desc" },
         take: 6,

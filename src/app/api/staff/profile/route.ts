@@ -5,7 +5,7 @@ import { getStaffSession } from "@/lib/auth";
 export async function GET() {
   try {
     const session = await getStaffSession();
-    const staffId = (session as any)?.staffId || (session as any)?.id;
+    const staffId = session?.staffId || (session as any)?.id;
 
     if (!staffId) {
       return NextResponse.json(
@@ -28,6 +28,8 @@ export async function GET() {
         avatarUrl: true,
         employmentType: true,
         dateOfJoining: true,
+        status: true,
+        hostelScope: true,
       },
     });
 
@@ -46,7 +48,8 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       staff: profileData,
-      profile: profileData, // Satisfies both frontend conventions
+      profile: profileData,
+      data: profileData,
     });
   } catch (error) {
     console.error("Fetch profile error:", error);
@@ -60,7 +63,7 @@ export async function GET() {
 export async function PATCH(req: Request) {
   try {
     const session = await getStaffSession();
-    const staffId = (session as any)?.staffId || (session as any)?.id;
+    const staffId = session?.staffId || (session as any)?.id;
 
     if (!staffId) {
       return NextResponse.json(
@@ -69,9 +72,15 @@ export async function PATCH(req: Request) {
       );
     }
 
-    const body = await req.json();
-    const { phone, avatarUrl } = body;
+    const body = await req.json().catch(() => null);
+    if (!body) {
+      return NextResponse.json(
+        { success: false, message: "Invalid JSON payload." },
+        { status: 400 }
+      );
+    }
 
+    const { phone, avatarUrl } = body;
     const dataToUpdate: { phone?: string | null; avatarUrl?: string | null } = {};
 
     if (phone !== undefined) {
@@ -90,6 +99,10 @@ export async function PATCH(req: Request) {
         phone: true,
         avatarUrl: true,
         fullName: true,
+        employeeId: true,
+        department: true,
+        designation: true,
+        role: true,
       },
     });
 
@@ -98,6 +111,7 @@ export async function PATCH(req: Request) {
       message: "Profile updated successfully.",
       staff: updated,
       profile: updated,
+      data: updated,
     });
   } catch (error) {
     console.error("Update profile error:", error);

@@ -1,27 +1,24 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { verifyStaffSession } from "@/lib/auth";
+import { getAuthorizedStaff } from "@/lib/authorization";
 import prisma from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 
-async function verifyWebmasterAuth() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("staff_session")?.value;
-  if (!token) return null;
+const ALLOWED_ROLES = ["WEBMASTER", "ADMIN", "SUPER_ADMIN"];
 
-  const session = await verifyStaffSession(token);
-  if (!session || (session.role !== "WEBMASTER" && session.role !== "ADMIN")) {
+async function checkWebmasterAccess() {
+  const auth = await getAuthorizedStaff();
+  if (!auth || !ALLOWED_ROLES.includes(auth.session.role)) {
     return null;
   }
-  return session;
+  return auth;
 }
 
 // GET: Fetch all student resources
 export async function GET() {
   try {
-    const session = await verifyWebmasterAuth();
-    if (!session) {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    const auth = await checkWebmasterAccess();
+    if (!auth) {
+      return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
     const resources = await prisma.studentResource.findMany({
@@ -29,17 +26,18 @@ export async function GET() {
     });
 
     return NextResponse.json({ success: true, resources }, { status: 200 });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message || "Failed to fetch resources" }, { status: 500 });
+  } catch (error) {
+    console.error("Webmaster Resources GET Error:", error);
+    return NextResponse.json({ success: false, message: "Failed to fetch resources." }, { status: 500 });
   }
 }
 
 // POST: Create a new resource with Hybrid JSON
 export async function POST(req: Request) {
   try {
-    const session = await verifyWebmasterAuth();
-    if (!session) {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    const auth = await checkWebmasterAccess();
+    if (!auth) {
+      return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
     const body = await req.json();
@@ -62,7 +60,7 @@ export async function POST(req: Request) {
       isActive,
     } = body;
 
-    if (!title || !slug || !category) {
+    if (!title?.trim() || !slug?.trim() || !category?.trim()) {
       return NextResponse.json(
         { success: false, message: "Title, Slug, and Category are required." },
         { status: 400 }
@@ -87,7 +85,7 @@ export async function POST(req: Request) {
       data: {
         title: String(title).trim(),
         slug: sanitizedSlug,
-        category: String(category).trim(),
+        category: String(category).trim().toUpperCase(),
         description: description ? String(description).trim() : null,
         badge: badge ? String(badge).trim() : null,
         guideline: guideline ? String(guideline).trim() : null,
@@ -105,23 +103,29 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ success: true, resource: created }, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message || "Failed to create resource" }, { status: 500 });
+  } catch (error) {
+    console.error("Webmaster Resources POST Error:", error);
+    return NextResponse.json({ success: false, message: "Failed to create resource." }, { status: 500 });
   }
 }
 
 // PUT: Update an existing resource
 export async function PUT(req: Request) {
   try {
-    const session = await verifyWebmasterAuth();
-    if (!session) {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    const auth = await checkWebmasterAccess();
+    if (!auth) {
+      return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
     if (!id) {
-      return NextResponse.json({ success: false, message: "Resource ID required" }, { status: 400 });
+      return NextResponse.json({ success: false, message: "Resource ID is required." }, { status: 400 });
+    }
+
+    const existingResource = await prisma.studentResource.findUnique({ where: { id }, select: { id: true } });
+    if (!existingResource) {
+      return NextResponse.json({ success: false, message: "Resource not found." }, { status: 404 });
     }
 
     const body = await req.json();
@@ -131,7 +135,7 @@ export async function PUT(req: Request) {
       data: {
         title: body.title !== undefined ? String(body.title).trim() : undefined,
         slug: body.slug !== undefined ? String(body.slug).trim().toLowerCase() : undefined,
-        category: body.category !== undefined ? String(body.category).trim() : undefined,
+        category: body.category !== undefined ? String(body.category).trim().toUpperCase() : undefined,
         description: body.description !== undefined ? (body.description ? String(body.description).trim() : null) : undefined,
         badge: body.badge !== undefined ? (body.badge ? String(body.badge).trim() : null) : undefined,
         guideline: body.guideline !== undefined ? (body.guideline ? String(body.guideline).trim() : null) : undefined,
@@ -149,23 +153,29 @@ export async function PUT(req: Request) {
     });
 
     return NextResponse.json({ success: true, resource: updated }, { status: 200 });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message || "Failed to update resource" }, { status: 500 });
+  } catch (error) {
+    console.error("Webmaster Resources PUT Error:", error);
+    return NextResponse.json({ success: false, message: "Failed to update resource." }, { status: 500 });
   }
 }
 
 // PATCH: Quick toggle active state
 export async function PATCH(req: Request) {
   try {
-    const session = await verifyWebmasterAuth();
-    if (!session) {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    const auth = await checkWebmasterAccess();
+    if (!auth) {
+      return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
     if (!id) {
-      return NextResponse.json({ success: false, message: "Resource ID required" }, { status: 400 });
+      return NextResponse.json({ success: false, message: "Resource ID is required." }, { status: 400 });
+    }
+
+    const existingResource = await prisma.studentResource.findUnique({ where: { id }, select: { id: true } });
+    if (!existingResource) {
+      return NextResponse.json({ success: false, message: "Resource not found." }, { status: 404 });
     }
 
     const body = await req.json();
@@ -175,28 +185,35 @@ export async function PATCH(req: Request) {
     });
 
     return NextResponse.json({ success: true, resource: updated }, { status: 200 });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message || "Failed to toggle status" }, { status: 500 });
+  } catch (error) {
+    console.error("Webmaster Resources PATCH Error:", error);
+    return NextResponse.json({ success: false, message: "Failed to toggle status." }, { status: 500 });
   }
 }
 
 // DELETE: Remove resource
 export async function DELETE(req: Request) {
   try {
-    const session = await verifyWebmasterAuth();
-    if (!session) {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    const auth = await checkWebmasterAccess();
+    if (!auth) {
+      return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
     if (!id) {
-      return NextResponse.json({ success: false, message: "Resource ID required" }, { status: 400 });
+      return NextResponse.json({ success: false, message: "Resource ID is required." }, { status: 400 });
+    }
+
+    const existingResource = await prisma.studentResource.findUnique({ where: { id }, select: { id: true } });
+    if (!existingResource) {
+      return NextResponse.json({ success: false, message: "Resource not found." }, { status: 404 });
     }
 
     await prisma.studentResource.delete({ where: { id } });
-    return NextResponse.json({ success: true, message: "Resource deleted." }, { status: 200 });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message || "Failed to delete resource" }, { status: 500 });
+    return NextResponse.json({ success: true, message: "Resource deleted successfully." }, { status: 200 });
+  } catch (error) {
+    console.error("Webmaster Resources DELETE Error:", error);
+    return NextResponse.json({ success: false, message: "Failed to delete resource." }, { status: 500 });
   }
 }

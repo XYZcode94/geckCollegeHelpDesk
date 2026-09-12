@@ -3,12 +3,11 @@
 import React, { useEffect, useState, useMemo } from "react";
 import {
   Building2,
+  Plus,
   Edit2,
   Search,
   User,
   Mail,
-  Phone,
-  Briefcase,
   FlaskConical,
   Upload,
   Loader2,
@@ -17,7 +16,9 @@ import {
   AlertCircle,
   ExternalLink,
   CheckCircle2,
+  Briefcase,
 } from "lucide-react";
+import { CreateDepartmentModal } from "@/components/webmaster/CreateDepartmentModal";
 
 interface DepartmentItem {
   id: string;
@@ -42,17 +43,18 @@ interface DepartmentItem {
     achievements?: string | null;
     clubActivities?: string | null;
     bannerImage?: string | null;
-    updatedAt: string;
+    updatedAt?: string;
   } | null;
 }
 
-export default function DepartmentShowcaseManager() {
+export default function WebmasterDepartmentsPage() {
   const [departments, setDepartments] = useState<DepartmentItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
 
-  // Modal State
+  // Modal States
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedDept, setSelectedDept] = useState<DepartmentItem | null>(null);
   const [saving, setSaving] = useState(false);
@@ -178,83 +180,112 @@ export default function DepartmentShowcaseManager() {
   }, [departments, search]);
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-6 pb-20">
-      {/* Header */}
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6 pb-20 text-foreground">
+      {/* Top Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/80 pb-5">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-semibold text-xs mb-1">
-            <Building2 className="h-4 w-4 shrink-0" />
-            <span className="truncate">Academic Branches & Engineering Showcase</span>
+        <div>
+          <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider mb-1">
+            <Building2 className="h-4 w-4" />
+            <span>Academic Branches &amp; Engineering Showcase</span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground truncate">
-            Department Showcases CMS
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5 max-w-2xl">
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl font-black tracking-tight text-foreground">
+              Department Showcases CMS
+            </h1>
+            <span className="px-2.5 py-0.5 rounded-full bg-accent border border-primary/20 text-primary font-bold text-xs">
+              {departments.length}
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground mt-1 max-w-2xl">
             Maintain public-facing branch profiles: HOD vision, lab facilities, placements, and branch societies.
           </p>
         </div>
 
-        <button
-          onClick={fetchDepartments}
-          disabled={loading}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-card hover:bg-muted text-xs font-semibold text-muted-foreground hover:text-foreground transition cursor-pointer self-start sm:self-auto shrink-0"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-          <span>Sync Profiles</span>
-        </button>
+        {/* Header Action Buttons */}
+        <div className="flex items-center gap-3 self-start sm:self-auto shrink-0">
+          <button
+            type="button"
+            onClick={fetchDepartments}
+            disabled={loading}
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-border bg-card hover:bg-muted text-xs font-semibold text-muted-foreground hover:text-foreground transition cursor-pointer"
+            title="Refresh Profiles"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            <span>Sync Profiles</span>
+          </button>
+
+          {/* ADD DEPARTMENT BUTTON */}
+          <button
+            type="button"
+            onClick={() => setIsCreateOpen(true)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold uppercase tracking-wider hover:opacity-90 active:scale-[0.98] transition shadow-sm cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add Department</span>
+          </button>
+        </div>
       </div>
 
-      {/* Error Alert */}
       {actionError && (
-        <div className="flex items-center gap-2.5 p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs">
+        <div className="flex items-center gap-2.5 p-3.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs">
           <AlertCircle className="h-4 w-4 shrink-0" />
-          <span className="font-medium break-words">{actionError}</span>
+          <span className="font-medium">{actionError}</span>
         </div>
       )}
 
-      {/* Search Bar */}
-      <div className="flex items-center gap-3 bg-card border border-border p-3 rounded-2xl shadow-xs">
-        <Search className="h-4 w-4 text-muted-foreground ml-1 shrink-0" />
+      {/* Search Filter */}
+      <div className="relative max-w-md">
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
         <input
           type="text"
           placeholder="Filter by department name or code (e.g. CSE, ECE, Mechanical)..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full bg-transparent text-xs outline-none text-foreground placeholder:text-muted-foreground"
+          className="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl border border-input bg-card text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none"
         />
       </div>
 
       {/* Department Cards Grid */}
       {loading ? (
-        <div className="py-16 text-center text-xs text-muted-foreground flex flex-col items-center justify-center gap-2">
-          <Loader2 className="h-5 w-5 animate-spin text-primary" />
+        <div className="py-20 flex flex-col items-center justify-center text-xs text-muted-foreground gap-2">
+          <Loader2 className="h-6 w-6 animate-spin text-primary" />
           <span>Loading department profiles...</span>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border p-12 text-center text-xs text-muted-foreground">
-          No departments found matching your criteria.
+        <div className="rounded-2xl border border-dashed border-border p-12 text-center text-xs text-muted-foreground space-y-3">
+          <p>No departments found matching your search.</p>
+          <button
+            type="button"
+            onClick={() => setIsCreateOpen(true)}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold uppercase tracking-wider hover:opacity-90 transition cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add First Department</span>
+          </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {filtered.map((dept) => {
             const hasProfile = Boolean(dept.publicProfile);
+
             return (
               <div
                 key={dept.id}
-                className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs flex flex-col justify-between space-y-4 hover:border-primary/40 transition min-w-0"
+                className="rounded-2xl border border-border bg-card p-5 shadow-xs flex flex-col justify-between space-y-4 hover:border-primary/40 transition"
               >
-                <div className="space-y-3 min-w-0">
+                <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <span className="px-2.5 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 font-mono font-bold text-xs">
+                    <div>
+                      <span className="px-2.5 py-0.5 rounded-md bg-accent border border-primary/20 text-primary font-mono font-bold text-xs">
                         {dept.code}
                       </span>
-                      <h3 className="text-base font-bold text-foreground mt-1.5 truncate">{dept.name}</h3>
+                      <h3 className="text-base font-bold text-foreground mt-1.5">{dept.name}</h3>
                     </div>
+
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
                         hasProfile
-                          ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
+                          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
                           : "bg-muted text-muted-foreground border-border"
                       }`}
                     >
@@ -270,13 +301,13 @@ export default function DepartmentShowcaseManager() {
                   </div>
 
                   {dept.description && (
-                    <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed break-words">
+                    <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                       {dept.description}
                     </p>
                   )}
 
                   <div className="pt-2 border-t border-border/60 space-y-1.5 text-xs">
-                    <div className="flex items-center gap-1.5 text-muted-foreground min-w-0">
+                    <div className="flex items-center gap-1.5 text-muted-foreground">
                       <User className="h-3.5 w-3.5 text-primary shrink-0" />
                       <span className="truncate">
                         HOD:{" "}
@@ -287,7 +318,7 @@ export default function DepartmentShowcaseManager() {
                     </div>
 
                     {(dept.publicProfile?.hodEmail || dept.hod?.email) && (
-                      <div className="flex items-center gap-1.5 text-muted-foreground text-[11px] min-w-0">
+                      <div className="flex items-center gap-1.5 text-muted-foreground text-[11px]">
                         <Mail className="h-3 w-3 shrink-0" />
                         <span className="truncate">
                           {dept.publicProfile?.hodEmail || dept.hod?.email}
@@ -295,28 +326,6 @@ export default function DepartmentShowcaseManager() {
                       </div>
                     )}
                   </div>
-
-                  {/* Highlights Summary */}
-                  {hasProfile && (
-                    <div className="pt-2 border-t border-border/60 grid grid-cols-2 gap-2 text-[10px] text-muted-foreground">
-                      <div className="truncate">
-                        <strong>Labs:</strong>{" "}
-                        {dept.publicProfile?.labOverview ? "Detailed" : "Pending"}
-                      </div>
-                      <div className="truncate">
-                        <strong>Placements:</strong>{" "}
-                        {dept.publicProfile?.placementStats ? "Added" : "Pending"}
-                      </div>
-                      <div className="truncate">
-                        <strong>Honors:</strong>{" "}
-                        {dept.publicProfile?.achievements ? "Added" : "Pending"}
-                      </div>
-                      <div className="truncate">
-                        <strong>Societies:</strong>{" "}
-                        {dept.publicProfile?.clubActivities ? "Added" : "Pending"}
-                      </div>
-                    </div>
-                  )}
                 </div>
 
                 <div className="pt-3 border-t border-border/60 flex items-center justify-between gap-2">
@@ -324,15 +333,16 @@ export default function DepartmentShowcaseManager() {
                     href={`/departments/${dept.code.toLowerCase()}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline truncate"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline"
                   >
-                    <span className="truncate">Public Page</span>
-                    <ExternalLink className="h-3 w-3 shrink-0" />
+                    <span>Public Page</span>
+                    <ExternalLink className="h-3 w-3" />
                   </a>
 
                   <button
+                    type="button"
                     onClick={() => openEditModal(dept)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-muted/40 hover:bg-muted text-xs font-semibold transition cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-muted/40 hover:bg-muted text-xs font-semibold transition cursor-pointer"
                   >
                     <Edit2 className="h-3 w-3" />
                     <span>{hasProfile ? "Edit Profile" : "Configure"}</span>
@@ -344,32 +354,39 @@ export default function DepartmentShowcaseManager() {
         </div>
       )}
 
-      {/* Editor Modal */}
+      {/* Add Department Popup */}
+      <CreateDepartmentModal
+        isOpen={isCreateOpen}
+        onClose={() => setIsCreateOpen(false)}
+        onDepartmentCreated={fetchDepartments}
+      />
+
+      {/* Edit Modal */}
       {isModalOpen && selectedDept && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto animate-in fade-in">
           <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4 text-foreground max-h-[90vh] flex flex-col">
-            <div className="flex items-center justify-between border-b border-border/80 pb-3 shrink-0">
-              <div className="min-w-0 pr-2">
-                <h2 className="text-base font-bold truncate">
+            <div className="flex items-center justify-between border-b border-border pb-3 shrink-0">
+              <div>
+                <h2 className="text-base font-bold">
                   Edit Department Profile: {selectedDept.name} ({selectedDept.code})
                 </h2>
-                <p className="text-xs text-muted-foreground truncate">
+                <p className="text-xs text-muted-foreground">
                   Updates public website assets, lab descriptions, and HOD desk information.
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1 rounded-lg text-muted-foreground hover:bg-muted shrink-0 cursor-pointer"
+                className="p-1 rounded-lg text-muted-foreground hover:bg-muted cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <form onSubmit={handleSave} className="space-y-4 text-xs overflow-y-auto pr-1 flex-1">
-              {/* Section 1: HOD & Contact Info */}
-              <div className="p-3.5 rounded-xl border border-border/80 bg-muted/20 space-y-3">
+              <div className="p-3.5 rounded-xl border border-border bg-muted/20 space-y-3">
                 <span className="font-bold text-xs uppercase tracking-wider text-muted-foreground block">
-                  1. Leadership & Public Desk
+                  1. Leadership &amp; Public Desk
                 </span>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -388,7 +405,7 @@ export default function DepartmentShowcaseManager() {
                     <label className="font-semibold">Desk Email</label>
                     <input
                       type="email"
-                      placeholder="hod.cse@gec.ac.in"
+                      placeholder="hod.cse@college.edu.in"
                       value={formData.hodEmail}
                       onChange={(e) => setFormData({ ...formData, hodEmail: e.target.value })}
                       className="w-full h-9 px-2.5 rounded-xl border border-input bg-background outline-none focus:border-primary"
@@ -408,10 +425,10 @@ export default function DepartmentShowcaseManager() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="font-semibold">HOD Message & Vision</label>
+                  <label className="font-semibold">HOD Message &amp; Vision</label>
                   <textarea
                     rows={3}
-                    placeholder="Welcome statement from the HOD regarding curriculum goals, technical rigour, and branch vision..."
+                    placeholder="Welcome statement from the HOD..."
                     value={formData.hodMessage}
                     onChange={(e) => setFormData({ ...formData, hodMessage: e.target.value })}
                     className="w-full p-2.5 rounded-xl border border-input bg-background outline-none focus:border-primary resize-none"
@@ -419,18 +436,17 @@ export default function DepartmentShowcaseManager() {
                 </div>
               </div>
 
-              {/* Section 2: Labs & Infrastructure */}
-              <div className="p-3.5 rounded-xl border border-border/80 bg-muted/20 space-y-3">
+              <div className="p-3.5 rounded-xl border border-border bg-muted/20 space-y-3">
                 <span className="font-bold text-xs uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                   <FlaskConical className="h-3.5 w-3.5 text-primary shrink-0" />
-                  <span>2. Laboratories & Infrastructure</span>
+                  <span>2. Laboratories &amp; Infrastructure</span>
                 </span>
 
                 <div className="space-y-1">
-                  <label className="font-semibold">Workstations & Lab Overview</label>
+                  <label className="font-semibold">Workstations &amp; Lab Overview</label>
                   <textarea
                     rows={3}
-                    placeholder="e.g. Advanced AI/ML Computing Lab with NVIDIA GPUs, Microprocessor Lab, Network Simulation Lab..."
+                    placeholder="e.g. AI/ML GPU Computing Lab, Microprocessor Lab..."
                     value={formData.labOverview}
                     onChange={(e) => setFormData({ ...formData, labOverview: e.target.value })}
                     className="w-full p-2.5 rounded-xl border border-input bg-background outline-none focus:border-primary resize-none"
@@ -441,7 +457,7 @@ export default function DepartmentShowcaseManager() {
                   <label className="font-semibold">General Facilities</label>
                   <input
                     type="text"
-                    placeholder="e.g. Smart Seminar Hall, Departmental Library (2,000+ volumes), LAN"
+                    placeholder="e.g. Smart Seminar Hall, Branch Library (2,000+ volumes)"
                     value={formData.facilities}
                     onChange={(e) => setFormData({ ...formData, facilities: e.target.value })}
                     className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none focus:border-primary"
@@ -449,18 +465,17 @@ export default function DepartmentShowcaseManager() {
                 </div>
               </div>
 
-              {/* Section 3: Placements & Highlights */}
-              <div className="p-3.5 rounded-xl border border-border/80 bg-muted/20 space-y-3">
+              <div className="p-3.5 rounded-xl border border-border bg-muted/20 space-y-3">
                 <span className="font-bold text-xs uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                   <Briefcase className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-                  <span>3. Placements & Technical Achievements</span>
+                  <span>3. Placements &amp; Technical Achievements</span>
                 </span>
 
                 <div className="space-y-1">
-                  <label className="font-semibold">Placement Records & Top Recruiters</label>
+                  <label className="font-semibold">Placement Records &amp; Major Recruiters</label>
                   <textarea
                     rows={2}
-                    placeholder="e.g. 92% placement rate, Highest package 18 LPA, Major recruiters: TCS, Infosys, Cisco, L&T..."
+                    placeholder="e.g. 92% placement rate, Highest package 18 LPA, Major recruiters: TCS, Infosys..."
                     value={formData.placementStats}
                     onChange={(e) => setFormData({ ...formData, placementStats: e.target.value })}
                     className="w-full p-2.5 rounded-xl border border-input bg-background outline-none focus:border-primary resize-none"
@@ -468,10 +483,10 @@ export default function DepartmentShowcaseManager() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="font-semibold">Research Publications, Patents & Awards</label>
+                  <label className="font-semibold">Patents, Publications &amp; Awards</label>
                   <textarea
                     rows={2}
-                    placeholder="e.g. 14 IEEE journal papers, 3 national patent grants, Smart India Hackathon 1st prize..."
+                    placeholder="e.g. 14 IEEE journal papers, Smart India Hackathon winners..."
                     value={formData.achievements}
                     onChange={(e) => setFormData({ ...formData, achievements: e.target.value })}
                     className="w-full p-2.5 rounded-xl border border-input bg-background outline-none focus:border-primary resize-none"
@@ -479,10 +494,10 @@ export default function DepartmentShowcaseManager() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="font-semibold">Branch Societies & Clubs</label>
+                  <label className="font-semibold">Branch Societies &amp; Student Clubs</label>
                   <input
                     type="text"
-                    placeholder="e.g. ACM Chapter, Robotics Cell, Hackathon Club"
+                    placeholder="e.g. ACM Chapter, Robotics Cell"
                     value={formData.clubActivities}
                     onChange={(e) => setFormData({ ...formData, clubActivities: e.target.value })}
                     className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none focus:border-primary"
@@ -490,9 +505,8 @@ export default function DepartmentShowcaseManager() {
                 </div>
               </div>
 
-              {/* Section 4: Banner Image */}
               <div className="space-y-1">
-                <label className="font-semibold">Department Header Banner</label>
+                <label className="font-semibold">Department Graphic Header</label>
                 <label className="flex items-center justify-center gap-2 h-9 px-3 rounded-xl border border-dashed border-border bg-muted/20 hover:bg-muted/40 cursor-pointer">
                   <Upload className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                   <span className="text-muted-foreground truncate max-w-[220px]">
@@ -513,14 +527,14 @@ export default function DepartmentShowcaseManager() {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="h-8 px-3.5 rounded-xl border border-border text-muted-foreground hover:text-foreground cursor-pointer"
+                  className="h-9 px-4 rounded-xl border border-border text-muted-foreground hover:text-foreground cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="h-8 px-4 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer shadow-xs"
+                  className="h-9 px-5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer shadow-xs"
                 >
                   {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>Save Profile</span>

@@ -4,6 +4,8 @@ import bcrypt from "bcryptjs";
 import { SignJWT } from "jose";
 import prisma from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 const JWT_SECRET = new TextEncoder().encode(
   process.env.JWT_SECRET || "college_super_secure_jwt_secret_key_2026"
 );
@@ -11,7 +13,7 @@ const JWT_SECRET = new TextEncoder().encode(
 export async function POST(req: Request) {
   try {
     const body = await req.json().catch(() => null);
-    
+
     if (!body || !body.identifier || !body.password) {
       return NextResponse.json(
         { success: false, message: "Identifier and password are required." },
@@ -22,22 +24,29 @@ export async function POST(req: Request) {
     const { identifier, password } = body;
     const cleanIdentifier = String(identifier).trim();
 
-    // 1. Fetch user by email or employee ID
+    // 1. Fetch user by email or employee ID supporting both ADMIN and SUPER_ADMIN
     const admin = await prisma.staff.findFirst({
       where: {
         OR: [
           { email: cleanIdentifier.toLowerCase() },
           { employeeId: cleanIdentifier.toUpperCase() },
         ],
-        role: "ADMIN",
+        role: { in: ["ADMIN", "SUPER_ADMIN"] as any },
       },
     });
 
-    // 2. Constant-time protection: avoid user enumeration leaks
     if (!admin) {
       return NextResponse.json(
         { success: false, message: "Invalid credentials or unauthorized access." },
         { status: 401 }
+      );
+    }
+
+    // 2. Prevent suspended or inactive administrators from authenticating
+    if (admin.status && admin.status !== "ACTIVE") {
+      return NextResponse.json(
+        { success: false, message: `Account access has been ${admin.status.toLowerCase()}. Contact root administration.` },
+        { status: 403 }
       );
     }
 
@@ -50,7 +59,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // 4. Create cryptographically signed token
+    // 4. Create cryptographically signed token with standard expiry
     const token = await new SignJWT({
       id: admin.id,
       employeeId: admin.employeeId,
@@ -73,7 +82,7 @@ export async function POST(req: Request) {
       path: "/",
     });
 
-    // 6. Return user details for immediate client hydration
+    // 6. Return payload for immediate client hydration
     return NextResponse.json({
       success: true,
       message: "Authenticated successfully.",

@@ -1,26 +1,23 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { verifyStaffSession } from "@/lib/auth";
+import { getAuthorizedStaff } from "@/lib/authorization";
 import prisma from "@/lib/prisma";
 
-async function verifyWebmasterAuth() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("staff_session")?.value;
-  if (!token) return null;
+const ALLOWED_ROLES = ["WEBMASTER", "ADMIN", "SUPER_ADMIN"];
 
-  const session = await verifyStaffSession(token);
-  if (!session || (session.role !== "WEBMASTER" && session.role !== "ADMIN")) {
+async function checkWebmasterAccess() {
+  const auth = await getAuthorizedStaff();
+  if (!auth || !ALLOWED_ROLES.includes(auth.session.role)) {
     return null;
   }
-  return session;
+  return auth;
 }
 
 // GET: Fetch clubs, hostel facility records, and mess schedules
 export async function GET() {
   try {
-    const session = await verifyWebmasterAuth();
-    if (!session) {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    const auth = await checkWebmasterAccess();
+    if (!auth) {
+      return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
     const [clubs, hostels, messMenus, registeredHostels] = await Promise.all([
@@ -51,17 +48,18 @@ export async function GET() {
       },
       { status: 200 }
     );
-  } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+  } catch (error) {
+    console.error("Webmaster Campus GET Error:", error);
+    return NextResponse.json({ success: false, message: "Internal server error." }, { status: 500 });
   }
 }
 
 // POST: Create club
 export async function POST(req: Request) {
   try {
-    const session = await verifyWebmasterAuth();
-    if (!session) {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    const auth = await checkWebmasterAccess();
+    if (!auth) {
+      return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
     const body = await req.json();
@@ -79,21 +77,23 @@ export async function POST(req: Request) {
       isActive,
     } = body;
 
-    if (!name || !slug || !category || !description) {
+    if (!name?.trim() || !slug?.trim() || !category?.trim() || !description?.trim()) {
       return NextResponse.json(
         { success: false, message: "Name, Slug, Category, and Description are required." },
         { status: 400 }
       );
     }
 
+    const sanitizedSlug = String(slug).trim().toLowerCase();
+
     const existingSlug = await prisma.campusClub.findUnique({
-      where: { slug },
+      where: { slug: sanitizedSlug },
       select: { id: true },
     });
 
     if (existingSlug) {
       return NextResponse.json(
-        { success: false, message: `Club with slug '${slug}' already registered.` },
+        { success: false, message: `Club with slug '${sanitizedSlug}' already registered.` },
         { status: 409 }
       );
     }
@@ -101,10 +101,10 @@ export async function POST(req: Request) {
     const club = await prisma.campusClub.create({
       data: {
         name: String(name).trim(),
-        slug: String(slug).trim().toLowerCase(),
+        slug: sanitizedSlug,
         category: String(category).trim(),
         description: String(description).trim(),
-        bannerImage: bannerImage || null,
+        bannerImage: bannerImage ? String(bannerImage).trim() : null,
         facultyLead: facultyLead ? String(facultyLead).trim() : null,
         studentLead: studentLead ? String(studentLead).trim() : null,
         contactMail: contactMail ? String(contactMail).trim().toLowerCase() : null,
@@ -115,51 +115,58 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ success: true, club }, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+  } catch (error) {
+    console.error("Webmaster Campus POST Error:", error);
+    return NextResponse.json({ success: false, message: "Internal server error." }, { status: 500 });
   }
 }
 
 // PUT: Upsert or Update (Clubs, Hostel Details, or Mess Menus)
 export async function PUT(req: Request) {
   try {
-    const session = await verifyWebmasterAuth();
-    if (!session) {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    const auth = await checkWebmasterAccess();
+    if (!auth) {
+      return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
     const { searchParams } = new URL(req.url);
-    const type = searchParams.get("type"); // "club" | "hostel" | "mess"
+    const type = searchParams.get("type");
     const body = await req.json();
 
     if (type === "club") {
       const id = searchParams.get("id");
       if (!id) {
-        return NextResponse.json({ success: false, message: "Club ID required." }, { status: 400 });
+        return NextResponse.json({ success: false, message: "Club ID is required." }, { status: 400 });
+      }
+
+      const existingClub = await prisma.campusClub.findUnique({ where: { id }, select: { id: true } });
+      if (!existingClub) {
+        return NextResponse.json({ success: false, message: "Club not found." }, { status: 404 });
       }
 
       const updatedClub = await prisma.campusClub.update({
         where: { id },
         data: {
-          name: body.name,
-          slug: body.slug,
-          category: body.category,
-          description: body.description,
-          bannerImage: body.bannerImage,
-          facultyLead: body.facultyLead,
-          studentLead: body.studentLead,
-          contactMail: body.contactMail,
-          joinUrl: body.joinUrl,
-          achievements: body.achievements,
-          isActive: body.isActive,
+          name: body.name !== undefined ? String(body.name).trim() : undefined,
+          slug: body.slug !== undefined ? String(body.slug).trim().toLowerCase() : undefined,
+          category: body.category !== undefined ? String(body.category).trim() : undefined,
+          description: body.description !== undefined ? String(body.description).trim() : undefined,
+          bannerImage: body.bannerImage !== undefined ? (body.bannerImage ? String(body.bannerImage).trim() : null) : undefined,
+          facultyLead: body.facultyLead !== undefined ? (body.facultyLead ? String(body.facultyLead).trim() : null) : undefined,
+          studentLead: body.studentLead !== undefined ? (body.studentLead ? String(body.studentLead).trim() : null) : undefined,
+          contactMail: body.contactMail !== undefined ? (body.contactMail ? String(body.contactMail).trim().toLowerCase() : null) : undefined,
+          joinUrl: body.joinUrl !== undefined ? (body.joinUrl ? String(body.joinUrl).trim() : null) : undefined,
+          achievements: body.achievements !== undefined ? (body.achievements ? String(body.achievements).trim() : null) : undefined,
+          isActive: body.isActive !== undefined ? Boolean(body.isActive) : undefined,
         },
       });
+
       return NextResponse.json({ success: true, club: updatedClub }, { status: 200 });
     }
 
     if (type === "hostel") {
       const { hostelCode, overview, amenities, roomTypes, feeStructure, ruleBookUrl } = body;
-      if (!hostelCode || !overview || !amenities) {
+      if (!hostelCode?.trim() || !overview?.trim() || !amenities) {
         return NextResponse.json(
           { success: false, message: "Hostel Code, Overview, and Amenities are required." },
           { status: 400 }
@@ -167,21 +174,21 @@ export async function PUT(req: Request) {
       }
 
       const hostelDetail = await prisma.hostelFacilityDetail.upsert({
-        where: { hostelCode },
+        where: { hostelCode: String(hostelCode).trim().toUpperCase() },
         update: {
-          overview,
+          overview: String(overview).trim(),
           amenities,
-          roomTypes,
-          feeStructure,
-          ruleBookUrl,
+          roomTypes: roomTypes || undefined,
+          feeStructure: feeStructure || undefined,
+          ruleBookUrl: ruleBookUrl ? String(ruleBookUrl).trim() : undefined,
         },
         create: {
-          hostelCode,
-          overview,
+          hostelCode: String(hostelCode).trim().toUpperCase(),
+          overview: String(overview).trim(),
           amenities,
-          roomTypes,
-          feeStructure,
-          ruleBookUrl,
+          roomTypes: roomTypes || undefined,
+          feeStructure: feeStructure || undefined,
+          ruleBookUrl: ruleBookUrl ? String(ruleBookUrl).trim() : null,
           images: [],
         },
       });
@@ -191,64 +198,73 @@ export async function PUT(req: Request) {
 
     if (type === "mess") {
       const { hostelCode, dayOfWeek, breakfast, lunch, snacks, dinner, specialNote } = body;
-      if (!hostelCode || !dayOfWeek || !breakfast || !lunch || !dinner) {
+      if (!hostelCode?.trim() || !dayOfWeek || !breakfast?.trim() || !lunch?.trim() || !dinner?.trim()) {
         return NextResponse.json(
-          { success: false, message: "Hostel, Day, Breakfast, Lunch, and Dinner are required." },
+          { success: false, message: "Hostel Code, Day, Breakfast, Lunch, and Dinner are required." },
           { status: 400 }
         );
       }
 
+      const normalizedCode = String(hostelCode).trim().toUpperCase();
+
       const messMenu = await prisma.messMenu.upsert({
         where: {
           hostelCode_dayOfWeek: {
-            hostelCode,
+            hostelCode: normalizedCode,
             dayOfWeek,
           },
         },
         update: {
-          breakfast,
-          lunch,
-          snacks,
-          dinner,
-          specialNote,
+          breakfast: String(breakfast).trim(),
+          lunch: String(lunch).trim(),
+          snacks: snacks ? String(snacks).trim() : null,
+          dinner: String(dinner).trim(),
+          specialNote: specialNote ? String(specialNote).trim() : null,
         },
         create: {
-          hostelCode,
+          hostelCode: normalizedCode,
           dayOfWeek,
-          breakfast,
-          lunch,
-          snacks,
-          dinner,
-          specialNote,
+          breakfast: String(breakfast).trim(),
+          lunch: String(lunch).trim(),
+          snacks: snacks ? String(snacks).trim() : null,
+          dinner: String(dinner).trim(),
+          specialNote: specialNote ? String(specialNote).trim() : null,
         },
       });
 
       return NextResponse.json({ success: true, messMenu }, { status: 200 });
     }
 
-    return NextResponse.json({ success: false, message: "Invalid type specified." }, { status: 400 });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, message: "Invalid type specified. Expected 'club', 'hostel', or 'mess'." }, { status: 400 });
+  } catch (error) {
+    console.error("Webmaster Campus PUT Error:", error);
+    return NextResponse.json({ success: false, message: "Internal server error." }, { status: 500 });
   }
 }
 
 // DELETE: Remove club profile
 export async function DELETE(req: Request) {
   try {
-    const session = await verifyWebmasterAuth();
-    if (!session) {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    const auth = await checkWebmasterAccess();
+    if (!auth) {
+      return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
     if (!id) {
-      return NextResponse.json({ success: false, message: "ID is required." }, { status: 400 });
+      return NextResponse.json({ success: false, message: "Club ID is required." }, { status: 400 });
+    }
+
+    const existingClub = await prisma.campusClub.findUnique({ where: { id }, select: { id: true } });
+    if (!existingClub) {
+      return NextResponse.json({ success: false, message: "Club not found." }, { status: 404 });
     }
 
     await prisma.campusClub.delete({ where: { id } });
-    return NextResponse.json({ success: true, message: "Club deleted." }, { status: 200 });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+    return NextResponse.json({ success: true, message: "Club deleted successfully." }, { status: 200 });
+  } catch (error) {
+    console.error("Webmaster Campus DELETE Error:", error);
+    return NextResponse.json({ success: false, message: "Internal server error." }, { status: 500 });
   }
 }

@@ -5,13 +5,15 @@ import { getAuthorizedStaff } from "@/lib/authorization";
 export async function GET() {
   try {
     const auth = await getAuthorizedStaff();
-    const allowedRoles = ["WARDEN", "HOSTEL_INCHARGE", "MESS_INCHARGE", "ADMIN"];
+    const allowedRoles = ["WARDEN", "HOSTEL_INCHARGE", "MESS_INCHARGE", "ADMIN", "SUPER_ADMIN"];
     if (!auth || !allowedRoles.includes(auth.session.role)) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
+    const staffId = auth.session.staffId || auth.session.id;
+
     const staff = await prisma.staff.findUnique({
-      where: { id: auth.session.staffId },
+      where: { id: staffId },
       select: {
         id: true,
         fullName: true,
@@ -26,11 +28,12 @@ export async function GET() {
       return NextResponse.json({ success: false, message: "Staff record not found." }, { status: 404 });
     }
 
+    const isSystemAdmin = auth.session.role === "ADMIN" || auth.session.role === "SUPER_ADMIN";
     const scopeFilter = staff.hostelScope ? staff.hostelScope.trim() : null;
 
     // 1. Fetch Hostels within scope
     const hostelWhere: any = {};
-    if (scopeFilter && auth.session.role !== "ADMIN") {
+    if (scopeFilter && !isSystemAdmin) {
       hostelWhere.OR = [
         { name: { contains: scopeFilter, mode: "insensitive" } },
         { code: { contains: scopeFilter, mode: "insensitive" } },
@@ -47,7 +50,7 @@ export async function GET() {
       residenceType: "HOSTELLER",
       status: "ACTIVE",
     };
-    if (scopeFilter && auth.session.role !== "ADMIN") {
+    if (scopeFilter && !isSystemAdmin) {
       studentWhere.hostelName = { contains: scopeFilter, mode: "insensitive" };
     }
 
@@ -63,10 +66,10 @@ export async function GET() {
 
     const ticketWhere: any = {
       OR: [
-        { assignedTo: auth.session.staffId },
+        { assignedTo: staffId },
         {
           category: { in: ticketCategories },
-          ...(scopeFilter && auth.session.role !== "ADMIN"
+          ...(scopeFilter && !isSystemAdmin
             ? { context: { contains: scopeFilter, mode: "insensitive" } }
             : {}),
         },
@@ -88,6 +91,19 @@ export async function GET() {
       }),
       prisma.grievanceTicket.findMany({
         where: ticketWhere,
+        include: {
+          assignedStaff: {
+            select: {
+              id: true,
+              fullName: true,
+              designation: true,
+            },
+          },
+          history: {
+            orderBy: { createdAt: "desc" },
+            take: 3,
+          },
+        },
         orderBy: { createdAt: "desc" },
         take: 6,
       }),

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -25,7 +25,6 @@ import {
   LogIn,
   Home,
   ExternalLink,
-  Sparkles,
   ArrowRight,
 } from "lucide-react";
 
@@ -45,6 +44,21 @@ interface StaffSession {
   email?: string;
   profileImage?: string | null;
 }
+
+interface DepartmentNav {
+  name: string;
+  code: string;
+  href: string;
+}
+
+const DEFAULT_DEPARTMENTS: DepartmentNav[] = [
+  { name: "Computer Science & Engg.", code: "CSE", href: "/departments/cse" },
+  { name: "AI & Machine Learning", code: "AIML", href: "/departments/aiml" },
+  { name: "Electronics & Comm. Engg.", code: "ECE", href: "/departments/ece" },
+  { name: "Electrical Engineering", code: "EE", href: "/departments/ee" },
+  { name: "Mechanical Engineering", code: "MECH", href: "/departments/mech" },
+  { name: "Civil Engineering", code: "CIVIL", href: "/departments/civil" },
+];
 
 const ROLE_ROUTE_MAP: Record<string, string> = {
   WEBMASTER: "/staff/webmaster/dashboard",
@@ -77,6 +91,7 @@ export const Navbar: React.FC = () => {
   const [mobileDeptOpen, setMobileDeptOpen] = useState(false);
   const [mobileCampusOpen, setMobileCampusOpen] = useState(false);
 
+  const [dbDepartments, setDbDepartments] = useState<any[]>([]);
   const [student, setStudent] = useState<StudentSession | null>(null);
   const [staff, setStaff] = useState<StaffSession | null>(null);
 
@@ -94,6 +109,27 @@ export const Navbar: React.FC = () => {
     (pathname.startsWith("/staff") && pathname !== "/staff/login") ||
     (pathname.startsWith("/admin") && pathname !== "/admin/login");
 
+  // Sync Departments dynamically from DB
+  useEffect(() => {
+    let isMounted = true;
+    fetch("/api/departments")
+      .then((r) => r.json())
+      .then((data) => {
+        if (!isMounted) return;
+        const list = data.departments || data.data;
+        if (Array.isArray(list) && list.length > 0) {
+          setDbDepartments(list);
+        }
+      })
+      .catch(() => {
+        // Fallback to DEFAULT_DEPARTMENTS
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Sync Auth Sessions
   useEffect(() => {
     let isMounted = true;
 
@@ -175,16 +211,19 @@ export const Navbar: React.FC = () => {
     setLoginDropdownOpen(false);
   }, [pathname, closeMobileMenu]);
 
-  if (isInternalWorkspace) return null;
+  // Merge dynamic DB departments with fallback
+  const departments: DepartmentNav[] = useMemo(() => {
+    if (dbDepartments.length > 0) {
+      return dbDepartments.map((d: any) => ({
+        name: d.name,
+        code: d.code,
+        href: `/departments/${(d.slug || d.code || d.id).toLowerCase()}`,
+      }));
+    }
+    return DEFAULT_DEPARTMENTS;
+  }, [dbDepartments]);
 
-  const departments = [
-    { name: "Computer Science & Engg.", code: "CSE", href: "/departments/cse" },
-    { name: "AI & Machine Learning", code: "AIML", href: "/departments/aiml" },
-    { name: "Electronics & Comm. Engg.", code: "ECE", href: "/departments/ece" },
-    { name: "Electrical Engineering", code: "EE", href: "/departments/ee" },
-    { name: "Mechanical Engineering", code: "MECH", href: "/departments/mech" },
-    { name: "Civil Engineering", code: "CIVIL", href: "/departments/civil" },
-  ];
+  if (isInternalWorkspace) return null;
 
   const campusLinks = [
     { name: "Academic Resources", href: "/resources", icon: BookOpen, desc: "Syllabus, circulars & repository" },
@@ -302,10 +341,10 @@ export const Navbar: React.FC = () => {
               <span>Notices</span>
             </Link>
             <Link
-              href="/results"
+              href="/result"
               onClick={closeMobileMenu}
               className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs font-bold transition-colors ${
-                isActive("/results") ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-foreground"
+                isActive("/result") ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-foreground"
               }`}
             >
               <FileSpreadsheet className="h-4 w-4" />
@@ -331,13 +370,13 @@ export const Navbar: React.FC = () => {
             >
               <div className="flex items-center gap-2.5">
                 <Building2 className="h-4 w-4 text-primary" />
-                <span>Academic Departments (6)</span>
+                <span>Academic Departments ({departments.length})</span>
               </div>
               <ChevronDown className={`h-3.5 w-3.5 transition-transform ${mobileDeptOpen ? "rotate-180" : ""}`} />
             </button>
 
             {mobileDeptOpen && (
-              <div className="border-t border-border px-2 py-1.5 space-y-1 bg-muted/20">
+              <div className="border-t border-border px-2 py-1.5 space-y-1 bg-muted/20 max-h-64 overflow-y-auto">
                 {departments.map((dept) => (
                   <Link
                     key={dept.href}
@@ -363,7 +402,7 @@ export const Navbar: React.FC = () => {
             >
               <div className="flex items-center gap-2.5">
                 <Compass className="h-4 w-4 text-primary" />
-                <span>Campus Services & Portals</span>
+                <span>Campus Services &amp; Portals</span>
               </div>
               <ChevronDown className={`h-3.5 w-3.5 transition-transform ${mobileCampusOpen ? "rotate-180" : ""}`} />
             </button>
@@ -406,7 +445,7 @@ export const Navbar: React.FC = () => {
                 GEC KISHANGANJ
               </span>
               <span className="text-[9px] font-mono font-semibold text-muted-foreground uppercase tracking-[.12em] hidden sm:block">
-                Dept. of Science, Tech & Tech Education, Govt. of Bihar
+                Dept. of Science, Tech &amp; Tech Education, Govt. of Bihar
               </span>
             </div>
           </Link>
@@ -433,9 +472,9 @@ export const Navbar: React.FC = () => {
             </Link>
 
             <Link
-              href="/results"
+              href="/result"
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors ${
-                isActive("/results") ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                isActive("/result") ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
               }`}
             >
               Results
@@ -473,7 +512,7 @@ export const Navbar: React.FC = () => {
 
               {deptDropdownOpen && (
                 <div className="absolute left-0 top-full pt-1.5 w-64 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
-                  <div className="rounded-2xl border border-border bg-card p-1.5 shadow-xl">
+                  <div className="rounded-2xl border border-border bg-card p-1.5 shadow-xl max-h-80 overflow-y-auto">
                     {departments.map((dept) => (
                       <Link
                         key={dept.href}
@@ -546,7 +585,7 @@ export const Navbar: React.FC = () => {
             </Link>
 
             <Link
-              href="/results"
+              href="/result"
               aria-label="Exam Results"
               className="flex lg:hidden items-center justify-center h-8 w-8 rounded-xl border border-border bg-card text-foreground"
             >

@@ -28,9 +28,9 @@ export interface StaffItem {
   designation: string;
   role: string;
   phone?: string | null;
-  status: "ACTIVE" | "SUSPENDED";
-  mustChangePassword: boolean;
-  createdAt: string;
+  status: "ACTIVE" | "SUSPENDED" | "INACTIVE";
+  mustChangePassword?: boolean;
+  createdAt?: string;
 }
 
 export function StaffDirectory({ refreshKey }: { refreshKey?: number }) {
@@ -72,7 +72,7 @@ export function StaffDirectory({ refreshKey }: { refreshKey?: number }) {
   }, [refreshKey]);
 
   const toggleStatus = async (id: string, currentStatus: string, email: string) => {
-    if (email === "admin@gec.ac.in") {
+    if (email.toLowerCase() === "admin@gec.ac.in") {
       setActionError("Master root administrator cannot be suspended.");
       return;
     }
@@ -94,7 +94,7 @@ export function StaffDirectory({ refreshKey }: { refreshKey?: number }) {
       }
 
       setStaffList((prev) =>
-        prev.map((s) => (s.id === id ? { ...s, status: nextStatus as "ACTIVE" | "SUSPENDED" } : s))
+        prev.map((s) => (s.id === id ? { ...s, status: nextStatus } : s))
       );
     } catch (err: unknown) {
       setActionError(err instanceof Error ? err.message : "Error updating account status.");
@@ -104,7 +104,7 @@ export function StaffDirectory({ refreshKey }: { refreshKey?: number }) {
   };
 
   const deleteStaff = async (id: string, name: string, email: string) => {
-    if (email === "admin@gec.ac.in") {
+    if (email.toLowerCase() === "admin@gec.ac.in") {
       setActionError("Master root administrator account cannot be deleted.");
       return;
     }
@@ -151,7 +151,6 @@ export function StaffDirectory({ refreshKey }: { refreshKey?: number }) {
 
   return (
     <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-5">
-      
       {/* Top Controls Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2 border-b border-border/60">
         <div className="flex items-center gap-2.5">
@@ -172,7 +171,7 @@ export function StaffDirectory({ refreshKey }: { refreshKey?: number }) {
               placeholder="Search personnel, ID, email..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 border border-input rounded-xl bg-background text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-xs transition"
+              className="w-full pl-9 pr-3 py-1.5 border border-input rounded-xl bg-background text-xs text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-xs transition"
             />
           </div>
 
@@ -184,9 +183,11 @@ export function StaffDirectory({ refreshKey }: { refreshKey?: number }) {
               className="py-1.5 px-2.5 text-xs rounded-xl border border-input bg-background text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer shadow-xs"
             >
               <option value="ALL">All Roles</option>
+              <option value="SUPER_ADMIN">SUPER_ADMIN</option>
               <option value="ADMIN">ADMIN</option>
-              <option value="FACULTY">FACULTY</option>
+              <option value="DEAN">DEAN</option>
               <option value="HOD">HOD</option>
+              <option value="FACULTY">FACULTY</option>
               <option value="REGISTRAR">REGISTRAR</option>
               <option value="CLERK">CLERK</option>
               <option value="ACCOUNTANT">ACCOUNTANT</option>
@@ -194,6 +195,7 @@ export function StaffDirectory({ refreshKey }: { refreshKey?: number }) {
               <option value="LIBRARIAN">LIBRARIAN</option>
               <option value="LAB_ASSISTANT">LAB ASSISTANT</option>
               <option value="GUARD">GUARD</option>
+              <option value="WEBMASTER">WEBMASTER</option>
             </select>
 
             <select
@@ -209,7 +211,7 @@ export function StaffDirectory({ refreshKey }: { refreshKey?: number }) {
             <button
               onClick={fetchStaff}
               disabled={loading}
-              className="p-1.5 rounded-xl border border-border hover:bg-muted text-muted-foreground transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
+              className="p-1.5 rounded-xl border border-border bg-background hover:bg-muted text-muted-foreground transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
               title="Refresh Directory"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
@@ -252,11 +254,10 @@ export function StaffDirectory({ refreshKey }: { refreshKey?: number }) {
             </thead>
             <tbody className="divide-y divide-border/60">
               {filtered.map((member) => {
-                const isRootAdmin = member.email === "admin@gec.ac.in";
+                const isRootAdmin = member.email.toLowerCase() === "admin@gec.ac.in";
 
                 return (
                   <tr key={member.id} className="hover:bg-muted/30 transition-colors">
-                    
                     {/* Personnel Info */}
                     <td className="py-3 px-3">
                       <div className="font-semibold text-foreground">{member.fullName}</div>

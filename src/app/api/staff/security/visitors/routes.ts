@@ -6,7 +6,7 @@ import { VisitorStatus } from "@prisma/client";
 export async function GET(req: Request) {
   try {
     const auth = await getAuthorizedStaff();
-    const allowed = ["GUARD", "OTHER", "STAFF", "REGISTRAR", "ADMIN"];
+    const allowed = ["GUARD", "OTHER", "STAFF", "REGISTRAR", "DEAN", "ADMIN", "SUPER_ADMIN"];
     if (!auth || !allowed.includes(auth.session.role)) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
@@ -44,17 +44,31 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     const auth = await getAuthorizedStaff();
-    const allowed = ["GUARD", "OTHER", "STAFF", "ADMIN"];
+    const allowed = ["GUARD", "OTHER", "STAFF", "ADMIN", "SUPER_ADMIN"];
     if (!auth || !allowed.includes(auth.session.role)) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
     const body = await req.json();
-    const { visitorName, visitorPhone, purpose, whomToMeet, idProofType, idProofNumber, vehicleNumber, gateNumber } = body;
+    const {
+      visitorName,
+      visitorPhone,
+      purpose,
+      whomToMeet,
+      idProofType,
+      idProofNumber,
+      vehicleNumber,
+      gateNumber,
+    } = body;
 
-    if (!visitorName || !visitorPhone || !purpose || !whomToMeet) {
-      return NextResponse.json({ success: false, message: "Missing required visitor details." }, { status: 400 });
+    if (!visitorName?.trim() || !visitorPhone?.trim() || !purpose?.trim() || !whomToMeet?.trim()) {
+      return NextResponse.json(
+        { success: false, message: "Visitor name, phone, purpose, and host contact are required." },
+        { status: 400 }
+      );
     }
+
+    const staffId = auth.session.staffId || auth.session.id;
 
     const newLog = await prisma.visitorLog.create({
       data: {
@@ -62,16 +76,19 @@ export async function POST(req: Request) {
         visitorPhone: visitorPhone.trim(),
         purpose: purpose.trim(),
         whomToMeet: whomToMeet.trim(),
-        idProofType: idProofType || null,
-        idProofNumber: idProofNumber || null,
+        idProofType: idProofType?.trim() || null,
+        idProofNumber: idProofNumber?.trim() || null,
         vehicleNumber: vehicleNumber?.trim().toUpperCase() || null,
-        gateNumber: gateNumber || "MAIN_GATE",
+        gateNumber: gateNumber?.trim() || "MAIN_GATE",
         status: VisitorStatus.INSIDE,
-        recordedById: auth.session.staffId,
+        recordedById: staffId,
       },
     });
 
-    return NextResponse.json({ success: true, message: "Visitor entry logged.", data: newLog }, { status: 201 });
+    return NextResponse.json(
+      { success: true, message: "Visitor entry logged.", data: newLog },
+      { status: 201 }
+    );
   } catch (error) {
     console.error("Visitors POST Error:", error);
     return NextResponse.json({ success: false, message: "Internal server error." }, { status: 500 });
@@ -81,7 +98,7 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   try {
     const auth = await getAuthorizedStaff();
-    const allowed = ["GUARD", "OTHER", "STAFF", "ADMIN"];
+    const allowed = ["GUARD", "OTHER", "STAFF", "ADMIN", "SUPER_ADMIN"];
     if (!auth || !allowed.includes(auth.session.role)) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
@@ -98,7 +115,7 @@ export async function PATCH(req: Request) {
       data: {
         status: VisitorStatus.CHECKED_OUT,
         exitTime: new Date(),
-        remarks: remarks || undefined,
+        remarks: remarks?.trim() || undefined,
       },
     });
 

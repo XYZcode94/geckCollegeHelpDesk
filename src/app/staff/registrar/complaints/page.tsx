@@ -2,328 +2,318 @@
 
 import React, { useEffect, useState } from "react";
 import {
-  LifeBuoy,
-  Clock,
+  BellRing,
+  PlusCircle,
+  Trash2,
+  FileText,
+  Paperclip,
   CheckCircle2,
   AlertCircle,
   Loader2,
   RefreshCw,
-  Search,
-  Filter,
-  UserCheck,
+  ExternalLink,
+  Calendar,
+  Tag,
+  AlertTriangle,
 } from "lucide-react";
 
-interface StaffOption {
+interface Notice {
   id: string;
-  fullName: string;
-  designation: string;
-  role: string;
-}
-
-interface Ticket {
-  id: string;
-  ticketNumber: string;
-  studentName: string;
-  rollNumber: string;
-  studentEmail: string;
-  category: string;
-  urgency: string;
+  title: string;
   description: string;
-  status: string;
-  adminRemarks: string | null;
-  assignedStaffId?: string | null;
-  assignedStaff?: { fullName: string; designation: string } | null;
-  createdAt: string;
+  category: string;
+  isImportant: boolean;
+  fileUrl?: string | null;
+  fileType?: string | null;
+  date: string;
 }
 
-export default function RegistrarComplaintsPage() {
-  const [tickets, setTickets] = useState<Ticket[]>([]);
-  const [staffList, setStaffList] = useState<StaffOption[]>([]);
+export default function RegistrarNoticesPage() {
+  const [notices, setNotices] = useState<Notice[]>([]);
   const [loading, setLoading] = useState(true);
-  const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("ALL");
-  const [categoryFilter, setCategoryFilter] = useState("ALL");
+  const [publishing, setPublishing] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const [activeTicket, setActiveTicket] = useState<Ticket | null>(null);
-  const [remarkInput, setRemarkInput] = useState("");
-  const [selectedStaffId, setSelectedStaffId] = useState<string>("");
-  const [updating, setUpdating] = useState(false);
+  const [form, setForm] = useState({
+    title: "",
+    description: "",
+    category: "Administrative",
+    isImportant: false,
+  });
 
-  const fetchTickets = async () => {
+  const [notification, setNotification] = useState<{ type: "success" | "error"; message: string } | null>(null);
+
+  const fetchNotices = async () => {
     try {
       setLoading(true);
-      const res = await fetch("/api/staff/registrar/complaints");
+      const res = await fetch("/api/staff/registrar/notices");
       const json = await res.json();
       if (res.ok && json.success) {
-        setTickets(json.data.tickets);
-        setStaffList(json.data.staffList);
+        setNotices(json.data || []);
       }
     } catch (err) {
-      console.error("Failed to load tickets:", err);
+      console.error("Failed to load notices:", err);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchTickets();
+    fetchNotices();
   }, []);
 
-  const handleUpdate = async (status?: string) => {
-    if (!activeTicket) return;
-    setUpdating(true);
+  const handlePublish = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPublishing(true);
+    setNotification(null);
 
     try {
-      const res = await fetch("/api/staff/registrar/complaints", {
-        method: "PATCH",
+      const res = await fetch("/api/staff/registrar/notices", {
+        method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ticketId: activeTicket.id,
-          status: status || activeTicket.status,
-          adminRemarks: remarkInput,
-          assignedTo: selectedStaffId || null,
-        }),
+        body: JSON.stringify(form),
       });
       const json = await res.json();
-      if (res.ok && json.success) {
-        fetchTickets();
-        setActiveTicket(null);
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Failed to publish notice.");
       }
-    } catch (err) {
-      console.error("Failed to update ticket:", err);
+
+      setNotification({ type: "success", message: "Notice published successfully." });
+      setForm({ title: "", description: "", category: "Administrative", isImportant: false });
+      fetchNotices();
+    } catch (err: any) {
+      setNotification({ type: "error", message: err.message || "Error publishing notice." });
     } finally {
-      setUpdating(false);
+      setPublishing(false);
     }
   };
 
-  const filtered = tickets.filter((t) => {
-    const matchesQuery =
-      t.ticketNumber.toLowerCase().includes(query.toLowerCase()) ||
-      t.studentName.toLowerCase().includes(query.toLowerCase()) ||
-      t.rollNumber.toLowerCase().includes(query.toLowerCase()) ||
-      t.description.toLowerCase().includes(query.toLowerCase());
-    const matchesStatus = statusFilter === "ALL" || t.status === statusFilter;
-    const matchesCategory = categoryFilter === "ALL" || t.category === categoryFilter;
-    return matchesQuery && matchesStatus && matchesCategory;
-  });
+  const handleDelete = async (id: string) => {
+    if (!confirm("Are you sure you want to delete this notice?")) return;
+    setDeletingId(id);
+    setNotification(null);
+
+    try {
+      const res = await fetch(`/api/staff/registrar/notices?id=${id}`, {
+        method: "DELETE",
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Failed to delete notice.");
+      }
+
+      setNotices((prev) => prev.filter((n) => n.id !== id));
+      setNotification({ type: "success", message: "Notice removed from board." });
+    } catch (err: any) {
+      setNotification({ type: "error", message: err.message || "Error deleting notice." });
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-foreground">
-            Administrative Grievances & Routing Control
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Oversight on academic and administrative tickets with staff reassignment authority
-          </p>
-        </div>
-
-        <button
-          onClick={fetchTickets}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold hover:bg-muted transition-colors"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-          <span>Refresh</span>
-        </button>
-      </div>
-
-      {/* Filter Row */}
-      <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
-        <div className="relative w-full sm:w-80">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search ticket, student, roll no..."
-            className="w-full pl-10 pr-3 py-2 rounded-xl border border-border bg-background text-xs outline-none focus:border-indigo-600"
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-          <Filter className="h-4 w-4 text-muted-foreground" />
-          <select
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="rounded-xl border border-border bg-background px-3 py-2 text-xs outline-none"
-          >
-            <option value="ALL">All Categories</option>
-            <option value="ADMINISTRATIVE">Administrative</option>
-            <option value="ACADEMIC">Academic</option>
-            <option value="FACILITY">Facility</option>
-          </select>
-
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-border bg-background px-3 py-2 text-xs outline-none"
-          >
-            <option value="ALL">All Statuses</option>
-            <option value="PENDING">Pending</option>
-            <option value="IN_PROGRESS">In Progress</option>
-            <option value="RESOLVED">Resolved</option>
-            <option value="REJECTED">Rejected</option>
-          </select>
-        </div>
-      </div>
-
-      {/* Ticket List */}
-      {loading ? (
-        <div className="py-24 text-center text-xs text-muted-foreground">
-          <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-indigo-600" />
-          Loading grievances...
-        </div>
-      ) : filtered.length === 0 ? (
-        <div className="p-8 border border-dashed border-border rounded-xl text-center text-xs text-muted-foreground">
-          No tickets found matching criteria.
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {filtered.map((t) => (
-            <div
-              key={t.id}
-              className="p-5 rounded-2xl border border-border bg-card shadow-sm space-y-3 flex flex-col md:flex-row md:items-start justify-between gap-4"
-            >
-              <div className="space-y-1.5 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-foreground">{t.ticketNumber}</span>
-                  <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                      t.status === "RESOLVED"
-                        ? "bg-emerald-500/10 text-emerald-600"
-                        : t.status === "REJECTED"
-                        ? "bg-rose-500/10 text-rose-600"
-                        : "bg-amber-500/10 text-amber-600"
-                    }`}
-                  >
-                    {t.status}
-                  </span>
-                  <span className="text-[10px] text-muted-foreground font-semibold px-2 py-0.5 rounded bg-muted">
-                    {t.category}
-                  </span>
-                  <span className="text-[10px] text-muted-foreground font-semibold px-2 py-0.5 rounded bg-muted">
-                    {t.urgency} Urgency
-                  </span>
-                  <span className="text-[10px] text-muted-foreground">
-                    {new Date(t.createdAt).toLocaleDateString()}
-                  </span>
-                </div>
-
-                <p className="text-xs text-foreground whitespace-pre-wrap">{t.description}</p>
-
-                <div className="text-[11px] text-muted-foreground pt-1 flex flex-wrap gap-x-3">
-                  <span>
-                    Reported by: <strong className="text-foreground">{t.studentName}</strong> ({t.rollNumber})
-                  </span>
-                  {t.assignedStaff && (
-                    <span>
-                      • Handled by: <strong className="text-foreground">{t.assignedStaff.fullName}</strong> (
-                      {t.assignedStaff.designation})
-                    </span>
-                  )}
-                </div>
-
-                {t.adminRemarks && (
-                  <div className="mt-2 p-2.5 rounded-xl border border-border bg-muted/30 text-xs">
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-0.5">
-                      Administrative Action Remarks
-                    </span>
-                    <p className="text-foreground">{t.adminRemarks}</p>
-                  </div>
-                )}
-              </div>
-
-              <div className="shrink-0">
-                <button
-                  onClick={() => {
-                    setActiveTicket(t);
-                    setRemarkInput(t.adminRemarks || "");
-                    setSelectedStaffId(t.assignedStaffId || "");
-                  }}
-                  className="px-3 py-1.5 rounded-xl border border-border bg-background hover:bg-muted text-xs font-semibold transition"
-                >
-                  Manage / Reassign
-                </button>
-              </div>
+    <div className="w-full min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 pb-16">
+      {/* Header Banner */}
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 text-primary text-[10px] font-mono uppercase tracking-widest font-extrabold mb-1">
+              <FileText className="h-3.5 w-3.5" />
+              <span>Office of the Registrar</span>
             </div>
-          ))}
-        </div>
-      )}
-
-      {/* Manage / Reassign Modal */}
-      {activeTicket && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="rounded-3xl border border-border bg-card p-6 shadow-2xl max-w-lg w-full space-y-5">
-            <div>
-              <h3 className="text-sm font-bold">Manage Ticket: {activeTicket.ticketNumber}</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                From {activeTicket.studentName} ({activeTicket.rollNumber}) • {activeTicket.category}
-              </p>
-            </div>
-
-            <div className="space-y-3 text-xs">
-              <div>
-                <label className="font-semibold text-muted-foreground block mb-1">
-                  Reassign to Specific Staff / Authority
-                </label>
-                <select
-                  value={selectedStaffId}
-                  onChange={(e) => setSelectedStaffId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-border bg-background outline-none focus:border-indigo-600"
-                >
-                  <option value="">-- Unassigned / Registrar Direct --</option>
-                  {staffList.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.fullName} ({s.designation} - {s.role})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="font-semibold text-muted-foreground block mb-1">
-                  Registrar / Dean Directive Remarks
-                </label>
-                <textarea
-                  rows={3}
-                  value={remarkInput}
-                  onChange={(e) => setRemarkInput(e.target.value)}
-                  placeholder="Record resolution steps or administrative orders..."
-                  className="w-full rounded-xl border border-border bg-background p-3 text-xs outline-none focus:border-indigo-600 resize-none"
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border">
-              <button
-                type="button"
-                onClick={() => setActiveTicket(null)}
-                className="px-3 py-1.5 rounded-xl border border-border bg-background hover:bg-muted text-xs font-semibold"
-              >
-                Cancel
-              </button>
-
-              <div className="flex items-center gap-2">
-                <button
-                  disabled={updating}
-                  onClick={() => handleUpdate("IN_PROGRESS")}
-                  className="px-3 py-1.5 rounded-xl border border-amber-500/20 bg-amber-500/10 text-amber-600 hover:bg-amber-500/20 text-xs font-semibold"
-                >
-                  Mark In-Progress
-                </button>
-                <button
-                  disabled={updating}
-                  onClick={() => handleUpdate("RESOLVED")}
-                  className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold"
-                >
-                  Resolve
-                </button>
-              </div>
-            </div>
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+              Official Circulars & Notice Broadcast
+            </h1>
+            <p className="text-xs text-muted-foreground mt-1 font-medium">
+              Publish, edit, and manage campus circulars visible on public and student portals
+            </p>
           </div>
+
+          <button
+            type="button"
+            onClick={fetchNotices}
+            disabled={loading}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-muted/60 text-xs font-bold text-foreground hover:bg-muted transition cursor-pointer shadow-xs disabled:opacity-50"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-primary" : ""}`} />
+            <span>Refresh Feed</span>
+          </button>
+        </div>
+      </div>
+
+      {notification && (
+        <div
+          className={`p-3.5 rounded-xl border text-xs font-medium flex items-center gap-2.5 shadow-xs ${
+            notification.type === "success"
+              ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-500"
+              : "border-destructive/20 bg-destructive/10 text-destructive"
+          }`}
+        >
+          {notification.type === "success" ? (
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+          ) : (
+            <AlertCircle className="h-4 w-4 shrink-0" />
+          )}
+          <span>{notification.message}</span>
         </div>
       )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Publish Form */}
+        <div className="lg:col-span-5 rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
+          <div>
+            <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+              <PlusCircle className="h-4 w-4 text-primary" />
+              Publish Official Circular
+            </h2>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Broadcast official administrative gazettes directly to campus boards.
+            </p>
+          </div>
+
+          <form onSubmit={handlePublish} className="space-y-4 text-xs">
+            <div>
+              <label className="font-semibold text-muted-foreground block mb-1">Title *</label>
+              <input
+                type="text"
+                required
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                placeholder="e.g. End Semester Examination Circular"
+                className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+            </div>
+
+            <div>
+              <label className="font-semibold text-muted-foreground block mb-1">Category *</label>
+              <select
+                value={form.category}
+                onChange={(e) => setForm({ ...form, category: e.target.value })}
+                className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+              >
+                <option value="Administrative">Administrative</option>
+                <option value="Academics">Academics</option>
+                <option value="Examinations">Examinations</option>
+                <option value="Placement">Placements & Careers</option>
+                <option value="Events">Events & Holidays</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="font-semibold text-muted-foreground block mb-1">Circular Content *</label>
+              <textarea
+                rows={4}
+                required
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                placeholder="Full details, deadlines, and authority instructions..."
+                className="w-full p-3 rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+              />
+            </div>
+
+            <label className="flex items-center gap-2 p-2.5 rounded-xl border border-border bg-muted/20 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.isImportant}
+                onChange={(e) => setForm({ ...form, isImportant: e.target.checked })}
+                className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+              />
+              <span className="font-medium text-foreground">Mark as Urgent Advisory</span>
+            </label>
+
+            <button
+              type="submit"
+              disabled={publishing}
+              className="w-full h-10 rounded-xl bg-primary text-primary-foreground font-bold text-xs flex items-center justify-center gap-2 hover:opacity-90 transition disabled:opacity-50 cursor-pointer shadow-xs"
+            >
+              {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <BellRing className="h-4 w-4" />}
+              <span>{publishing ? "Broadcasting..." : "Broadcast Notice"}</span>
+            </button>
+          </form>
+        </div>
+
+        {/* Live Notices List */}
+        <div className="lg:col-span-7 rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+              <BellRing className="h-4 w-4 text-primary" />
+              Active Notice Board ({notices.length})
+            </h2>
+            <span className="text-[11px] font-mono text-muted-foreground">Digital Public Board</span>
+          </div>
+
+          {loading ? (
+            <div className="py-24 text-center text-xs text-muted-foreground">
+              <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-primary" />
+              Loading notices...
+            </div>
+          ) : notices.length === 0 ? (
+            <div className="p-12 border border-dashed border-border rounded-2xl text-center text-xs text-muted-foreground">
+              No active circulars on record.
+            </div>
+          ) : (
+            <div className="space-y-3 max-h-[520px] overflow-y-auto pr-1">
+              {notices.map((n) => (
+                <div
+                  key={n.id}
+                  className="p-4 rounded-xl border border-border bg-background flex items-start justify-between gap-4 hover:border-primary/40 transition shadow-2xs"
+                >
+                  <div className="space-y-1.5 flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {n.isImportant && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20">
+                          <AlertTriangle className="h-3 w-3" /> Priority
+                        </span>
+                      )}
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-muted text-muted-foreground border border-border">
+                        {n.category}
+                      </span>
+                      <span
+                        className="text-[10px] text-muted-foreground flex items-center gap-1 font-mono"
+                        suppressHydrationWarning
+                      >
+                        <Calendar className="h-3 w-3" />
+                        {new Date(n.date).toLocaleDateString()}
+                      </span>
+                    </div>
+
+                    <h3 className="text-xs font-bold text-foreground truncate">{n.title}</h3>
+                    <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{n.description}</p>
+
+                    {n.fileUrl && (
+                      <div className="pt-1">
+                        <a
+                          href={n.fileUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline font-mono"
+                        >
+                          <ExternalLink className="h-3 w-3" />
+                          <span>View Signed Document</span>
+                        </a>
+                      </div>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(n.id)}
+                    disabled={deletingId === n.id}
+                    className="p-2 rounded-xl border border-border hover:bg-destructive/10 hover:border-destructive/30 hover:text-destructive text-muted-foreground transition cursor-pointer shrink-0"
+                    title="Delete notice"
+                  >
+                    {deletingId === n.id ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

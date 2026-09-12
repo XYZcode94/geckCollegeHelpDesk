@@ -14,7 +14,6 @@ import {
   RefreshCw,
   ArrowUpRight,
   Shield,
-  Utensils,
   Search,
 } from "lucide-react";
 
@@ -95,7 +94,7 @@ export default function HostelDashboardPage() {
       const res = await fetch(`/api/staff/hostel/residents${q}`);
       const json = await res.json();
       if (res.ok && json.success) {
-        setResidents(json.data);
+        setResidents(json.data || []);
       }
     } catch (err) {
       console.error("Failed to load residents:", err);
@@ -117,7 +116,7 @@ export default function HostelDashboardPage() {
   if (loading) {
     return (
       <div className="py-24 text-center text-xs text-muted-foreground">
-        <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-indigo-600" />
+        <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-primary" />
         Loading hostel operations center...
       </div>
     );
@@ -132,109 +131,116 @@ export default function HostelDashboardPage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-8">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-8 pb-16">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-foreground">
-              Hostel & Residence Life Operations
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <div className="flex items-center gap-1.5 text-primary text-[10px] font-mono uppercase tracking-widest font-extrabold">
+                <Building className="h-3.5 w-3.5" />
+                <span>Hostel & Residence Life Directorate</span>
+              </div>
+              <span className="px-2 py-0.5 rounded-md text-[9px] font-mono font-extrabold uppercase tracking-wider bg-accent text-accent-foreground border border-primary/25">
+                {data.staff.role}
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+              Residential Operations & Wardenship
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
-              {data.staff.role}
-            </span>
+            <p className="text-xs text-muted-foreground mt-1 font-medium">
+              {data.staff.fullName} ({data.staff.employeeId}) •{" "}
+              {data.staff.hostelScope ? `Jurisdiction: ${data.staff.hostelScope}` : "Campus-wide Residential Coverage"}
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {data.staff.fullName} ({data.staff.employeeId}) •{" "}
-            {data.staff.hostelScope ? `Scope: ${data.staff.hostelScope}` : "All Campus Hostels"}
-          </p>
-        </div>
 
-        <button
-          onClick={() => {
-            fetchOverview();
-            fetchResidents();
-          }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold hover:bg-muted transition-colors"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-          <span>Refresh Feeds</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => {
+              fetchOverview();
+              fetchResidents();
+            }}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-muted/60 text-xs font-bold text-foreground hover:bg-muted transition cursor-pointer shadow-xs"
+          >
+            <RefreshCw className="h-3.5 w-3.5 text-primary" />
+            <span>Refresh Feeds</span>
+          </button>
+        </div>
       </div>
 
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl border border-border bg-card shadow-sm space-y-2">
+        <div className="p-5 rounded-2xl border border-border bg-card shadow-xs space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-muted-foreground">Monitored Hostels</span>
-            <Building className="h-4 w-4 text-indigo-600" />
+            <span className="text-xs font-semibold text-muted-foreground">Monitored Blocks</span>
+            <Building className="h-4 w-4 text-primary" />
           </div>
-          <div className="text-2xl font-bold">{data.metrics.monitoredHostelsCount}</div>
-          <p className="text-[11px] text-muted-foreground">Blocks under jurisdiction</p>
+          <div className="text-2xl font-black tracking-tight text-foreground">{data.metrics.monitoredHostelsCount}</div>
+          <p className="text-[11px] text-muted-foreground">Active jurisdiction blocks</p>
         </div>
 
-        <div className="p-5 rounded-2xl border border-border bg-card shadow-sm space-y-2">
+        <div className="p-5 rounded-2xl border border-border bg-card shadow-xs space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted-foreground">Resident Inmates</span>
-            <Users className="h-4 w-4 text-emerald-600" />
+            <Users className="h-4 w-4 text-emerald-500" />
           </div>
-          <div className="text-2xl font-bold">{data.metrics.totalResidents}</div>
+          <div className="text-2xl font-black tracking-tight text-foreground">{data.metrics.totalResidents}</div>
           <p className="text-[11px] text-muted-foreground">
-            Capacity: {data.metrics.totalCapacity || "Open"}
+            Total Rated Capacity: {data.metrics.totalCapacity || "Open"}
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl border border-border bg-card shadow-sm space-y-2">
+        <div className="p-5 rounded-2xl border border-border bg-card shadow-xs space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-muted-foreground">Pending Complaints</span>
-            <LifeBuoy className="h-4 w-4 text-amber-600" />
+            <span className="text-xs font-semibold text-muted-foreground">Pending Inquiries</span>
+            <LifeBuoy className="h-4 w-4 text-amber-500" />
           </div>
-          <div className="text-2xl font-bold">{data.metrics.pendingTicketsCount}</div>
-          <p className="text-[11px] text-muted-foreground">Hostel & mess issues</p>
+          <div className="text-2xl font-black tracking-tight text-foreground">{data.metrics.pendingTicketsCount}</div>
+          <p className="text-[11px] text-muted-foreground">Room, utility & mess tickets</p>
         </div>
 
-        <div className="p-5 rounded-2xl border border-border bg-card shadow-sm space-y-2">
+        <div className="p-5 rounded-2xl border border-border bg-card shadow-xs space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted-foreground">Resolved Issues</span>
-            <CheckCircle2 className="h-4 w-4 text-blue-600" />
+            <CheckCircle2 className="h-4 w-4 text-primary" />
           </div>
-          <div className="text-2xl font-bold">{data.metrics.resolvedTicketsCount}</div>
-          <p className="text-[11px] text-muted-foreground">Closed tickets</p>
+          <div className="text-2xl font-black tracking-tight text-foreground">{data.metrics.resolvedTicketsCount}</div>
+          <p className="text-[11px] text-muted-foreground">Closed residential work orders</p>
         </div>
       </div>
 
       {/* Hostel Blocks Overview */}
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
-        <h2 className="text-sm font-bold flex items-center gap-2">
-          <BedDouble className="h-4 w-4 text-indigo-600" />
-          Jurisdiction Hostel Blocks
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
+        <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <BedDouble className="h-4 w-4 text-primary" />
+          <span>Jurisdiction Hostel Blocks</span>
         </h2>
 
         {data.hostels.length === 0 ? (
-          <div className="p-6 border border-dashed border-border rounded-xl text-center text-xs text-muted-foreground">
-            No specific hostel blocks mapped. Operating in general oversight mode.
+          <div className="p-8 border border-dashed border-border rounded-2xl text-center text-xs text-muted-foreground">
+            No specific hostel blocks mapped to this staff scope. Operating in general oversight mode.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {data.hostels.map((h) => (
               <div
                 key={h.id}
-                className="p-4 rounded-xl border border-border bg-background flex flex-col justify-between gap-3"
+                className="p-5 rounded-xl border border-border bg-background flex flex-col justify-between gap-4 shadow-2xs hover:border-primary/40 transition"
               >
                 <div>
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-bold text-foreground">{h.name}</h3>
-                    <span className="font-mono text-[10px] font-bold bg-muted px-2 py-0.5 rounded">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="text-sm font-bold text-foreground">{h.name}</h3>
+                    <span className="font-mono text-[10px] font-extrabold bg-muted px-2 py-0.5 rounded border border-border">
                       {h.code}
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     Designated for {h.gender === "MALE" ? "Male Students" : "Female Students"}
                   </p>
                 </div>
-                <div className="flex items-center justify-between pt-2 border-t border-border/70 text-xs">
+                <div className="flex items-center justify-between pt-3 border-t border-border text-xs font-mono">
                   <span className="text-muted-foreground">Capacity: {h.capacity} beds</span>
-                  <span className="text-[10px] text-indigo-600 font-semibold">{h.wardenName || "Assigned Warden"}</span>
+                  <span className="text-primary font-bold">{h.wardenName || "Assigned Warden"}</span>
                 </div>
               </div>
             ))}
@@ -242,15 +248,15 @@ export default function HostelDashboardPage() {
         )}
       </div>
 
-      {/* Inmate Quick Lookup */}
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
+      {/* Inmate Quick Directory */}
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-sm font-bold flex items-center gap-2">
-              <Users className="h-4 w-4 text-indigo-600" />
-              Resident Inmate Directory
+            <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+              <Users className="h-4 w-4 text-primary" />
+              <span>Resident Inmate Directory</span>
             </h2>
-            <p className="text-xs text-muted-foreground">Verify room allocations and resident details</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Verified room allotments and student contact ledger</p>
           </div>
 
           <form onSubmit={handleSearchResidents} className="flex items-center gap-2">
@@ -261,12 +267,12 @@ export default function HostelDashboardPage() {
                 value={residentQuery}
                 onChange={(e) => setResidentQuery(e.target.value)}
                 placeholder="Search name, roll no, room..."
-                className="pl-8 pr-3 py-1.5 rounded-xl border border-border bg-background text-xs outline-none focus:border-indigo-600 w-56"
+                className="pl-9 pr-3 py-1.5 rounded-xl border border-border bg-background text-xs text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary w-56 shadow-inner"
               />
             </div>
             <button
               type="submit"
-              className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold"
+              className="px-3.5 py-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition cursor-pointer shadow-xs"
             >
               Search
             </button>
@@ -275,39 +281,37 @@ export default function HostelDashboardPage() {
 
         {loadingResidents ? (
           <div className="py-12 text-center text-xs text-muted-foreground">
-            <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2 text-indigo-600" />
+            <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2 text-primary" />
             Loading resident records...
           </div>
         ) : residents.length === 0 ? (
-          <div className="p-8 border border-dashed border-border rounded-xl text-center text-xs text-muted-foreground">
+          <div className="p-8 border border-dashed border-border rounded-2xl text-center text-xs text-muted-foreground">
             No resident records found matching criteria.
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-border text-muted-foreground bg-muted/20">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead className="border-b border-border text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground bg-muted/30">
                 <tr>
-                  <th className="p-3">Roll No</th>
-                  <th className="p-3">Inmate Name</th>
-                  <th className="p-3">Hostel</th>
-                  <th className="p-3">Room</th>
-                  <th className="p-3">Department</th>
-                  <th className="p-3">Contact</th>
+                  <th className="py-3 px-4">Roll No</th>
+                  <th className="py-3 px-4">Inmate Name</th>
+                  <th className="py-3 px-4">Hostel</th>
+                  <th className="py-3 px-4">Room</th>
+                  <th className="py-3 px-4">Department</th>
+                  <th className="py-3 px-4">Contact</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {residents.slice(0, 8).map((r) => (
+                {residents.slice(0, 10).map((r) => (
                   <tr key={r.id} className="hover:bg-muted/30 transition">
-                    <td className="p-3 font-mono font-bold text-foreground">{r.rollNo}</td>
-                    <td className="p-3 font-semibold text-foreground">{r.fullName}</td>
-                    <td className="p-3 text-muted-foreground">{r.hostelName || "Unassigned"}</td>
-                    <td className="p-3 font-mono font-bold text-indigo-600 dark:text-indigo-400">
-                      {r.roomNumber || "TBD"}
-                    </td>
-                    <td className="p-3 text-muted-foreground">
+                    <td className="py-3 px-4 font-mono font-bold text-primary">{r.rollNo}</td>
+                    <td className="py-3 px-4 font-semibold text-foreground">{r.fullName}</td>
+                    <td className="py-3 px-4 text-muted-foreground">{r.hostelName || "Unassigned"}</td>
+                    <td className="py-3 px-4 font-mono font-bold text-foreground">{r.roomNumber || "TBD"}</td>
+                    <td className="py-3 px-4 text-muted-foreground">
                       {r.department} (Sem {r.currentSemester})
                     </td>
-                    <td className="p-3 text-muted-foreground font-mono">{r.phone || r.email}</td>
+                    <td className="py-3 px-4 text-muted-foreground font-mono text-[11px]">{r.phone || r.email}</td>
                   </tr>
                 ))}
               </tbody>
@@ -317,75 +321,78 @@ export default function HostelDashboardPage() {
       </div>
 
       {/* Recent Complaints */}
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-bold flex items-center gap-2">
-              <LifeBuoy className="h-4 w-4 text-indigo-600" />
-              Recent Hostel & Mess Grievances
+            <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+              <LifeBuoy className="h-4 w-4 text-primary" />
+              <span>Recent Residential & Mess Grievances</span>
             </h2>
-            <p className="text-xs text-muted-foreground">Plumbing, electrical, hygiene, and catering complaints</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Plumbing, electrical, hygiene, and catering complaints</p>
           </div>
           <Link
             href="/staff/hostel/complaints"
-            className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+            className="text-xs font-bold text-primary hover:underline"
           >
-            Manage All
+            Manage All Grievances →
           </Link>
         </div>
 
         {data.recentTickets.length === 0 ? (
-          <div className="p-8 border border-dashed border-border rounded-xl text-center text-xs text-muted-foreground">
+          <div className="p-8 border border-dashed border-border rounded-2xl text-center text-xs text-muted-foreground">
             No active grievances reported for your scope.
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-border text-muted-foreground bg-muted/20">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead className="border-b border-border text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground bg-muted/30">
                 <tr>
-                  <th className="p-3">Ticket No</th>
-                  <th className="p-3">Student</th>
-                  <th className="p-3">Category</th>
-                  <th className="p-3">Urgency</th>
-                  <th className="p-3">Status</th>
-                  <th className="p-3">Description</th>
-                  <th className="p-3">Date</th>
+                  <th className="py-3 px-4">Ticket No</th>
+                  <th className="py-3 px-4">Student</th>
+                  <th className="py-3 px-4">Category</th>
+                  <th className="py-3 px-4">Urgency</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4">Description</th>
+                  <th className="py-3 px-4">Date</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {data.recentTickets.map((t) => (
                   <tr key={t.id} className="hover:bg-muted/30 transition">
-                    <td className="p-3 font-mono font-bold text-foreground">{t.ticketNumber}</td>
-                    <td className="p-3 font-medium">
+                    <td className="py-3 px-4 font-mono font-bold text-primary">{t.ticketNumber}</td>
+                    <td className="py-3 px-4 font-medium text-foreground">
                       {t.studentName}{" "}
                       <span className="text-muted-foreground font-mono text-[10px]">({t.rollNumber})</span>
                     </td>
-                    <td className="p-3 font-semibold">{t.category}</td>
-                    <td className="p-3">
+                    <td className="py-3 px-4 font-semibold text-foreground">{t.category}</td>
+                    <td className="py-3 px-4">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          t.urgency === "High"
-                            ? "bg-rose-500/10 text-rose-600"
-                            : "bg-muted text-muted-foreground"
+                        className={`inline-block px-2 py-0.5 rounded text-[10px] font-mono font-extrabold uppercase ${
+                          t.urgency.toUpperCase() === "HIGH" || t.urgency.toUpperCase() === "CRITICAL"
+                            ? "bg-rose-500/10 text-rose-500 border border-rose-500/20"
+                            : "bg-muted text-muted-foreground border border-border"
                         }`}
                       >
                         {t.urgency}
                       </span>
                     </td>
-                    <td className="p-3">
+                    <td className="py-3 px-4">
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
                           t.status === "RESOLVED"
-                            ? "bg-emerald-500/10 text-emerald-600"
-                            : "bg-amber-500/10 text-amber-600"
+                            ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+                            : "bg-amber-500/10 text-amber-500 border border-amber-500/20"
                         }`}
                       >
                         {t.status === "RESOLVED" ? <CheckCircle2 className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
-                        {t.status}
+                        <span>{t.status}</span>
                       </span>
                     </td>
-                    <td className="p-3 max-w-xs truncate text-muted-foreground">{t.description}</td>
-                    <td className="p-3 text-muted-foreground whitespace-nowrap">
+                    <td className="py-3 px-4 max-w-xs truncate text-muted-foreground">{t.description}</td>
+                    <td
+                      className="py-3 px-4 text-muted-foreground whitespace-nowrap font-mono text-[11px]"
+                      suppressHydrationWarning
+                    >
                       {new Date(t.createdAt).toLocaleDateString()}
                     </td>
                   </tr>

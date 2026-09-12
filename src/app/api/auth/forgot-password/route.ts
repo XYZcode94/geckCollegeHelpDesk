@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   try {
     const { email } = await request.json();
 
-    if (!email) {
+    if (!email || typeof email !== "string") {
       return NextResponse.json(
         { success: false, message: "Email is required." },
         { status: 400 }
@@ -18,45 +18,48 @@ export async function POST(request: Request) {
 
     const student = await prisma.student.findUnique({
       where: { email: cleanEmail },
+      select: { id: true, fullName: true, email: true, status: true },
     });
 
-    // Security practice: Don't reveal if the email exists or not to prevent user enumeration
-    if (!student) {
-      return NextResponse.json(
-        { success: true, message: "If an account exists, a reset link has been sent." },
-        { status: 200 }
-      );
+    const genericSuccess = {
+      success: true,
+      message: "If an account exists with this email address, a password reset link has been sent.",
+    };
+
+    // Prevent user enumeration
+    if (!student || student.status !== "ACTIVE") {
+      return NextResponse.json(genericSuccess, { status: 200 });
     }
 
-    // 1. Generate a secure random token
-    const resetToken = crypto.randomBytes(32).toString("hex");
-    const resetTokenExpiry = new Date(Date.now() + 1000 * 60 * 15); // Valid for 15 minutes
+    // 1. Generate secure raw random token
+    const rawToken = crypto.randomBytes(32).toString("hex");
 
-    // 2. Save token to student record
+    // 2. Hash token using SHA-256 for secure database storage
+    const hashedToken = crypto
+      .createHash("sha256")
+      .update(rawToken)
+      .digest("hex");
+
+    const resetTokenExpiry = new Date(Date.now() + 1000 * 60 * 15); // 15 minutes
+
+    // 3. Save hashed token in database
     await prisma.student.update({
       where: { id: student.id },
       data: {
-        resetToken,
+        resetToken: hashedToken,
         resetTokenExpiry,
       },
     });
 
-    // 3. Dynamic Base URL Resolution
-    // Prioritizes NEXT_PUBLIC_APP_URL, falls back to incoming request host headers, then production domain
-    const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
-    const protocol = request.headers.get("x-forwarded-proto") || "https";
-    const headerOrigin = host ? `${protocol}://${host}` : null;
-
+    // 4. Safe Base URL Resolution (Strictly prefer configured environment variable)
     const baseUrl = (
-      process.env.NEXT_PUBLIC_APP_URL ||
-      headerOrigin ||
-      "https://www.geckishanganj.org"
+      process.env.NEXT_PUBLIC_APP_URL || "https://www.geckishanganj.org"
     ).replace(/\/+$/, "");
 
-    // Points to the actual student reset password route
-    const resetLink = `${baseUrl}/student/reset-password?token=${resetToken}&email=${encodeURIComponent(cleanEmail)}`;
+    // Construct URL with the unhashed raw token for the email link
+    const resetLink = `${baseUrl}/student/reset-password?token=${rawToken}&email=${encodeURIComponent(cleanEmail)}`;
 
-    // 4. Configure Gmail SMTP Transporter
+    // 5. Configure SMTP Transporter
     const transporter = nodemailer.createTransport({
       host: "smtp.gmail.com",
       port: 465,
@@ -67,7 +70,7 @@ export async function POST(request: Request) {
       },
     });
 
-    // 5. Send the reset password email
+    // 6. Send the reset password email
     await transporter.sendMail({
       from: process.env.EMAIL_FROM || process.env.EMAIL_SERVER_USER,
       to: cleanEmail,
@@ -104,12 +107,7 @@ export async function POST(request: Request) {
       `,
     });
 
-    console.log(`[Password Reset] Dispatched reset email to: ${cleanEmail}`);
-
-    return NextResponse.json(
-      { success: true, message: "If an account exists, a reset link has been sent." },
-      { status: 200 }
-    );
+    return NextResponse.json(genericSuccess, { status: 200 });
   } catch (error) {
     console.error("Forgot Password API Error:", error);
     return NextResponse.json(

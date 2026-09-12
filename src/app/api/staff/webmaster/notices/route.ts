@@ -1,29 +1,26 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { verifyStaffSession } from "@/lib/auth";
+import { getAuthorizedStaff } from "@/lib/authorization";
 import prisma from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-async function verifyWebmasterAuth() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("staff_session")?.value;
-  if (!token) return null;
+const ALLOWED_ROLES = ["WEBMASTER", "ADMIN", "SUPER_ADMIN"];
 
-  const session = await verifyStaffSession(token);
-  if (!session || (session.role !== "WEBMASTER" && session.role !== "ADMIN")) {
+async function checkWebmasterAccess() {
+  const auth = await getAuthorizedStaff();
+  if (!auth || !ALLOWED_ROLES.includes(auth.session.role)) {
     return null;
   }
-  return session;
+  return auth;
 }
 
 // GET: Fetch all notices ordered by priority & date
 export async function GET() {
   try {
-    const session = await verifyWebmasterAuth();
-    if (!session) {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    const auth = await checkWebmasterAccess();
+    if (!auth) {
+      return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
     const notices = await prisma.notice.findMany({
@@ -35,9 +32,10 @@ export async function GET() {
     });
 
     return NextResponse.json({ success: true, notices }, { status: 200 });
-  } catch (error: any) {
+  } catch (error) {
+    console.error("Webmaster Notices GET Error:", error);
     return NextResponse.json(
-      { success: false, message: error.message || "Failed to fetch notices." },
+      { success: false, message: "Failed to fetch notices." },
       { status: 500 }
     );
   }
@@ -46,15 +44,15 @@ export async function GET() {
 // POST: Publish a new notice
 export async function POST(req: Request) {
   try {
-    const session = await verifyWebmasterAuth();
-    if (!session) {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    const auth = await checkWebmasterAccess();
+    if (!auth) {
+      return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
     const body = await req.json();
     const { title, description, category, isImportant, fileUrl, fileType } = body;
 
-    if (!title || !description) {
+    if (!title?.trim() || !description?.trim()) {
       return NextResponse.json(
         { success: false, message: "Title and description are required." },
         { status: 400 }
@@ -65,21 +63,22 @@ export async function POST(req: Request) {
       data: {
         title: String(title).trim(),
         description: String(description).trim(),
-        category: category ? String(category).trim() : "Administrative",
+        category: category ? String(category).trim().toUpperCase() : "ADMINISTRATIVE",
         isImportant: Boolean(isImportant),
         fileUrl: fileUrl ? String(fileUrl).trim() : null,
         fileType: fileType ? String(fileType).trim() : null,
       },
     });
 
-    // Revalidate public caches for instant homepage ticker update
+    // Revalidate public caches for instant updates
     revalidatePath("/");
     revalidatePath("/notices");
 
     return NextResponse.json({ success: true, notice: created }, { status: 201 });
-  } catch (error: any) {
+  } catch (error) {
+    console.error("Webmaster Notices POST Error:", error);
     return NextResponse.json(
-      { success: false, message: error.message || "Failed to publish notice." },
+      { success: false, message: "Failed to publish notice." },
       { status: 500 }
     );
   }
@@ -88,15 +87,20 @@ export async function POST(req: Request) {
 // PUT: Update an existing notice
 export async function PUT(req: Request) {
   try {
-    const session = await verifyWebmasterAuth();
-    if (!session) {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    const auth = await checkWebmasterAccess();
+    if (!auth) {
+      return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
     if (!id) {
       return NextResponse.json({ success: false, message: "Notice ID is required." }, { status: 400 });
+    }
+
+    const existingNotice = await prisma.notice.findUnique({ where: { id }, select: { id: true } });
+    if (!existingNotice) {
+      return NextResponse.json({ success: false, message: "Notice not found." }, { status: 404 });
     }
 
     const body = await req.json();
@@ -106,7 +110,7 @@ export async function PUT(req: Request) {
       data: {
         title: body.title !== undefined ? String(body.title).trim() : undefined,
         description: body.description !== undefined ? String(body.description).trim() : undefined,
-        category: body.category !== undefined ? String(body.category).trim() : undefined,
+        category: body.category !== undefined ? String(body.category).trim().toUpperCase() : undefined,
         isImportant: body.isImportant !== undefined ? Boolean(body.isImportant) : undefined,
         fileUrl: body.fileUrl !== undefined ? (body.fileUrl ? String(body.fileUrl).trim() : null) : undefined,
         fileType: body.fileType !== undefined ? (body.fileType ? String(body.fileType).trim() : null) : undefined,
@@ -117,9 +121,10 @@ export async function PUT(req: Request) {
     revalidatePath("/notices");
 
     return NextResponse.json({ success: true, notice: updated }, { status: 200 });
-  } catch (error: any) {
+  } catch (error) {
+    console.error("Webmaster Notices PUT Error:", error);
     return NextResponse.json(
-      { success: false, message: error.message || "Failed to update notice." },
+      { success: false, message: "Failed to update notice." },
       { status: 500 }
     );
   }
@@ -128,15 +133,20 @@ export async function PUT(req: Request) {
 // PATCH: Quick toggle important status (controls homepage marquee priority)
 export async function PATCH(req: Request) {
   try {
-    const session = await verifyWebmasterAuth();
-    if (!session) {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    const auth = await checkWebmasterAccess();
+    if (!auth) {
+      return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
     if (!id) {
       return NextResponse.json({ success: false, message: "Notice ID is required." }, { status: 400 });
+    }
+
+    const existingNotice = await prisma.notice.findUnique({ where: { id }, select: { id: true } });
+    if (!existingNotice) {
+      return NextResponse.json({ success: false, message: "Notice not found." }, { status: 404 });
     }
 
     const body = await req.json();
@@ -149,9 +159,10 @@ export async function PATCH(req: Request) {
     revalidatePath("/notices");
 
     return NextResponse.json({ success: true, notice: updated }, { status: 200 });
-  } catch (error: any) {
+  } catch (error) {
+    console.error("Webmaster Notices PATCH Error:", error);
     return NextResponse.json(
-      { success: false, message: error.message || "Failed to toggle notice importance." },
+      { success: false, message: "Failed to toggle notice importance." },
       { status: 500 }
     );
   }
@@ -160,9 +171,9 @@ export async function PATCH(req: Request) {
 // DELETE: Remove a notice
 export async function DELETE(req: Request) {
   try {
-    const session = await verifyWebmasterAuth();
-    if (!session) {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    const auth = await checkWebmasterAccess();
+    if (!auth) {
+      return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
     const { searchParams } = new URL(req.url);
@@ -171,15 +182,21 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ success: false, message: "Notice ID is required." }, { status: 400 });
     }
 
+    const existingNotice = await prisma.notice.findUnique({ where: { id }, select: { id: true } });
+    if (!existingNotice) {
+      return NextResponse.json({ success: false, message: "Notice not found." }, { status: 404 });
+    }
+
     await prisma.notice.delete({ where: { id } });
 
     revalidatePath("/");
     revalidatePath("/notices");
 
     return NextResponse.json({ success: true, message: "Notice deleted successfully." }, { status: 200 });
-  } catch (error: any) {
+  } catch (error) {
+    console.error("Webmaster Notices DELETE Error:", error);
     return NextResponse.json(
-      { success: false, message: error.message || "Failed to delete notice." },
+      { success: false, message: "Failed to delete notice." },
       { status: 500 }
     );
   }

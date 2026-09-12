@@ -2,19 +2,22 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getAuthorizedStaff } from "@/lib/authorization";
 
+const ALLOWED_ROLES = ["FACULTY", "HOD", "ADMIN", "SUPER_ADMIN"];
+
 export async function GET(request: Request) {
   try {
     const auth = await getAuthorizedStaff();
-    if (!auth || (auth.session.role !== "FACULTY" && auth.session.role !== "ADMIN")) {
+    if (!auth || !ALLOWED_ROLES.includes(auth.session.role)) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
+    const staffId = auth.session.staffId || auth.session.id;
     const { searchParams } = new URL(request.url);
     const selectedSemester = searchParams.get("semester");
 
     // Fetch faculty's primary and shared departments
     const faculty = await prisma.staff.findUnique({
-      where: { id: auth.session.staffId },
+      where: { id: staffId },
       include: {
         primaryDepartment: true,
         facultyDepartments: { include: { department: true } },
@@ -35,10 +38,15 @@ export async function GET(request: Request) {
       }
     });
 
+    const isSystemAdmin = auth.session.role === "ADMIN" || auth.session.role === "SUPER_ADMIN";
+
     const whereCondition: any = {
-      department: { in: assignedDepts },
       status: "ACTIVE",
     };
+
+    if (!isSystemAdmin && assignedDepts.length > 0) {
+      whereCondition.department = { in: assignedDepts };
+    }
 
     if (selectedSemester && !isNaN(Number(selectedSemester))) {
       whereCondition.currentSemester = Number(selectedSemester);

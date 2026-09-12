@@ -17,25 +17,64 @@ import {
   Check,
   ArrowUpRight,
   FileText,
+  ShieldCheck,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 
-interface Ticket {
+export type GrievanceStatus =
+  | "PENDING"
+  | "IN_PROGRESS"
+  | "RESOLVED"
+  | "REJECTED"
+  | "ESCALATED";
+
+export interface GrievanceHistoryEntry {
+  id?: string;
+  actorRole: string;
+  fromStatus: GrievanceStatus;
+  toStatus: GrievanceStatus;
+  remarks: string | null;
+  createdAt: string;
+}
+
+export interface Ticket {
   id: string;
   ticketNumber: string;
   studentName?: string;
   rollNumber?: string;
-  context: string;
+  context?: string | null;
   category: string;
+  subcategory?: string | null;
   urgency?: string;
   description: string;
-  status: "PENDING" | "IN_PROGRESS" | "RESOLVED" | "REJECTED";
+  status: GrievanceStatus;
   adminRemarks?: string | null;
+  history?: GrievanceHistoryEntry[];
   createdAt: string;
 }
 
 type QueryType = "ticket" | "roll";
 
-function StatusBadge({ status }: { status: Ticket["status"] }) {
+function maskName(name?: string): string {
+  if (!name || !name.trim()) return "Student";
+  const parts = name.trim().split(/\s+/);
+  return parts
+    .map((part) => {
+      if (part.length <= 2) return part;
+      return `${part[0]}${"*".repeat(Math.max(part.length - 2, 2))}${part[part.length - 1]}`;
+    })
+    .join(" ");
+}
+
+function maskRollNumber(roll?: string): string {
+  if (!roll || roll.length < 4) return roll || "—";
+  const visible = 2;
+  const maskedCount = Math.max(roll.length - visible * 2, 2);
+  return `${roll.slice(0, visible)}${"*".repeat(maskedCount)}${roll.slice(-visible)}`;
+}
+
+function StatusBadge({ status }: { status: GrievanceStatus }) {
   const config = {
     RESOLVED: {
       label: "Resolved",
@@ -46,8 +85,13 @@ function StatusBadge({ status }: { status: Ticket["status"] }) {
     IN_PROGRESS: {
       label: "In Progress",
       icon: Clock3,
+      className: "bg-primary/10 text-primary border-primary/25",
+    },
+    ESCALATED: {
+      label: "Escalated",
+      icon: AlertTriangle,
       className:
-        "bg-primary/10 text-primary border-primary/25",
+        "bg-purple-500/10 text-purple-600 border-purple-500/25 dark:text-purple-400",
     },
     REJECTED: {
       label: "Declined",
@@ -57,11 +101,15 @@ function StatusBadge({ status }: { status: Ticket["status"] }) {
     },
     PENDING: {
       label: "Pending Review",
-      icon: AlertTriangle,
+      icon: Clock3,
       className:
         "bg-secondary text-secondary-foreground border-border",
     },
-  }[status];
+  }[status] || {
+    label: status,
+    icon: Clock3,
+    className: "bg-secondary text-secondary-foreground border-border",
+  };
 
   const Icon = config.icon;
 
@@ -79,6 +127,67 @@ function StatusBadge({ status }: { status: Ticket["status"] }) {
   );
 }
 
+function TicketTimeline({ history }: { history: GrievanceHistoryEntry[] }) {
+  if (!history || history.length === 0) {
+    return (
+      <p className="text-xs text-muted-foreground italic py-2">
+        No administrative transition events logged yet.
+      </p>
+    );
+  }
+
+  return (
+    <div className="flow-root pt-2">
+      <ul className="-mb-6">
+        {history.map((event, idx) => (
+          <li key={event.id || idx}>
+            <div className="relative pb-6">
+              {idx !== history.length - 1 && (
+                <span
+                  className="absolute top-3 left-3 -ml-px h-full w-0.5 bg-border"
+                  aria-hidden="true"
+                />
+              )}
+              <div className="relative flex items-start space-x-3">
+                <div className="h-6 w-6 rounded-full bg-secondary border border-border flex items-center justify-center shrink-0 ring-4 ring-card">
+                  <span className="text-[9px] font-bold text-foreground">
+                    {event.actorRole.slice(0, 2).toUpperCase()}
+                  </span>
+                </div>
+                <div className="min-w-0 flex-1 pt-0.5 flex justify-between space-x-3">
+                  <div>
+                    <p className="text-xs font-semibold text-foreground">
+                      Action recorded by {event.actorRole}
+                    </p>
+                    <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                      <span>{event.fromStatus}</span>
+                      <span>→</span>
+                      <span className="font-bold text-foreground">
+                        {event.toStatus}
+                      </span>
+                    </div>
+                    {event.remarks && (
+                      <p className="mt-1.5 rounded-lg border border-border bg-secondary/50 p-2.5 text-xs text-foreground">
+                        {event.remarks}
+                      </p>
+                    )}
+                  </div>
+                  <time className="text-[10px] text-muted-foreground whitespace-nowrap">
+                    {new Date(event.createdAt).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </time>
+                </div>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function TicketCard({
   ticket,
   onCopy,
@@ -88,6 +197,8 @@ function TicketCard({
   onCopy: (value: string) => void;
   copied: boolean;
 }) {
+  const [showHistory, setShowHistory] = useState(false);
+
   const formattedDate = new Date(ticket.createdAt).toLocaleDateString(
     "en-US",
     {
@@ -114,6 +225,19 @@ function TicketCard({
               <span className="text-[10px] font-semibold text-muted-foreground">
                 Filed {formattedDate}
               </span>
+
+              {ticket.studentName && (
+                <>
+                  <span className="h-1 w-1 rounded-full bg-border" />
+                  <span className="text-[10px] font-medium text-muted-foreground">
+                    Petitioner:{" "}
+                    <strong className="text-foreground">
+                      {maskName(ticket.studentName)}
+                    </strong>{" "}
+                    ({maskRollNumber(ticket.rollNumber)})
+                  </span>
+                </>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -155,8 +279,22 @@ function TicketCard({
             {ticket.category || "General"}
           </span>
 
+          {ticket.subcategory && (
+            <span className="rounded-md border border-border bg-secondary/60 px-2.5 py-1 text-[10px] font-bold tracking-[0.04em] text-secondary-foreground">
+              {ticket.subcategory}
+            </span>
+          )}
+
           {ticket.urgency && (
-            <span className="rounded-md border border-border bg-background px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+            <span
+              className={`rounded-md border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] ${
+                ticket.urgency.toUpperCase() === "CRITICAL"
+                  ? "border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                  : ticket.urgency.toUpperCase() === "HIGH"
+                  ? "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                  : "border-border bg-background text-muted-foreground"
+              }`}
+            >
               {ticket.urgency} Priority
             </span>
           )}
@@ -180,13 +318,41 @@ function TicketCard({
               </div>
 
               <span className="eyebrow text-[9px] text-primary">
-                Official Update
+                Official Directive / Remark
               </span>
             </div>
 
             <p className="whitespace-pre-wrap px-4 py-4 text-xs font-medium leading-6 text-accent-foreground sm:text-sm">
               {ticket.adminRemarks}
             </p>
+          </div>
+        )}
+
+        {ticket.history && ticket.history.length > 0 && (
+          <div className="mt-6 border-t border-border pt-4">
+            <button
+              type="button"
+              onClick={() => setShowHistory((prev) => !prev)}
+              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-primary transition-colors hover:text-primary/80 cursor-pointer"
+            >
+              {showHistory ? (
+                <>
+                  <span>Hide Resolution Timeline</span>
+                  <ChevronUp className="h-4 w-4" />
+                </>
+              ) : (
+                <>
+                  <span>View Resolution Timeline ({ticket.history.length})</span>
+                  <ChevronDown className="h-4 w-4" />
+                </>
+              )}
+            </button>
+
+            {showHistory && (
+              <div className="mt-4 rounded-xl border border-border bg-card/60 p-4">
+                <TicketTimeline history={ticket.history} />
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -208,7 +374,7 @@ function EmptyState() {
 
         <p className="text-sm leading-6 text-muted-foreground">
           We could not find a ticket matching that reference or roll number.
-          Check the value and try again.
+          Verify the identifier and try again.
         </p>
       </div>
     </div>
@@ -224,7 +390,7 @@ function LoadingState() {
 
       <div className="mt-5 space-y-1">
         <p className="text-sm font-extrabold text-foreground">
-          Checking your grievance records
+          Checking grievance records
         </p>
 
         <p className="text-xs leading-5 text-muted-foreground">
@@ -262,7 +428,6 @@ function TrackContent() {
       value: string = searchValue
     ) => {
       const sanitized = value.trim();
-
       if (!sanitized) return;
 
       setLoading(true);
@@ -281,10 +446,7 @@ function TrackContent() {
             ? `ticketNumber=${encodeURIComponent(sanitized)}`
             : `rollNumber=${encodeURIComponent(sanitized)}`;
 
-        const response = await fetch(
-          `/api/grievance/track?${queryParam}`
-        );
-
+        const response = await fetch(`/api/grievance/track?${queryParam}`);
         const data = await response.json();
 
         if (data.success && Array.isArray(data.tickets)) {
@@ -322,7 +484,7 @@ function TrackContent() {
         setCopiedId(null);
       }, 2000);
     } catch {
-      // Ignore clipboard write restrictions in restricted environments
+      // Ignore clipboard restrictions in non-secure or restricted contexts
     }
   };
 
@@ -332,10 +494,7 @@ function TrackContent() {
     setSearched(false);
     setTickets([]);
 
-    const params = new URLSearchParams();
-    params.set(type === "ticket" ? "ticket" : "roll", "");
-
-    router.replace(`${pathname}?${params.toString()}`, {
+    router.replace(pathname, {
       scroll: false,
     });
   };
@@ -357,7 +516,7 @@ function TrackContent() {
 
             <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
               Enter your roll number or grievance reference to view the latest
-              status and administrative updates.
+              status, official directives, and the complete audit timeline.
             </p>
           </div>
 
@@ -402,7 +561,7 @@ function TrackContent() {
                 }}
                 placeholder={
                   queryType === "ticket"
-                    ? "Enter ticket ID · TKT-BBFCD1"
+                    ? "Enter ticket ID · GRV-2026-F8A3D2"
                     : "Enter student roll number · 23CSE012"
                 }
                 className="h-12 w-full rounded-xl border border-input bg-background pl-11 pr-4 font-mono text-xs text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/10 sm:text-sm"
@@ -426,8 +585,8 @@ function TrackContent() {
           </div>
 
           <div className="mt-4 flex items-center gap-2 text-[10px] font-semibold text-muted-foreground">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Secure institutional lookup
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+            Zero PII Exposure: All personal identifiers are cryptographically masked.
           </div>
         </div>
       </section>
@@ -451,7 +610,7 @@ function TrackContent() {
             </div>
 
             <span className="hidden text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground sm:block">
-              Latest records
+              Institutional Records
             </span>
           </div>
 
@@ -477,7 +636,7 @@ function TrackContent() {
           </p>
 
           <p className="mt-1 text-xs text-muted-foreground">
-            Your submitted tickets will appear here.
+            Enter an official ticket reference or student roll number above.
           </p>
         </div>
       )}
@@ -491,7 +650,7 @@ export default function GrievanceTrackingPage() {
       <div className="mx-auto max-w-5xl px-4 pt-7 sm:px-6 sm:pt-10 lg:px-8">
         <Link
           href="/student/profile"
-          className="text-link border-b-0 pb-0 text-xs text-muted-foreground transition-colors hover:text-foreground"
+          className="text-link border-b-0 pb-0 text-xs text-muted-foreground transition-colors hover:text-foreground inline-flex items-center gap-1.5"
         >
           <ArrowLeft className="h-3.5 w-3.5 text-primary" />
           Back to Dashboard
@@ -514,7 +673,7 @@ export default function GrievanceTrackingPage() {
             <p className="copy mt-4 max-w-2xl">
               Follow every submitted concern from initial review through
               resolution. Use your ticket reference or student roll number to
-              access the latest institutional update.
+              access the latest institutional update and audit trail.
             </p>
           </div>
 

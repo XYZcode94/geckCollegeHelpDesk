@@ -16,6 +16,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { galleryAlbums } from "@/data/galleryData";
+import { getOptimizedDriveUrl } from "@/lib/driveImage";
 
 const SkeletonCard = ({ height }: { height: number }) => (
   <div
@@ -24,28 +25,6 @@ const SkeletonCard = ({ height }: { height: number }) => (
   />
 );
 
-// High-reliability Google Drive Image Resolver
-const getHighResImage = (photo: any) => {
-  if (!photo) return "";
-  if (photo.full) return photo.full;
-  if (photo.thumbnail) {
-    return photo.thumbnail.replace(/=s\d+.*/, "=s0");
-  }
-  if (photo.id) {
-    return `https://lh3.googleusercontent.com/d/${photo.id}=s0`;
-  }
-  return "";
-};
-
-const getThumbnailImage = (photo: any) => {
-  if (!photo) return "";
-  if (photo.thumbnail) return photo.thumbnail;
-  if (photo.id) {
-    return `https://lh3.googleusercontent.com/d/${photo.id}=w600-h600`;
-  }
-  return photo.full || "";
-};
-
 export default function DedicatedEventGalleryPage({
   params,
 }: {
@@ -53,13 +32,7 @@ export default function DedicatedEventGalleryPage({
 }) {
   const { eventId } = use(params);
 
-  const album = galleryAlbums.find((a) => a.id === eventId);
-  const heading = album
-    ? album.title
-    : eventId
-        .replace(/([A-Z])/g, " $1")
-        .replace(/^./, (str) => str.toUpperCase());
-
+  const [albumMeta, setAlbumMeta] = useState<{ title: string; description: string } | null>(null);
   const [photos, setPhotos] = useState<any[]>([]);
   const [columns, setColumns] = useState<any[][]>([]);
   const [page, setPage] = useState(1);
@@ -73,24 +46,41 @@ export default function DedicatedEventGalleryPage({
 
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
-  const SkeletonMasonry = ({ columns = 4 }) => {
-    const heights = [220, 310, 260, 340, 240, 280];
+  // Fetch Album Metadata (DB via public API or fallback)
+  useEffect(() => {
+    let isMounted = true;
+    async function loadMeta() {
+      try {
+        const res = await fetch(`/api/public/gallery/${eventId}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.album && isMounted) {
+            setAlbumMeta({ title: data.album.title, description: data.album.description });
+            return;
+          }
+        }
+      } catch {
+        // Fallback to static mock album
+      }
 
-    return (
-      <div className="flex gap-5">
-        {Array.from({ length: columns }).map((_, col) => (
-          <div key={col} className="flex-1 flex flex-col gap-5">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <SkeletonCard
-                key={i}
-                height={heights[(i + col) % heights.length]}
-              />
-            ))}
-          </div>
-        ))}
-      </div>
-    );
-  };
+      const staticAlbum = galleryAlbums.find((a) => a.id === eventId);
+      if (staticAlbum && isMounted) {
+        setAlbumMeta({ title: staticAlbum.title, description: staticAlbum.description });
+      } else if (isMounted) {
+        setAlbumMeta({
+          title: eventId.replace(/([A-Z])/g, " $1").replace(/^./, (str) => str.toUpperCase()),
+          description: "Documented institutional events, campus milestones, and student assemblies.",
+        });
+      }
+    }
+
+    loadMeta();
+    return () => {
+      isMounted = false;
+    };
+  }, [eventId]);
+
+  const heading = albumMeta?.title || "Collegiate Gallery";
 
   const getColumnCount = () => {
     if (typeof window === "undefined") return 4;
@@ -203,7 +193,7 @@ export default function DedicatedEventGalleryPage({
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
-      {/* ── 1. Clean Responsive Header (Light: Warm White / Dark: Ink Dark) ── */}
+      {/* ── 1. Clean Responsive Header ── */}
       <section className="relative border-b border-border bg-card/60 backdrop-blur-md py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12 relative z-10">
           <Link
@@ -217,7 +207,7 @@ export default function DedicatedEventGalleryPage({
           <div className="flex items-center gap-2 mb-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-3 py-0.5 text-xs font-bold text-primary tracking-wide uppercase">
               <Sparkles className="h-3 w-3" />
-              <span>COLLEGIATE ARCHIVE & VISUAL RECORD</span>
+              <span>COLLEGIATE ARCHIVE &amp; VISUAL RECORD</span>
             </span>
           </div>
 
@@ -226,7 +216,7 @@ export default function DedicatedEventGalleryPage({
           </h1>
 
           <p className="mt-4 max-w-3xl text-sm sm:text-base leading-relaxed text-muted-foreground">
-            {album?.description ||
+            {albumMeta?.description ||
               "Documented institutional events, campus milestones, student assemblies, and academic commemorations at GEC Kishanganj."}
           </p>
 
@@ -252,65 +242,74 @@ export default function DedicatedEventGalleryPage({
         )}
 
         {photos.length === 0 && loading ? (
-          <SkeletonMasonry columns={getColumnCount()} />
+          <div className="flex gap-5">
+            {Array.from({ length: getColumnCount() }).map((_, col) => (
+              <div key={col} className="flex-1 flex flex-col gap-5">
+                {[240, 320, 260].map((h, i) => (
+                  <SkeletonCard key={i} height={h} />
+                ))}
+              </div>
+            ))}
+          </div>
         ) : (
           <div className="flex gap-5">
             {columns.map((col, ci) => (
               <div key={ci} className="flex-1 flex flex-col gap-5">
-                {col.map((photo) => (
-                  <article
-                    key={photo.id}
-                    onClick={() => {
-                      setIsZoomed(false);
-                      setHasImageError(false);
-                      setSelectedIndex(photos.findIndex((p) => p.id === photo.id));
-                    }}
-                    className="group relative overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-lg cursor-pointer"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={getThumbnailImage(photo)}
-                      alt={photo.name || "Campus archive photograph"}
-                      loading="lazy"
-                      className="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-105"
-                      onError={(e) => {
-                        // Fallback in case Google's thumbnail blocks direct load
-                        const target = e.currentTarget;
-                        if (!target.src.includes("&sz=")) {
-                          target.src = `https://drive.google.com/thumbnail?id=${photo.id}&sz=w600-h600`;
-                        }
-                      }}
-                    />
+                {col.map((photo) => {
+                  const thumb = getOptimizedDriveUrl(photo.id || photo.thumbnail, {
+                    width: 600,
+                    height: 600,
+                    crop: false,
+                  });
 
-                    {/* Subtle hover overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex flex-col justify-end p-4">
-                      <div className="flex items-center justify-between text-white">
-                        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-400">
-                          View Frame
-                        </span>
-                        <div className="h-7 w-7 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center">
-                          <Maximize2 className="h-3.5 w-3.5" />
+                  return (
+                    <article
+                      key={photo.id}
+                      onClick={() => {
+                        setIsZoomed(false);
+                        setHasImageError(false);
+                        setSelectedIndex(photos.findIndex((p) => p.id === photo.id));
+                      }}
+                      className="group relative overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:shadow-lg cursor-pointer"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={thumb}
+                        alt={photo.name || "Campus archive photograph"}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105"
+                        onError={(e) => {
+                          const target = e.currentTarget;
+                          if (!target.src.includes("&sz=")) {
+                            target.src = `https://drive.google.com/thumbnail?id=${photo.id}&sz=w600`;
+                          }
+                        }}
+                      />
+
+                      {/* Hover overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex flex-col justify-end p-4">
+                        <div className="flex items-center justify-between text-white">
+                          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-400">
+                            View Frame
+                          </span>
+                          <div className="h-7 w-7 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center">
+                            <Maximize2 className="h-3.5 w-3.5" />
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </article>
-                ))}
+                    </article>
+                  );
+                })}
               </div>
             ))}
           </div>
         )}
 
-        {/* Dynamic Infinite Scroll Trigger */}
         <div ref={loadMoreRef} className="h-20 w-full" />
-
-        {loading && photos.length > 0 && (
-          <div className="mt-8">
-            <SkeletonMasonry columns={getColumnCount()} />
-          </div>
-        )}
       </main>
 
-      {/* ── 3. Clean Lightbox ── */}
+      {/* ── 3. Lightbox ── */}
       {selectedIndex !== null && (
         <div
           className="fixed inset-0 bg-black/95 z-[9999] flex items-center justify-center p-4 sm:p-8 select-none animate-in fade-in duration-200"
@@ -356,7 +355,7 @@ export default function DedicatedEventGalleryPage({
             </div>
           </div>
 
-          {/* Left Arrow */}
+          {/* Navigation Arrows */}
           {selectedIndex > 0 && (
             <button
               type="button"
@@ -368,7 +367,6 @@ export default function DedicatedEventGalleryPage({
             </button>
           )}
 
-          {/* Right Arrow */}
           {selectedIndex < photos.length - 1 && (
             <button
               type="button"
@@ -380,7 +378,7 @@ export default function DedicatedEventGalleryPage({
             </button>
           )}
 
-          {/* Large Image Frame */}
+          {/* High-Res Image with Full Size Resolution */}
           <div
             className="relative w-full h-full flex items-center justify-center overflow-auto py-12"
             onClick={(e) => e.stopPropagation()}
@@ -396,7 +394,7 @@ export default function DedicatedEventGalleryPage({
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={getHighResImage(photos[selectedIndex])}
+                src={getOptimizedDriveUrl(photos[selectedIndex]?.id, { full: true })}
                 alt={photos[selectedIndex]?.name || "Institutional record"}
                 onError={() => setHasImageError(true)}
                 className={`max-h-[82vh] max-w-[88vw] object-contain rounded-xl shadow-2xl transition-transform duration-300 ${
@@ -407,11 +405,10 @@ export default function DedicatedEventGalleryPage({
             )}
           </div>
 
-          {/* Bottom Caption Bar */}
           <div className="absolute bottom-5 inset-x-5 flex justify-center z-50 pointer-events-none">
             <div className="pointer-events-auto max-w-xl text-center px-4 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-[11px] text-slate-300">
               <span className="text-amber-400 font-bold mr-2">{heading}</span>
-              <span>· Tap or click anywhere outside to return</span>
+              <span>· Tap outside or press Esc to close</span>
             </div>
           </div>
         </div>

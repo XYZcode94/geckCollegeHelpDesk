@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getAuthorizedStaff } from "@/lib/authorization";
+import { GrievanceStatus, UrgencyLevel } from "@prisma/client";
+
+const ALLOWED_ROLES = ["DEAN", "ADMIN", "SUPER_ADMIN"];
 
 export async function GET() {
   try {
     const auth = await getAuthorizedStaff();
-    const allowedRoles = ["DEAN", "ADMIN"];
-    if (!auth || !allowedRoles.includes(auth.session.role)) {
+    if (!auth || !ALLOWED_ROLES.includes(auth.session.role)) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
@@ -20,18 +22,24 @@ export async function GET() {
     ] = await Promise.all([
       prisma.department.count(),
       prisma.student.count({ where: { status: "ACTIVE" } }),
-      prisma.staff.count({ where: { role: { in: ["HOD", "FACULTY", "LAB_ASSISTANT"] }, status: "ACTIVE" } }),
+      prisma.staff.count({
+        where: {
+          role: { in: ["HOD", "FACULTY", "LAB_ASSISTANT"] },
+          status: "ACTIVE",
+        },
+      }),
       prisma.grievanceTicket.count({
         where: {
           category: { in: ["ACADEMIC", "FACULTY", "ADMINISTRATIVE"] },
-          urgency: "High",
-          status: { in: ["PENDING", "IN_PROGRESS"] },
+          urgency: { in: [UrgencyLevel.HIGH, UrgencyLevel.CRITICAL] },
+          status: { in: [GrievanceStatus.PENDING, GrievanceStatus.IN_PROGRESS] },
         },
       }),
       prisma.department.findMany({
         include: {
           hod: {
             select: {
+              id: true,
               fullName: true,
               email: true,
               employeeId: true,
@@ -39,7 +47,7 @@ export async function GET() {
           },
           _count: {
             select: {
-              staff: true,
+              staffMembers: true,
               subjects: true,
             },
           },
@@ -49,7 +57,21 @@ export async function GET() {
       prisma.grievanceTicket.findMany({
         where: {
           category: { in: ["ACADEMIC", "FACULTY", "ADMINISTRATIVE"] },
-          urgency: "High",
+          urgency: { in: [UrgencyLevel.HIGH, UrgencyLevel.CRITICAL] },
+        },
+        include: {
+          assignedStaff: {
+            select: {
+              id: true,
+              fullName: true,
+              designation: true,
+              email: true,
+            },
+          },
+          history: {
+            orderBy: { createdAt: "desc" },
+            take: 3,
+          },
         },
         orderBy: { createdAt: "desc" },
         take: 6,
@@ -71,7 +93,7 @@ export async function GET() {
           name: d.name,
           hodName: d.hod?.fullName || "Unassigned",
           hodEmail: d.hod?.email || null,
-          facultyCount: d._count.staff,
+          facultyCount: d._count.staffMembers,
           subjectCount: d._count.subjects,
         })),
         criticalTickets,

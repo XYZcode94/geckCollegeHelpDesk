@@ -20,6 +20,7 @@ enum StudentStatus {
 }
 
 enum StaffRole {
+  SUPER_ADMIN
   HOD
   FACULTY
   LAB_ASSISTANT
@@ -85,4 +86,19 @@ enum VisitorStatus {
   INSIDE
   CHECKED_OUT
   REJECTED
+}
+
+enum GrievanceStatus {
+  PENDING
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+  ESCALATED
+}
+
+enum UrgencyLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState, useMemo } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Briefcase,
@@ -262,17 +261,14 @@ export default function StaffDashboardPage() {
     try {
       await fetch("/api/auth/logout", {
         method: "POST",
-        credentials: "include", // Guarantees session cookies are sent and wiped
+        credentials: "include",
       });
     } catch (err) {
       console.error("Logout request failed:", err);
     } finally {
-      // Clear all potential client tokens
       localStorage.removeItem("staff_session");
       localStorage.removeItem("token");
       sessionStorage.clear();
-
-      // Hard redirect to flush all cached client route state
       window.location.replace("/staff/login");
     }
   };
@@ -297,23 +293,23 @@ export default function StaffDashboardPage() {
   }, [safeInquiries, searchQuery, selectedDept, selectedStatus]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-24 transition-colors">
+    <div className="w-full min-h-screen bg-background text-foreground pb-24 p-6 lg:p-8">
       {/* Header with Staff Information */}
-      <header className="border-b border-border bg-card py-6">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs mb-8">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="h-11 w-11 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+            <div className="h-11 w-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
               <Briefcase className="h-6 w-6" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold tracking-tight">Staff Workspace</h1>
-                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                <h1 className="text-xl font-bold tracking-tight text-foreground">Staff Operations Desk</h1>
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 border border-primary/20 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
                   <UserCheck className="h-3 w-3" />
                   {staff?.designation || "Faculty & Operations"}
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-xs text-muted-foreground mt-0.5 font-medium">
                 {staff?.fullName ? `${staff.fullName} (${staff.employeeId})` : "Authorized College Staff"} • {staff?.department || "Department Operations"}
               </p>
             </div>
@@ -321,45 +317,47 @@ export default function StaffDashboardPage() {
 
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={refreshAll}
               disabled={loadingInquiries || facilitiesLoading || noticesLoading}
-              className="inline-flex items-center gap-2 rounded-xl border border-border bg-muted/50 px-3.5 py-2 text-xs font-semibold hover:bg-muted transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-muted/60 px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-muted transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${
                   loadingInquiries || facilitiesLoading || noticesLoading ? "animate-spin" : ""
                 }`}
               />
-              Refresh Feeds
+              <span>Refresh Feeds</span>
             </button>
             <button
+              type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted/40 px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-destructive hover:bg-destructive/10 hover:border-destructive/30 transition-colors cursor-pointer shadow-xs"
             >
               <LogOut className="h-3.5 w-3.5" />
-              Sign Out
+              <span>Sign Out</span>
             </button>
           </div>
         </div>
-      </header>
+      </div>
 
-      <main className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8 space-y-10">
+      <div className="space-y-10">
         {/* Notice Publishing & Active Feed */}
         <section className="space-y-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-500">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
               <BellRing className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold">Circular Broadcast & Notices</h2>
+              <h2 className="text-base font-bold text-foreground">Circular Broadcast & Notices</h2>
               <p className="text-xs text-muted-foreground">Post academic advisories, exam instructions, and event notices</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Publish Form */}
-            <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-              <h3 className="text-sm font-bold mb-1 flex items-center gap-2">
+            <div className="rounded-2xl border border-border bg-card p-6 shadow-xs">
+              <h3 className="text-sm font-bold mb-1 flex items-center gap-2 text-foreground">
                 <PlusCircle className="h-4 w-4 text-primary" />
                 Draft Campus Notice
               </h3>
@@ -374,7 +372,7 @@ export default function StaffDashboardPage() {
                     value={noticeForm.title}
                     onChange={(e) => setNoticeForm({ ...noticeForm, title: e.target.value })}
                     placeholder="e.g., Lab Exam Schedule Batch A"
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs focus:border-indigo-600 focus:outline-none"
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
 
@@ -383,7 +381,7 @@ export default function StaffDashboardPage() {
                   <select
                     value={noticeForm.category}
                     onChange={(e) => setNoticeForm({ ...noticeForm, category: e.target.value })}
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs focus:border-indigo-600 focus:outline-none"
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none cursor-pointer"
                   >
                     <option value="Academics">Academics</option>
                     <option value="Examinations">Examinations</option>
@@ -401,16 +399,16 @@ export default function StaffDashboardPage() {
                     value={noticeForm.description}
                     onChange={(e) => setNoticeForm({ ...noticeForm, description: e.target.value })}
                     placeholder="Details, venue, requirements..."
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs focus:border-indigo-600 focus:outline-none resize-none"
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none resize-none"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-muted-foreground mb-1">Attachment (PDF or Image)</label>
                   {selectedFile ? (
-                    <div className="flex items-center justify-between p-2.5 rounded-xl border border-primary/30 bg-primary/5 text-xs">
+                    <div className="flex items-center justify-between p-2.5 rounded-xl border border-primary/30 bg-primary/5 text-xs text-foreground">
                       <span className="truncate">{selectedFile.name}</span>
-                      <button type="button" onClick={() => setSelectedFile(null)}>
+                      <button type="button" onClick={() => setSelectedFile(null)} className="cursor-pointer">
                         <X className="h-4 w-4 text-muted-foreground hover:text-destructive" />
                       </button>
                     </div>
@@ -435,15 +433,15 @@ export default function StaffDashboardPage() {
                     type="checkbox"
                     checked={noticeForm.isImportant}
                     onChange={(e) => setNoticeForm({ ...noticeForm, isImportant: e.target.checked })}
-                    className="h-4 w-4 rounded border-border text-primary"
+                    className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
                   />
-                  <span className="text-xs font-medium">Mark as High Priority Alert</span>
+                  <span className="text-xs font-medium text-foreground">Mark as High Priority Alert</span>
                 </label>
 
                 <button
                   type="submit"
                   disabled={isPublishingNotice}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-xs hover:bg-indigo-700 disabled:opacity-50"
+                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-xs hover:opacity-90 disabled:opacity-50 cursor-pointer shadow-xs transition-opacity"
                 >
                   {isPublishingNotice ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlusCircle className="h-4 w-4" />}
                   <span>Broadcast Notice</span>
@@ -452,13 +450,13 @@ export default function StaffDashboardPage() {
             </div>
 
             {/* Active Feed */}
-            <div className="lg:col-span-2 rounded-2xl border border-border bg-card p-6 shadow-sm">
-              <h3 className="text-sm font-bold mb-1">Active Notices ({safeNotices.length})</h3>
+            <div className="lg:col-span-2 rounded-2xl border border-border bg-card p-6 shadow-xs">
+              <h3 className="text-sm font-bold mb-1 text-foreground">Active Notices ({safeNotices.length})</h3>
               <p className="text-xs text-muted-foreground mb-4">View or remove active announcements.</p>
 
               {noticesLoading ? (
                 <div className="py-12 text-center text-xs text-muted-foreground">
-                  <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2" />
+                  <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-primary" />
                   Loading announcements...
                 </div>
               ) : safeNotices.length === 0 ? (
@@ -482,7 +480,10 @@ export default function StaffDashboardPage() {
                           <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">
                             <Tag className="h-3 w-3" /> {notice.category}
                           </span>
-                          <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                          <span
+                            className="text-[10px] text-muted-foreground flex items-center gap-1"
+                            suppressHydrationWarning
+                          >
                             <Calendar className="h-3 w-3" />
                             {new Date(notice.date).toLocaleDateString(undefined, {
                               month: "short",
@@ -499,7 +500,7 @@ export default function StaffDashboardPage() {
                               href={notice.fileUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-xs text-indigo-600 dark:text-indigo-400 hover:underline"
+                              className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
                             >
                               {notice.fileType?.includes("pdf") ? <FileText className="h-3.5 w-3.5" /> : <ImageIcon className="h-3.5 w-3.5" />}
                               <span>View Attachment</span>
@@ -509,9 +510,10 @@ export default function StaffDashboardPage() {
                         )}
                       </div>
                       <button
+                        type="button"
                         onClick={() => handleDeleteNotice(notice.id)}
                         disabled={deletingNoticeId === notice.id}
-                        className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                        className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer"
                       >
                         {deletingNoticeId === notice.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                       </button>
@@ -524,13 +526,13 @@ export default function StaffDashboardPage() {
         </section>
 
         {/* Live Facility Status Controls */}
-        <section className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
+        <section className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-600">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
               <Sliders className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold">Campus Operations Ticker</h2>
+              <h2 className="text-base font-bold text-foreground">Campus Operations Ticker</h2>
               <p className="text-xs text-muted-foreground">Adjust live availability statuses for library, labs, and workshops</p>
             </div>
           </div>
@@ -542,7 +544,7 @@ export default function StaffDashboardPage() {
                 className="rounded-xl border border-border bg-background p-4 flex flex-col justify-between gap-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold">{facility.facilityName}</span>
+                  <span className="text-xs font-bold text-foreground">{facility.facilityName}</span>
                   <span className="text-[10px] text-muted-foreground uppercase font-mono">{facility.facilityId}</span>
                 </div>
 
@@ -557,7 +559,7 @@ export default function StaffDashboardPage() {
                         )
                       )
                     }
-                    className="sm:col-span-2 rounded-lg border border-border bg-muted/30 px-3 py-1.5 text-xs outline-none focus:ring-1 focus:ring-indigo-600"
+                    className="sm:col-span-2 rounded-lg border border-border bg-muted/30 px-3 py-1.5 text-xs text-foreground outline-none focus:ring-1 focus:ring-primary"
                     placeholder="Operational notes..."
                   />
 
@@ -570,7 +572,7 @@ export default function StaffDashboardPage() {
                         )
                       )
                     }
-                    className="rounded-lg border border-border bg-muted/30 px-2 py-1.5 text-xs outline-none focus:ring-1 focus:ring-indigo-600"
+                    className="rounded-lg border border-border bg-muted/30 px-2 py-1.5 text-xs text-foreground outline-none focus:ring-1 focus:ring-primary cursor-pointer"
                   >
                     <option value="Operational">Operational</option>
                     <option value="Active">Active</option>
@@ -583,12 +585,13 @@ export default function StaffDashboardPage() {
 
                 <div className="flex justify-end">
                   <button
+                    type="button"
                     onClick={() => handleFacilityUpdate(facility.facilityId)}
                     disabled={savingFacilityId === facility.facilityId}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 cursor-pointer shadow-xs"
                   >
                     <Save className="h-3 w-3" />
-                    {savingFacilityId === facility.facilityId ? "Saving..." : "Update Feed"}
+                    <span>{savingFacilityId === facility.facilityId ? "Saving..." : "Update Feed"}</span>
                   </button>
                 </div>
               </div>
@@ -599,11 +602,11 @@ export default function StaffDashboardPage() {
         {/* Inquiries & Grievances */}
         <section className="space-y-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
               <Mail className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold">Assigned Student Inquiries</h2>
+              <h2 className="text-base font-bold text-foreground">Assigned Student Inquiries</h2>
               <p className="text-xs text-muted-foreground">Review and toggle tickets for administrative and academic support</p>
             </div>
           </div>
@@ -616,7 +619,7 @@ export default function StaffDashboardPage() {
                 placeholder="Search ticket subject, student, email..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-xl border border-border bg-background pl-9 pr-3 py-1.5 text-xs outline-none focus:ring-1 focus:ring-indigo-600"
+                className="w-full rounded-xl border border-border bg-background pl-9 pr-3 py-1.5 text-xs text-foreground outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
 
@@ -625,7 +628,7 @@ export default function StaffDashboardPage() {
               <select
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value as "ALL" | "PENDING" | "RESOLVED")}
-                className="rounded-xl border border-border bg-background px-3 py-1.5 text-xs outline-none"
+                className="rounded-xl border border-border bg-background px-3 py-1.5 text-xs text-foreground outline-none cursor-pointer"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="PENDING">Pending Only</option>
@@ -650,36 +653,37 @@ export default function StaffDashboardPage() {
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                           ticket.status === "RESOLVED"
-                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                            : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                            ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+                            : "bg-amber-500/10 text-amber-500 border border-amber-500/20"
                         }`}
                       >
                         {ticket.status === "RESOLVED" ? <CheckCircle2 className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
                         {ticket.status}
                       </span>
-                      <span className="text-[10px] text-muted-foreground">{ticket.department}</span>
+                      <span className="text-[10px] font-mono text-muted-foreground">{ticket.department}</span>
                     </div>
                     <h4 className="text-xs font-bold text-foreground">{ticket.subject}</h4>
                     <p className="text-xs text-muted-foreground whitespace-pre-wrap">{ticket.message}</p>
-                    <p className="text-[11px] text-muted-foreground pt-1">
+                    <p className="text-[11px] text-muted-foreground pt-1 font-mono">
                       From: <strong className="text-foreground">{ticket.fullName}</strong> ({ticket.email})
                     </p>
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => toggleInquiryStatus(ticket.id, ticket.status)}
                     disabled={updatingId === ticket.id}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-border bg-background hover:bg-muted"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-border bg-background hover:bg-muted text-foreground cursor-pointer transition"
                   >
-                    <CheckCheck className="h-3.5 w-3.5" />
-                    {ticket.status === "PENDING" ? "Mark Resolved" : "Re-open Ticket"}
+                    <CheckCheck className="h-3.5 w-3.5 text-primary" />
+                    <span>{ticket.status === "PENDING" ? "Mark Resolved" : "Re-open Ticket"}</span>
                   </button>
                 </div>
               ))
             )}
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

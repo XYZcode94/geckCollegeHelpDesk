@@ -1,15 +1,22 @@
 model Department {
-  id          String   @id @default(cuid())
-  code        String   @unique
-  name        String   @unique
-  description String?
+  id              String   @id @default(cuid())
+  code            String   @unique
+  name            String   @unique
+  slug            String?  @unique
+  tagline         String?
+  description     String?
+  overview        String?
+  intakeCapacity  Int      @default(60)
+  establishedYear Int      @default(2019)
+  labs            String[] @default([])
 
   hodId String? @unique
   hod   Staff?  @relation("DepartmentHOD", fields: [hodId], references: [id], onDelete: SetNull)
 
-  staff          Staff[]             @relation("StaffPrimaryDepartment")
+  staffMembers   Staff[]             @relation("StaffPrimaryDepartment")
   sharedFaculty  FacultyDepartment[]
   subjects       Subject[]
+  curricula      CurriculumSemester[]
   publicProfile  DepartmentProfile?
 
   createdAt DateTime @default(now())
@@ -35,7 +42,6 @@ model DepartmentProfile {
   clubActivities String?
   bannerImage    String?
 
-  // Hybrid JSON columns for dynamic faculty directories, lab suites, and curriculum schemes
   facultyMembers Json?      @default("[]")
   laboratories   Json?      @default("[]")
   curriculum     Json?      @default("[]")
@@ -71,7 +77,7 @@ model Subject {
   updatedAt DateTime @updatedAt
 
   @@index([code])
-  @@index([departmentId])
+  @@index([departmentId, semester])
 }
 
 model FacultySubject {
@@ -86,4 +92,97 @@ model FacultySubject {
   @@unique([staffId, subjectId])
   @@index([staffId])
   @@index([subjectId])
+}
+
+model CurriculumSemester {
+  id           String             @id @default(cuid())
+  departmentId String
+  department   Department         @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  semester     String             // e.g., "Semester III"
+  courses      CurriculumCourse[]
+
+  @@index([departmentId])
+}
+
+model CurriculumCourse {
+  id         String             @id @default(cuid())
+  semesterId String
+  semester   CurriculumSemester @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+  code       String
+  title      String
+  credits    Int
+  type       String             // "Theory" | "Practical" | "Elective"
+
+  @@index([semesterId])
+}
+
+model BEUExam {
+  id             String   @id
+  title          String
+  semesterNumber Int
+  sessionYear    String
+  batch          String
+  examHeld       String
+  publishedDate  String
+  examId         String   @unique
+  isLatest       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+}
+
+model CampusFeature {
+  id           String   @id
+  slug         String   @unique
+  name         String
+  category     String   // "Facility" | "Technical Club" | "Cultural Club" | "Athletic Club"
+  tagline      String
+  description  String
+  highlights   String[] @default([])
+  scheduleData Json     // { heading: string, items: { label: string, value: string }[] }
+  coordinator  Json     // { name: string, role: string, email: string, phone: string }
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([slug])
+  @@index([category])
+}
+
+model GalleryAlbum {
+  id          String   @id
+  title       String
+  category    String
+  coverUrl    String
+  date        String
+  description String
+  createdAt   DateTime @default(now())
+}
+
+model LiveStatus {
+  id            String   @id
+  facility      String
+  status        String   // "Open" | "Closed" | "Serving" | "24/7 Active"
+  statusColor   String   // "emerald" | "amber" | "rose" | "indigo"
+  currentDetail String
+  inCharge      String
+  contact       String
+  updatedAt     DateTime @updatedAt
+}
+
+model CampusResource {
+  id              String   @id
+  slug            String   @unique
+  title           String
+  category        String
+  badge           String
+  description     String
+  summary         String
+  keyFeatures     String[] @default([])
+  tables          Json?
+  downloads       Json?
+  contactPerson   Json
+  importantNotice String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([slug])
+  @@index([category])
 }

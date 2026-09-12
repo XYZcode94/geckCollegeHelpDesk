@@ -1,17 +1,22 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getAuthorizedStaff } from "@/lib/authorization";
+import { GrievanceStatus } from "@prisma/client";
+
+const ALLOWED_ROLES = ["HOD", "ADMIN", "SUPER_ADMIN"];
 
 export async function GET() {
   try {
     const auth = await getAuthorizedStaff();
-    if (!auth || (auth.session.role !== "HOD" && auth.session.role !== "ADMIN")) {
+    if (!auth || !ALLOWED_ROLES.includes(auth.session.role)) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
-    // Identify department where staff is HOD (or fallback to primaryDepartment for admins)
+    const staffId = auth.session.staffId || auth.session.id;
+
+    // Identify department where staff is HOD
     const staff = await prisma.staff.findUnique({
-      where: { id: auth.session.staffId },
+      where: { id: staffId },
       include: {
         headedDepartment: true,
         primaryDepartment: true,
@@ -21,7 +26,7 @@ export async function GET() {
     const department = staff?.headedDepartment || staff?.primaryDepartment;
     const departmentName = department?.name || staff?.department;
 
-    if (!departmentName) {
+    if (!departmentName && auth.session.role === "HOD") {
       return NextResponse.json(
         { success: false, message: "No assigned department found for this HOD." },
         { status: 404 }
@@ -34,8 +39,8 @@ export async function GET() {
         prisma.staff.count({
           where: {
             OR: [
-              { primaryDepartmentId: department?.id },
-              { department: departmentName },
+              ...(department?.id ? [{ primaryDepartmentId: department.id }] : []),
+              ...(departmentName ? [{ department: departmentName }] : []),
             ],
             status: "ACTIVE",
           },
@@ -45,25 +50,31 @@ export async function GET() {
               where: { departmentId: department.id },
             })
           : 0,
-        prisma.student.count({
-          where: {
-            department: {
-              contains: departmentName,
-              mode: "insensitive",
-            },
-            status: "ACTIVE",
-          },
-        }),
+        departmentName
+          ? prisma.student.count({
+              where: {
+                department: {
+                  contains: departmentName,
+                  mode: "insensitive",
+                },
+                status: "ACTIVE",
+              },
+            })
+          : 0,
         prisma.grievanceTicket.count({
           where: {
             OR: [
-              { assignedTo: auth.session.staffId },
-              {
-                category: "ACADEMIC",
-                context: { contains: departmentName, mode: "insensitive" },
-              },
+              { assignedTo: staffId },
+              ...(departmentName
+                ? [
+                    {
+                      category: "ACADEMIC",
+                      context: { contains: departmentName, mode: "insensitive" as const },
+                    },
+                  ]
+                : []),
             ],
-            status: { in: ["PENDING", "IN_PROGRESS"] },
+            status: { in: [GrievanceStatus.PENDING, GrievanceStatus.IN_PROGRESS] },
           },
         }),
         department?.id
@@ -77,12 +88,28 @@ export async function GET() {
     const recentTickets = await prisma.grievanceTicket.findMany({
       where: {
         OR: [
-          { assignedTo: auth.session.staffId },
-          {
-            category: "ACADEMIC",
-            context: { contains: departmentName, mode: "insensitive" },
-          },
+          { assignedTo: staffId },
+          ...(departmentName
+            ? [
+                {
+                  category: "ACADEMIC",
+                  context: { contains: departmentName, mode: "insensitive" as const },
+                },
+              ]
+            : []),
         ],
+      },
+      include: {
+        assignedStaff: {
+          select: {
+            fullName: true,
+            designation: true,
+          },
+        },
+        history: {
+          orderBy: { createdAt: "desc" },
+          take: 3,
+        },
       },
       orderBy: { createdAt: "desc" },
       take: 5,
@@ -93,8 +120,8 @@ export async function GET() {
       data: {
         department: {
           id: department?.id || null,
-          name: departmentName,
-          code: department?.code || departmentName.slice(0, 4).toUpperCase(),
+          name: departmentName || "Institutional Administration",
+          code: department?.code || (departmentName ? departmentName.slice(0, 4).toUpperCase() : "ADMIN"),
         },
         metrics: {
           facultyCount,

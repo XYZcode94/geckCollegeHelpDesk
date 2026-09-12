@@ -23,9 +23,18 @@ interface AdminMetrics {
   systemStatus: string;
 }
 
+interface AdminProfile {
+  id?: string;
+  fullName?: string;
+  email?: string;
+  role?: string;
+}
+
 export default function AdminDashboardPage() {
   const [isStaffModalOpen, setIsStaffModalOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [adminEmail, setAdminEmail] = useState<string>("admin@gec.ac.in");
+  const [adminRole, setAdminRole] = useState<string>("ROOT");
   const [metrics, setMetrics] = useState<AdminMetrics>({
     totalStaff: 0,
     activeStaff: 0,
@@ -35,6 +44,19 @@ export default function AdminDashboardPage() {
   });
   const [loadingMetrics, setLoadingMetrics] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("admin_profile");
+      if (stored) {
+        const parsed: AdminProfile = JSON.parse(stored);
+        if (parsed.email) setAdminEmail(parsed.email);
+        if (parsed.role) setAdminRole(parsed.role);
+      }
+    } catch {
+      // Keep default root values if localStorage parsing fails
+    }
+  }, []);
 
   const fetchMetrics = async () => {
     setLoadingMetrics(true);
@@ -72,7 +94,7 @@ export default function AdminDashboardPage() {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
     } catch {
-      // Allow client logout to finish even if endpoint is unreachable
+      // Proceed even if network request fails
     }
     document.cookie = "admin_session=; Max-Age=0; path=/; SameSite=Lax;";
     localStorage.removeItem("admin_profile");
@@ -81,20 +103,21 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground transition-colors selection:bg-primary/20 pb-20">
-      
       {/* Top Console Bar */}
       <header className="border-b border-border bg-card/80 backdrop-blur-md sticky top-0 z-30">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary shrink-0">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent border border-primary/20 text-primary shrink-0">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-base font-bold tracking-tight text-foreground">IAM & Access Governance</h1>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-muted text-muted-foreground font-semibold">ROOT</span>
+                <h1 className="text-base font-extrabold tracking-tight text-foreground">IAM & Access Governance</h1>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-muted text-muted-foreground font-bold uppercase tracking-wider">
+                  {adminRole}
+                </span>
               </div>
-              <span className="text-xs font-mono text-muted-foreground">admin@gec.ac.in</span>
+              <span className="text-xs font-mono text-muted-foreground">{adminEmail}</span>
             </div>
           </div>
 
@@ -102,7 +125,7 @@ export default function AdminDashboardPage() {
             <button
               type="button"
               onClick={() => setIsStaffModalOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:opacity-90 active:scale-[0.98] transition shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold uppercase tracking-wider text-primary-foreground hover:opacity-90 active:scale-[0.98] transition shadow-xs cursor-pointer"
             >
               <UserPlus className="h-4 w-4" />
               <span>Provision Staff</span>
@@ -112,7 +135,7 @@ export default function AdminDashboardPage() {
               type="button"
               onClick={handleRefresh}
               disabled={loadingMetrics}
-              className="p-2 rounded-xl border border-border bg-muted/30 hover:bg-muted text-muted-foreground transition cursor-pointer disabled:opacity-50"
+              className="p-2 rounded-xl border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition cursor-pointer disabled:opacity-50"
               title="Refresh console"
             >
               <RefreshCw className={`h-4 w-4 ${loadingMetrics ? "animate-spin" : ""}`} />
@@ -121,7 +144,7 @@ export default function AdminDashboardPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-muted/20 text-xs font-semibold text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-muted-foreground hover:text-destructive hover:bg-destructive/10 hover:border-destructive/30 transition cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Exit Session</span>
@@ -132,12 +155,11 @@ export default function AdminDashboardPage() {
 
       {/* Main Workspace */}
       <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
-        
         {/* Error Notification */}
         {error && (
-          <div className="rounded-2xl border border-destructive/20 bg-destructive/10 p-4 text-xs text-destructive flex items-center gap-2.5 shadow-xs">
+          <div className="rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-xs text-destructive flex items-center gap-2.5 shadow-xs font-medium">
             <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span className="font-medium">{error}</span>
+            <span>{error}</span>
           </div>
         )}
 
@@ -145,40 +167,40 @@ export default function AdminDashboardPage() {
         <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="rounded-2xl border border-border bg-card p-5 shadow-xs flex items-center justify-between">
             <div>
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Total Personnel</span>
-              <p className="mt-1.5 text-2xl sm:text-3xl font-extrabold text-foreground">{loadingMetrics ? "..." : metrics.totalStaff}</p>
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Total Personnel</span>
+              <p className="mt-1.5 text-2xl sm:text-3xl font-black text-foreground">{loadingMetrics ? "..." : metrics.totalStaff}</p>
             </div>
-            <div className="p-3 rounded-xl bg-primary/10 text-primary">
+            <div className="p-3 rounded-xl bg-accent border border-primary/20 text-primary">
               <Users className="h-5 w-5" />
             </div>
           </div>
 
           <div className="rounded-2xl border border-emerald-500/20 bg-card p-5 shadow-xs flex items-center justify-between">
             <div>
-              <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Active Status</span>
-              <p className="mt-1.5 text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">{loadingMetrics ? "..." : metrics.activeStaff}</p>
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Active Status</span>
+              <p className="mt-1.5 text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">{loadingMetrics ? "..." : metrics.activeStaff}</p>
             </div>
-            <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-600">
+            <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
               <CheckCircle2 className="h-5 w-5" />
             </div>
           </div>
 
           <div className="rounded-2xl border border-amber-500/20 bg-card p-5 shadow-xs flex items-center justify-between">
             <div>
-              <span className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Suspended</span>
-              <p className="mt-1.5 text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-400">{loadingMetrics ? "..." : metrics.suspendedStaff}</p>
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Suspended</span>
+              <p className="mt-1.5 text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-400">{loadingMetrics ? "..." : metrics.suspendedStaff}</p>
             </div>
-            <div className="p-3 rounded-xl bg-amber-500/10 text-amber-600">
+            <div className="p-3 rounded-xl bg-amber-500/10 text-amber-600 border border-amber-500/20">
               <UserX className="h-5 w-5" />
             </div>
           </div>
 
           <div className="rounded-2xl border border-border bg-card p-5 shadow-xs flex items-center justify-between">
             <div>
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Departments</span>
-              <p className="mt-1.5 text-2xl sm:text-3xl font-extrabold text-foreground">{loadingMetrics ? "..." : metrics.departmentCount}</p>
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Departments</span>
+              <p className="mt-1.5 text-2xl sm:text-3xl font-black text-foreground">{loadingMetrics ? "..." : metrics.departmentCount}</p>
             </div>
-            <div className="p-3 rounded-xl bg-muted text-muted-foreground">
+            <div className="p-3 rounded-xl bg-muted text-muted-foreground border border-border">
               <Building className="h-5 w-5" />
             </div>
           </div>

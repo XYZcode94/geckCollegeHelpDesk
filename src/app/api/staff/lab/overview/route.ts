@@ -1,16 +1,21 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getAuthorizedStaff } from "@/lib/authorization";
+import { GrievanceStatus } from "@prisma/client";
+
+const ALLOWED_ROLES = ["LAB_ASSISTANT", "ADMIN", "SUPER_ADMIN"];
 
 export async function GET() {
   try {
     const auth = await getAuthorizedStaff();
-    if (!auth || (auth.session.role !== "LAB_ASSISTANT" && auth.session.role !== "ADMIN")) {
+    if (!auth || !ALLOWED_ROLES.includes(auth.session.role)) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
+    const staffId = auth.session.staffId || auth.session.id;
+
     const staff = await prisma.staff.findUnique({
-      where: { id: auth.session.staffId },
+      where: { id: staffId },
       include: { primaryDepartment: true },
     });
 
@@ -33,12 +38,12 @@ export async function GET() {
       orderBy: { facilityName: "asc" },
     });
 
-    // 2. Fetch lab-related complaints (assigned directly or tagged with FACILITY/Lab)
+    // 2. Fetch lab-related complaints
     const [pendingCount, resolvedCount, recentTickets] = await Promise.all([
       prisma.grievanceTicket.count({
         where: {
           OR: [
-            { assignedTo: auth.session.staffId },
+            { assignedTo: staffId },
             {
               category: "FACILITY",
               OR: [
@@ -48,13 +53,13 @@ export async function GET() {
               ],
             },
           ],
-          status: { in: ["PENDING", "IN_PROGRESS"] },
+          status: { in: [GrievanceStatus.PENDING, GrievanceStatus.IN_PROGRESS] },
         },
       }),
       prisma.grievanceTicket.count({
         where: {
           OR: [
-            { assignedTo: auth.session.staffId },
+            { assignedTo: staffId },
             {
               category: "FACILITY",
               OR: [
@@ -64,13 +69,13 @@ export async function GET() {
               ],
             },
           ],
-          status: "RESOLVED",
+          status: GrievanceStatus.RESOLVED,
         },
       }),
       prisma.grievanceTicket.findMany({
         where: {
           OR: [
-            { assignedTo: auth.session.staffId },
+            { assignedTo: staffId },
             {
               category: "FACILITY",
               OR: [
@@ -80,6 +85,12 @@ export async function GET() {
               ],
             },
           ],
+        },
+        include: {
+          history: {
+            orderBy: { createdAt: "desc" },
+            take: 3,
+          },
         },
         orderBy: { createdAt: "desc" },
         take: 6,
