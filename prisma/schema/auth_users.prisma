@@ -57,6 +57,10 @@ model Staff {
   mustChangePassword  Boolean        @default(true)
   dateOfJoining       DateTime       @default(now())
 
+  // Password reset fields for recovery workflow
+  resetToken          String?        @db.Text
+  resetTokenExpiry    DateTime?
+
   primaryDepartmentId String?
   primaryDepartment   Department?    @relation("StaffPrimaryDepartment", fields: [primaryDepartmentId], references: [id], onDelete: SetNull)
 
@@ -81,6 +85,7 @@ model Staff {
   @@index([department, status])
   @@index([email])
   @@index([employeeId])
+  @@index([resetToken])
 }
 
 model EmailChangeRequest {

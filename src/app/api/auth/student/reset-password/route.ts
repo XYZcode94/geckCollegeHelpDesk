@@ -1,39 +1,70 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
+
 import prisma from "@/lib/prisma";
+import { validatePassword } from "@/lib/passwordValidator";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { token, password } = body;
 
-    if (!token || !password) {
+    const token =
+      typeof body.token === "string" ? body.token.trim() : "";
+
+    // Supports both frontend field names:
+    // password and newPassword
+    const newPassword =
+      typeof body.password === "string"
+        ? body.password
+        : typeof body.newPassword === "string"
+          ? body.newPassword
+          : "";
+
+    // 1. Validate required fields
+    if (!token) {
       return NextResponse.json(
         {
           success: false,
-          message: "Reset token and new password are required.",
+          message: "Reset token is required.",
         },
         { status: 400 }
       );
     }
 
-    if (typeof password !== "string" || password.length < 8) {
+    if (!newPassword) {
       return NextResponse.json(
         {
           success: false,
-          message: "Password must contain at least 8 characters.",
+          message: "New password is required.",
         },
         { status: 400 }
       );
     }
 
+    // 2. Validate password strength
+    const { isValid, errors } = validatePassword(newPassword);
+
+    if (!isValid) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            errors?.[0] ||
+            "Password does not meet strength requirements.",
+          errors,
+        },
+        { status: 400 }
+      );
+    }
+
+    // 3. Hash the raw token before database lookup
     const hashedToken = crypto
       .createHash("sha256")
-      .update(String(token).trim())
+      .update(token)
       .digest("hex");
 
-    // Enforce token validity AND expiration window
+    // 4. Find a student with a valid, non-expired reset token
     const student = await prisma.student.findFirst({
       where: {
         resetToken: hashedToken,
@@ -48,31 +79,38 @@ export async function POST(request: Request) {
       },
     });
 
+    // 5. Reject invalid or expired tokens
     if (!student) {
       return NextResponse.json(
         {
           success: false,
-          message: "This password reset link is invalid or has expired.",
+          message:
+            "This password reset link is invalid or has expired.",
         },
         { status: 400 }
       );
     }
 
+    // 6. Reject inactive student accounts
     if (student.status !== "ACTIVE") {
       return NextResponse.json(
         {
           success: false,
-          message: "This student account is inactive. Please contact administration.",
+          message:
+            "This student account is inactive. Please contact administration.",
         },
         { status: 403 }
       );
     }
 
-    const passwordHash = await bcrypt.hash(password, 12);
+    // 7. Hash the new password
+    const passwordHash = await bcrypt.hash(newPassword, 12);
 
-    // Atomically reset password and consume single-use token
+    // 8. Save the new password and consume the reset token
     await prisma.student.update({
-      where: { id: student.id },
+      where: {
+        id: student.id,
+      },
       data: {
         passwordHash,
         resetToken: null,
@@ -80,19 +118,23 @@ export async function POST(request: Request) {
       },
     });
 
+    // 9. Return success response
     return NextResponse.json(
       {
         success: true,
-        message: "Password reset successfully. You can now login.",
+        message:
+          "Password reset successfully. You can now log in.",
       },
       { status: 200 }
     );
   } catch (error) {
-    console.error("Reset Password Error:", error);
+    console.error("Reset Password API Error:", error);
+
     return NextResponse.json(
       {
         success: false,
-        message: "Unable to reset password. Please try again later.",
+        message:
+          "Unable to reset password. Please try again later.",
       },
       { status: 500 }
     );
