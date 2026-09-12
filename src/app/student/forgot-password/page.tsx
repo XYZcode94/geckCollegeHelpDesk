@@ -2,7 +2,15 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Mail, Loader2, AlertTriangle, CheckCircle2, ArrowLeft, KeyRound, Building2, Sparkles } from "lucide-react";
+import {
+  Mail,
+  Loader2,
+  AlertTriangle,
+  CheckCircle2,
+  ArrowLeft,
+  KeyRound,
+  Sparkles,
+} from "lucide-react";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -14,17 +22,24 @@ export default function ForgotPasswordPage() {
     setLoading(true);
     setMessage(null);
 
+    const cleanEmail = email.trim().toLowerCase();
+
     try {
       const res = await fetch("/api/auth/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ email: cleanEmail }),
       });
 
-      const data = await res.json();
+      let data: any = null;
+      try {
+        data = await res.json();
+      } catch {
+        throw new Error("Unable to parse server response. Please try again later.");
+      }
 
-      if (!res.ok || !data.success) {
-        throw new Error(data.message || "Failed to request password reset link.");
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.message || "Failed to request password reset link.");
       }
 
       setMessage({
@@ -32,8 +47,11 @@ export default function ForgotPasswordPage() {
         text: "Check your inbox! We've sent a reset link if your email is registered. Don't forget to check your spam folder.",
       });
       setEmail("");
-    } catch (err: any) {
-      setMessage({ type: "error", text: err.message });
+    } catch (err: unknown) {
+      setMessage({
+        type: "error",
+        text: err instanceof Error ? err.message : "An unexpected error occurred.",
+      });
     } finally {
       setLoading(false);
     }
@@ -77,6 +95,8 @@ export default function ForgotPasswordPage() {
 
           {message && (
             <div
+              role="alert"
+              aria-live="polite"
               className={`mb-5 p-3.5 rounded-2xl border text-xs flex items-start gap-2.5 animate-in fade-in duration-200 ${
                 message.type === "success"
                   ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
@@ -94,18 +114,20 @@ export default function ForgotPasswordPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+              <label htmlFor="student-email" className="text-xs font-bold text-foreground uppercase tracking-wider">
                 Registered Email Address *
               </label>
               <div className="relative">
                 <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <input
+                  id="student-email"
                   type="email"
                   required
+                  disabled={loading}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="student@geckishanganj.ac.in"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition shadow-xs"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
                 />
               </div>
               <p className="text-[11px] text-muted-foreground">

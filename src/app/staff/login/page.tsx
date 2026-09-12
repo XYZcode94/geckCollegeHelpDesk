@@ -49,14 +49,15 @@ function StaffLoginForm() {
         localStorage.setItem("staff_session", JSON.stringify(data.user));
       }
 
+      const isSafeRedirect =
+        redirectTarget &&
+        (redirectTarget === "/staff" || redirectTarget.startsWith("/staff/")) &&
+        !redirectTarget.includes("\\");
+
       let destination = data.redirectUrl || "/staff/dashboard";
       if (data.mustChangePassword) {
         destination = "/staff/set-password";
-      } else if (
-        redirectTarget &&
-        redirectTarget.startsWith("/staff") &&
-        !redirectTarget.startsWith("//")
-      ) {
+      } else if (isSafeRedirect) {
         destination = redirectTarget;
       }
 
@@ -70,7 +71,6 @@ function StaffLoginForm() {
 
   return (
     <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xl">
-      {/* Header with Warm Orange Tile */}
       <div className="flex items-center gap-3.5 border-b border-border pb-6 mb-6">
         <div className="h-12 w-12 rounded-2xl bg-accent border border-primary/20 flex items-center justify-center text-primary shadow-xs">
           <Briefcase className="h-6 w-6" />
@@ -93,7 +93,6 @@ function StaffLoginForm() {
       )}
 
       <form onSubmit={handleLogin} className="space-y-4">
-        {/* Email or Employee ID */}
         <div className="space-y-1.5">
           <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Official Email or Employee ID *
@@ -107,20 +106,19 @@ function StaffLoginForm() {
               spellCheck={false}
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="e.g. hod.cse@college.edu.in or EMP-HOD-CSE"
+              placeholder="e.g. hod.cse@geckishanganj.ac.in or EMP-1001"
               className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition font-medium"
             />
           </div>
         </div>
 
-        {/* Password */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               Password *
             </label>
             <Link
-              href="/forgot-password"
+              href="/staff/forgot-password"
               className="text-xs font-semibold text-primary hover:underline transition"
             >
               Trouble logging in?
@@ -151,7 +149,6 @@ function StaffLoginForm() {
           </div>
         </div>
 
-        {/* Primary Action Button */}
         <div className="pt-2">
           <button
             type="submit"
@@ -178,7 +175,6 @@ export default function StaffLoginPage() {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-md space-y-4">
-        {/* Navigation Breadcrumb */}
         <Link
           href="/"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors mb-2"
@@ -198,7 +194,6 @@ export default function StaffLoginPage() {
           <StaffLoginForm />
         </Suspense>
 
-        {/* Alternate Portals Links */}
         <div className="flex items-center justify-between text-xs font-medium text-muted-foreground px-2 pt-2">
           <Link
             href="/student/login"

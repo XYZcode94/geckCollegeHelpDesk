@@ -84,7 +84,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // ----------------------------------------------------
+ // ----------------------------------------------------
   // 2. STAFF DOMAIN ROUTING WITH HIERARCHICAL RBAC
   // ----------------------------------------------------
   if (pathname.startsWith("/staff")) {
@@ -92,6 +92,15 @@ export async function proxy(request: NextRequest) {
     const isStaffLogin = pathname === "/staff/login";
     const isSetPassword = pathname === "/staff/set-password";
     const isCommonProfile = pathname === "/staff/profile";
+
+    // Allow public access to password recovery pages
+    const isStaffRecovery =
+      pathname.startsWith("/staff/forgot-password") ||
+      pathname.startsWith("/staff/reset-password");
+
+    if (isStaffRecovery) {
+      return NextResponse.next();
+    }
 
     const staffSession = await verifyStaffSession(staffToken);
 
