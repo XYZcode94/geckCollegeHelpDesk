@@ -47,3 +47,11 @@ next-env.d.ts
 # Google API credentials and tokens
 google-credentials.json
 token.json
+
+# Prisma seed files
+prisma/seed.ts
+prisma/seed-frontend.ts
+prisma/seed-routing.ts
+
+# Scripts folder
+scripts/

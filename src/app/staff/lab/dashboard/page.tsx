@@ -12,8 +12,7 @@ import {
   Loader2,
   RefreshCw,
   Activity,
-  ArrowUpRight,
-  Settings2,
+  Cpu,
 } from "lucide-react";
 
 interface FacilityStatus {
@@ -109,7 +108,7 @@ export default function LabDashboardPage() {
   if (loading) {
     return (
       <div className="py-24 text-center text-xs text-muted-foreground">
-        <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-indigo-600" />
+        <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-primary" />
         Loading laboratory operations center...
       </div>
     );
@@ -124,34 +123,41 @@ export default function LabDashboardPage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-8">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-foreground">
+    <div className="w-full min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-8 pb-16">
+      {/* Top Header Banner */}
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <div className="flex items-center gap-1.5 text-primary text-[10px] font-mono uppercase tracking-widest font-extrabold">
+                <Cpu className="h-3.5 w-3.5" />
+                <span>Laboratory Infrastructure Desk</span>
+              </div>
+              <span className="px-2 py-0.5 rounded-md text-[9px] font-mono font-extrabold uppercase tracking-wider bg-accent text-accent-foreground border border-primary/25">
+                LAB ASSISTANT
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
               Laboratory & Workshop Operations
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
-              LAB ASSISTANT
-            </span>
+            <p className="text-xs text-muted-foreground mt-1 font-medium">
+              {data.staff.fullName} ({data.staff.employeeId}) • {data.staff.department} Laboratories
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {data.staff.fullName} ({data.staff.employeeId}) • {data.staff.department} Laboratories
-          </p>
-        </div>
 
-        <button
-          onClick={fetchOverview}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold hover:bg-muted transition-colors"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-          <span>Refresh</span>
-        </button>
+          <button
+            type="button"
+            onClick={fetchOverview}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-muted/60 text-xs font-bold text-foreground hover:bg-muted transition cursor-pointer shadow-xs"
+          >
+            <RefreshCw className="h-3.5 w-3.5 text-primary" />
+            <span>Refresh</span>
+          </button>
+        </div>
       </div>
 
       {statusMessage && (
-        <div className="p-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs flex items-center gap-2">
+        <div className="p-3.5 rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-500 text-xs font-medium flex items-center gap-2 shadow-xs">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{statusMessage}</span>
         </div>
@@ -159,50 +165,54 @@ export default function LabDashboardPage() {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-5 rounded-2xl border border-border bg-card shadow-sm space-y-2">
+        <div className="p-5 rounded-2xl border border-border bg-card shadow-xs space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted-foreground">Monitored Facilities</span>
-            <Sliders className="h-4 w-4 text-indigo-600" />
+            <Sliders className="h-4 w-4 text-primary" />
           </div>
-          <div className="text-2xl font-bold">{data.metrics.totalLabsMonitored}</div>
+          <div className="text-2xl font-black tracking-tight text-foreground">
+            {data.metrics.totalLabsMonitored}
+          </div>
           <p className="text-[11px] text-muted-foreground">Active campus labs & workshops</p>
         </div>
 
-        <div className="p-5 rounded-2xl border border-border bg-card shadow-sm space-y-2">
+        <div className="p-5 rounded-2xl border border-border bg-card shadow-xs space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted-foreground">Pending Equipment Issues</span>
-            <LifeBuoy className="h-4 w-4 text-amber-600" />
+            <LifeBuoy className="h-4 w-4 text-amber-500" />
           </div>
-          <div className="text-2xl font-bold">{data.metrics.pendingTicketsCount}</div>
+          <div className="text-2xl font-black tracking-tight text-foreground">
+            {data.metrics.pendingTicketsCount}
+          </div>
           <p className="text-[11px] text-muted-foreground">Requires technician inspection</p>
         </div>
 
-        <div className="p-5 rounded-2xl border border-border bg-card shadow-sm space-y-2">
+        <div className="p-5 rounded-2xl border border-border bg-card shadow-xs space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted-foreground">Resolved Tickets</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
           </div>
-          <div className="text-2xl font-bold">{data.metrics.resolvedTicketsCount}</div>
+          <div className="text-2xl font-black tracking-tight text-foreground">
+            {data.metrics.resolvedTicketsCount}
+          </div>
           <p className="text-[11px] text-muted-foreground">Repaired / addressed tickets</p>
         </div>
       </div>
 
       {/* Live Facility Status Controls */}
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-5">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-sm font-bold flex items-center gap-2">
-              <Activity className="h-4 w-4 text-indigo-600" />
-              Live Lab Availability & Broadcast Feeds
-            </h2>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Updates display immediately on the public campus status board for students and faculty.
-            </p>
-          </div>
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-5">
+        <div>
+          <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+            <Activity className="h-4 w-4 text-primary" />
+            <span>Live Lab Availability & Broadcast Feeds</span>
+          </h2>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Updates display immediately on the public campus status board for students and faculty.
+          </p>
         </div>
 
         {facilities.length === 0 ? (
-          <div className="p-8 border border-dashed border-border rounded-xl text-center text-xs text-muted-foreground">
+          <div className="p-8 border border-dashed border-border rounded-2xl text-center text-xs text-muted-foreground">
             No lab facilities currently mapped to this department.
           </div>
         ) : (
@@ -210,11 +220,11 @@ export default function LabDashboardPage() {
             {facilities.map((facility) => (
               <div
                 key={facility.id || facility.facilityId}
-                className="rounded-xl border border-border bg-background p-4 flex flex-col justify-between gap-3"
+                className="rounded-xl border border-border bg-background p-4 flex flex-col justify-between gap-3 shadow-2xs hover:border-primary/40 transition"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-foreground">{facility.facilityName}</span>
-                  <span className="text-[10px] text-muted-foreground font-mono uppercase">
+                  <span className="text-[10px] text-muted-foreground font-mono uppercase bg-muted px-2 py-0.5 rounded border border-border">
                     {facility.facilityId}
                   </span>
                 </div>
@@ -226,13 +236,11 @@ export default function LabDashboardPage() {
                     onChange={(e) =>
                       setFacilities((prev) =>
                         prev.map((f) =>
-                          f.facilityId === facility.facilityId
-                            ? { ...f, currentDetail: e.target.value }
-                            : f
+                          f.facilityId === facility.facilityId ? { ...f, currentDetail: e.target.value } : f
                         )
                       )
                     }
-                    className="sm:col-span-2 rounded-lg border border-border bg-muted/30 px-3 py-1.5 text-xs outline-none focus:ring-1 focus:ring-indigo-600"
+                    className="sm:col-span-2 rounded-xl border border-border bg-card px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary"
                     placeholder="e.g., Systems 1-12 operational, maintenance scheduled..."
                   />
 
@@ -245,7 +253,7 @@ export default function LabDashboardPage() {
                         )
                       )
                     }
-                    className="rounded-lg border border-border bg-muted/30 px-2 py-1.5 text-xs outline-none focus:ring-1 focus:ring-indigo-600"
+                    className="rounded-xl border border-border bg-card px-2 py-1.5 text-xs text-foreground outline-none focus:ring-2 focus:ring-primary cursor-pointer"
                   >
                     <option value="Operational">Operational</option>
                     <option value="Active">Active</option>
@@ -257,9 +265,10 @@ export default function LabDashboardPage() {
 
                 <div className="flex justify-end pt-1">
                   <button
+                    type="button"
                     onClick={() => handleUpdateFacility(facility.facilityId)}
                     disabled={savingFacilityId === facility.facilityId}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 transition shadow-sm"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition shadow-xs cursor-pointer"
                   >
                     <Save className="h-3 w-3" />
                     <span>
@@ -274,28 +283,28 @@ export default function LabDashboardPage() {
       </div>
 
       {/* Recent Lab Grievances Table */}
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-bold">Recent Lab & Equipment Complaints</h2>
-            <p className="text-xs text-muted-foreground">Broken hardware, network drops, or safety issues</p>
+            <h2 className="text-sm font-bold text-foreground">Recent Lab & Equipment Complaints</h2>
+            <p className="text-xs text-muted-foreground">Broken hardware, network drops, or workstation issues</p>
           </div>
           <Link
             href="/staff/lab/complaints"
-            className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+            className="text-xs font-bold text-primary hover:underline"
           >
-            Manage All
+            Manage All Tickets →
           </Link>
         </div>
 
         {data.recentTickets.length === 0 ? (
-          <div className="p-8 border border-dashed border-border rounded-xl text-center text-xs text-muted-foreground">
+          <div className="p-8 border border-dashed border-border rounded-2xl text-center text-xs text-muted-foreground">
             No lab equipment issues currently reported.
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-border text-muted-foreground bg-muted/20">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead className="border-b border-border text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground bg-muted/30">
                 <tr>
                   <th className="p-3">Ticket No</th>
                   <th className="p-3">Student</th>
@@ -308,17 +317,17 @@ export default function LabDashboardPage() {
               <tbody className="divide-y divide-border">
                 {data.recentTickets.map((t) => (
                   <tr key={t.id} className="hover:bg-muted/30 transition">
-                    <td className="p-3 font-mono font-bold text-foreground">{t.ticketNumber}</td>
-                    <td className="p-3 font-medium">
+                    <td className="p-3 font-mono font-bold text-primary">{t.ticketNumber}</td>
+                    <td className="p-3 font-medium text-foreground">
                       {t.studentName}{" "}
                       <span className="text-muted-foreground font-mono text-[10px]">({t.rollNumber})</span>
                     </td>
                     <td className="p-3">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          t.urgency === "High"
-                            ? "bg-rose-500/10 text-rose-600"
-                            : "bg-muted text-muted-foreground"
+                        className={`inline-block px-2 py-0.5 rounded text-[10px] font-mono font-extrabold uppercase ${
+                          t.urgency.toUpperCase() === "HIGH" || t.urgency.toUpperCase() === "CRITICAL"
+                            ? "bg-rose-500/10 text-rose-500 border border-rose-500/20"
+                            : "bg-muted text-muted-foreground border border-border"
                         }`}
                       >
                         {t.urgency}
@@ -326,18 +335,21 @@ export default function LabDashboardPage() {
                     </td>
                     <td className="p-3">
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
                           t.status === "RESOLVED"
-                            ? "bg-emerald-500/10 text-emerald-600"
-                            : "bg-amber-500/10 text-amber-600"
+                            ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+                            : "bg-amber-500/10 text-amber-500 border border-amber-500/20"
                         }`}
                       >
                         {t.status === "RESOLVED" ? <CheckCircle2 className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
-                        {t.status}
+                        <span>{t.status}</span>
                       </span>
                     </td>
                     <td className="p-3 max-w-xs truncate text-muted-foreground">{t.description}</td>
-                    <td className="p-3 text-muted-foreground whitespace-nowrap">
+                    <td
+                      className="p-3 text-muted-foreground whitespace-nowrap font-mono text-[11px]"
+                      suppressHydrationWarning
+                    >
                       {new Date(t.createdAt).toLocaleDateString()}
                     </td>
                   </tr>

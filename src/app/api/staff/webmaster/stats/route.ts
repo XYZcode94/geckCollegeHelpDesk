@@ -1,23 +1,13 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { verifyStaffSession } from "@/lib/auth";
+import { getAuthorizedStaff } from "@/lib/authorization";
 import prisma from "@/lib/prisma";
+
+const ALLOWED_ROLES = ["WEBMASTER", "ADMIN", "SUPER_ADMIN"];
 
 export async function GET() {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("staff_session")?.value;
-
-    if (!token) {
-      return NextResponse.json(
-        { success: false, message: "Unauthorized: Active session missing." },
-        { status: 401 }
-      );
-    }
-
-    const session = await verifyStaffSession(token);
-
-    if (!session || (session.role !== "WEBMASTER" && session.role !== "ADMIN")) {
+    const auth = await getAuthorizedStaff();
+    if (!auth || !ALLOWED_ROLES.includes(auth.session.role)) {
       return NextResponse.json(
         { success: false, message: "Forbidden: Webmaster authority required." },
         { status: 403 }
@@ -46,11 +36,10 @@ export async function GET() {
     );
   } catch (error: unknown) {
     console.error("Webmaster Stats Fetch Error:", error);
-    const errorMessage = error instanceof Error ? error.message : "Failed to load portal statistics.";
     return NextResponse.json(
       {
         success: false,
-        message: errorMessage,
+        message: "Failed to load portal statistics.",
       },
       { status: 500 }
     );

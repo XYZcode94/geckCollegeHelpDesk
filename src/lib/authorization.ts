@@ -39,9 +39,38 @@ export type Permission =
   // Notices & Campus Status
   | "notices.publish"
   | "notices.delete"
-  | "campus.status.manage";
+  | "campus.status.manage"
+
+  // System Administration
+  | "system.admin";
+
+const ALL_PERMISSIONS: Permission[] = [
+  "profile.view",
+  "profile.update",
+  "department.view",
+  "department.manage",
+  "faculty.view",
+  "faculty.assign",
+  "timetable.view",
+  "timetable.manage",
+  "classes.view",
+  "complaints.view",
+  "complaints.manage",
+  "complaints.resolve",
+  "hostel.view",
+  "hostel.manage",
+  "library.books.view",
+  "library.books.manage",
+  "library.transactions.manage",
+  "notices.publish",
+  "notices.delete",
+  "campus.status.manage",
+  "system.admin",
+];
 
 export const ROLE_PERMISSIONS: Record<StaffRoleType, Permission[]> = {
+  SUPER_ADMIN: ALL_PERMISSIONS,
+  ADMIN: ALL_PERMISSIONS,
   WEBMASTER: [
     "profile.view",
     "profile.update",
@@ -157,28 +186,6 @@ export const ROLE_PERMISSIONS: Record<StaffRoleType, Permission[]> = {
     "profile.view",
     "complaints.view",
   ],
-  ADMIN: [
-    "profile.view",
-    "profile.update",
-    "department.view",
-    "department.manage",
-    "faculty.view",
-    "faculty.assign",
-    "timetable.view",
-    "timetable.manage",
-    "classes.view",
-    "complaints.view",
-    "complaints.manage",
-    "complaints.resolve",
-    "hostel.view",
-    "hostel.manage",
-    "library.books.view",
-    "library.books.manage",
-    "library.transactions.manage",
-    "notices.publish",
-    "notices.delete",
-    "campus.status.manage",
-  ],
 };
 
 // ============================================================
@@ -190,6 +197,7 @@ export interface AuthorizedStaffContext {
   permissions: Permission[];
   primaryDepartmentId: string | null;
   sharedDepartmentIds: string[];
+  hostelScope: string | null;
   isHOD: boolean;
 }
 
@@ -204,13 +212,14 @@ export async function getAuthorizedStaff(): Promise<AuthorizedStaffContext | nul
 
   if (!session) return null;
 
-  // Verify against live database to detect instant suspensions or role alterations
+  // Verify against live database to catch immediate suspensions or role alterations
   const staff = await prisma.staff.findUnique({
     where: { id: session.staffId },
     select: {
       id: true,
       role: true,
       status: true,
+      hostelScope: true,
       primaryDepartmentId: true,
       headedDepartment: { select: { id: true } },
       facultyDepartments: { select: { departmentId: true } },
@@ -223,10 +232,14 @@ export async function getAuthorizedStaff(): Promise<AuthorizedStaffContext | nul
   const sharedDepartmentIds = staff.facultyDepartments.map((fd) => fd.departmentId);
 
   return {
-    session,
+    session: {
+      ...session,
+      hostelScope: staff.hostelScope || undefined,
+    },
     permissions,
     primaryDepartmentId: staff.primaryDepartmentId,
     sharedDepartmentIds,
+    hostelScope: staff.hostelScope || null,
     isHOD: Boolean(staff.headedDepartment),
   };
 }
@@ -239,6 +252,7 @@ export async function requireAuthorization(options: {
   allowedRoles?: StaffRoleType[];
   requiredPermissions?: Permission[];
   departmentId?: string;
+  hostelName?: string;
 }): Promise<AuthorizedStaffContext> {
   const auth = await getAuthorizedStaff();
 
@@ -246,13 +260,15 @@ export async function requireAuthorization(options: {
     throw new Error("UNAUTHORIZED");
   }
 
+  const isSuperAdmin = auth.session.role === "SUPER_ADMIN" || auth.session.role === "ADMIN";
+
   // Role validation
-  if (options.allowedRoles && !options.allowedRoles.includes(auth.session.role)) {
+  if (options.allowedRoles && !options.allowedRoles.includes(auth.session.role) && !isSuperAdmin) {
     throw new Error("FORBIDDEN_ROLE");
   }
 
   // Permission validation
-  if (options.requiredPermissions) {
+  if (options.requiredPermissions && !isSuperAdmin) {
     const hasAllPermissions = options.requiredPermissions.every((perm) =>
       auth.permissions.includes(perm)
     );
@@ -261,15 +277,25 @@ export async function requireAuthorization(options: {
     }
   }
 
-  // Department scope check (if resource is department-scoped)
-  if (options.departmentId) {
+  // Department scope check
+  if (options.departmentId && !isSuperAdmin) {
     const hasDeptAccess =
-      auth.session.role === "ADMIN" ||
       auth.primaryDepartmentId === options.departmentId ||
       auth.sharedDepartmentIds.includes(options.departmentId);
 
     if (!hasDeptAccess) {
       throw new Error("FORBIDDEN_DEPARTMENT_SCOPE");
+    }
+  }
+
+  // Hostel scope check
+  if (options.hostelName && !isSuperAdmin) {
+    const hasHostelAccess =
+      auth.hostelScope &&
+      options.hostelName.toLowerCase().includes(auth.hostelScope.toLowerCase());
+
+    if (!hasHostelAccess) {
+      throw new Error("FORBIDDEN_HOSTEL_SCOPE");
     }
   }
 

@@ -2,34 +2,43 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getAuthorizedStaff } from "@/lib/authorization";
 
+const ALLOWED_ROLES = ["HOD", "ADMIN", "SUPER_ADMIN"];
+
 export async function GET() {
   try {
     const auth = await getAuthorizedStaff();
-    if (!auth || (auth.session.role !== "HOD" && auth.session.role !== "ADMIN")) {
+    if (!auth || !ALLOWED_ROLES.includes(auth.session.role)) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
+    const staffId = auth.session.staffId || auth.session.id;
+
     const staff = await prisma.staff.findUnique({
-      where: { id: auth.session.staffId },
+      where: { id: staffId },
       include: { headedDepartment: true, primaryDepartment: true },
     });
 
     const department = staff?.headedDepartment || staff?.primaryDepartment;
     const departmentName = department?.name || staff?.department;
 
-    if (!departmentName) {
+    if (!departmentName && auth.session.role === "HOD") {
       return NextResponse.json({ success: false, message: "No department assigned." }, { status: 404 });
     }
 
-    // 1. Primary Faculty
+    // 1. Primary Faculty in Department
+    const primaryWhere: any = {
+      role: { in: ["FACULTY", "HOD", "LAB_ASSISTANT"] },
+    };
+
+    if (department?.id) {
+      primaryWhere.OR = [
+        { primaryDepartmentId: department.id },
+        { department: departmentName },
+      ];
+    }
+
     const primaryFaculty = await prisma.staff.findMany({
-      where: {
-        OR: [
-          { primaryDepartmentId: department?.id },
-          { department: departmentName },
-        ],
-        role: { in: ["FACULTY", "HOD", "LAB_ASSISTANT"] },
-      },
+      where: primaryWhere,
       select: {
         id: true,
         employeeId: true,

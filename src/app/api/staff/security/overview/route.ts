@@ -5,7 +5,7 @@ import { getAuthorizedStaff } from "@/lib/authorization";
 export async function GET() {
   try {
     const auth = await getAuthorizedStaff();
-    const allowed = ["GUARD", "OTHER", "STAFF", "REGISTRAR", "ADMIN"];
+    const allowed = ["GUARD", "OTHER", "STAFF", "REGISTRAR", "DEAN", "ADMIN", "SUPER_ADMIN"];
     if (!auth || !allowed.includes(auth.session.role)) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
@@ -28,6 +28,9 @@ export async function GET() {
         take: 6,
       }),
       prisma.securityIncident.findMany({
+        include: {
+          reportedBy: { select: { fullName: true, designation: true } },
+        },
         orderBy: { createdAt: "desc" },
         take: 5,
       }),

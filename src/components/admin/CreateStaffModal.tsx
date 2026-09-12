@@ -71,6 +71,23 @@ const STAFF_HIERARCHY_MAP: Record<
     defaultDepartment: "Computer Science & Engineering",
     defaultDesignation: "Professor & HOD",
   },
+  DEAN: {
+    label: "DEAN (Academic & Executive)",
+    allowedDepartments: [
+      "Academic Affairs",
+      "Student Welfare",
+      "Research & Development",
+      "Executive Office",
+    ],
+    allowedDesignations: [
+      "Dean of Academic Affairs",
+      "Dean of Student Welfare",
+      "Dean of R&D",
+      "Associate Dean",
+    ],
+    defaultDepartment: "Academic Affairs",
+    defaultDesignation: "Dean of Academic Affairs",
+  },
   WEBMASTER: {
     label: "WEBMASTER (Website & Portal Content)",
     allowedDepartments: [
@@ -153,11 +170,18 @@ const STAFF_HIERARCHY_MAP: Record<
     defaultDesignation: "Campus Guard",
   },
   ADMIN: {
-    label: "ADMIN (IT & Master Superuser)",
+    label: "ADMIN (IT & System Administrator)",
     allowedDepartments: ["System Administration", "Executive Office"],
     allowedDesignations: ["System Administrator", "IT Director"],
     defaultDepartment: "System Administration",
     defaultDesignation: "System Administrator",
+  },
+  SUPER_ADMIN: {
+    label: "SUPER ADMIN (Principal / Executive)",
+    allowedDepartments: ["System Administration", "Executive Office", "Office of the Principal"],
+    allowedDesignations: ["Super Administrator", "Principal", "Director"],
+    defaultDepartment: "System Administration",
+    defaultDesignation: "Super Administrator",
   },
 };
 
@@ -223,20 +247,22 @@ export function CreateStaffModal({
     setError(null);
     setCreatedInfo(null);
 
+    const submissionData = {
+      fullName: form.fullName.trim(),
+      email: form.email.trim().toLowerCase(),
+      employeeId: form.employeeId.trim().toUpperCase(),
+      role: form.role,
+      department: form.department.trim(),
+      designation: form.designation.trim(),
+      phone: form.phone.trim() || null,
+      password: form.password.trim() || undefined,
+    };
+
     try {
       const res = await fetch("/api/admin/staff/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          fullName: form.fullName.trim(),
-          email: form.email.trim().toLowerCase(),
-          employeeId: form.employeeId.trim().toUpperCase(),
-          role: form.role,
-          department: form.department.trim(),
-          designation: form.designation.trim(),
-          phone: form.phone.trim() || null,
-          password: form.password.trim() || undefined,
-        }),
+        body: JSON.stringify(submissionData),
       });
 
       const data = await res.json();
@@ -247,9 +273,9 @@ export function CreateStaffModal({
 
       setCreatedInfo({
         message: data.message,
-        employeeId: data.staff?.employeeId || form.employeeId,
-        email: data.staff?.email || form.email,
-        tempPassword: data.generatedPassword,
+        employeeId: data.staff?.employeeId || submissionData.employeeId,
+        email: data.staff?.email || submissionData.email,
+        tempPassword: data.generatedPassword || data.rawKey || null,
       });
 
       if (onStaffCreated) onStaffCreated();
@@ -287,8 +313,7 @@ export function CreateStaffModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto animate-in fade-in duration-150">
-      <div className="relative w-full max-w-xl rounded-2xl border border-border/80 bg-card p-6 sm:p-7 shadow-2xl space-y-6 text-foreground">
-        
+      <div className="relative w-full max-w-xl rounded-2xl border border-border bg-card p-6 sm:p-7 shadow-2xl space-y-6 text-foreground">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border/60 pb-4">
           <div className="flex items-center gap-3">
@@ -331,7 +356,7 @@ export function CreateStaffModal({
               {createdInfo.tempPassword && (
                 <div className="flex items-center justify-between pt-1.5 mt-1 border-t border-border/60">
                   <span>
-                    Temporary Password: <code className="font-bold text-foreground px-1.5 py-0.5 rounded bg-muted/80">{createdInfo.tempPassword}</code>
+                    Temporary Password: <code className="font-bold text-primary px-1.5 py-0.5 rounded bg-accent border border-primary/20">{createdInfo.tempPassword}</code>
                   </span>
                   <button
                     type="button"
@@ -349,7 +374,6 @@ export function CreateStaffModal({
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-          
           {/* Row 1: Full Name & Employee ID */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div className="space-y-1.5">
@@ -433,7 +457,7 @@ export function CreateStaffModal({
             </div>
           </div>
 
-          {/* Row 3: Role First */}
+          {/* Row 3: Role Selection */}
           <div className="space-y-1.5">
             <label className="font-semibold text-foreground">
               Institutional Role & Permissions <span className="text-destructive">*</span>

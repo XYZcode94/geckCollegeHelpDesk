@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   ShieldAlert,
   Loader2,
   RefreshCw,
   Search,
   Filter,
+  ArrowLeft,
 } from "lucide-react";
 
 interface Ticket {
@@ -40,7 +42,7 @@ export default function DeanEscalationsPage() {
       const res = await fetch(`/api/staff/dean/escalations?status=${statusFilter}`);
       const json = await res.json();
       if (res.ok && json.success) {
-        setTickets(json.data);
+        setTickets(json.data || []);
       }
     } catch (err) {
       console.error("Failed to fetch Dean escalations:", err);
@@ -68,7 +70,9 @@ export default function DeanEscalationsPage() {
       const json = await res.json();
       if (res.ok && json.success) {
         setTickets((prev) =>
-          prev.map((t) => (t.id === ticketId ? { ...t, status, adminRemarks: directiveInput } : t))
+          prev.map((t) =>
+            t.id === ticketId ? { ...t, status, adminRemarks: directiveInput } : t
+          )
         );
         setActiveTicket(null);
         setDirectiveInput("");
@@ -81,33 +85,48 @@ export default function DeanEscalationsPage() {
   };
 
   const filtered = tickets.filter((t) => {
+    const q = query.toLowerCase();
     return (
-      t.ticketNumber.toLowerCase().includes(query.toLowerCase()) ||
-      t.studentName.toLowerCase().includes(query.toLowerCase()) ||
-      t.rollNumber.toLowerCase().includes(query.toLowerCase()) ||
-      t.description.toLowerCase().includes(query.toLowerCase())
+      t.ticketNumber.toLowerCase().includes(q) ||
+      t.studentName.toLowerCase().includes(q) ||
+      t.rollNumber.toLowerCase().includes(q) ||
+      t.description.toLowerCase().includes(q)
     );
   });
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-foreground">
-            Academic Escalations & Disciplinary Actions
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Dean review desk for syllabus grievances, exam disputes, and departmental escalations
-          </p>
-        </div>
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 pb-16">
+      {/* Header Banner */}
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <Link
+                href="/staff/dean/dashboard"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground transition"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Return to Dean Dashboard</span>
+              </Link>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+              Academic Escalations & Disciplinary Actions
+            </h1>
+            <p className="text-xs text-muted-foreground mt-1 font-medium">
+              Dean review desk for syllabus grievances, examination disputes, and departmental appeals
+            </p>
+          </div>
 
-        <button
-          onClick={fetchTickets}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold hover:bg-muted transition-colors"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-          <span>Refresh</span>
-        </button>
+          <button
+            type="button"
+            onClick={fetchTickets}
+            disabled={loading}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-muted/60 text-xs font-bold text-foreground hover:bg-muted transition cursor-pointer shadow-xs disabled:opacity-50"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 text-primary ${loading ? "animate-spin" : ""}`} />
+            <span>Refresh</span>
+          </button>
+        </div>
       </div>
 
       {/* Filter Row */}
@@ -118,8 +137,8 @@ export default function DeanEscalationsPage() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search ticket, student, roll no..."
-            className="w-full pl-10 pr-3 py-2 rounded-xl border border-border bg-background text-xs outline-none focus:border-indigo-600"
+            placeholder="Search ticket #, student, or description..."
+            className="w-full h-11 pl-10 pr-4 rounded-xl border border-border bg-card text-xs font-medium text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary shadow-inner"
           />
         </div>
 
@@ -128,7 +147,7 @@ export default function DeanEscalationsPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-border bg-background px-3 py-2 text-xs outline-none"
+            className="h-11 px-3.5 rounded-xl border border-border bg-card text-xs font-bold text-foreground outline-none focus:ring-2 focus:ring-primary cursor-pointer"
           >
             <option value="ALL">All Statuses</option>
             <option value="PENDING">Pending</option>
@@ -142,11 +161,11 @@ export default function DeanEscalationsPage() {
       {/* Ticket List */}
       {loading ? (
         <div className="py-24 text-center text-xs text-muted-foreground">
-          <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-indigo-600" />
+          <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-primary" />
           Loading escalations...
         </div>
       ) : filtered.length === 0 ? (
-        <div className="p-8 border border-dashed border-border rounded-xl text-center text-xs text-muted-foreground">
+        <div className="p-12 border border-dashed border-border rounded-2xl text-center text-xs text-muted-foreground">
           No academic escalations on record.
         </div>
       ) : (
@@ -154,42 +173,42 @@ export default function DeanEscalationsPage() {
           {filtered.map((t) => (
             <div
               key={t.id}
-              className="p-5 rounded-2xl border border-border bg-card shadow-sm space-y-3 flex flex-col md:flex-row md:items-start justify-between gap-4"
+              className="p-5 rounded-2xl border border-border bg-card shadow-xs space-y-3 flex flex-col md:flex-row md:items-start justify-between gap-4 hover:border-primary/40 transition"
             >
               <div className="space-y-1.5 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-foreground">{t.ticketNumber}</span>
+                  <span className="font-mono text-xs font-bold text-primary">{t.ticketNumber}</span>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
                       t.status === "RESOLVED"
-                        ? "bg-emerald-500/10 text-emerald-600"
+                        ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
                         : t.status === "REJECTED"
-                        ? "bg-rose-500/10 text-rose-600"
-                        : "bg-amber-500/10 text-amber-600"
+                        ? "bg-rose-500/10 text-rose-500 border border-rose-500/20"
+                        : "bg-amber-500/10 text-amber-500 border border-amber-500/20"
                     }`}
                   >
                     {t.status}
                   </span>
-                  <span className="text-[10px] text-muted-foreground font-semibold px-2 py-0.5 rounded bg-muted">
+                  <span className="text-[10px] font-mono text-muted-foreground font-semibold px-2 py-0.5 rounded bg-muted border border-border">
                     {t.category}
                   </span>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded ${
-                      t.urgency === "High"
-                        ? "bg-rose-500/10 text-rose-600"
-                        : "bg-muted text-muted-foreground"
+                    className={`text-[10px] font-mono font-extrabold uppercase px-2 py-0.5 rounded ${
+                      t.urgency.toUpperCase() === "HIGH" || t.urgency.toUpperCase() === "CRITICAL"
+                        ? "bg-rose-500/10 text-rose-500 border border-rose-500/20"
+                        : "bg-muted text-muted-foreground border border-border"
                     }`}
                   >
-                    {t.urgency} Urgency
+                    {t.urgency}
                   </span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-[10px] text-muted-foreground font-mono" suppressHydrationWarning>
                     {new Date(t.createdAt).toLocaleDateString()}
                   </span>
                 </div>
 
-                <p className="text-xs text-foreground whitespace-pre-wrap">{t.description}</p>
+                <p className="text-xs text-foreground whitespace-pre-wrap leading-relaxed">{t.description}</p>
 
-                <div className="text-[11px] text-muted-foreground pt-1 flex flex-wrap gap-x-3">
+                <div className="text-[11px] text-muted-foreground pt-1 flex flex-wrap gap-x-3 font-mono">
                   <span>
                     Reported by: <strong className="text-foreground">{t.studentName}</strong> ({t.rollNumber})
                   </span>
@@ -201,22 +220,23 @@ export default function DeanEscalationsPage() {
                 </div>
 
                 {t.adminRemarks && (
-                  <div className="mt-2 p-2.5 rounded-xl border border-border bg-muted/30 text-xs">
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-0.5">
+                  <div className="mt-2 p-3 rounded-xl border border-border bg-muted/40 text-xs">
+                    <span className="text-[10px] font-mono font-bold text-primary uppercase tracking-wider block mb-0.5">
                       Dean Directive / Authority Action
                     </span>
-                    <p className="text-foreground">{t.adminRemarks}</p>
+                    <p className="text-foreground leading-relaxed">{t.adminRemarks}</p>
                   </div>
                 )}
               </div>
 
               <div className="shrink-0">
                 <button
+                  type="button"
                   onClick={() => {
                     setActiveTicket(t);
                     setDirectiveInput(t.adminRemarks || "");
                   }}
-                  className="px-3 py-1.5 rounded-xl border border-border bg-background hover:bg-muted text-xs font-semibold transition"
+                  className="px-3.5 py-1.5 rounded-xl border border-border bg-background hover:bg-muted text-xs font-bold text-foreground transition cursor-pointer shadow-2xs"
                 >
                   Issue Directive
                 </button>
@@ -226,18 +246,23 @@ export default function DeanEscalationsPage() {
         </div>
       )}
 
-      {/* Action Modal */}
+      {/* Action Directive Modal */}
       {activeTicket && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="rounded-3xl border border-border bg-card p-6 shadow-2xl max-w-lg w-full space-y-5">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-xl max-w-lg w-full space-y-4">
             <div>
-              <h3 className="text-sm font-bold">Dean Order: {activeTicket.ticketNumber}</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <span className="text-[10px] font-mono text-primary font-bold uppercase tracking-wider">
+                Executive Dean Order
+              </span>
+              <h3 className="text-sm font-bold text-foreground mt-0.5">
+                Decree: {activeTicket.ticketNumber}
+              </h3>
+              <p className="text-xs text-muted-foreground">
                 From {activeTicket.studentName} ({activeTicket.rollNumber}) • {activeTicket.category}
               </p>
             </div>
 
-            <div className="space-y-2 text-xs">
+            <div className="space-y-1.5 text-xs">
               <label className="font-semibold text-muted-foreground block">
                 Official Dean Directive & Departmental Orders
               </label>
@@ -245,8 +270,8 @@ export default function DeanEscalationsPage() {
                 rows={4}
                 value={directiveInput}
                 onChange={(e) => setDirectiveInput(e.target.value)}
-                placeholder="Enter academic committee findings, re-evaluation directives, disciplinary notices, or closure rationale..."
-                className="w-full rounded-xl border border-border bg-background p-3 text-xs outline-none focus:border-indigo-600 resize-none"
+                placeholder="Enter committee findings, re-evaluation directives, disciplinary notices, or closure rationale..."
+                className="w-full rounded-xl border border-border bg-background p-3 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary resize-none"
               />
             </div>
 
@@ -254,30 +279,33 @@ export default function DeanEscalationsPage() {
               <button
                 type="button"
                 onClick={() => setActiveTicket(null)}
-                className="px-3 py-1.5 rounded-xl border border-border bg-background hover:bg-muted text-xs font-semibold"
+                className="px-3.5 py-2 rounded-xl border border-border bg-muted hover:bg-muted/80 text-xs font-semibold text-foreground cursor-pointer"
               >
                 Cancel
               </button>
 
               <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   disabled={updating}
                   onClick={() => handleUpdateStatus(activeTicket.id, "IN_PROGRESS")}
-                  className="px-3 py-1.5 rounded-xl border border-amber-500/20 bg-amber-500/10 text-amber-600 hover:bg-amber-500/20 text-xs font-semibold"
+                  className="px-3.5 py-2 rounded-xl border border-amber-500/20 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20 text-xs font-bold cursor-pointer disabled:opacity-50"
                 >
                   Mark Under Review
                 </button>
                 <button
+                  type="button"
                   disabled={updating}
                   onClick={() => handleUpdateStatus(activeTicket.id, "REJECTED")}
-                  className="px-3 py-1.5 rounded-xl border border-rose-500/20 bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 text-xs font-semibold"
+                  className="px-3.5 py-2 rounded-xl border border-rose-500/20 bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 text-xs font-bold cursor-pointer disabled:opacity-50"
                 >
                   Dismiss
                 </button>
                 <button
+                  type="button"
                   disabled={updating}
                   onClick={() => handleUpdateStatus(activeTicket.id, "RESOLVED")}
-                  className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold"
+                  className="px-3.5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition disabled:opacity-50 cursor-pointer shadow-xs"
                 >
                   Resolve Directive
                 </button>

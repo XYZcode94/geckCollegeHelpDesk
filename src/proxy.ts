@@ -8,7 +8,7 @@ const JWT_SECRET = new TextEncoder().encode(
 );
 
 // Role-to-prefix domain map covering the full organizational chart
-const ROLE_ROUTE_MAP: Partial<Record<StaffRoleType | "WEBMASTER", string>> = {
+const ROLE_ROUTE_MAP: Partial<Record<StaffRoleType | "WEBMASTER" | "FACILITY_MANAGER" | "ESTATE_INCHARGE", string>> = {
   ADMIN: "/admin",
   WEBMASTER: "/staff/webmaster/dashboard",
   HOD: "/staff/hod/dashboard",
@@ -21,6 +21,8 @@ const ROLE_ROUTE_MAP: Partial<Record<StaffRoleType | "WEBMASTER", string>> = {
   REGISTRAR: "/staff/registrar/dashboard",
   DEAN: "/staff/dean/dashboard",
   CLERK: "/staff/registrar/dashboard",
+  FACILITY_MANAGER: "/staff/estate/dashboard",
+  ESTATE_INCHARGE: "/staff/estate/dashboard",
   ACCOUNTANT: "/staff/accounts/dashboard",
   ACCOUNTANT_CLERK: "/staff/accounts/dashboard",
   GUARD: "/staff/security/dashboard",
@@ -41,6 +43,7 @@ const studentAuthRoutes = [
   "/student/reset-password",
 ];
 
+// MUST be named 'proxy' when residing in proxy.ts
 export async function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
 
@@ -131,6 +134,14 @@ export async function proxy(request: NextRequest) {
       const userRole = staffSession.role;
       const defaultDashboard =
         ROLE_ROUTE_MAP[userRole as keyof typeof ROLE_ROUTE_MAP] || "/staff/dashboard";
+
+      // Estate & Facilities management boundaries
+      if (
+        pathname.startsWith("/staff/estate") &&
+        !["FACILITY_MANAGER", "ESTATE_INCHARGE", "ADMIN"].includes(userRole)
+      ) {
+        return NextResponse.redirect(new URL(defaultDashboard, request.url));
+      }
 
       // Webmaster / Portal boundaries
       if (
@@ -236,8 +247,8 @@ export async function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
-// Retain alias so Next.js edge runtime and direct proxy calls both work cleanly
-export const middleware = proxy;
+// Satisfies both default and named export requirements for Turbopack proxy loader
+export default proxy;
 
 export const config = {
   matcher: [

@@ -35,8 +35,10 @@ model Student {
   feeRecords              FeeRecord[]
   scholarshipApplications ScholarshipApplication[]
 
-  @@index([regNo])
-  @@index([rollNo])
+  // Composite indexes for class rosters and hostel bed lookups
+  @@index([department, currentSemester, status])
+  @@index([hostelName, status, roomNumber])
+  @@index([status, rollNo])
 }
 
 model Staff {
@@ -73,10 +75,12 @@ model Staff {
   recordedVisitorLogs VisitorLog[]       @relation("StaffVisitorLogs")
   reportedIncidents   SecurityIncident[] @relation("StaffSecurityIncidents")
 
+  // Composite indexes for RBAC enforcement and departmental roster queries
+  @@index([role, status])
+  @@index([primaryDepartmentId, status])
+  @@index([department, status])
   @@index([email])
   @@index([employeeId])
-  @@index([department])
-  @@index([role])
 }
 
 model EmailChangeRequest {

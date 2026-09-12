@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import { jwtVerify } from "jose";
 import prisma from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 const JWT_SECRET = new TextEncoder().encode(
   process.env.JWT_SECRET || "college_super_secure_jwt_secret_key_2026"
 );
@@ -31,22 +33,21 @@ export async function GET() {
       );
     }
 
-    if (adminPayload.role !== "ADMIN") {
+    // Support both ADMIN and SUPER_ADMIN roles
+    const allowedRoles = ["ADMIN", "SUPER_ADMIN"];
+    if (!allowedRoles.includes(adminPayload.role)) {
       return NextResponse.json(
         { success: false, message: "Forbidden: Super Administrator authority required." },
         { status: 403 }
       );
     }
 
-    // 2. Concurrently fetch aggregated IAM directory metrics
-    const [totalStaff, activeStaff, suspendedStaff, departmentAgg] = await Promise.all([
+    // 2. Query verified metrics from database
+    const [totalStaff, activeStaff, suspendedStaff, departmentCount] = await Promise.all([
       prisma.staff.count(),
       prisma.staff.count({ where: { status: "ACTIVE" } }),
       prisma.staff.count({ where: { status: "SUSPENDED" } }),
-      prisma.staff.groupBy({
-        by: ["department"],
-        _count: { _all: true },
-      }),
+      prisma.department.count(),
     ]);
 
     // 3. Return sanitized metrics payload
@@ -57,7 +58,7 @@ export async function GET() {
           totalStaff,
           activeStaff,
           suspendedStaff,
-          departmentCount: departmentAgg.length,
+          departmentCount,
           systemStatus: "Operational",
         },
       },

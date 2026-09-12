@@ -12,11 +12,13 @@ const STAFF_COOKIE = "staff_session";
 const isProduction = process.env.NODE_ENV === "production";
 
 function getKey(secretEnv: string | undefined, envVarName: string): Uint8Array {
+  if (isProduction && !secretEnv) {
+    throw new Error(`CRITICAL CONFIG ERROR: Missing ${envVarName} in production environment.`);
+  }
+
   const secret =
     secretEnv ||
-    (!isProduction
-      ? `dev_fallback_${envVarName.toLowerCase()}_minimum_32_characters`
-      : "build_worker_fallback_minimum_32_characters_long");
+    `dev_fallback_${envVarName.toLowerCase()}_minimum_32_characters_long`;
 
   return new TextEncoder().encode(secret);
 }
@@ -37,41 +39,47 @@ const STRICT_COOKIE_OPTIONS = {
 // ============================================================
 
 export type StaffRoleType =
-  | "WEBMASTER"
+  | "SUPER_ADMIN"
+  | "ADMIN"
+  | "DEAN"
+  | "REGISTRAR"
   | "HOD"
   | "FACULTY"
   | "LAB_ASSISTANT"
   | "HOSTEL_INCHARGE"
   | "WARDEN"
   | "MESS_INCHARGE"
-  | "REGISTRAR"
   | "ACCOUNTANT"
   | "ACCOUNTANT_CLERK"
-  | "DEAN"
   | "CLERK"
   | "LIBRARIAN"
   | "GUARD"
+  | "WEBMASTER"
   | "OTHER"
-  | "STAFF"
-  | "ADMIN";
+  | "STAFF";
 
 export type AdminSession = {
   role: "admin";
+  adminId?: string;
 };
 
 export type StudentSession = {
   role: "student";
   studentId: string;
+  id: string; // Alias for studentId
   email: string;
 };
 
 export type StaffSession = {
+  id: string; // Uniform alias for staffId
   staffId: string;
   employeeId: string;
   email: string;
   fullName: string;
   role: StaffRoleType;
+  roles?: StaffRoleType[];
   department?: string;
+  hostelScope?: string;
   mustChangePassword: boolean;
 };
 
@@ -83,7 +91,7 @@ function isAdminPayload(payload: JWTPayload): payload is JWTPayload & AdminSessi
   return payload.role === "admin";
 }
 
-function isStudentPayload(payload: JWTPayload): payload is JWTPayload & StudentSession {
+function isStudentPayload(payload: JWTPayload): payload is JWTPayload & { studentId: string; email: string } {
   return (
     payload.role === "student" &&
     typeof payload.studentId === "string" &&
@@ -93,7 +101,17 @@ function isStudentPayload(payload: JWTPayload): payload is JWTPayload & StudentS
   );
 }
 
-function isStaffPayload(payload: JWTPayload): payload is JWTPayload & StaffSession {
+function isStaffPayload(payload: JWTPayload): payload is JWTPayload & {
+  staffId: string;
+  employeeId: string;
+  email: string;
+  fullName: string;
+  role: string;
+  mustChangePassword: boolean;
+  department?: string;
+  hostelScope?: string;
+  roles?: string[];
+} {
   return (
     typeof payload.staffId === "string" &&
     typeof payload.employeeId === "string" &&
@@ -107,8 +125,8 @@ function isStaffPayload(payload: JWTPayload): payload is JWTPayload & StaffSessi
 // ADMIN SESSION LOGIC
 // ============================================================
 
-export async function createAdminSession(): Promise<string> {
-  const token = await new SignJWT({ role: "admin" })
+export async function createAdminSession(adminId?: string): Promise<string> {
+  const token = await new SignJWT({ role: "admin", adminId: adminId || "SUPER_ADMIN" })
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setIssuedAt()
     .setExpirationTime("24h")
@@ -133,7 +151,10 @@ export async function verifyAdminSession(token: string | undefined): Promise<Adm
 
     if (!isAdminPayload(payload)) return null;
 
-    return { role: "admin" };
+    return {
+      role: "admin",
+      adminId: typeof payload.adminId === "string" ? payload.adminId : undefined,
+    };
   } catch {
     return null;
   }
@@ -200,6 +221,7 @@ export async function verifyStudentSession(token: string | undefined): Promise<S
     return {
       role: "student",
       studentId: payload.studentId,
+      id: payload.studentId,
       email: payload.email,
     };
   } catch {
@@ -237,10 +259,12 @@ export async function createStaffSession(params: {
   email: string;
   fullName: string;
   role: StaffRoleType;
+  roles?: StaffRoleType[];
   department?: string;
+  hostelScope?: string;
   mustChangePassword: boolean;
 }): Promise<string> {
-  const { staffId, employeeId, email, fullName, role, department, mustChangePassword } = params;
+  const { staffId, employeeId, email, fullName, role, roles, department, hostelScope, mustChangePassword } = params;
 
   if (!staffId || !employeeId || !email) {
     throw new Error("Cannot issue staff session without valid credentials.");
@@ -252,7 +276,9 @@ export async function createStaffSession(params: {
     email: email.toLowerCase().trim(),
     fullName,
     role,
+    roles: roles || [role],
     department,
+    hostelScope,
     mustChangePassword,
   })
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
@@ -263,7 +289,7 @@ export async function createStaffSession(params: {
   const cookieStore = await cookies();
   cookieStore.set(STAFF_COOKIE, token, {
     ...STRICT_COOKIE_OPTIONS,
-    maxAge: 60 * 60 * 24, // 24 hours
+    maxAge: 60 * 60 * 24,
   });
 
   return token;
@@ -280,12 +306,15 @@ export async function verifyStaffSession(token: string | undefined): Promise<Sta
     if (!isStaffPayload(payload)) return null;
 
     return {
+      id: payload.staffId,
       staffId: payload.staffId,
       employeeId: payload.employeeId,
       email: payload.email,
-      fullName: (payload.fullName as string) || "",
+      fullName: payload.fullName || "",
       role: payload.role as StaffRoleType,
-      department: payload.department as string | undefined,
+      roles: Array.isArray(payload.roles) ? (payload.roles as StaffRoleType[]) : [payload.role as StaffRoleType],
+      department: payload.department,
+      hostelScope: payload.hostelScope,
       mustChangePassword: payload.mustChangePassword,
     };
   } catch {

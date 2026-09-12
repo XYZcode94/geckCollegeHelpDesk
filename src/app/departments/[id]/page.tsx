@@ -2,7 +2,6 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DEPARTMENTS, Department as StaticDepartment } from "@/data/departments";
-import { BackToHome } from "@/components/navigation/BackToHome";
 import prisma from "@/lib/prisma";
 import { 
   Building2, 
@@ -15,10 +14,7 @@ import {
   Phone,
   Sparkles,
   Award,
-  Layers,
-  FileText,
-  Calendar,
-  GraduationCap
+  Layers
 } from "lucide-react";
 
 interface Props {
@@ -29,24 +25,26 @@ export async function generateStaticParams() {
   const staticIds = Object.keys(DEPARTMENTS).map((id) => ({ id }));
   try {
     const dbDepts = await prisma.department.findMany({
-      select: { id: true, code: true },
+      select: { id: true, code: true, slug: true },
     });
     const combined = new Set([
       ...staticIds.map((s) => s.id),
       ...dbDepts.map((d) => d.code.toLowerCase()),
       ...dbDepts.map((d) => d.id),
+      ...dbDepts
+        .map((d) => d.slug?.toLowerCase())
+        .filter((slug): slug is string => Boolean(slug)),
     ]);
     return Array.from(combined).map((id) => ({ id }));
   } catch {
     return staticIds;
   }
 }
-
 export default async function DepartmentDetailPage({ params }: Props) {
   const { id } = await params;
   const normalizedId = id.toLowerCase().trim();
 
-  // 1. Fetch from PostgreSQL Database
+  // 1. Fetch live record from PostgreSQL Database with all relations
   let dbDept: any = null;
   try {
     dbDept = await prisma.department.findFirst({
@@ -54,6 +52,7 @@ export default async function DepartmentDetailPage({ params }: Props) {
         OR: [
           { id: normalizedId },
           { code: { equals: normalizedId, mode: "insensitive" } },
+          { slug: { equals: normalizedId, mode: "insensitive" } },
         ],
       },
       include: {
@@ -63,9 +62,29 @@ export default async function DepartmentDetailPage({ params }: Props) {
             fullName: true,
             email: true,
             phone: true,
+            designation: true,
           },
         },
         publicProfile: true,
+        staffMembers: {
+          where: {
+            status: "ACTIVE",
+          },
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+            designation: true,
+            role: true,
+          },
+        },
+        curricula: {
+          include: {
+            courses: {
+              orderBy: { code: "asc" },
+            },
+          },
+        },
       },
     });
   } catch (error) {
@@ -73,26 +92,30 @@ export default async function DepartmentDetailPage({ params }: Props) {
     dbDept = null;
   }
 
-  // 2. Resolve Static Fallback
+  // 2. Resolve Static Fallback if database record is missing
   const staticDept: StaticDepartment | undefined = 
     DEPARTMENTS[normalizedId] || 
-    Object.values(DEPARTMENTS).find((d) => d.code.toLowerCase() === normalizedId);
+    Object.values(DEPARTMENTS).find(
+      (d) => d.code.toLowerCase() === normalizedId || d.slug?.toLowerCase() === normalizedId
+    );
 
   if (!dbDept && !staticDept) {
     notFound();
   }
 
-  // 3. Normalize Department Data with Required Fallback Terms
+  // 3. Normalize Department Core Data (DB priority -> Static fallback)
   const code = dbDept?.code || staticDept?.code || normalizedId.toUpperCase();
   const name = dbDept?.name || staticDept?.name || "Engineering Department";
-  const establishedYear = staticDept?.establishedYear || 2019;
-  const intakeCapacity = staticDept?.intakeCapacity || 60;
+  const establishedYear = dbDept?.establishedYear || staticDept?.establishedYear || 2019;
+  const intakeCapacity = dbDept?.intakeCapacity || staticDept?.intakeCapacity || 60;
   
   const tagline = 
+    dbDept?.tagline || 
     staticDept?.tagline || 
     "Advancing excellence in engineering education, outcome-based curricula, and technical innovation.";
 
   const overview = 
+    dbDept?.overview || 
     dbDept?.description || 
     dbDept?.publicProfile?.labOverview || 
     staticDept?.overview || 
@@ -117,9 +140,11 @@ export default async function DepartmentDetailPage({ params }: Props) {
 
   const hodMessage = dbDept?.publicProfile?.hodMessage || null;
 
-  // Facilities & Laboratory parsing
+  // Facilities & Laboratory parsing (Live DB Array -> Public Profile Text -> Static Fallback)
   let labList: string[] = [];
-  if (dbDept?.publicProfile?.facilities) {
+  if (Array.isArray(dbDept?.labs) && dbDept.labs.length > 0) {
+    labList = dbDept.labs;
+  } else if (dbDept?.publicProfile?.facilities) {
     labList = dbDept.publicProfile.facilities
       .split("\n")
       .map((l: string) => l.trim())
@@ -128,14 +153,53 @@ export default async function DepartmentDetailPage({ params }: Props) {
     labList = staticDept.labs;
   }
 
-  // Highlights (Placement, Achievements, Clubs)
+  // Highlights (Placement, Achievements, Societies)
   const placementStats = dbDept?.publicProfile?.placementStats || null;
   const achievements = dbDept?.publicProfile?.achievements || null;
   const clubActivities = dbDept?.publicProfile?.clubActivities || null;
 
-  // Faculty Members & Curriculum Schemes
-  const facultyList = staticDept?.faculty || [];
-  const curriculumList = staticDept?.curriculum || [];
+  // Faculty Members resolution (JSON profile -> Primary Staff relation -> Static array)
+  let facultyList: any[] = [];
+  const profileFaculty = dbDept?.publicProfile?.facultyMembers;
+  if (Array.isArray(profileFaculty) && profileFaculty.length > 0) {
+    facultyList = profileFaculty.map((f: any) => ({
+      name: f.name || f.fullName,
+      role: f.role || f.designation || "Faculty Member",
+      qualification: f.qualification || "M.Tech / Ph.D.",
+      specialization: f.specialization || "Engineering Research",
+      email: f.email || "",
+    }));
+  } else if (dbDept?.staffMembers && dbDept.staffMembers.length > 0) {
+    facultyList = dbDept.staffMembers
+      .filter((s: any) => s.role === "FACULTY" || s.designation?.toLowerCase().includes("professor"))
+      .map((s: any) => ({
+        name: s.fullName,
+        role: s.designation || "Assistant Professor",
+        qualification: "Faculty Member",
+        specialization: "Academic Instruction & Lab Mentorship",
+        email: s.email,
+      }));
+  } else if (staticDept?.faculty && staticDept.faculty.length > 0) {
+    facultyList = staticDept.faculty;
+  }
+
+  // Curriculum Schemes (Relational CurriculumSemester -> JSON profile -> Static array)
+  let curriculumList: any[] = [];
+  if (dbDept?.curricula && dbDept.curricula.length > 0) {
+    curriculumList = dbDept.curricula.map((sem: any) => ({
+      semester: sem.semester,
+      courses: sem.courses.map((c: any) => ({
+        code: c.code,
+        title: c.title,
+        credits: c.credits,
+        type: c.type,
+      })),
+    }));
+  } else if (Array.isArray(dbDept?.publicProfile?.curriculum) && dbDept.publicProfile.curriculum.length > 0) {
+    curriculumList = dbDept.publicProfile.curriculum;
+  } else if (staticDept?.curriculum && staticDept.curriculum.length > 0) {
+    curriculumList = staticDept.curriculum;
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
@@ -147,7 +211,10 @@ export default async function DepartmentDetailPage({ params }: Props) {
           <nav aria-label="Breadcrumb" className="page-breadcrumb mb-5">
             <ol className="flex items-center gap-2 text-xs text-muted-foreground">
               <li>
-                <Link href="/departments" className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#d8c89e] bg-[#fffdf7] px-3.5 font-bold text-[#18263b] shadow-[0_4px_12px_rgba(9,22,42,.06)] transition hover:border-[#c99023] hover:bg-[#f8efd7]">
+                <Link 
+                  href="/departments" 
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#d8c89e] bg-[#fffdf7] px-3.5 font-bold text-[#18263b] shadow-[0_4px_12px_rgba(9,22,42,.06)] transition hover:border-[#c99023] hover:bg-[#f8efd7]"
+                >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>All Departments</span>
                 </Link>
@@ -202,7 +269,7 @@ export default async function DepartmentDetailPage({ params }: Props) {
               </div>
               <div>
                 <h2 className="text-sm sm:text-base font-bold text-foreground">
-                  Departmental Overview & Objectives
+                  Departmental Overview &amp; Objectives
                 </h2>
                 <p className="text-[11px] text-muted-foreground">Curricular mandate and institutional focus</p>
               </div>
@@ -230,7 +297,7 @@ export default async function DepartmentDetailPage({ params }: Props) {
                 <p className="text-xs font-bold text-foreground mt-0.5 truncate">{hodName}</p>
               </div>
               <div>
-                <span className="text-[10px] font-bold text-muted-foreground uppercase">Faculty Members</span>
+                <span className="text-[10px] font-bold text-muted-foreground uppercase">Faculty Mentors</span>
                 <p className="text-xs font-bold text-foreground mt-0.5">
                   {facultyList.length > 0 ? `${facultyList.length} Appointed` : "Roster in process"}
                 </p>
@@ -302,7 +369,7 @@ export default async function DepartmentDetailPage({ params }: Props) {
           </div>
         </section>
 
-        {/* ── Highlights (Placements / Research / Clubs) ── */}
+        {/* ── Highlights (Placements / Research / Societies) ── */}
         {(placementStats || achievements || clubActivities) && (
           <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {placementStats && (
@@ -333,7 +400,7 @@ export default async function DepartmentDetailPage({ params }: Props) {
               <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-2">
                 <div className="flex items-center gap-2 text-primary font-bold text-xs">
                   <Layers className="h-4 w-4" />
-                  <span>Technical Societies & Activities</span>
+                  <span>Technical Societies &amp; Activities</span>
                 </div>
                 <p className="text-xs text-muted-foreground whitespace-pre-wrap leading-relaxed">
                   {clubActivities}
@@ -350,40 +417,55 @@ export default async function DepartmentDetailPage({ params }: Props) {
               <Users className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-bold">Faculty Mentors & Research Staff</h2>
+              <h2 className="text-base sm:text-lg font-bold">Faculty Mentors &amp; Research Staff</h2>
               <p className="text-xs text-muted-foreground">Department professors, assistant professors, and academic guides</p>
             </div>
           </div>
 
           {facultyList.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {facultyList.map((member, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-2xl border border-border bg-card p-5 shadow-xs flex flex-col justify-between hover:border-primary/40 transition-colors"
-                >
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-bold text-primary uppercase tracking-wider block">
-                      {member.role}
-                    </span>
-                    <h3 className="text-sm sm:text-base font-bold text-foreground">{member.name}</h3>
-                    <p className="text-xs font-medium text-muted-foreground">{member.qualification}</p>
-                    <p className="text-xs text-muted-foreground pt-1">
-                      <span className="font-semibold text-foreground">Specialization:</span> {member.specialization}
-                    </p>
-                  </div>
+              {facultyList.map((member, idx) => {
+                // Generate a reliable profile link parameter from ID, email prefix, or slugified name
+                const profileSlug = 
+                  member.id || 
+                  (member.email ? member.email.split("@")[0] : null) || 
+                  member.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
-                  <div className="mt-4 pt-3 border-t border-border">
-                    <a
-                      href={`mailto:${member.email}`}
-                      className="inline-flex items-center gap-2 text-xs font-semibold text-primary hover:underline truncate max-w-full"
-                    >
-                      <Mail className="h-3.5 w-3.5 shrink-0" />
-                      <span className="truncate">{member.email}</span>
-                    </a>
+                return (
+                  <div
+                    key={idx}
+                    className="rounded-2xl border border-border bg-card p-5 shadow-xs flex flex-col justify-between hover:border-primary/40 transition-colors"
+                  >
+                    <div className="space-y-1.5">
+                      <span className="text-[10px] font-bold text-primary uppercase tracking-wider block">
+                        {member.role}
+                      </span>
+                      <h3 className="text-sm sm:text-base font-bold text-foreground">{member.name}</h3>
+                      <p className="text-xs font-medium text-muted-foreground">{member.qualification}</p>
+                      <p className="text-xs text-muted-foreground pt-1">
+                        <span className="font-semibold text-foreground">Specialization:</span> {member.specialization}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-border flex items-center justify-between gap-2">
+                      <a
+                        href={`mailto:${member.email}`}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline truncate max-w-[65%]"
+                      >
+                        <Mail className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate">{member.email}</span>
+                      </a>
+
+                      <Link
+                        href={`/faculty/${profileSlug}`}
+                        className="inline-flex items-center gap-1 rounded-lg bg-primary/10 border border-primary/20 px-2.5 py-1 text-[11px] font-bold text-primary hover:bg-primary hover:text-primary-foreground transition-all shrink-0 cursor-pointer"
+                      >
+                        <span>View Profile</span>
+                      </Link>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <div className="rounded-2xl border border-dashed border-border p-8 text-center text-xs text-muted-foreground">
@@ -399,7 +481,7 @@ export default async function DepartmentDetailPage({ params }: Props) {
               <BookOpen className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-bold">Curriculum Scheme & Semester Credits</h2>
+              <h2 className="text-base sm:text-lg font-bold">Curriculum Scheme &amp; Semester Credits</h2>
               <p className="text-xs text-muted-foreground">Course codes and credit weightages under Bihar Engineering University</p>
             </div>
           </div>
@@ -415,12 +497,12 @@ export default async function DepartmentDetailPage({ params }: Props) {
                     <div className="text-xs font-bold text-foreground mb-3 pb-2 border-b border-border flex items-center justify-between">
                       <span>{sem.semester}</span>
                       <span className="text-[10px] font-mono text-muted-foreground font-normal">
-                        {sem.courses.reduce((sum, c) => sum + c.credits, 0)} Total Credits
+                        {sem.courses?.reduce((sum: number, c: any) => sum + (c.credits || 0), 0) || 0} Total Credits
                       </span>
                     </div>
 
                     <div className="space-y-2">
-                      {sem.courses.map((course, cIdx) => (
+                      {sem.courses?.map((course: any, cIdx: number) => (
                         <div key={cIdx} className="text-xs flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <span className="font-mono text-[10px] font-bold text-primary block">

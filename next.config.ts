@@ -48,6 +48,227 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [
+      // ── Examination & Scorecards ──
+      {
+        source: "/results",
+        destination: "/result",
+        permanent: true,
+      },
+      {
+        source: "/exam-results",
+        destination: "/result",
+        permanent: true,
+      },
+      {
+        source: "/beu-result",
+        destination: "/result",
+        permanent: true,
+      },
+      {
+        source: "/beu-results",
+        destination: "/result",
+        permanent: true,
+      },
+
+      // ── Contact & Helpdesk (Typo fixes like /contract) ──
+      {
+        source: "/contract",
+        destination: "/contact",
+        permanent: true,
+      },
+      {
+        source: "/contacts",
+        destination: "/contact",
+        permanent: true,
+      },
+      {
+        source: "/contact-us",
+        destination: "/contact",
+        permanent: true,
+      },
+      {
+        source: "/helpdesk",
+        destination: "/contact",
+        permanent: true,
+      },
+
+      // ── Notices & Circulars ──
+      {
+        source: "/notice",
+        destination: "/notices",
+        permanent: true,
+      },
+      {
+        source: "/circular",
+        destination: "/notices",
+        permanent: true,
+      },
+      {
+        source: "/circulars",
+        destination: "/notices",
+        permanent: true,
+      },
+      {
+        source: "/announcements",
+        destination: "/notices",
+        permanent: true,
+      },
+
+      // ── Gallery & Media Archive ──
+      {
+        source: "/gallary",
+        destination: "/gallery",
+        permanent: true,
+      },
+      {
+        source: "/gallary/:path*",
+        destination: "/gallery/:path*",
+        permanent: true,
+      },
+      {
+        source: "/galary",
+        destination: "/gallery",
+        permanent: true,
+      },
+      {
+        source: "/galary/:path*",
+        destination: "/gallery/:path*",
+        permanent: true,
+      },
+      {
+        source: "/photos",
+        destination: "/gallery",
+        permanent: true,
+      },
+
+      // ── Academic Resources & Portals ──
+      {
+        source: "/resource",
+        destination: "/resources",
+        permanent: true,
+      },
+      {
+        source: "/resource/:slug*",
+        destination: "/resources/:slug*",
+        permanent: true,
+      },
+      {
+        source: "/syllabus",
+        destination: "/resources/curriculum",
+        permanent: true,
+      },
+      {
+        source: "/curriculum",
+        destination: "/resources/curriculum",
+        permanent: true,
+      },
+      {
+        source: "/library",
+        destination: "/resources/library",
+        permanent: true,
+      },
+      {
+        source: "/timetable",
+        destination: "/resources/timetable",
+        permanent: true,
+      },
+      {
+        source: "/academic-calendar",
+        destination: "/resources/calendar",
+        permanent: true,
+      },
+
+      // ── Admissions ──
+      {
+        source: "/admission",
+        destination: "/admission-help",
+        permanent: true,
+      },
+      {
+        source: "/admissions",
+        destination: "/admission-help",
+        permanent: true,
+      },
+      {
+        source: "/admission-helpdesk",
+        destination: "/admission-help",
+        permanent: true,
+      },
+      {
+        source: "/fees",
+        destination: "/admission-help",
+        permanent: true,
+      },
+      {
+        source: "/fee-structure",
+        destination: "/admission-help",
+        permanent: true,
+      },
+
+      // ── Departments ──
+      {
+        source: "/department",
+        destination: "/departments",
+        permanent: true,
+      },
+      {
+        source: "/department/:slug*",
+        destination: "/departments/:slug*",
+        permanent: true,
+      },
+      {
+        source: "/branches",
+        destination: "/departments",
+        permanent: true,
+      },
+      {
+        source: "/branch/:slug*",
+        destination: "/departments/:slug*",
+        permanent: true,
+      },
+
+      // ── Campus Life, Hostels & Clubs ──
+      {
+        source: "/hostel",
+        destination: "/campus/hostel",
+        permanent: true,
+      },
+      {
+        source: "/hostels",
+        destination: "/campus/hostel",
+        permanent: true,
+      },
+      {
+        source: "/mess",
+        destination: "/campus/mess",
+        permanent: true,
+      },
+      {
+        source: "/clubs",
+        destination: "/campus",
+        permanent: true,
+      },
+
+      // ── Placements & Career Cell ──
+      {
+        source: "/placement",
+        destination: "/training-placement",
+        permanent: true,
+      },
+      {
+        source: "/placements",
+        destination: "/training-placement",
+        permanent: true,
+      },
+      {
+        source: "/tpo",
+        destination: "/training-placement",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

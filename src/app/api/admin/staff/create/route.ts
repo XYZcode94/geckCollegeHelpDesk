@@ -5,12 +5,15 @@ import bcrypt from "bcryptjs";
 import { jwtVerify } from "jose";
 import nodemailer from "nodemailer";
 import prisma from "@/lib/prisma";
+import { getAuthorizedStaff } from "@/lib/authorization";
+import { getAdminSession } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
 
 const JWT_SECRET = new TextEncoder().encode(
   process.env.JWT_SECRET || "college_super_secure_jwt_secret_key_2026"
 );
 
-// Hierarchy map for strict backend authorization & validation
 const STAFF_HIERARCHY_MAP: Record<
   string,
   {
@@ -18,6 +21,23 @@ const STAFF_HIERARCHY_MAP: Record<
     allowedDesignations: string[];
   }
 > = {
+  SUPER_ADMIN: {
+    allowedDepartments: ["System Administration", "Executive Office", "Office of the Principal"],
+    allowedDesignations: ["Super Administrator", "Principal", "Director"],
+  },
+  ADMIN: {
+    allowedDepartments: ["System Administration", "Executive Office"],
+    allowedDesignations: ["System Administrator", "IT Director"],
+  },
+  DEAN: {
+    allowedDepartments: [
+      "Academic Affairs",
+      "Student Welfare",
+      "Research & Development",
+      "Executive Office",
+    ],
+    allowedDesignations: ["Dean of Academic Affairs", "Dean of Student Welfare", "Dean of R&D", "Associate Dean"],
+  },
   FACULTY: {
     allowedDepartments: [
       "Computer Science & Engineering",
@@ -103,10 +123,6 @@ const STAFF_HIERARCHY_MAP: Record<
     allowedDepartments: ["Campus Security", "Main Gate & Checkposts"],
     allowedDesignations: ["Chief Security Officer", "Security Supervisor", "Campus Guard"],
   },
-  ADMIN: {
-    allowedDepartments: ["System Administration", "Executive Office"],
-    allowedDesignations: ["System Administrator", "IT Director"],
-  },
 };
 
 function generateSecureTempPassword(): string {
@@ -150,38 +166,54 @@ async function generateUniqueEmployeeId(): Promise<string> {
   return `${prefix}${String(nextNumber).padStart(3, "0")}`;
 }
 
+async function checkAdminPrivilege(): Promise<boolean> {
+  // Check standard admin_session cookie first
+  const cookieStore = await cookies();
+  const adminCookie = cookieStore.get("admin_session")?.value;
+
+  if (adminCookie) {
+    try {
+      const { payload } = await jwtVerify(adminCookie, JWT_SECRET);
+      const role = String(payload.role || "").toUpperCase();
+      if (role === "ADMIN" || role === "SUPER_ADMIN") return true;
+    } catch {
+      // Fall through to secondary checks
+    }
+  }
+
+  // Check helper abstractions
+  try {
+    const staffAuth = await getAuthorizedStaff();
+    if (staffAuth?.session?.role === "ADMIN" || staffAuth?.session?.role === "SUPER_ADMIN") {
+      return true;
+    }
+  } catch {
+    // Continue
+  }
+
+  try {
+    const adminSession = await getAdminSession();
+    const normalizedRole = String(adminSession?.role || "").toUpperCase();
+    if (normalizedRole === "ADMIN" || normalizedRole === "SUPER_ADMIN") {
+      return true;
+    }
+  } catch {
+    // Continue
+  }
+
+  return false;
+}
+
 export async function POST(req: Request) {
   try {
-    // 1. Session verification via admin_session cookie
-    const cookieStore = await cookies();
-    const token = cookieStore.get("admin_session")?.value;
-
-    if (!token) {
+    const isAuthorized = await checkAdminPrivilege();
+    if (!isAuthorized) {
       return NextResponse.json(
-        { success: false, message: "Unauthorized: Administrative session missing." },
-        { status: 401 }
-      );
-    }
-
-    let adminPayload: any;
-    try {
-      const { payload } = await jwtVerify(token, JWT_SECRET);
-      adminPayload = payload;
-    } catch {
-      return NextResponse.json(
-        { success: false, message: "Unauthorized: Invalid or expired admin session." },
-        { status: 401 }
-      );
-    }
-
-    if (adminPayload.role !== "ADMIN") {
-      return NextResponse.json(
-        { success: false, message: "Forbidden: Administrative role required." },
+        { success: false, message: "Forbidden: Administrative authority required." },
         { status: 403 }
       );
     }
 
-    // 2. Parse & validate request payload
     let body: any;
     try {
       body = await req.json();
@@ -192,10 +224,10 @@ export async function POST(req: Request) {
       );
     }
 
-    const { fullName, email, role, department, designation, phone, password } = body;
+    const { fullName, email, role, department, designation, phone, password, hostelScope } = body;
     let employeeId = body.employeeId;
 
-    if (!fullName || !email || !role || !department || !designation) {
+    if (!fullName?.trim() || !email?.trim() || !role?.trim() || !department?.trim() || !designation?.trim()) {
       return NextResponse.json(
         {
           success: false,
@@ -210,7 +242,7 @@ export async function POST(req: Request) {
     const cleanDept = String(department).trim();
     const cleanDesig = String(designation).trim();
 
-    // 3. Strict Server-Side Hierarchy Validation
+    // Hierarchy Validation
     const roleConfig = STAFF_HIERARCHY_MAP[cleanRole];
     if (!roleConfig) {
       return NextResponse.json(
@@ -239,7 +271,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // 4. Institutional Singleton Rules
+    // Singleton HOD validation per Department
     if (cleanRole === "HOD") {
       const existingHod = await prisma.staff.findFirst({
         where: {
@@ -261,13 +293,13 @@ export async function POST(req: Request) {
       }
     }
 
-    // 5. Employee ID resolution
+    // Auto-generate or sanitize employee ID
     if (!employeeId || !String(employeeId).trim()) {
       employeeId = await generateUniqueEmployeeId();
     }
     const cleanEmpId = String(employeeId).trim().toUpperCase();
 
-    // 6. Duplicate collision check (Email or Employee ID)
+    // Collision check
     const existingStaff = await prisma.staff.findFirst({
       where: {
         OR: [{ email: cleanEmail }, { employeeId: cleanEmpId }],
@@ -288,7 +320,6 @@ export async function POST(req: Request) {
       );
     }
 
-    // 7. Password generation & hashing
     const rawPassword =
       password && String(password).trim().length > 0
         ? String(password).trim()
@@ -296,7 +327,11 @@ export async function POST(req: Request) {
 
     const passwordHash = await bcrypt.hash(rawPassword, 10);
 
-    // 8. Create staff record
+    const departmentRecord = await prisma.department.findFirst({
+      where: { name: { equals: cleanDept, mode: "insensitive" } },
+      select: { id: true },
+    });
+
     const newStaff = await prisma.staff.create({
       data: {
         fullName: String(fullName).trim(),
@@ -306,6 +341,8 @@ export async function POST(req: Request) {
         department: cleanDept,
         designation: cleanDesig,
         phone: phone ? String(phone).trim() : null,
+        hostelScope: hostelScope ? String(hostelScope).trim() : null,
+        primaryDepartmentId: departmentRecord?.id || null,
         passwordHash,
         status: "ACTIVE",
         mustChangePassword: !password,
@@ -318,20 +355,19 @@ export async function POST(req: Request) {
         role: true,
         department: true,
         designation: true,
+        hostelScope: true,
         status: true,
       },
     });
 
-    // 9. Non-blocking email delivery via Nodemailer
+    // Send formatted email matching custom portal theme
     const emailUser = process.env.EMAIL_SERVER_USER?.trim();
     const emailPass = process.env.EMAIL_SERVER_PASSWORD?.replace(/\s+/g, "").trim();
 
     if (emailUser && emailPass) {
       try {
         const baseUrl =
-          process.env.NEXT_PUBLIC_APP_URL ||
-          process.env.NEXTAUTH_URL ||
-          "http://localhost:3000";
+          process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
         const loginLink = `${baseUrl}/staff/login`;
 
         const transporter = nodemailer.createTransport({
@@ -347,21 +383,24 @@ export async function POST(req: Request) {
         await transporter.sendMail({
           from: process.env.EMAIL_FROM || emailUser,
           to: cleanEmail,
-          subject: "Staff Portal Account Provisioned — GEC",
+          subject: "Staff Portal Account Provisioned — College ERP",
           html: `
-            <div style="font-family: sans-serif; max-width: 520px; margin: auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 16px;">
-              <h2 style="color: #4f46e5; margin-top: 0;">Welcome to Staff Portal</h2>
-              <p style="color: #475569; font-size: 14px;">
+            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 520px; margin: auto; padding: 24px; border: 1px solid #e6e1da; border-radius: 16px; background-color: #ffffff;">
+              <h2 style="color: #e9680b; margin-top: 0; font-size: 20px;">Welcome to Staff Portal</h2>
+              <p style="color: #1d1a17; font-size: 14px; line-height: 1.6;">
                 Hello <strong>${newStaff.fullName}</strong>,<br/>
-                An institutional account has been provisioned for you in the <strong>${newStaff.department}</strong> as <strong>${newStaff.designation}</strong>.
+                An institutional account has been provisioned for you in <strong>${newStaff.department}</strong> as <strong>${newStaff.designation}</strong>.
               </p>
-              <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin: 16px 0;">
-                <p style="margin: 0 0 6px; font-size: 13px;"><strong>Employee ID:</strong> ${newStaff.employeeId}</p>
-                <p style="margin: 0 0 6px; font-size: 13px;"><strong>Login Email:</strong> ${cleanEmail}</p>
-                <p style="margin: 0; font-size: 13px;"><strong>Access Key:</strong> <code style="font-weight: bold; background: #e2e8f0; padding: 2px 6px; border-radius: 4px;">${rawPassword}</code></p>
+              <div style="background-color: #fbfaf8; border: 1px solid #e6e1da; border-radius: 12px; padding: 16px; margin: 16px 0;">
+                <p style="margin: 0 0 8px; font-size: 13px; color: #1d1a17;"><strong>Employee ID:</strong> ${newStaff.employeeId}</p>
+                <p style="margin: 0 0 8px; font-size: 13px; color: #1d1a17;"><strong>Login Email:</strong> ${cleanEmail}</p>
+                <p style="margin: 0; font-size: 13px; color: #1d1a17;"><strong>Temporary Access Key:</strong> <code style="font-weight: bold; background: #fff0e4; color: #e9680b; padding: 2px 6px; border-radius: 4px;">${rawPassword}</code></p>
               </div>
-              <p style="text-align: center; margin: 20px 0;">
-                <a href="${loginLink}" style="background-color: #4f46e5; color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; font-size: 13px; display: inline-block;">Access Staff Portal</a>
+              <p style="text-align: center; margin: 24px 0 12px;">
+                <a href="${loginLink}" style="background-color: #e9680b; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 10px; font-weight: bold; font-size: 13px; display: inline-block;">Access Staff Console</a>
+              </p>
+              <p style="color: #746d64; font-size: 11px; text-align: center; margin-top: 16px;">
+                You will be required to set a new permanent password on your first login.
               </p>
             </div>
           `,
@@ -381,7 +420,7 @@ export async function POST(req: Request) {
       { status: 201 }
     );
   } catch (error: any) {
-    console.error("Fatal staff creation error:", error);
+    console.error("Staff creation error:", error);
     return NextResponse.json(
       { success: false, message: error.message || "Internal server error during staff creation." },
       { status: 500 }

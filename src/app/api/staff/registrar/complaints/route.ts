@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getAuthorizedStaff } from "@/lib/authorization";
+import { GrievanceStatus } from "@prisma/client";
 
 export async function GET() {
   try {
     const auth = await getAuthorizedStaff();
-    const allowedRoles = ["REGISTRAR", "DEAN", "CLERK", "ADMIN"];
+    const allowedRoles = ["REGISTRAR", "DEAN", "CLERK", "ADMIN", "SUPER_ADMIN"];
     if (!auth || !allowedRoles.includes(auth.session.role)) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
@@ -16,7 +17,11 @@ export async function GET() {
           category: { in: ["ADMINISTRATIVE", "ACADEMIC", "FACILITY", "OTHER"] },
         },
         include: {
-          assignedStaff: { select: { fullName: true, designation: true } },
+          assignedStaff: { select: { id: true, fullName: true, designation: true } },
+          history: {
+            orderBy: { createdAt: "desc" },
+            take: 5,
+          },
         },
         orderBy: { createdAt: "desc" },
       }),
@@ -37,7 +42,7 @@ export async function GET() {
 export async function PATCH(req: Request) {
   try {
     const auth = await getAuthorizedStaff();
-    const allowedRoles = ["REGISTRAR", "DEAN", "ADMIN"];
+    const allowedRoles = ["REGISTRAR", "DEAN", "ADMIN", "SUPER_ADMIN"];
     if (!auth || !allowedRoles.includes(auth.session.role)) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
@@ -49,23 +54,67 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ success: false, message: "Ticket ID is required." }, { status: 400 });
     }
 
-    const data: any = {};
-    if (status) data.status = status;
-    if (adminRemarks !== undefined) data.adminRemarks = adminRemarks;
-    if (assignedTo !== undefined) data.assignedTo = assignedTo || null;
+    let targetStatus: GrievanceStatus | undefined;
+    if (status) {
+      targetStatus = String(status).toUpperCase() as GrievanceStatus;
+      if (!Object.values(GrievanceStatus).includes(targetStatus)) {
+        return NextResponse.json(
+          { success: false, message: `Invalid status value: ${status}` },
+          { status: 400 }
+        );
+      }
+    }
 
-    const updated = await prisma.grievanceTicket.update({
-      where: { id: ticketId },
-      data,
+    const staffId = auth.session.staffId || auth.session.id;
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const ticket = await tx.grievanceTicket.findUnique({
+        where: { id: ticketId },
+        select: { id: true, status: true, assignedTo: true },
+      });
+
+      if (!ticket) {
+        throw new Error("Ticket not found.");
+      }
+
+      const updateData: any = {};
+      if (targetStatus) updateData.status = targetStatus;
+      if (adminRemarks !== undefined) updateData.adminRemarks = adminRemarks;
+      if (assignedTo !== undefined) updateData.assignedTo = assignedTo || null;
+
+      const savedTicket = await tx.grievanceTicket.update({
+        where: { id: ticketId },
+        data: updateData,
+      });
+
+      await tx.grievanceHistory.create({
+        data: {
+          ticketId: ticket.id,
+          actorId: staffId,
+          actorRole: auth.session.role,
+          actorName: auth.session.fullName || "Registrar Office",
+          fromStatus: ticket.status,
+          toStatus: targetStatus || ticket.status,
+          remarks:
+            adminRemarks ||
+            (assignedTo ? `Reassigned staff to ${assignedTo}` : "Updated by Registrar Office."),
+        },
+      });
+
+      return savedTicket;
     });
 
     return NextResponse.json({
       success: true,
-      message: "Ticket updated successfully.",
+      message: "Ticket updated and logged successfully.",
       data: updated,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error("Registrar Complaints PATCH Error:", error);
-    return NextResponse.json({ success: false, message: "Internal server error." }, { status: 500 });
+    const isNotFound = error.message === "Ticket not found.";
+    return NextResponse.json(
+      { success: false, message: error.message || "Internal server error." },
+      { status: isNotFound ? 404 : 500 }
+    );
   }
 }

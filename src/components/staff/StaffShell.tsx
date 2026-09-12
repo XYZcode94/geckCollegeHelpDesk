@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -26,6 +26,9 @@ import {
   ChevronRight,
   Sparkles,
   Bell,
+  Sun,
+  Moon,
+  Wrench,
 } from "lucide-react";
 import type { StaffSession, StaffRoleType } from "@/lib/auth";
 
@@ -35,11 +38,33 @@ interface NavItem {
   icon: React.ComponentType<{ className?: string }>;
 }
 
-function getNavigationForRole(role: StaffRoleType | "WEBMASTER"): NavItem[] {
+function getNavigationForRole(
+  role: StaffRoleType | "WEBMASTER",
+  department?: string
+): NavItem[] {
+  const dept = (department || "").toLowerCase();
+
+  // 1. Estate & Maintenance Personnel Routing
+  if (
+    dept.includes("estate") ||
+    dept.includes("maintenance") ||
+    dept.includes("facility")
+  ) {
+    return [
+      { label: "Facility Console", href: "/staff/estate/dashboard", icon: Wrench },
+      { label: "Campus Status & Grid", href: "/staff/estate/facilities", icon: Sparkles },
+      { label: "Maintenance Workorders", href: "/staff/estate/workorders", icon: LifeBuoy },
+      { label: "Broadcast Notices", href: "/staff/dashboard", icon: Bell },
+      { label: "My Profile", href: "/staff/profile", icon: User },
+    ];
+  }
+
+  // 2. Standard Institutional Role Routing
   switch (role) {
     case "WEBMASTER":
       return [
         { label: "Control Center", href: "/staff/webmaster/dashboard", icon: LayoutDashboard },
+        { label: "Faculty Directory", href: "/staff/webmaster/faculty", icon: Users },
         { label: "Notice Board & Ticker", href: "/staff/webmaster/notices", icon: Bell },
         { label: "Student Resources", href: "/staff/webmaster/resources", icon: BookOpen },
         { label: "Clubs & Facilities", href: "/staff/webmaster/campus", icon: Sparkles },
@@ -121,7 +146,6 @@ function getNavigationForRole(role: StaffRoleType | "WEBMASTER"): NavItem[] {
       ];
 
     case "GUARD":
-    case "OTHER":
       return [
         { label: "Security Console", href: "/staff/security/dashboard", icon: LayoutDashboard },
         { label: "Visitor Log", href: "/staff/security/visitors", icon: Shield },
@@ -129,6 +153,7 @@ function getNavigationForRole(role: StaffRoleType | "WEBMASTER"): NavItem[] {
         { label: "My Profile", href: "/staff/profile", icon: User },
       ];
 
+    case "OTHER":
     default:
       return [
         { label: "Workspace Overview", href: "/staff/dashboard", icon: LayoutDashboard },
@@ -152,6 +177,26 @@ export function StaffShell({ staff, children }: StaffShellProps) {
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [isDark, setIsDark] = useState(true);
+
+  // Initialize theme tracking
+  useEffect(() => {
+    const isDarkMode = document.documentElement.classList.contains("dark");
+    setIsDark(isDarkMode);
+  }, []);
+
+  const toggleTheme = () => {
+    const root = document.documentElement;
+    if (root.classList.contains("dark")) {
+      root.classList.remove("dark");
+      localStorage.setItem("theme", "light");
+      setIsDark(false);
+    } else {
+      root.classList.add("dark");
+      localStorage.setItem("theme", "dark");
+      setIsDark(true);
+    }
+  };
 
   // Exclude shell on auth/setup pages
   const isAuthPage = pathname === "/staff/login" || pathname === "/staff/set-password";
@@ -159,7 +204,10 @@ export function StaffShell({ staff, children }: StaffShellProps) {
     return <>{children}</>;
   }
 
-  const navItems = getNavigationForRole(staff.role as StaffRoleType | "WEBMASTER");
+  const navItems = getNavigationForRole(
+    staff.role as StaffRoleType | "WEBMASTER",
+    staff.department
+  );
 
   const handleLogout = async () => {
     try {
@@ -176,57 +224,70 @@ export function StaffShell({ staff, children }: StaffShellProps) {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col md:flex-row">
-      {/* Mobile Top Bar */}
-      <div className="md:hidden flex items-center justify-between border-b border-border bg-card px-4 py-3 sticky top-0 z-40">
+    <div className="min-h-screen bg-background text-foreground flex flex-col md:flex-row antialiased selection:bg-primary/20 selection:text-primary">
+      {/* Mobile Sticky Navigation Bar */}
+      <div className="md:hidden flex items-center justify-between border-b border-border bg-card/95 backdrop-blur-md px-4 py-3 sticky top-0 z-40">
         <div className="flex items-center gap-2.5">
-          <div className="h-8 w-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-            <Briefcase className="h-4 w-4" />
+          <div className="h-8 w-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-xs shadow-xs">
+            GEC
           </div>
-          <span className="text-sm font-bold tracking-tight">Staff Portal</span>
+          <span className="text-sm font-bold tracking-tight text-foreground truncate max-w-[170px]">
+            {staff.department || "Campus Suite"}
+          </span>
         </div>
-        <button
-          type="button"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="p-1.5 rounded-lg border border-border bg-muted/40 text-muted-foreground hover:text-foreground cursor-pointer"
-          aria-label="Toggle Navigation"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="p-2 rounded-lg border border-border bg-muted/60 text-foreground hover:bg-muted transition cursor-pointer"
+            aria-label="Toggle Theme Mode"
+          >
+            {isDark ? <Sun className="h-4 w-4 text-primary" /> : <Moon className="h-4 w-4 text-primary" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="p-2 rounded-lg border border-border bg-muted/60 text-muted-foreground hover:text-foreground cursor-pointer"
+            aria-label="Toggle Navigation"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       {/* Desktop & Mobile Drawer Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 border-r border-border bg-card flex flex-col justify-between transition-transform duration-200 md:static md:translate-x-0 ${
-          mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
-        }`}
+        className={`fixed inset-y-0 left-0 z-50 w-64 border-r border-border bg-card flex flex-col justify-between transition-transform duration-200 md:static md:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+          }`}
       >
         <div className="flex flex-col h-full">
           {/* Institution / Brand Identity */}
           <div className="p-5 border-b border-border flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-xs font-bold text-base shrink-0">
+            <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-xs font-black text-sm shrink-0">
               GEC
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm font-bold truncate">College Workspace</h2>
-              <p className="text-[11px] text-muted-foreground truncate">
+              <h2 className="text-sm font-black tracking-tight truncate text-foreground">
+                College Workspace
+              </h2>
+              <p className="text-[11px] font-semibold text-muted-foreground truncate">
                 {staff.department || "Academic Affairs"}
               </p>
             </div>
           </div>
 
           {/* Role-Adaptive Navigation Links */}
-          <nav className="flex-1 p-3 space-y-1.5 overflow-y-auto">
-            <div className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">
+          <nav className="flex-1 p-3 space-y-1.5 overflow-y-auto no-scrollbar">
+            <div className="px-2 py-1.5 text-[10px] font-mono font-extrabold uppercase tracking-widest text-muted-foreground">
               Workspace Menu
             </div>
 
             <Link
               href="/"
               title="Return to Public Campus Portal"
-              className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-xs transition-colors"
+              className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-accent hover:opacity-90 border border-primary/20 text-accent-foreground font-bold text-xs shadow-xs transition-opacity mb-2"
             >
-              <ArrowLeft className="h-4 w-4 shrink-0" />
+              <ArrowLeft className="h-4 w-4 shrink-0 text-primary" />
               <span>College Portal Home</span>
             </Link>
 
@@ -247,17 +308,15 @@ export function StaffShell({ staff, children }: StaffShellProps) {
                   key={`${item.href}-${item.label}`}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition-colors ${
-                    isActive
-                      ? "bg-primary text-primary-foreground font-semibold shadow-xs"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50 font-medium"
-                  }`}
+                  className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition-colors ${isActive
+                      ? "bg-primary text-primary-foreground font-bold shadow-xs"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted font-medium"
+                    }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <Icon
-                      className={`h-4 w-4 shrink-0 ${
-                        isActive ? "text-primary-foreground" : "text-primary"
-                      }`}
+                      className={`h-4 w-4 shrink-0 ${isActive ? "text-primary-foreground" : "text-primary"
+                        }`}
                     />
                     <span className="truncate">{item.label}</span>
                   </div>
@@ -267,19 +326,19 @@ export function StaffShell({ staff, children }: StaffShellProps) {
             })}
           </nav>
 
-          {/* User Profile Badge & Quick Sign Out */}
-          <div className="p-3 border-t border-border bg-muted/20">
-            <div className="p-2.5 rounded-xl bg-card border border-border/70 mb-2">
+          {/* User Profile Footer & Sign Out */}
+          <div className="p-3 border-t border-border bg-muted/20 space-y-2">
+            <div className="p-2.5 rounded-xl bg-card border border-border shadow-xs">
               <div className="flex items-center justify-between mb-1 gap-2">
-                <span className="text-xs font-bold truncate max-w-[130px]">
+                <span className="text-xs font-bold text-foreground truncate max-w-[130px]">
                   {staff.fullName}
                 </span>
-                <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20 shrink-0">
+                <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold uppercase tracking-wider bg-accent text-accent-foreground border border-primary/25 shrink-0">
                   {staff.role}
                 </span>
               </div>
               <p className="text-[11px] font-mono text-muted-foreground truncate">
-                {staff.employeeId || staff.email || staff.id || "Active Personnel"}
+                {staff.employeeId || staff.email || staff.id || "Personnel Active"}
               </p>
             </div>
 
@@ -287,7 +346,7 @@ export function StaffShell({ staff, children }: StaffShellProps) {
               type="button"
               onClick={handleLogout}
               disabled={loggingOut}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border border-border bg-background hover:bg-destructive/10 hover:text-destructive transition-colors disabled:opacity-50 cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-bold border border-border bg-card hover:bg-destructive/10 hover:border-destructive/30 hover:text-destructive text-muted-foreground transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>{loggingOut ? "Signing Out..." : "Sign Out"}</span>
@@ -300,13 +359,47 @@ export function StaffShell({ staff, children }: StaffShellProps) {
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 bg-black/40 backdrop-blur-xs z-40 md:hidden"
+          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 md:hidden"
         />
       )}
 
-      {/* Main Content Viewport */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <main className="flex-1 overflow-y-auto">{children}</main>
+      {/* Main Content Viewport with Sticky Desktop Header */}
+      <div className="flex-1 flex flex-col min-w-0 bg-background">
+        <header className="hidden md:flex h-14 border-b border-border bg-card/60 backdrop-blur-md px-6 items-center justify-between sticky top-0 z-30">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <span className="font-semibold text-foreground">Workspace</span>
+            <span className="text-border">/</span>
+            <span className="font-mono text-primary uppercase text-[11px] font-bold">
+              {staff.department ? staff.department.toUpperCase() : staff.role}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-muted/50 hover:bg-muted text-xs font-semibold text-foreground transition cursor-pointer"
+              title="Toggle Light / Dark Mode"
+            >
+              {isDark ? (
+                <>
+                  <Sun className="h-3.5 w-3.5 text-primary" />
+                  <span>Light Mode</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-3.5 w-3.5 text-primary" />
+                  <span>Dark Mode</span>
+                </>
+              )}
+            </button>
+          </div>
+        </header>
+
+        {/* Dynamic Route Children Canvas */}
+        <main className="flex-1 bg-background text-foreground min-h-screen">
+          {children}
+        </main>
       </div>
     </div>
   );

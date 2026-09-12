@@ -1,0 +1,189 @@
+"use client";
+
+import React, { useState, useMemo } from "react";
+import Link from "next/link";
+import { BackToHome } from "@/components/navigation/BackToHome";
+import {
+  Building2,
+  ArrowRight,
+  FlaskConical,
+  Search,
+  CheckCircle2,
+  Layers,
+} from "lucide-react";
+
+export interface DepartmentListItem {
+  id: string;
+  slug?: string | null;
+  code: string;
+  name: string;
+  overview: string;
+  hodName: string;
+  establishedYear: number;
+  intakeCapacity: number;
+  labs: string[];
+}
+
+interface Props {
+  initialDepartments: DepartmentListItem[];
+}
+
+export function DepartmentsClientView({ initialDepartments }: Props) {
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredDepartments = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    if (!q) return initialDepartments;
+
+    return initialDepartments.filter((dept) => {
+      return (
+        dept.name.toLowerCase().includes(q) ||
+        dept.code.toLowerCase().includes(q) ||
+        dept.overview.toLowerCase().includes(q) ||
+        dept.hodName.toLowerCase().includes(q)
+      );
+    });
+  }, [initialDepartments, searchQuery]);
+
+  return (
+    <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
+      {/* ── 1. Unified Institutional Header ── */}
+      <header className="border-b border-border bg-gradient-to-b from-muted/40 via-background to-background pt-6 pb-10 sm:pb-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <BackToHome currentPage="Academic Departments" />
+
+          <div className="mt-4 flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="max-w-3xl space-y-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 border border-primary/20 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                  <Layers className="h-3 w-3" />
+                  Academic Disciplines
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-md bg-muted border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground font-mono">
+                  B.Tech Programs (4 Years)
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                  <CheckCircle2 className="h-3 w-3" /> AICTE Approved • BEU Patna
+                </span>
+              </div>
+
+              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground">
+                Engineering Departments &amp; Specializations
+              </h1>
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
+                Explore undergraduate engineering curricula, departmental specialized laboratories,
+                faculty leadership, research focus areas, and AICTE semester credit schemes.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 self-start md:self-auto px-3.5 py-2 rounded-xl bg-card border border-border text-xs text-muted-foreground shadow-xs">
+              <Building2 className="h-4 w-4 text-primary shrink-0" />
+              <span>
+                <strong>{initialDepartments.length} Approved</strong> Undergraduate Disciplines
+              </span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* ── 2. Directory Content & Search ── */}
+      <main className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8 space-y-8">
+        {/* Search Bar */}
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-xs flex flex-col sm:flex-row gap-3 items-center justify-between">
+          <div className="relative w-full sm:w-96">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="Search by branch name, code (CSE, AIML...), or HOD..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full rounded-xl border border-border bg-background pl-10 pr-4 py-2 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all placeholder:text-muted-foreground/60"
+            />
+          </div>
+
+          <span className="text-xs text-muted-foreground self-start sm:self-auto px-1">
+            Displaying <strong className="font-semibold text-foreground">{filteredDepartments.length}</strong> of {initialDepartments.length} Departments
+          </span>
+        </div>
+
+        {/* Departments Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredDepartments.map((dept) => {
+            const targetUrl = `/departments/${dept.slug || dept.code.toLowerCase() || dept.id}`;
+
+            return (
+              <Link
+                key={dept.id}
+                href={targetUrl}
+                className="group rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs hover:border-primary/50 hover:shadow-md transition-all flex flex-col justify-between"
+              >
+                <div className="space-y-4">
+                  {/* Header Strip: Code Badge & Intake */}
+                  <div className="flex items-center justify-between border-b border-border pb-3">
+                    <span className="font-mono text-xs font-bold text-foreground px-2.5 py-0.5 rounded bg-muted border border-border">
+                      {dept.code}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-mono text-muted-foreground">
+                        Est. {dept.establishedYear}
+                      </span>
+                      <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                        {dept.intakeCapacity} Seats/Yr
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Name & Overview */}
+                  <div>
+                    <h2 className="text-base sm:text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-snug">
+                      {dept.name}
+                    </h2>
+                    <p className="mt-2 text-xs text-muted-foreground line-clamp-3 leading-relaxed">
+                      {dept.overview}
+                    </p>
+                  </div>
+
+                  {/* Labs Chip Preview */}
+                  {dept.labs && dept.labs.length > 0 && (
+                    <div className="pt-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1.5">
+                        Key Laboratories:
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {dept.labs.slice(0, 2).map((lab, lIdx) => (
+                          <span
+                            key={lIdx}
+                            className="inline-flex items-center gap-1 rounded-md bg-muted/50 border border-border px-2 py-0.5 text-[10px] text-muted-foreground truncate max-w-[220px]"
+                          >
+                            <FlaskConical className="h-3 w-3 text-primary shrink-0" />
+                            <span className="truncate">{lab}</span>
+                          </span>
+                        ))}
+                        {dept.labs.length > 2 && (
+                          <span className="text-[10px] font-mono text-muted-foreground self-center">
+                            +{dept.labs.length - 2} more
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Action Footer */}
+                <div className="mt-6 pt-3.5 border-t border-border flex items-center justify-between text-xs font-bold text-primary">
+                  <span className="text-[11px] font-medium text-muted-foreground truncate max-w-[170px]">
+                    HOD: {dept.hodName}
+                  </span>
+                  <span className="inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                    <span>Explore Branch</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </main>
+    </div>
+  );
+}

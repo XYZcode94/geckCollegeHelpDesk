@@ -14,14 +14,14 @@ import {
   FileText,
   Table,
   UserCheck,
-  ChevronRight,
   ShieldCheck,
   ArrowUpRight,
   Layers,
   Sparkles,
   ExternalLink,
-  Building2
 } from "lucide-react";
+
+export const dynamic = "force-dynamic";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -43,14 +43,18 @@ interface AttachmentItemPayload {
 export async function generateStaticParams() {
   const staticSlugs = Object.keys(resourcesData).map((slug) => ({ slug }));
   try {
-    const dbResources = await prisma.studentResource.findMany({
-      where: { isActive: true },
-      select: { slug: true },
-    });
-    const combinedSlugs = Array.from(
-      new Set([...staticSlugs.map((s) => s.slug), ...dbResources.map((r) => r.slug)])
+    const client: any = prisma;
+    let dbSlugs: { slug: string }[] = [];
+    if (client.campusResource) {
+      dbSlugs = await client.campusResource.findMany({ select: { slug: true } });
+    } else if (client.studentResource) {
+      dbSlugs = await client.studentResource.findMany({ select: { slug: true } });
+    }
+
+    const combined = Array.from(
+      new Set([...staticSlugs.map((s) => s.slug), ...dbSlugs.map((r) => r.slug)])
     );
-    return combinedSlugs.map((slug) => ({ slug }));
+    return combined.map((slug) => ({ slug }));
   } catch {
     return staticSlugs;
   }
@@ -65,13 +69,34 @@ export default async function DedicatedResourcePage({ params }: Props) {
     redirect("/notices");
   }
 
-  let dbResource = null;
+  let dbResource: any = null;
+  let allPortals: { slug: string; title: string }[] = [];
+
   try {
-    dbResource = await prisma.studentResource.findUnique({
-      where: { slug: normalizedSlug },
-    });
-  } catch {
-    dbResource = null;
+    const client: any = prisma;
+
+    // Check CampusResource model first, fallback to studentResource
+    if (client.campusResource) {
+      dbResource = await client.campusResource.findFirst({
+        where: { slug: { equals: normalizedSlug, mode: "insensitive" } },
+      });
+      const dbList = await client.campusResource.findMany({
+        select: { slug: true, title: true },
+        orderBy: { title: "asc" },
+      });
+      allPortals = dbList;
+    } else if (client.studentResource) {
+      dbResource = await client.studentResource.findFirst({
+        where: { slug: { equals: normalizedSlug, mode: "insensitive" } },
+      });
+      const dbList = await client.studentResource.findMany({
+        select: { slug: true, title: true },
+        orderBy: { title: "asc" },
+      });
+      allPortals = dbList;
+    }
+  } catch (err) {
+    console.error("Database lookup failed for resource slug:", err);
   }
 
   const fallbackResource = resourcesData[normalizedSlug];
@@ -80,39 +105,39 @@ export default async function DedicatedResourcePage({ params }: Props) {
     notFound();
   }
 
-  // Unified normalization layer prioritizing Database over Fallback Mock Data
+  // Normalization layer (DB Priority -> Static Fallback)
   const title = dbResource?.title || fallbackResource?.title || "";
   const category = dbResource?.category || fallbackResource?.category || "Student Resources";
   const badge = dbResource?.badge || fallbackResource?.badge || "Official Desk";
   const description = dbResource?.description || fallbackResource?.description || "";
-  const summary = dbResource?.description || fallbackResource?.summary || "";
-  const guideline = dbResource?.guideline || fallbackResource?.importantNotice || null;
+  const summary = dbResource?.summary || dbResource?.description || fallbackResource?.summary || "";
+  const guideline =
+    dbResource?.importantNotice || dbResource?.guideline || fallbackResource?.importantNotice || null;
 
-  // Key Features Parsing
+  // Key Features
   let keyFeatures: string[] = [];
-  if (dbResource?.features && Array.isArray(dbResource.features)) {
-    keyFeatures = (dbResource.features as unknown) as string[];
+  if (Array.isArray(dbResource?.keyFeatures)) {
+    keyFeatures = dbResource.keyFeatures;
+  } else if (Array.isArray(dbResource?.features)) {
+    keyFeatures = dbResource.features;
   } else if (fallbackResource?.keyFeatures) {
     keyFeatures = fallbackResource.keyFeatures;
   }
 
-  // Data Matrix Parsing
+  // Data Matrix / Table
   let tableData: DataMatrixPayload | null = null;
-  if (
-    dbResource?.dataMatrix &&
-    typeof dbResource.dataMatrix === "object" &&
-    !Array.isArray(dbResource.dataMatrix) &&
-    Object.keys(dbResource.dataMatrix).length > 0
-  ) {
-    tableData = (dbResource.dataMatrix as unknown) as DataMatrixPayload;
+  const rawTable = dbResource?.tables || dbResource?.dataMatrix;
+  if (rawTable && typeof rawTable === "object" && !Array.isArray(rawTable)) {
+    tableData = rawTable as DataMatrixPayload;
   } else if (fallbackResource?.tables) {
     tableData = fallbackResource.tables as DataMatrixPayload;
   }
 
-  // Downloadable Attachments Parsing
+  // Downloads / Attachments
   let downloads: AttachmentItemPayload[] = [];
-  if (dbResource?.attachments && Array.isArray(dbResource.attachments) && dbResource.attachments.length > 0) {
-    downloads = (dbResource.attachments as unknown) as AttachmentItemPayload[];
+  const rawDownloads = dbResource?.downloads || dbResource?.attachments;
+  if (Array.isArray(rawDownloads) && rawDownloads.length > 0) {
+    downloads = rawDownloads as AttachmentItemPayload[];
   } else if (fallbackResource?.downloads && fallbackResource.downloads.length > 0) {
     downloads = fallbackResource.downloads as AttachmentItemPayload[];
   } else if (dbResource?.fileUrl) {
@@ -126,41 +151,48 @@ export default async function DedicatedResourcePage({ params }: Props) {
     ];
   }
 
-  // Contact In-Charge Information
+  // Contact In-Charge
+  const dbContact = dbResource?.contactPerson as any;
   const contactPerson = {
-    name: dbResource?.inchargeName || fallbackResource?.contactPerson?.name || "Administrative In-Charge",
-    role: fallbackResource?.contactPerson?.role || `${category} Coordinator`,
-    office: fallbackResource?.contactPerson?.office || "Administrative Block, Central Campus",
-    email: dbResource?.contactEmail || fallbackResource?.contactPerson?.email || "helpdesk@geckishanganj.ac.in",
-    phone: dbResource?.contactPhone || fallbackResource?.contactPerson?.phone || "+91 1800-001-9911",
+    name:
+      dbContact?.name ||
+      dbResource?.inchargeName ||
+      fallbackResource?.contactPerson?.name ||
+      "Administrative In-Charge",
+    role:
+      dbContact?.role ||
+      fallbackResource?.contactPerson?.role ||
+      `${category} Coordinator`,
+    office:
+      dbContact?.office ||
+      fallbackResource?.contactPerson?.office ||
+      "Administrative Block, Central Campus",
+    email:
+      dbContact?.email ||
+      dbResource?.contactEmail ||
+      fallbackResource?.contactPerson?.email ||
+      "helpdesk@geckishanganj.ac.in",
+    phone:
+      dbContact?.phone ||
+      dbResource?.contactPhone ||
+      fallbackResource?.contactPerson?.phone ||
+      "+91 1800-001-9911",
   };
 
-  // Fetch directory list for the right-hand sidebar
-  let allPortals: { slug: string; title: string }[] = [];
-  try {
-    const dbList = await prisma.studentResource.findMany({
-      where: { isActive: true },
-      select: { slug: true, title: true },
-      orderBy: { title: "asc" },
-    });
-    if (dbList.length > 0) {
-      allPortals = dbList;
-    } else {
-      allPortals = Object.values(resourcesData).map((r) => ({ slug: r.slug, title: r.title }));
-    }
-  } catch {
-    allPortals = Object.values(resourcesData).map((r) => ({ slug: r.slug, title: r.title }));
+  if (allPortals.length === 0) {
+    allPortals = Object.values(resourcesData).map((r) => ({
+      slug: r.slug,
+      title: r.title,
+    }));
   }
 
   const otherResources = allPortals.filter((item) => item.slug !== normalizedSlug);
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
-      
       {/* ── 1. Unified Institutional Header ── */}
       <header className="border-b border-border bg-gradient-to-b from-muted/40 via-background to-background pt-6 pb-10 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          
           <nav aria-label="Breadcrumbs" className="mb-4">
             <ol className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <li>
@@ -217,20 +249,18 @@ export default async function DedicatedResourcePage({ params }: Props) {
               )}
               <a
                 href={`mailto:${contactPerson.email}`}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition-all"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition-all cursor-pointer"
               >
                 <Mail className="h-3.5 w-3.5" />
                 <span>Contact In-Charge</span>
               </a>
             </div>
           </div>
-
         </div>
       </header>
 
       {/* ── 2. Content Layout ── */}
       <main className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8 space-y-6">
-        
         {guideline && (
           <div className="flex items-start gap-3 rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-destructive text-xs">
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
@@ -242,10 +272,8 @@ export default async function DedicatedResourcePage({ params }: Props) {
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* ── Left Column: Operations, Table & Downloads (7 cols) ── */}
+          {/* Left Column: Operations, Table & Downloads (7 cols) */}
           <div className="lg:col-span-7 space-y-6">
-            
             {/* Overview & Key Facilities */}
             <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
               <div className="flex items-center gap-2 pb-3 border-b border-border">
@@ -254,7 +282,7 @@ export default async function DedicatedResourcePage({ params }: Props) {
                 </div>
                 <div>
                   <h2 className="text-sm sm:text-base font-bold text-card-foreground">
-                    Overview & Institutional Specifications
+                    Overview &amp; Institutional Specifications
                   </h2>
                   <p className="text-[11px] text-muted-foreground">
                     Operational guidelines, eligibility, and service outline
@@ -269,7 +297,7 @@ export default async function DedicatedResourcePage({ params }: Props) {
               {keyFeatures.length > 0 && (
                 <div className="mt-5 border-t border-border pt-4">
                   <h3 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-3">
-                    Key Facilities & Features
+                    Key Facilities &amp; Features
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {keyFeatures.map((feat, idx) => (
@@ -344,7 +372,7 @@ export default async function DedicatedResourcePage({ params }: Props) {
                   </div>
                   <div>
                     <h2 className="text-sm sm:text-base font-bold text-card-foreground">
-                      Official Documents & Downloadable Kits
+                      Official Documents &amp; Downloadable Kits
                     </h2>
                     <p className="text-[11px] text-muted-foreground">
                       Authorized forms, circulars, and reference guides
@@ -379,7 +407,7 @@ export default async function DedicatedResourcePage({ params }: Props) {
                         target="_blank"
                         rel="noopener noreferrer"
                         download
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-bold text-foreground shadow-xs hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all shrink-0"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-bold text-foreground shadow-xs hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all shrink-0 cursor-pointer"
                         title="Download Document"
                       >
                         <Download className="h-3.5 w-3.5" />
@@ -392,9 +420,8 @@ export default async function DedicatedResourcePage({ params }: Props) {
             )}
           </div>
 
-          {/* ── Right Column: Sticky Sidebar (5 cols) ── */}
+          {/* Right Column: Sticky Sidebar (5 cols) */}
           <aside className="lg:col-span-5 space-y-5 lg:sticky lg:top-20 h-fit">
-            
             {/* Resource Lead Card */}
             <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-4">
               <div className="flex items-center gap-3">
@@ -402,7 +429,7 @@ export default async function DedicatedResourcePage({ params }: Props) {
                   <UserCheck className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
                     Desk Coordinator
                   </span>
                   <h3 className="text-sm font-bold text-foreground truncate">
@@ -422,7 +449,7 @@ export default async function DedicatedResourcePage({ params }: Props) {
 
                 <a
                   href={`mailto:${contactPerson.email}`}
-                  className="flex items-center gap-2 rounded-lg bg-muted/30 p-2 text-muted-foreground hover:text-foreground transition-colors"
+                  className="flex items-center gap-2 rounded-lg bg-muted/30 p-2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                 >
                   <Mail className="h-3.5 w-3.5 text-primary shrink-0" />
                   <span className="font-mono text-[11px] truncate">{contactPerson.email}</span>
@@ -430,7 +457,7 @@ export default async function DedicatedResourcePage({ params }: Props) {
 
                 <a
                   href={`tel:${contactPerson.phone}`}
-                  className="flex items-center gap-2 rounded-lg bg-muted/30 p-2 text-muted-foreground hover:text-foreground transition-colors"
+                  className="flex items-center gap-2 rounded-lg bg-muted/30 p-2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                 >
                   <Phone className="h-3.5 w-3.5 text-primary shrink-0" />
                   <span className="font-mono text-[11px]">{contactPerson.phone}</span>
@@ -443,7 +470,7 @@ export default async function DedicatedResourcePage({ params }: Props) {
               <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
                 <div className="flex items-center justify-between mb-3 pb-2 border-b border-border">
                   <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                    Related Portals & Services
+                    Related Portals &amp; Services
                   </span>
                   <span className="text-[10px] text-muted-foreground font-mono">
                     {otherResources.length} items
@@ -452,7 +479,8 @@ export default async function DedicatedResourcePage({ params }: Props) {
 
                 <div className="space-y-1.5 text-xs">
                   {otherResources.slice(0, 8).map((other) => {
-                    const targetHref = other.slug === "notices" ? "/notices" : `/resources/${other.slug}`;
+                    const targetHref =
+                      other.slug === "notices" ? "/notices" : `/resources/${other.slug}`;
                     return (
                       <Link
                         key={other.slug}
@@ -467,7 +495,6 @@ export default async function DedicatedResourcePage({ params }: Props) {
                 </div>
               </div>
             )}
-
           </aside>
         </div>
       </main>

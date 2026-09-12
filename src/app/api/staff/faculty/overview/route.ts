@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getAuthorizedStaff } from "@/lib/authorization";
+import { GrievanceStatus } from "@prisma/client";
+
+const ALLOWED_ROLES = ["FACULTY", "HOD", "ADMIN", "SUPER_ADMIN"];
 
 interface DepartmentItem {
   id: string;
@@ -12,12 +15,14 @@ interface DepartmentItem {
 export async function GET() {
   try {
     const auth = await getAuthorizedStaff();
-    if (!auth || (auth.session.role !== "FACULTY" && auth.session.role !== "ADMIN")) {
+    if (!auth || !ALLOWED_ROLES.includes(auth.session.role)) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
+    const staffId = auth.session.staffId || auth.session.id;
+
     const faculty = await prisma.staff.findUnique({
-      where: { id: auth.session.staffId },
+      where: { id: staffId },
       include: {
         primaryDepartment: true,
         facultyDepartments: {
@@ -41,7 +46,6 @@ export async function GET() {
       return NextResponse.json({ success: false, message: "Faculty record not found." }, { status: 404 });
     }
 
-    // Explicitly typed array to resolve TS7034 / TS7005
     const departmentList: DepartmentItem[] = [];
 
     if (faculty.primaryDepartment) {
@@ -88,13 +92,19 @@ export async function GET() {
         : 0,
       prisma.grievanceTicket.count({
         where: {
-          assignedTo: auth.session.staffId,
-          status: { in: ["PENDING", "IN_PROGRESS"] },
+          assignedTo: staffId,
+          status: { in: [GrievanceStatus.PENDING, GrievanceStatus.IN_PROGRESS] },
         },
       }),
       prisma.grievanceTicket.findMany({
         where: {
-          assignedTo: auth.session.staffId,
+          assignedTo: staffId,
+        },
+        include: {
+          history: {
+            orderBy: { createdAt: "desc" },
+            take: 3,
+          },
         },
         orderBy: { createdAt: "desc" },
         take: 5,

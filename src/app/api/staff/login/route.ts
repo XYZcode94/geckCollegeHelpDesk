@@ -3,7 +3,11 @@ import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { createStaffSession, type StaffRoleType } from "@/lib/auth";
 
+export const dynamic = "force-dynamic";
+
 const ROLE_ROUTE_MAP: Record<string, string> = {
+  SUPER_ADMIN: "/admin",
+  ADMIN: "/admin",
   WEBMASTER: "/staff/webmaster/dashboard",
   HOD: "/staff/hod/dashboard",
   FACULTY: "/staff/faculty/dashboard",
@@ -18,23 +22,38 @@ const ROLE_ROUTE_MAP: Record<string, string> = {
   ACCOUNTANT: "/staff/accounts/dashboard",
   ACCOUNTANT_CLERK: "/staff/accounts/dashboard",
   GUARD: "/staff/security/dashboard",
-  OTHER: "/staff/security/dashboard",
+  SECURITY: "/staff/security/dashboard",
+  OTHER: "/staff/dashboard",
   STAFF: "/staff/dashboard",
-  ADMIN: "/admin",
 };
+
+function resolveStaffDashboard(role: string, department?: string | null): string {
+  const dept = (department || "").toLowerCase();
+
+  // Route Estate & Maintenance personnel to their dedicated workspace
+  if (
+    dept.includes("estate") ||
+    dept.includes("maintenance") ||
+    dept.includes("facility")
+  ) {
+    return "/staff/estate/dashboard";
+  }
+
+  return ROLE_ROUTE_MAP[role] || "/staff/dashboard";
+}
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const { identifier, password } = body;
+    const body = await req.json().catch(() => null);
 
-    if (!identifier || !password) {
+    if (!body?.identifier || !body?.password) {
       return NextResponse.json(
         { success: false, message: "Employee ID or Email and password are required." },
         { status: 400 }
       );
     }
 
+    const { identifier, password } = body;
     const cleanIdentifier = String(identifier).trim();
 
     // 1. Locate staff by exact Employee ID or Email
@@ -71,7 +90,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // 4. Create cryptographically signed session cookie
+    // 4. Create cryptographically signed session cookie with scope metadata
     await createStaffSession({
       staffId: staff.id,
       employeeId: staff.employeeId,
@@ -79,17 +98,18 @@ export async function POST(req: Request) {
       fullName: staff.fullName,
       role: staff.role as StaffRoleType,
       department: staff.department,
+      hostelScope: staff.hostelScope || undefined,
       mustChangePassword: staff.mustChangePassword,
     });
 
-    // 5. Determine dynamic dashboard
-    const roleDashboard = ROLE_ROUTE_MAP[staff.role] || "/staff/dashboard";
+    // 5. Determine dynamic dashboard destination
+    const targetDashboard = resolveStaffDashboard(staff.role, staff.department);
 
     return NextResponse.json({
       success: true,
       message: "Authentication successful.",
       mustChangePassword: staff.mustChangePassword,
-      redirectUrl: staff.mustChangePassword ? "/staff/set-password" : roleDashboard,
+      redirectUrl: staff.mustChangePassword ? "/staff/set-password" : targetDashboard,
       user: {
         id: staff.id,
         employeeId: staff.employeeId,
@@ -97,6 +117,8 @@ export async function POST(req: Request) {
         email: staff.email,
         role: staff.role,
         department: staff.department,
+        designation: staff.designation,
+        hostelScope: staff.hostelScope,
       },
     });
   } catch (error: unknown) {

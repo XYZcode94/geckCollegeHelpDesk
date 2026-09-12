@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getAuthorizedStaff } from "@/lib/authorization";
+import { BookStatus } from "@prisma/client";
+
+const ALLOWED_ROLES = ["LIBRARIAN", "ADMIN", "SUPER_ADMIN"];
+const DAILY_FINE_RATE = 5.0; // ₹5 per day overdue
 
 export async function POST(req: Request) {
   try {
     const auth = await getAuthorizedStaff();
-    if (!auth || (auth.session.role !== "LIBRARIAN" && auth.session.role !== "ADMIN")) {
+    if (!auth || !ALLOWED_ROLES.includes(auth.session.role)) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
@@ -22,11 +26,12 @@ export async function POST(req: Request) {
     // 1. Verify student exists
     const student = await prisma.student.findUnique({
       where: { rollNo: String(rollNumber).trim().toUpperCase() },
+      select: { id: true, fullName: true, status: true },
     });
 
-    if (!student) {
+    if (!student || student.status !== "ACTIVE") {
       return NextResponse.json(
-        { success: false, message: "Student with this Roll Number not found." },
+        { success: false, message: "Active student with this Roll Number not found." },
         { status: 404 }
       );
     }
@@ -34,6 +39,7 @@ export async function POST(req: Request) {
     // 2. Verify book availability
     const book = await prisma.libraryBook.findUnique({
       where: { id: bookId },
+      select: { id: true, availableCopies: true, totalCopies: true },
     });
 
     if (!book || book.availableCopies <= 0) {
@@ -43,27 +49,32 @@ export async function POST(req: Request) {
       );
     }
 
+    const loanDuration = Math.max(1, Number(days) || 14);
     const dueDate = new Date();
-    dueDate.setDate(dueDate.getDate() + Number(days));
+    dueDate.setDate(dueDate.getDate() + loanDuration);
 
-    // 3. Issue book and decrement available copy count atomically
-    const [transaction] = await prisma.$transaction([
-      prisma.bookTransaction.create({
+    // 3. Issue book and decrement available copies atomically
+    const transaction = await prisma.$transaction(async (tx) => {
+      const newTransaction = await tx.bookTransaction.create({
         data: {
           bookId: book.id,
           studentId: student.id,
           dueDate,
           status: "ISSUED",
         },
-      }),
-      prisma.libraryBook.update({
+      });
+
+      const nextAvailable = book.availableCopies - 1;
+      await tx.libraryBook.update({
         where: { id: book.id },
         data: {
-          availableCopies: { decrement: 1 },
-          status: book.availableCopies - 1 <= 0 ? "ISSUED" : "AVAILABLE",
+          availableCopies: nextAvailable,
+          status: nextAvailable <= 0 ? BookStatus.ISSUED : BookStatus.AVAILABLE,
         },
-      }),
-    ]);
+      });
+
+      return newTransaction;
+    });
 
     return NextResponse.json({
       success: true,
@@ -79,7 +90,7 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   try {
     const auth = await getAuthorizedStaff();
-    if (!auth || (auth.session.role !== "LIBRARIAN" && auth.session.role !== "ADMIN")) {
+    if (!auth || !ALLOWED_ROLES.includes(auth.session.role)) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
@@ -95,6 +106,7 @@ export async function PATCH(req: Request) {
 
     const transaction = await prisma.bookTransaction.findUnique({
       where: { id: transactionId },
+      include: { book: { select: { id: true, availableCopies: true, totalCopies: true } } },
     });
 
     if (!transaction || transaction.status === "RETURNED") {
@@ -104,27 +116,43 @@ export async function PATCH(req: Request) {
       );
     }
 
-    // Return book and increment available count atomically
-    const [updatedTransaction] = await prisma.$transaction([
-      prisma.bookTransaction.update({
+    const now = new Date();
+    let fineAmount = 0.0;
+
+    // Calculate fine if returned past due date
+    if (now > transaction.dueDate) {
+      const diffTime = Math.abs(now.getTime() - transaction.dueDate.getTime());
+      const overdueDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      fineAmount = overdueDays * DAILY_FINE_RATE;
+    }
+
+    // Return book, update fine, and increment inventory atomically
+    const updatedTransaction = await prisma.$transaction(async (tx) => {
+      const completedTransaction = await tx.bookTransaction.update({
         where: { id: transactionId },
         data: {
           status: "RETURNED",
-          returnDate: new Date(),
+          returnDate: now,
+          fineAmount,
         },
-      }),
-      prisma.libraryBook.update({
+      });
+
+      await tx.libraryBook.update({
         where: { id: transaction.bookId },
         data: {
           availableCopies: { increment: 1 },
-          status: "AVAILABLE",
+          status: BookStatus.AVAILABLE,
         },
-      }),
-    ]);
+      });
+
+      return completedTransaction;
+    });
+
+    const fineMessage = fineAmount > 0 ? ` (Overdue fine accrued: ₹${fineAmount.toFixed(2)})` : "";
 
     return NextResponse.json({
       success: true,
-      message: "Book returned and inventory updated.",
+      message: `Book returned and inventory updated.${fineMessage}`,
       data: updatedTransaction,
     });
   } catch (error) {

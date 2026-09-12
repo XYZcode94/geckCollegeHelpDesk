@@ -68,7 +68,7 @@ export default function DeanDashboardPage() {
   if (loading) {
     return (
       <div className="py-24 text-center text-xs text-muted-foreground">
-        <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-indigo-600" />
+        <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-primary" />
         Loading Dean Academic Operations Desk...
       </div>
     );
@@ -83,119 +83,126 @@ export default function DeanDashboardPage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-foreground">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-8 pb-16">
+      {/* Top Banner */}
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <div className="flex items-center gap-1.5 text-primary text-[10px] font-mono uppercase tracking-widest font-extrabold">
+                <GraduationCap className="h-3.5 w-3.5" />
+                <span>Executive Academic Council</span>
+              </div>
+              <span className="px-2 py-0.5 rounded-md text-[9px] font-mono font-extrabold uppercase tracking-wider bg-accent text-accent-foreground border border-primary/25">
+                DEAN OF ACADEMICS
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
               Office of the Dean (Academic Affairs)
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
-              ACADEMIC GOVERNANCE
-            </span>
+            <p className="text-xs text-muted-foreground mt-1 font-medium">
+              Curricular compliance, departmental governance, academic performance standards, and priority escalations
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Inter-departmental academic standards, curriculum administration, and high-level escalations
-          </p>
-        </div>
 
-        <button
-          onClick={fetchOverview}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold hover:bg-muted transition-colors"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-          <span>Refresh</span>
-        </button>
+          <button
+            type="button"
+            onClick={fetchOverview}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-muted/60 text-xs font-bold text-foreground hover:bg-muted transition cursor-pointer shadow-xs"
+          >
+            <RefreshCw className="h-3.5 w-3.5 text-primary" />
+            <span>Refresh Overview</span>
+          </button>
+        </div>
       </div>
 
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl border border-border bg-card shadow-sm space-y-2">
+        <div className="p-5 rounded-2xl border border-border bg-card shadow-xs space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted-foreground">Academic Departments</span>
-            <Building2 className="h-4 w-4 text-indigo-600" />
+            <Building2 className="h-4 w-4 text-primary" />
           </div>
-          <div className="text-2xl font-bold">{data.metrics.totalDepartments}</div>
-          <p className="text-[11px] text-muted-foreground">Governed units</p>
+          <div className="text-2xl font-black tracking-tight text-foreground">{data.metrics.totalDepartments}</div>
+          <p className="text-[11px] text-muted-foreground">Governed institutional units</p>
         </div>
 
-        <div className="p-5 rounded-2xl border border-border bg-card shadow-sm space-y-2">
+        <div className="p-5 rounded-2xl border border-border bg-card shadow-xs space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted-foreground">Enrolled Students</span>
-            <GraduationCap className="h-4 w-4 text-emerald-600" />
+            <GraduationCap className="h-4 w-4 text-emerald-500" />
           </div>
-          <div className="text-2xl font-bold">{data.metrics.totalStudents}</div>
-          <p className="text-[11px] text-muted-foreground">Across all semesters</p>
+          <div className="text-2xl font-black tracking-tight text-foreground">{data.metrics.totalStudents}</div>
+          <p className="text-[11px] text-muted-foreground">Across all batches and semesters</p>
         </div>
 
-        <div className="p-5 rounded-2xl border border-border bg-card shadow-sm space-y-2">
+        <div className="p-5 rounded-2xl border border-border bg-card shadow-xs space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-muted-foreground">Faculty & Lab Staff</span>
-            <Users className="h-4 w-4 text-blue-600" />
+            <span className="text-xs font-semibold text-muted-foreground">Faculty Strength</span>
+            <Users className="h-4 w-4 text-primary" />
           </div>
-          <div className="text-2xl font-bold">{data.metrics.totalFaculty}</div>
-          <p className="text-[11px] text-muted-foreground">Teaching personnel</p>
+          <div className="text-2xl font-black tracking-tight text-foreground">{data.metrics.totalFaculty}</div>
+          <p className="text-[11px] text-muted-foreground">Active professors & lecturers</p>
         </div>
 
-        <div className="p-5 rounded-2xl border border-border bg-card shadow-sm space-y-2">
+        <div className="p-5 rounded-2xl border border-border bg-card shadow-xs space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-muted-foreground">Escalated Grievances</span>
-            <AlertTriangle className="h-4 w-4 text-rose-600" />
+            <span className="text-xs font-semibold text-muted-foreground">Critical Escalations</span>
+            <AlertTriangle className="h-4 w-4 text-rose-500" />
           </div>
-          <div className="text-2xl font-bold">{data.metrics.escalatedTicketsCount}</div>
-          <p className="text-[11px] text-muted-foreground">High-urgency academic queries</p>
+          <div className="text-2xl font-black tracking-tight text-foreground">{data.metrics.escalatedTicketsCount}</div>
+          <p className="text-[11px] text-muted-foreground">Pending Dean directive / intervention</p>
         </div>
       </div>
 
-      {/* Quick Navigation Card */}
+      {/* Quick Escalation Link */}
       <Link
-        href="/staff/dean/escalations"
-        className="p-5 rounded-2xl border border-border bg-card hover:bg-muted/40 transition flex items-center justify-between group"
+        href="/staff/dean/complaints"
+        className="p-5 rounded-2xl border border-border bg-card hover:border-primary/40 transition flex items-center justify-between group shadow-xs"
       >
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-rose-500/10 text-rose-600">
+        <div className="flex items-center gap-3.5">
+          <div className="p-2.5 rounded-xl bg-rose-500/10 text-rose-500 border border-rose-500/20 shrink-0">
             <ShieldAlert className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-sm font-bold group-hover:text-indigo-600 transition">
+            <h3 className="text-sm font-bold text-foreground group-hover:text-primary transition">
               Review High-Urgency Academic & Disciplinary Escalations
             </h3>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Issue Dean directives, mandate department-level inquiries, and override ticket resolutions
+              Issue executive Dean directives, reassign inquiry leads, and adjudicate examination petitions
             </p>
           </div>
         </div>
-        <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-indigo-600 transition" />
+        <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition" />
       </Link>
 
       {/* Department Roster Table */}
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
-        <h2 className="text-sm font-bold">Academic Departments Overview</h2>
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
+        <h2 className="text-sm font-bold text-foreground">Academic Department Jurisdictions</h2>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-border text-muted-foreground bg-muted/20">
+          <table className="w-full text-left text-xs border-collapse">
+            <thead className="border-b border-border text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground bg-muted/30">
               <tr>
-                <th className="p-3">Code</th>
-                <th className="p-3">Department Name</th>
-                <th className="p-3">Assigned HOD</th>
-                <th className="p-3">Faculty Strength</th>
-                <th className="p-3">Curriculum Subjects</th>
+                <th className="py-3 px-4">Code</th>
+                <th className="py-3 px-4">Department Name</th>
+                <th className="py-3 px-4">Assigned Head (HOD)</th>
+                <th className="py-3 px-4">Faculty Strength</th>
+                <th className="py-3 px-4">Curriculum Courses</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {data.departments.map((dept) => (
                 <tr key={dept.id} className="hover:bg-muted/30 transition">
-                  <td className="p-3 font-mono font-bold text-foreground">{dept.code}</td>
-                  <td className="p-3 font-semibold text-foreground">{dept.name}</td>
-                  <td className="p-3">
-                    <span className="font-medium text-foreground">{dept.hodName}</span>
+                  <td className="py-3 px-4 font-mono font-bold text-primary">{dept.code}</td>
+                  <td className="py-3 px-4 font-semibold text-foreground">{dept.name}</td>
+                  <td className="py-3 px-4">
+                    <span className="font-bold text-foreground">{dept.hodName}</span>
                     {dept.hodEmail && (
-                      <span className="block text-[11px] text-muted-foreground">{dept.hodEmail}</span>
+                      <span className="block text-[11px] text-muted-foreground font-mono">{dept.hodEmail}</span>
                     )}
                   </td>
-                  <td className="p-3 text-muted-foreground">{dept.facultyCount} Members</td>
-                  <td className="p-3 text-muted-foreground">{dept.subjectCount} Courses</td>
+                  <td className="py-3 px-4 text-muted-foreground">{dept.facultyCount} Members</td>
+                  <td className="py-3 px-4 text-muted-foreground font-mono">{dept.subjectCount} Subjects</td>
                 </tr>
               ))}
             </tbody>
@@ -204,16 +211,16 @@ export default function DeanDashboardPage() {
       </div>
 
       {/* Critical Escalated Tickets List */}
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold">High Priority Academic Concerns</h2>
-          <Link href="/staff/dean/escalations" className="text-xs font-semibold text-indigo-600 hover:underline">
-            View All Escalations
+          <h2 className="text-sm font-bold text-foreground">Pending Dean Interventions</h2>
+          <Link href="/staff/dean/complaints" className="text-xs font-bold text-primary hover:underline">
+            View All Escalations →
           </Link>
         </div>
 
         {data.criticalTickets.length === 0 ? (
-          <div className="p-8 border border-dashed border-border rounded-xl text-center text-xs text-muted-foreground">
+          <div className="p-8 border border-dashed border-border rounded-2xl text-center text-xs text-muted-foreground">
             No critical escalations pending review.
           </div>
         ) : (
@@ -221,22 +228,25 @@ export default function DeanDashboardPage() {
             {data.criticalTickets.map((t) => (
               <div
                 key={t.id}
-                className="p-3.5 rounded-xl border border-border bg-background flex items-center justify-between gap-3"
+                className="p-4 rounded-xl border border-border bg-background flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs hover:border-primary/40 transition"
               >
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="font-mono text-[10px] font-bold text-foreground">{t.ticketNumber}</span>
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-500/10 text-rose-600 border border-rose-500/20">
-                      High Priority
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <span className="font-mono text-[11px] font-bold text-primary">{t.ticketNumber}</span>
+                    <span className="px-2 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider bg-rose-500/10 text-rose-500 border border-rose-500/20">
+                      {t.urgency} Priority
                     </span>
-                    <span className="text-[10px] text-muted-foreground font-semibold">{t.category}</span>
+                    <span className="text-[10px] text-muted-foreground font-semibold uppercase">{t.category}</span>
                   </div>
-                  <p className="text-xs text-foreground truncate">{t.description}</p>
-                  <span className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-foreground truncate font-medium">{t.description}</p>
+                  <span className="text-[11px] text-muted-foreground font-mono">
                     From: {t.studentName} ({t.rollNumber})
                   </span>
                 </div>
-                <span className="text-[10px] text-muted-foreground whitespace-nowrap">
+                <span
+                  className="text-[10px] font-mono text-muted-foreground whitespace-nowrap"
+                  suppressHydrationWarning
+                >
                   {new Date(t.createdAt).toLocaleDateString()}
                 </span>
               </div>

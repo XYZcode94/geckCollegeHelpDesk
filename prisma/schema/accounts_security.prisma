@@ -17,9 +17,12 @@ model FeeRecord {
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
-  @@index([studentId])
-  @@index([status])
+  // Composite indexes for student portal dues and cashier overviews
+  @@index([studentId, status])
+  @@index([status, dueDate])
+  @@index([feeType, status])
   @@index([receiptNumber])
+  @@index([createdAt(sort: Desc)])
 }
 
 model ScholarshipApplication {
@@ -37,8 +40,8 @@ model ScholarshipApplication {
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
 
-  @@index([studentId])
-  @@index([status])
+  @@index([studentId, status])
+  @@index([status, createdAt(sort: Desc)])
 }
 
 model VisitorLog {
@@ -60,9 +63,11 @@ model VisitorLog {
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
-  @@index([status])
-  @@index([entryTime])
+  // Composite indexes for live campus occupancy desk and security phone lookups
+  @@index([status, entryTime(sort: Desc)])
   @@index([visitorPhone])
+  @@index([vehicleNumber])
+  @@index([recordedById])
 }
 
 model SecurityIncident {
@@ -79,6 +84,8 @@ model SecurityIncident {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
+  // Composite indexes for prioritized incident feeds
+  @@index([status, severity, createdAt(sort: Desc)])
   @@index([severity])
-  @@index([status])
+  @@index([reportedById])
 }

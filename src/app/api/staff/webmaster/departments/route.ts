@@ -1,26 +1,57 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { verifyStaffSession } from "@/lib/auth";
+import { jwtVerify } from "jose";
 import prisma from "@/lib/prisma";
+import { getAuthorizedStaff } from "@/lib/authorization";
 
-async function verifyWebmasterAuth() {
+export const dynamic = "force-dynamic";
+
+const JWT_SECRET = new TextEncoder().encode(
+  process.env.JWT_SECRET || "college_super_secure_jwt_secret_key_2026"
+);
+
+const ALLOWED_ROLES = ["WEBMASTER", "ADMIN", "SUPER_ADMIN"];
+
+// Dual-fallback auth validator (supports both staff_session and admin_session)
+async function checkWebmasterAccess() {
+  // 1. Try standard authorized staff helper
+  try {
+    const auth = await getAuthorizedStaff();
+    if (auth && ALLOWED_ROLES.includes(String(auth.session.role).toUpperCase())) {
+      return auth.session;
+    }
+  } catch {
+    // Fall through to manual cookie inspection
+  }
+
+  // 2. Direct inspection of staff_session or admin_session cookies
   const cookieStore = await cookies();
-  const token = cookieStore.get("staff_session")?.value;
+  const staffToken = cookieStore.get("staff_session")?.value;
+  const adminToken = cookieStore.get("admin_session")?.value;
+  const token = staffToken || adminToken;
+
   if (!token) return null;
 
-  const session = await verifyStaffSession(token);
-  if (!session || (session.role !== "WEBMASTER" && session.role !== "ADMIN")) {
+  try {
+    const { payload } = await jwtVerify(token, JWT_SECRET);
+    const role = String(payload.role || "").toUpperCase();
+    if (ALLOWED_ROLES.includes(role)) {
+      return payload;
+    }
+    return null;
+  } catch {
     return null;
   }
-  return session;
 }
 
-// GET: Fetch all departments with their HOD & publicProfile relations
+// -------------------------------------------------------------
+// GET: Fetch all departments with HOD & public profile info
+// -------------------------------------------------------------
 export async function GET() {
   try {
-    const session = await verifyWebmasterAuth();
+    const session = await checkWebmasterAccess();
     if (!session) {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
     }
 
     const departments = await prisma.department.findMany({
@@ -40,19 +71,100 @@ export async function GET() {
 
     return NextResponse.json({ success: true, departments }, { status: 200 });
   } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+    console.error("Webmaster Departments GET Error:", error);
+    return NextResponse.json(
+      { success: false, message: error.message || "Internal server error." },
+      { status: 500 }
+    );
   }
 }
 
-// PUT: Upsert DepartmentProfile
-export async function PUT(req: Request) {
+// -------------------------------------------------------------
+// POST: Create a new academic or operational department
+// -------------------------------------------------------------
+export async function POST(req: Request) {
   try {
-    const session = await verifyWebmasterAuth();
+    const session = await checkWebmasterAccess();
     if (!session) {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { success: false, message: "Forbidden: Webmaster privileges required." },
+        { status: 403 }
+      );
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body?.name?.trim() || !body?.code?.trim()) {
+      return NextResponse.json(
+        { success: false, message: "Department name and code are required." },
+        { status: 400 }
+      );
+    }
+
+    const cleanCode = String(body.code).trim().toUpperCase();
+    const cleanName = String(body.name).trim();
+
+    // Prevent duplicate codes or names
+    const existing = await prisma.department.findFirst({
+      where: {
+        OR: [
+          { code: { equals: cleanCode, mode: "insensitive" } },
+          { name: { equals: cleanName, mode: "insensitive" } },
+        ],
+      },
+    });
+
+    if (existing) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            existing.code.toUpperCase() === cleanCode
+              ? `Department code '${cleanCode}' is already registered.`
+              : `Department name '${cleanName}' already exists.`,
+        },
+        { status: 409 }
+      );
+    }
+
+    const department = await prisma.department.create({
+      data: {
+        code: cleanCode,
+        name: cleanName,
+        description: body.description?.trim() || null,
+      },
+    });
+
+    return NextResponse.json(
+      { success: true, message: "Department created successfully.", department },
+      { status: 201 }
+    );
+  } catch (error: any) {
+    console.error("Webmaster Departments POST Error:", error);
+    return NextResponse.json(
+      { success: false, message: error.message || "Failed to create department." },
+      { status: 500 }
+    );
+  }
+}
+
+// -------------------------------------------------------------
+// PUT: Upsert DepartmentProfile details
+// -------------------------------------------------------------
+export async function PUT(req: Request) {
+  try {
+    const session = await checkWebmasterAccess();
+    if (!session) {
+      return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
+    }
+
+    const body = await req.json().catch(() => null);
+    if (!body?.departmentId) {
+      return NextResponse.json(
+        { success: false, message: "Department ID is required." },
+        { status: 400 }
+      );
+    }
+
     const {
       departmentId,
       hodName,
@@ -67,10 +179,15 @@ export async function PUT(req: Request) {
       bannerImage,
     } = body;
 
-    if (!departmentId) {
+    const departmentExists = await prisma.department.findUnique({
+      where: { id: departmentId },
+      select: { id: true },
+    });
+
+    if (!departmentExists) {
       return NextResponse.json(
-        { success: false, message: "Department ID is required." },
-        { status: 400 }
+        { success: false, message: "Target department does not exist." },
+        { status: 404 }
       );
     }
 
@@ -86,7 +203,7 @@ export async function PUT(req: Request) {
         placementStats: placementStats ? String(placementStats).trim() : null,
         achievements: achievements ? String(achievements).trim() : null,
         clubActivities: clubActivities ? String(clubActivities).trim() : null,
-        bannerImage: bannerImage || null,
+        bannerImage: bannerImage ? String(bannerImage).trim() : null,
       },
       create: {
         departmentId,
@@ -99,12 +216,16 @@ export async function PUT(req: Request) {
         placementStats: placementStats ? String(placementStats).trim() : null,
         achievements: achievements ? String(achievements).trim() : null,
         clubActivities: clubActivities ? String(clubActivities).trim() : null,
-        bannerImage: bannerImage || null,
+        bannerImage: bannerImage ? String(bannerImage).trim() : null,
       },
     });
 
     return NextResponse.json({ success: true, profile }, { status: 200 });
   } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+    console.error("Webmaster Departments PUT Error:", error);
+    return NextResponse.json(
+      { success: false, message: error.message || "Internal server error." },
+      { status: 500 }
+    );
   }
 }
