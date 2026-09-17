@@ -17,8 +17,10 @@ import {
   ExternalLink,
   CheckCircle2,
   Briefcase,
+  BookOpen,
 } from "lucide-react";
 import { CreateDepartmentModal } from "@/components/webmaster/CreateDepartmentModal";
+import { ManageCurriculumModal } from "@/components/webmaster/ManageCurriculumModal";
 
 interface DepartmentItem {
   id: string;
@@ -59,6 +61,9 @@ export default function WebmasterDepartmentsPage() {
   const [selectedDept, setSelectedDept] = useState<DepartmentItem | null>(null);
   const [saving, setSaving] = useState(false);
   const [bannerFile, setBannerFile] = useState<File | null>(null);
+
+  // Curriculum Modal State
+  const [curriculumDept, setCurriculumDept] = useState<DepartmentItem | null>(null);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -197,7 +202,7 @@ export default function WebmasterDepartmentsPage() {
             </span>
           </div>
           <p className="text-xs text-muted-foreground mt-1 max-w-2xl">
-            Maintain public-facing branch profiles: HOD vision, lab facilities, placements, and branch societies.
+            Maintain public-facing branch profiles: HOD vision, lab facilities, placements, and semester curricula.
           </p>
         </div>
 
@@ -214,11 +219,10 @@ export default function WebmasterDepartmentsPage() {
             <span>Sync Profiles</span>
           </button>
 
-          {/* ADD DEPARTMENT BUTTON */}
           <button
             type="button"
             onClick={() => setIsCreateOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold uppercase tracking-wider hover:opacity-90 active:scale-[0.98] transition shadow-sm cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold uppercase tracking-wider hover:opacity-90 active:scale-[0.98] transition shadow-xs cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Add Department</span>
@@ -339,14 +343,28 @@ export default function WebmasterDepartmentsPage() {
                     <ExternalLink className="h-3 w-3" />
                   </a>
 
-                  <button
-                    type="button"
-                    onClick={() => openEditModal(dept)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-muted/40 hover:bg-muted text-xs font-semibold transition cursor-pointer"
-                  >
-                    <Edit2 className="h-3 w-3" />
-                    <span>{hasProfile ? "Edit Profile" : "Configure"}</span>
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    {/* Curriculum Manager Button */}
+                    <button
+                      type="button"
+                      onClick={() => setCurriculumDept(dept)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-primary/20 bg-primary/10 hover:bg-primary hover:text-primary-foreground text-xs font-semibold text-primary transition cursor-pointer"
+                      title="Manage Semesters & Courses"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" />
+                      <span>Curriculum</span>
+                    </button>
+
+                    {/* Edit Profile Button */}
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(dept)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-muted/40 hover:bg-muted text-xs font-semibold transition cursor-pointer"
+                    >
+                      <Edit2 className="h-3 w-3" />
+                      <span>{hasProfile ? "Profile" : "Setup"}</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             );
@@ -361,7 +379,18 @@ export default function WebmasterDepartmentsPage() {
         onDepartmentCreated={fetchDepartments}
       />
 
-      {/* Edit Modal */}
+      {/* Curriculum Manager Modal */}
+      {curriculumDept && (
+        <ManageCurriculumModal
+          isOpen={Boolean(curriculumDept)}
+          onClose={() => setCurriculumDept(null)}
+          departmentId={curriculumDept.id}
+          departmentName={curriculumDept.name}
+          departmentCode={curriculumDept.code}
+        />
+      )}
+
+      {/* Edit Profile Modal */}
       {isModalOpen && selectedDept && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto animate-in fade-in">
           <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4 text-foreground max-h-[90vh] flex flex-col">
@@ -509,7 +538,7 @@ export default function WebmasterDepartmentsPage() {
                 <label className="font-semibold">Department Graphic Header</label>
                 <label className="flex items-center justify-center gap-2 h-9 px-3 rounded-xl border border-dashed border-border bg-muted/20 hover:bg-muted/40 cursor-pointer">
                   <Upload className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                  <span className="text-muted-foreground truncate max-w-[220px]">
+                  <span className="text-muted-foreground truncate max-w-55">
                     {bannerFile ? bannerFile.name : "Choose graphic header"}
                   </span>
                   <input

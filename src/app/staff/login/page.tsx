@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, Suspense } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -27,7 +27,58 @@ function StaffLoginForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleLogin = async (e: React.FormEvent) => {
+  // Inside src/app/staff/login/page.tsx inside StaffLoginForm:
+  // Inside StaffLoginForm in src/app/staff/login/page.tsx:
+
+  useEffect(() => {
+    // Wipe client storage
+    localStorage.removeItem("staff_session");
+    sessionStorage.clear();
+
+    // Forcibly clear any lingering provisional token on the server
+    fetch("/api/staff/clear-temp", { method: "POST" }).catch(() => null);
+
+    // If page was loaded from back-forward cache (bfcache), hard reload so middleware runs fresh
+    const handlePageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) {
+        window.location.reload();
+      }
+    };
+
+    window.addEventListener("pageshow", handlePageShow);
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, []);
+
+
+
+  useEffect(() => {
+    // 1. Wipe client storage
+    localStorage.removeItem("staff_session");
+    sessionStorage.clear();
+
+    // 2. Instruct the server to delete lingering provisional cookies
+    fetch("/api/staff/clear-temp", { method: "POST" }).catch(() => null);
+  }, []);
+
+
+  // 1. Force reload if page is restored from browser Back-Forward Cache (bfcache)
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        window.location.reload();
+      }
+    };
+    window.addEventListener("pageshow", handlePageShow);
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, []);
+
+  // 2. Wipe stale client storage when landing on login page
+  useEffect(() => {
+    localStorage.removeItem("staff_session");
+    sessionStorage.clear();
+  }, []);
+
+const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
@@ -36,6 +87,7 @@ function StaffLoginForm() {
       const res = await fetch("/api/staff/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include", // Ensures cookies are transmitted and set reliably
         body: JSON.stringify({ identifier: identifier.trim(), password }),
       });
 
@@ -45,8 +97,16 @@ function StaffLoginForm() {
         throw new Error(data.message || "Invalid credentials.");
       }
 
-      if (data.user) {
+      // 1. Dual-channel setup: store temporary token in tab sessionStorage
+      if (data.tempToken) {
+        sessionStorage.setItem("staff_temp_token", data.tempToken);
+      }
+
+      // 2. Only persist regular session data if NOT in provisional setup mode
+      if (data.user && !data.mustChangePassword) {
         localStorage.setItem("staff_session", JSON.stringify(data.user));
+      } else {
+        localStorage.removeItem("staff_session");
       }
 
       const isSafeRedirect =
@@ -54,6 +114,7 @@ function StaffLoginForm() {
         (redirectTarget === "/staff" || redirectTarget.startsWith("/staff/")) &&
         !redirectTarget.includes("\\");
 
+      // 3. Resolve destination
       let destination = data.redirectUrl || "/staff/dashboard";
       if (data.mustChangePassword) {
         destination = "/staff/set-password";
@@ -62,7 +123,8 @@ function StaffLoginForm() {
       }
 
       router.refresh();
-      router.push(destination);
+      // Replace history entry to prevent the Back button from restoring the form
+      router.replace(destination);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Authentication failed.");
       setLoading(false);
@@ -102,12 +164,13 @@ function StaffLoginForm() {
             <input
               type="text"
               required
+              disabled={loading}
               autoComplete="username"
               spellCheck={false}
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               placeholder="e.g. hod.cse@geckishanganj.ac.in or EMP-1001"
-              className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition font-medium"
+              className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition font-medium disabled:opacity-60"
             />
           </div>
         </div>
@@ -129,14 +192,16 @@ function StaffLoginForm() {
             <input
               type={showPassword ? "text" : "password"}
               required
+              disabled={loading}
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••"
-              className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition"
+              className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition disabled:opacity-60"
             />
             <button
               type="button"
+              tabIndex={-1}
               onClick={() => setShowPassword(!showPassword)}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
             >

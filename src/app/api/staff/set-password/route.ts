@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { validatePassword } from "@/lib/passwordValidator";
@@ -8,7 +10,16 @@ import {
   type StaffRoleType,
 } from "@/lib/auth";
 
+export const dynamic = "force-dynamic";
+
+const JWT_SECRET = new TextEncoder().encode(
+  process.env.JWT_SECRET || "college_super_secure_jwt_secret_key_2026"
+);
+
 const ROLE_ROUTE_MAP: Record<string, string> = {
+  SUPER_ADMIN: "/admin",
+  ADMIN: "/admin",
+  WEBMASTER: "/staff/webmaster/dashboard",
   HOD: "/staff/hod/dashboard",
   FACULTY: "/staff/faculty/dashboard",
   LIBRARIAN: "/staff/librarian/dashboard",
@@ -22,23 +33,46 @@ const ROLE_ROUTE_MAP: Record<string, string> = {
   ACCOUNTANT: "/staff/accounts/dashboard",
   ACCOUNTANT_CLERK: "/staff/accounts/dashboard",
   GUARD: "/staff/security/dashboard",
-  OTHER: "/staff/security/dashboard",
+  SECURITY: "/staff/security/dashboard",
+  OTHER: "/staff/dashboard",
   STAFF: "/staff/dashboard",
-  ADMIN: "/staff/dashboard",
 };
+
+function resolveStaffDashboard(role: string, department?: string | null): string {
+  const dept = (department || "").toLowerCase();
+  if (
+    dept.includes("estate") ||
+    dept.includes("maintenance") ||
+    dept.includes("facility")
+  ) {
+    return "/staff/estate/dashboard";
+  }
+  return ROLE_ROUTE_MAP[role] || "/staff/dashboard";
+}
+
+// Fallback cookie parser for raw incoming request headers
+function getRawCookie(cookieHeader: string | null, key: string): string | null {
+  if (!cookieHeader) return null;
+  const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${key}=([^;]*)`));
+  return match ? decodeURIComponent(match[1]) : null;
+}
 
 export async function POST(req: Request) {
   try {
     const body = await req.json().catch(() => null);
+    const { identifier, currentPassword, newPassword, tempToken: bodyTempToken } = body || {};
 
-    if (!body || typeof body.currentPassword !== "string" || typeof body.newPassword !== "string") {
+    if (
+      !currentPassword ||
+      !newPassword ||
+      typeof currentPassword !== "string" ||
+      typeof newPassword !== "string"
+    ) {
       return NextResponse.json(
         { success: false, message: "Both current and new passwords are required." },
         { status: 400 }
       );
     }
-
-    const { currentPassword, newPassword } = body;
 
     if (!currentPassword.trim() || !newPassword.trim()) {
       return NextResponse.json(
@@ -47,19 +81,72 @@ export async function POST(req: Request) {
       );
     }
 
-    // 1. Identify staff from the cryptographically signed session cookie
-    const session = await getStaffSession();
-    if (!session?.staffId) {
+    // 1. Resolve Staff Identity via Multi-Source Token Inspection (Cookie -> Raw Header -> Body Payload)
+    const cookieStore = await cookies();
+    const rawHeaders = req.headers.get("cookie");
+
+    const tempToken =
+      cookieStore.get("staff_temp_token")?.value ||
+      getRawCookie(rawHeaders, "staff_temp_token") ||
+      bodyTempToken;
+
+    const sessionToken =
+      cookieStore.get("staff_session")?.value ||
+      getRawCookie(rawHeaders, "staff_session");
+
+    let targetStaffId: string | null = null;
+
+    // A. Check provisional setup token (from cookie OR body fallback)
+    if (tempToken) {
+      try {
+        const { payload } = await jwtVerify(tempToken, JWT_SECRET);
+        if (payload?.staffId) {
+          targetStaffId = String(payload.staffId);
+        }
+      } catch (err) {
+        console.warn("[set-password] staff_temp_token failed verification:", err);
+      }
+    }
+
+    // B. Check active staff session token fallback
+    if (!targetStaffId && sessionToken) {
+      try {
+        const { payload } = await jwtVerify(sessionToken, JWT_SECRET);
+        if (payload?.staffId) {
+          targetStaffId = String(payload.staffId);
+        }
+      } catch (err) {
+        console.warn("[set-password] staff_session failed verification:", err);
+      }
+    }
+
+    // C. Check helper session fallback
+    if (!targetStaffId) {
+      const activeSession = await getStaffSession();
+      if (activeSession?.staffId) {
+        targetStaffId = String(activeSession.staffId);
+      }
+    }
+
+    if (!targetStaffId) {
       return NextResponse.json(
-        { success: false, message: "Unauthorized. Please log in again." },
+        {
+          success: false,
+          message: "Setup session expired or invalid. Please log in again.",
+        },
         { status: 401 }
       );
     }
 
     const staff = await prisma.staff.findUnique({
-      where: { id: session.staffId },
+      where: { id: targetStaffId },
       select: {
         id: true,
+        employeeId: true,
+        fullName: true,
+        email: true,
+        role: true,
+        department: true,
         status: true,
         passwordHash: true,
       },
@@ -72,38 +159,54 @@ export async function POST(req: Request) {
       );
     }
 
-    // 2. Verify current password
+    // 2. Anti-Hijack Guard: Match explicit employee identity if passed
+    const cleanIdentifier = String(identifier || "").trim().toLowerCase();
+    if (
+      cleanIdentifier &&
+      staff.email.toLowerCase() !== cleanIdentifier &&
+      staff.employeeId.toLowerCase() !== cleanIdentifier
+    ) {
+      return NextResponse.json(
+        { success: false, message: "Employee credential mismatch." },
+        { status: 403 }
+      );
+    }
+
+    // 3. Verify Current / Temporary Password
     const isCurrentValid = await bcrypt.compare(currentPassword, staff.passwordHash);
     if (!isCurrentValid) {
       return NextResponse.json(
-        { success: false, message: "Current password does not match." },
+        { success: false, message: "Current/temporary password does not match." },
         { status: 400 }
       );
     }
 
-    // 3. Prevent reusing the current password
+    // 4. Prevent Reusing Current Password
     const isSamePassword = await bcrypt.compare(newPassword, staff.passwordHash);
     if (isSamePassword) {
       return NextResponse.json(
-        { success: false, message: "New password cannot be the same as your current password." },
+        {
+          success: false,
+          message: "New password cannot be the same as your current/temporary password.",
+        },
         { status: 400 }
       );
     }
 
-    // 4. Validate new password strength
+    // 5. Validate Password Strength
     const { isValid, errors } = validatePassword(newPassword);
     if (!isValid) {
       return NextResponse.json(
         {
           success: false,
-          message: errors?.[0] || "Password does not meet strength requirements.",
+          message: errors?.[0] || "Password does not meet institutional strength requirements.",
           errors,
         },
         { status: 400 }
       );
     }
 
-    // 5. Update password and remove mustChangePassword flag
+    // 6. Commit Permanent Password to Database
     const newHash = await bcrypt.hash(newPassword, 10);
 
     const updatedStaff = await prisma.staff.update({
@@ -120,11 +223,29 @@ export async function POST(req: Request) {
         role: true,
         department: true,
         designation: true,
+        hostelScope: true,
         mustChangePassword: true,
       },
     });
 
-    // 6. Re-issue cryptographically signed JWT session cookie
+    // 7. Establish Permanent Session & Resolve Dashboard
+    const redirectUrl = resolveStaffDashboard(updatedStaff.role, updatedStaff.department);
+
+    const response = NextResponse.json({
+      success: true,
+      message: "Permanent password configured successfully. Redirecting...",
+      redirectUrl,
+      staff: updatedStaff,
+    });
+
+    // Purge temporary provisional token
+    response.cookies.set("staff_temp_token", "", {
+      path: "/",
+      expires: new Date(0),
+      maxAge: 0,
+    });
+
+    // Create authenticated operational session cookie
     await createStaffSession({
       staffId: updatedStaff.id,
       employeeId: updatedStaff.employeeId,
@@ -132,22 +253,15 @@ export async function POST(req: Request) {
       fullName: updatedStaff.fullName,
       role: updatedStaff.role as StaffRoleType,
       department: updatedStaff.department,
+      hostelScope: updatedStaff.hostelScope || undefined,
       mustChangePassword: false,
     });
 
-    // 7. Resolve dynamic destination based on role
-    const redirectUrl = ROLE_ROUTE_MAP[updatedStaff.role] || "/staff/dashboard";
-
-    return NextResponse.json({
-      success: true,
-      message: "Password updated successfully. Redirecting to your workspace...",
-      redirectUrl,
-      staff: updatedStaff,
-    });
-  } catch (error) {
-    console.error("Set password error:", error);
+    return response;
+  } catch (error: unknown) {
+    console.error("[set-password] Server Error:", error);
     return NextResponse.json(
-      { success: false, message: "Internal server error." },
+      { success: false, message: "Internal server error while updating password." },
       { status: 500 }
     );
   }

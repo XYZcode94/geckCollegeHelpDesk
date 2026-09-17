@@ -33,7 +33,14 @@ export default function StaffSetPasswordPage() {
     [newPassword]
   );
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleCancel = async () => {
+    await fetch("/api/staff/clear-temp", { method: "POST" }).catch(() => null);
+    localStorage.clear();
+    sessionStorage.clear();
+    router.replace("/staff/login");
+  };
+
+const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -54,10 +61,19 @@ export default function StaffSetPasswordPage() {
 
     setLoading(true);
     try {
+      // 1. Retrieve the provisional token saved during login
+      const clientTempToken = sessionStorage.getItem("staff_temp_token");
+
+      // 2. Transmit both credentials and token payload
       const res = await fetch("/api/staff/set-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ currentPassword, newPassword }),
+        credentials: "include",
+        body: JSON.stringify({
+          currentPassword,
+          newPassword,
+          tempToken: clientTempToken || undefined,
+        }),
       });
 
       const data = await res.json();
@@ -66,19 +82,22 @@ export default function StaffSetPasswordPage() {
         throw new Error(data.message || "Failed to update password.");
       }
 
+      // 3. Purge the temporary token from browser storage
+      sessionStorage.removeItem("staff_temp_token");
+
       setSuccess(true);
       if (data.staff) {
         localStorage.setItem("staff_session", JSON.stringify(data.staff));
       }
 
-      // Dynamic redirect resolved by the API route map
+      // 4. Resolve destination and replace route history
       const destination = data.redirectUrl || "/staff/dashboard";
       setTimeout(() => {
-        router.push(destination);
+        router.replace(destination);
         router.refresh();
-      }, 1200);
-    } catch (err: any) {
-      setError(err.message || "An unexpected error occurred.");
+      }, 1000);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "An unexpected error occurred.");
     } finally {
       setLoading(false);
     }
@@ -99,7 +118,7 @@ export default function StaffSetPasswordPage() {
           </div>
 
           {error && (
-            <div className="p-3.5 rounded-2xl border border-destructive/20 bg-destructive/10 text-destructive text-xs font-semibold flex items-center gap-2">
+            <div className="p-3.5 rounded-2xl border border-destructive/20 bg-destructive/10 text-destructive text-xs font-semibold flex items-center gap-2 animate-in fade-in">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -122,13 +141,15 @@ export default function StaffSetPasswordPage() {
                   <input
                     type={showCurrent ? "text" : "password"}
                     required
+                    disabled={loading}
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
                     placeholder="Enter the password received in email"
-                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary transition"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary transition disabled:opacity-60"
                   />
                   <button
                     type="button"
+                    tabIndex={-1}
                     onClick={() => setShowCurrent(!showCurrent)}
                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
                   >
@@ -146,13 +167,15 @@ export default function StaffSetPasswordPage() {
                   <input
                     type={showNew ? "text" : "password"}
                     required
+                    disabled={loading}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Min. 8 characters with symbol & number"
-                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary transition"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary transition disabled:opacity-60"
                   />
                   <button
                     type="button"
+                    tabIndex={-1}
                     onClick={() => setShowNew(!showNew)}
                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
                   >
@@ -170,13 +193,15 @@ export default function StaffSetPasswordPage() {
                   <input
                     type={showConfirm ? "text" : "password"}
                     required
+                    disabled={loading}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter new password"
-                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary transition"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary transition disabled:opacity-60"
                   />
                   <button
                     type="button"
+                    tabIndex={-1}
                     onClick={() => setShowConfirm(!showConfirm)}
                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
                   >
@@ -229,18 +254,31 @@ export default function StaffSetPasswordPage() {
                 </div>
               </div>
 
-              <button
-                type="submit"
-                disabled={loading || !isStrong || newPassword !== confirmPassword}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:opacity-90 disabled:opacity-50 transition cursor-pointer shadow-xs"
-              >
-                {loading ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <span>Update & Enter Dashboard</span>
-                )}
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
+              <div className="pt-2 space-y-2">
+                <button
+                  type="submit"
+                  disabled={loading || !isStrong || newPassword !== confirmPassword}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:opacity-90 disabled:opacity-50 transition cursor-pointer shadow-xs"
+                >
+                  {loading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <>
+                      <span>Update &amp; Enter Dashboard</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleCancel}
+                  disabled={loading}
+                  className="w-full py-2 text-center text-xs text-muted-foreground hover:text-foreground font-semibold transition cursor-pointer"
+                >
+                  Cancel &amp; Return to Login
+                </button>
+              </div>
             </form>
           )}
         </div>
