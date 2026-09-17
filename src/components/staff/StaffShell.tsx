@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -29,6 +29,7 @@ import {
   Sun,
   Moon,
   Wrench,
+  BookMarked,
 } from "lucide-react";
 import type { StaffSession, StaffRoleType } from "@/lib/auth";
 
@@ -64,11 +65,11 @@ function getNavigationForRole(
     case "WEBMASTER":
       return [
         { label: "Control Center", href: "/staff/webmaster/dashboard", icon: LayoutDashboard },
+        { label: "Department Profiles", href: "/staff/webmaster/departments", icon: Building2 },
         { label: "Faculty Directory", href: "/staff/webmaster/faculty", icon: Users },
         { label: "Notice Board & Ticker", href: "/staff/webmaster/notices", icon: Bell },
         { label: "Student Resources", href: "/staff/webmaster/resources", icon: BookOpen },
         { label: "Clubs & Facilities", href: "/staff/webmaster/campus", icon: Sparkles },
-        { label: "Department Profiles", href: "/staff/webmaster/departments", icon: Building2 },
         { label: "My Profile", href: "/staff/profile", icon: User },
       ];
 
@@ -172,33 +173,46 @@ interface StaffShellProps {
   children: React.ReactNode;
 }
 
+function subscribeToTheme(callback: () => void) {
+  const observer = new MutationObserver(callback);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  return () => observer.disconnect();
+}
+
+function getThemeSnapshot() {
+  return document.documentElement.classList.contains("dark");
+}
+
+function getServerThemeSnapshot() {
+  return true;
+}
+
 export function StaffShell({ staff, children }: StaffShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [isDark, setIsDark] = useState(true);
 
-  // Initialize theme tracking
-  useEffect(() => {
-    const isDarkMode = document.documentElement.classList.contains("dark");
-    setIsDark(isDarkMode);
-  }, []);
+  const isDark = useSyncExternalStore(
+    subscribeToTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot
+  );
 
   const toggleTheme = () => {
     const root = document.documentElement;
     if (root.classList.contains("dark")) {
       root.classList.remove("dark");
       localStorage.setItem("theme", "light");
-      setIsDark(false);
     } else {
       root.classList.add("dark");
       localStorage.setItem("theme", "dark");
-      setIsDark(true);
     }
   };
 
-  // Exclude shell on auth/setup pages
   const isAuthPage = pathname === "/staff/login" || pathname === "/staff/set-password";
   if (isAuthPage) {
     return <>{children}</>;
@@ -231,7 +245,7 @@ export function StaffShell({ staff, children }: StaffShellProps) {
           <div className="h-8 w-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-xs shadow-xs">
             GEC
           </div>
-          <span className="text-sm font-bold tracking-tight text-foreground truncate max-w-[170px]">
+          <span className="text-sm font-bold tracking-tight text-foreground truncate max-w-42.5">
             {staff.department || "Campus Suite"}
           </span>
         </div>
@@ -257,8 +271,9 @@ export function StaffShell({ staff, children }: StaffShellProps) {
 
       {/* Desktop & Mobile Drawer Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 border-r border-border bg-card flex flex-col justify-between transition-transform duration-200 md:static md:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
-          }`}
+        className={`fixed inset-y-0 left-0 z-50 w-64 border-r border-border bg-card flex flex-col justify-between transition-transform duration-200 md:static md:translate-x-0 ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+        }`}
       >
         <div className="flex flex-col h-full">
           {/* Institution / Brand Identity */}
@@ -308,15 +323,17 @@ export function StaffShell({ staff, children }: StaffShellProps) {
                   key={`${item.href}-${item.label}`}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition-colors ${isActive
+                  className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition-colors ${
+                    isActive
                       ? "bg-primary text-primary-foreground font-bold shadow-xs"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted font-medium"
-                    }`}
+                  }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <Icon
-                      className={`h-4 w-4 shrink-0 ${isActive ? "text-primary-foreground" : "text-primary"
-                        }`}
+                      className={`h-4 w-4 shrink-0 ${
+                        isActive ? "text-primary-foreground" : "text-primary"
+                      }`}
                     />
                     <span className="truncate">{item.label}</span>
                   </div>
@@ -330,7 +347,7 @@ export function StaffShell({ staff, children }: StaffShellProps) {
           <div className="p-3 border-t border-border bg-muted/20 space-y-2">
             <div className="p-2.5 rounded-xl bg-card border border-border shadow-xs">
               <div className="flex items-center justify-between mb-1 gap-2">
-                <span className="text-xs font-bold text-foreground truncate max-w-[130px]">
+                <span className="text-xs font-bold text-foreground truncate max-w-32.5">
                   {staff.fullName}
                 </span>
                 <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold uppercase tracking-wider bg-accent text-accent-foreground border border-primary/25 shrink-0">

@@ -52,23 +52,23 @@ const nextConfig: NextConfig = {
     return [
       // ── Examination & Scorecards ──
       {
-        source: "/results",
-        destination: "/result",
+        source: "/result",
+        destination: "/results",
         permanent: true,
       },
       {
         source: "/exam-results",
-        destination: "/result",
+        destination: "/results",
         permanent: true,
       },
       {
         source: "/beu-result",
-        destination: "/result",
+        destination: "/results",
         permanent: true,
       },
       {
         source: "/beu-results",
-        destination: "/result",
+        destination: "/results",
         permanent: true,
       },
 

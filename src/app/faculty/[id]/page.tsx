@@ -1,5 +1,4 @@
 import React from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
 import GoBackLink from "@/components/navigation/GoBackLink";
@@ -22,53 +21,116 @@ interface Props {
   params: Promise<{ id: string }>;
 }
 
+interface JsonFacultyEntry {
+  id?: string;
+  name?: string;
+  fullName?: string;
+  role?: string;
+  designation?: string;
+  qualification?: string;
+  specialization?: string;
+  email?: string;
+  phone?: string;
+  image?: string;
+  avatarUrl?: string;
+  bio?: string;
+}
+
+interface ResolvedFaculty {
+  id?: string | null;
+  fullName: string;
+  designation: string;
+  departmentName: string;
+  departmentCode: string;
+  email: string;
+  phone: string;
+  avatarUrl: string | null;
+  office: string;
+  bio: string;
+  qualifications: string[];
+  researchInterests: string[];
+  publicationsCount: number;
+}
+
 export default async function FacultyProfilePage({ params }: Props) {
   const { id } = await params;
   const cleanId = id.trim().toLowerCase();
   const readableQuery = cleanId.replace(/[-_]/g, " ");
 
-  let matchedFaculty: any = null;
+  let matchedFaculty: ResolvedFaculty | null = null;
 
   try {
-    const client: any = prisma;
-    
-    // 1. Search Prisma StaffMember table
-    if (client.staffMember) {
-      matchedFaculty = await client.staffMember.findFirst({
-        where: {
-          OR: [
-            { id: cleanId },
-            { slug: { equals: cleanId, mode: "insensitive" } },
-            { email: { contains: cleanId, mode: "insensitive" } },
-            { fullName: { contains: readableQuery, mode: "insensitive" } },
-          ],
-        },
-        include: { department: true },
-      });
+    // 1. Query the actual Prisma Staff model
+    const dbStaff = await prisma.staff.findFirst({
+      where: {
+        OR: [
+          { id: cleanId },
+          { email: { equals: cleanId, mode: "insensitive" } },
+          { email: { startsWith: cleanId, mode: "insensitive" } },
+          { employeeId: { equals: cleanId, mode: "insensitive" } },
+          { fullName: { contains: readableQuery, mode: "insensitive" } },
+        ],
+      },
+      include: {
+        primaryDepartment: true,
+      },
+    });
+
+    if (dbStaff) {
+      matchedFaculty = {
+        id: dbStaff.id,
+        fullName: dbStaff.fullName,
+        designation: dbStaff.designation,
+        departmentName: dbStaff.department || dbStaff.primaryDepartment?.name || "Engineering Department",
+        departmentCode: dbStaff.primaryDepartment?.code || "",
+        email: dbStaff.email,
+        phone: dbStaff.phone || "+91 1800-001-9911",
+        avatarUrl: dbStaff.avatarUrl,
+        office: `${dbStaff.department || "Academic"} Department Block`,
+        bio: "Academic faculty member contributing to departmental teaching, research, and technical student guidance.",
+        qualifications: ["Ph.D. / M.Tech in Engineering", "B.Tech"],
+        researchInterests: ["Engineering Research & Development"],
+        publicationsCount: 10,
+      };
     }
 
-    // 2. If not found, search Department JSON profiles (`publicProfile.facultyMembers`)
-    if (!matchedFaculty && client.department) {
-      const allDepts = await client.department.findMany({
+    // 2. If not found by direct ID, search Department JSON profiles and join with Staff avatar
+    if (!matchedFaculty) {
+      const allDepts = await prisma.department.findMany({
         include: { publicProfile: true },
       });
 
       for (const d of allDepts) {
-        const jsonFaculty = d.publicProfile?.facultyMembers;
-        if (Array.isArray(jsonFaculty)) {
-          const found = jsonFaculty.find((f: any) => {
+        const rawFaculty = d.publicProfile?.facultyMembers;
+        if (Array.isArray(rawFaculty)) {
+          const jsonFaculty = rawFaculty as unknown as JsonFacultyEntry[];
+          const found = jsonFaculty.find((f) => {
             const fName = (f.name || f.fullName || "").toLowerCase();
             const fEmail = (f.email || "").toLowerCase();
-            return fName.includes(readableQuery) || fEmail.includes(cleanId) || fName.replace(/[^a-z0-9]+/g, "-") === cleanId;
+            return (
+              fName.includes(readableQuery) || 
+              fEmail.includes(cleanId) || 
+              fName.replace(/[^a-z0-9]+/g, "-") === cleanId
+            );
           });
+
           if (found) {
+            const staffRecord = found.email
+              ? await prisma.staff.findFirst({
+                  where: { email: { equals: found.email.trim(), mode: "insensitive" } },
+                  select: { id: true, avatarUrl: true, phone: true },
+                })
+              : null;
+
             matchedFaculty = {
-              fullName: found.name || found.fullName,
+              id: staffRecord?.id || null,
+              fullName: found.name || found.fullName || "Faculty Member",
               designation: found.role || found.designation || "Assistant Professor",
               departmentName: d.name,
               departmentCode: d.code,
-              email: found.email || `faculty@geckishanganj.ac.in`,
-              phone: found.phone || "+91 1800-001-9911",
+              email: found.email || "faculty@geckishanganj.ac.in",
+              phone: staffRecord?.phone || found.phone || "+91 1800-001-9911",
+              avatarUrl: staffRecord?.avatarUrl || found.image || found.avatarUrl || null,
               office: `${d.code} Department Block`,
               bio: found.bio || "Academic faculty member contributing to departmental teaching, research, and technical student guidance.",
               qualifications: [found.qualification || "M.Tech / Ph.D."],
@@ -84,24 +146,31 @@ export default async function FacultyProfilePage({ params }: Props) {
     console.error("Database faculty search failed:", error);
   }
 
-  // 3. If still not found, search static fallback data (`DEPARTMENTS`)
+  // 3. Fallback to static data if not found in database
   if (!matchedFaculty) {
     for (const dKey of Object.keys(DEPARTMENTS)) {
       const dept = DEPARTMENTS[dKey];
       if (Array.isArray(dept.faculty)) {
-        const found = dept.faculty.find((f: any) => {
+        const found = dept.faculty.find((f) => {
           const fName = f.name.toLowerCase();
           const fEmail = (f.email || "").toLowerCase();
-          return fName.includes(readableQuery) || fEmail.includes(cleanId) || fName.replace(/[^a-z0-9]+/g, "-") === cleanId;
+          return (
+            fName.includes(readableQuery) || 
+            fEmail.includes(cleanId) || 
+            fName.replace(/[^a-z0-9]+/g, "-") === cleanId
+          );
         });
+
         if (found) {
           matchedFaculty = {
+            id: null,
             fullName: found.name,
             designation: found.role || "Assistant Professor",
             departmentName: dept.name,
             departmentCode: dept.code,
-            email: found.email || `faculty@geckishanganj.ac.in`,
+            email: found.email || "faculty@geckishanganj.ac.in",
             phone: "+91 1800-001-9911",
+            avatarUrl: null,
             office: `${dept.code} Department Block`,
             bio: "Academic faculty member contributing to departmental instruction, laboratory mentoring, and student engineering projects.",
             qualifications: [found.qualification || "M.Tech / Ph.D."],
@@ -118,28 +187,24 @@ export default async function FacultyProfilePage({ params }: Props) {
     notFound();
   }
 
-  const fullName = matchedFaculty.fullName || matchedFaculty.name || "Faculty Member";
-  const designation = matchedFaculty.designation || matchedFaculty.role || "Assistant Professor";
-  const departmentName = matchedFaculty.department?.name || matchedFaculty.departmentName || "Engineering Department";
-  const departmentCode = matchedFaculty.department?.code || matchedFaculty.departmentCode || "";
-  const email = matchedFaculty.email || "faculty@geckishanganj.ac.in";
-  const phone = matchedFaculty.phone || "+91 1800-001-9911";
-  const office = matchedFaculty.office || "Administrative & Departmental Block";
-  const bio = matchedFaculty.bio || "Dedicated academic professional committed to excellence in engineering education.";
-  
-  const qualifications = Array.isArray(matchedFaculty.qualifications) 
-    ? matchedFaculty.qualifications 
-    : ["Ph.D. in Engineering", "M.Tech", "B.Tech"];
-
-  const researchInterests = Array.isArray(matchedFaculty.researchInterests) 
-    ? matchedFaculty.researchInterests 
-    : ["Core Engineering", "Applied Research"];
-
-  const publicationsCount = matchedFaculty.publicationsCount || 10;
+  const {
+    fullName,
+    designation,
+    departmentName,
+    departmentCode,
+    email,
+    phone,
+    office,
+    bio,
+    avatarUrl,
+    qualifications,
+    researchInterests,
+    publicationsCount,
+  } = matchedFaculty;
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
-      <header className="border-b border-border bg-gradient-to-b from-muted/40 via-background to-background pt-6 pb-10 sm:pb-12">
+      <header className="border-b border-border bg-linear-to-b from-muted/40 via-background to-background pt-6 pb-10 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumbs" className="mb-4">
             <ol className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -147,7 +212,7 @@ export default async function FacultyProfilePage({ params }: Props) {
                 <GoBackLink departmentName={departmentName} />
               </li>
               <li>•</li>
-              <li className="font-semibold text-foreground truncate max-w-[220px] sm:max-w-none">
+              <li className="font-semibold text-foreground truncate max-w-55 sm:max-w-none">
                 {fullName}
               </li>
             </ol>
@@ -155,8 +220,17 @@ export default async function FacultyProfilePage({ params }: Props) {
 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex items-center gap-5">
-              <div className="flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 items-center justify-center rounded-2xl bg-primary/10 border border-primary/20 text-primary font-serif text-2xl sm:text-3xl font-bold shadow-xs">
-                {fullName.charAt(0)}
+              <div className="relative h-20 w-20 sm:h-24 sm:w-24 shrink-0 rounded-2xl overflow-hidden bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-serif text-2xl sm:text-3xl font-bold shadow-xs">
+                {avatarUrl ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={avatarUrl}
+                    alt={fullName}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <span>{fullName.charAt(0)}</span>
+                )}
               </div>
 
               <div className="space-y-1.5 min-w-0">
@@ -213,7 +287,7 @@ export default async function FacultyProfilePage({ params }: Props) {
                 <span>Academic Qualifications</span>
               </h2>
               <ul className="space-y-2">
-                {Array.isArray(qualifications) && qualifications.map((qual: string, idx: number) => (
+                {qualifications.map((qual, idx) => (
                   <li key={idx} className="flex items-center gap-2.5 text-xs sm:text-sm text-foreground bg-muted/30 p-2.5 rounded-xl border border-border/60">
                     <span className="h-2 w-2 rounded-full bg-primary shrink-0" />
                     <span>{qual}</span>
@@ -228,7 +302,7 @@ export default async function FacultyProfilePage({ params }: Props) {
                 <span>Research Interests &amp; Core Expertise</span>
               </h2>
               <div className="flex flex-wrap gap-2">
-                {Array.isArray(researchInterests) && researchInterests.map((interest: string, idx: number) => (
+                {researchInterests.map((interest, idx) => (
                   <span
                     key={idx}
                     className="inline-flex items-center rounded-xl bg-primary/10 border border-primary/20 px-3 py-1.5 text-xs font-semibold text-primary"

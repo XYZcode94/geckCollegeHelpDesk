@@ -1,9 +1,15 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
+import { SignJWT } from "jose";
 import prisma from "@/lib/prisma";
 import { createStaffSession, type StaffRoleType } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
+
+const JWT_SECRET = new TextEncoder().encode(
+  process.env.JWT_SECRET || "college_super_secure_jwt_secret_key_2026"
+);
 
 const ROLE_ROUTE_MAP: Record<string, string> = {
   SUPER_ADMIN: "/admin",
@@ -90,7 +96,46 @@ export async function POST(req: Request) {
       );
     }
 
-    // 4. Create cryptographically signed session cookie with scope metadata
+    const cookieStore = await cookies();
+
+    // 4. MANDATORY TEMPORARY PASSWORD CHECK
+    if (staff.mustChangePassword) {
+      const tempToken = await new SignJWT({
+        staffId: String(staff.id),
+        email: staff.email,
+        scope: "PROVISIONAL_PASSWORD_RESET",
+      })
+        .setProtectedHeader({ alg: "HS256" })
+        .setIssuedAt()
+        .setExpirationTime("15m")
+        .sign(JWT_SECRET);
+
+      const cookieStore = await cookies();
+
+      // Write cookie
+      cookieStore.set("staff_temp_token", tempToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 15 * 60,
+      });
+
+      cookieStore.delete("staff_session");
+
+      return NextResponse.json({
+        success: true,
+        message: "Provisional authentication verified. Permanent password setup required.",
+        mustChangePassword: true,
+        redirectUrl: "/staff/set-password",
+        tempToken, // <--- RETURN TOKEN IN BODY
+      });
+    }
+
+    // 5. STANDARD LOGIN: Permanent password already set
+    // Clear provisional token if present
+    cookieStore.delete("staff_temp_token");
+
     await createStaffSession({
       staffId: staff.id,
       employeeId: staff.employeeId,
@@ -99,17 +144,16 @@ export async function POST(req: Request) {
       role: staff.role as StaffRoleType,
       department: staff.department,
       hostelScope: staff.hostelScope || undefined,
-      mustChangePassword: staff.mustChangePassword,
+      mustChangePassword: false,
     });
 
-    // 5. Determine dynamic dashboard destination
     const targetDashboard = resolveStaffDashboard(staff.role, staff.department);
 
     return NextResponse.json({
       success: true,
       message: "Authentication successful.",
-      mustChangePassword: staff.mustChangePassword,
-      redirectUrl: staff.mustChangePassword ? "/staff/set-password" : targetDashboard,
+      mustChangePassword: false,
+      redirectUrl: targetDashboard,
       user: {
         id: staff.id,
         employeeId: staff.employeeId,
