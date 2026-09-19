@@ -20,6 +20,8 @@ import {
   Search,
   CheckCircle2,
   Layers,
+  ExternalLink,
+  FolderOpen,
 } from "lucide-react";
 
 export interface ResourceCardItem {
@@ -129,12 +131,13 @@ export function ResourcesClientView({ initialResources, categories }: Props) {
             />
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto w-full lg:w-auto pb-1 lg:pb-0 scrollbar-none">
+          <div className="flex items-center gap-1.5 overflow-x-auto w-full lg:w-auto pb-1 lg:pb-0 no-scrollbar">
             {categories.map((cat) => {
               const active = selectedCategory.toUpperCase() === cat.toUpperCase();
               return (
                 <button
                   key={cat}
+                  type="button"
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer ${
                     active
@@ -158,61 +161,91 @@ export function ResourcesClientView({ initialResources, categories }: Props) {
           <span className="font-mono text-[11px] hidden sm:inline">Official GEC Kishanganj Services</span>
         </div>
 
-        {/* Dynamic Cards Grid */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filteredResources.map((resource) => {
-            const IconComponent =
-              ICON_MAP[resource.slug] || ICON_MAP[resource.id] || BookOpen;
+        {/* Dynamic Cards Grid or Empty Database Fallback */}
+        {filteredResources.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center flex flex-col items-center justify-center gap-3">
+            <div className="p-3 rounded-full bg-muted text-muted-foreground">
+              <FolderOpen className="h-6 w-6" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-sm font-bold text-foreground">No Resources Found</h3>
+              <p className="text-xs text-muted-foreground max-w-sm">
+                No active student resource records match your query or exist in the database.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {filteredResources.map((resource) => {
+              const IconComponent =
+                ICON_MAP[resource.slug] || ICON_MAP[resource.id] || BookOpen;
 
-            const targetHref =
-              resource.id === "notices" || resource.slug === "notices"
+              const isDirectExternal = Boolean(resource.externalUrl);
+              const targetHref = isDirectExternal
+                ? (resource.externalUrl as string)
+                : resource.id === "notices" || resource.slug === "notices"
                 ? "/notices"
                 : resource.slug.startsWith("campus/")
                 ? `/${resource.slug}`
                 : `/resources/${resource.slug}`;
 
-            return (
-              <div
-                key={resource.id || resource.slug}
-                className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs transition-all hover:border-primary/50 hover:shadow-md"
-              >
-                <div>
-                  <div className="flex items-center justify-between border-b border-border pb-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                      <IconComponent className="h-5 w-5" />
+              return (
+                <div
+                  key={resource.id || resource.slug}
+                  className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs transition-all hover:border-primary/50 hover:shadow-md"
+                >
+                  <div>
+                    <div className="flex items-center justify-between border-b border-border pb-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                        <IconComponent className="h-5 w-5" />
+                      </div>
+                      <span className="rounded-md bg-muted border border-border px-2.5 py-0.5 text-[11px] font-mono text-muted-foreground">
+                        {resource.badge}
+                      </span>
                     </div>
-                    <span className="rounded-md bg-muted border border-border px-2.5 py-0.5 text-[11px] font-mono text-muted-foreground">
-                      {resource.badge}
-                    </span>
+
+                    <div className="mt-4">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
+                        {resource.category}
+                      </span>
+                      <h2 className="mt-1 text-base sm:text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-snug">
+                        {resource.title}
+                      </h2>
+                      <p className="mt-2 text-xs text-muted-foreground line-clamp-3 leading-relaxed">
+                        {resource.description}
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="mt-4">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
-                      {resource.category}
-                    </span>
-                    <h2 className="mt-1 text-base sm:text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-snug">
-                      {resource.title}
-                    </h2>
-                    <p className="mt-2 text-xs text-muted-foreground line-clamp-3 leading-relaxed">
-                      {resource.description}
-                    </p>
+                  <div className="mt-6 pt-3.5 border-t border-border">
+                    {isDirectExternal ? (
+                      <a
+                        href={targetHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-bold text-foreground transition-all group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground shadow-xs cursor-pointer"
+                      >
+                        <span>{resource.actionText}</span>
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    ) : (
+                      <Link
+                        href={targetHref}
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-bold text-foreground transition-all group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground shadow-xs cursor-pointer"
+                      >
+                        <span>{resource.actionText}</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    )}
                   </div>
                 </div>
-
-                <div className="mt-6 pt-3.5 border-t border-border">
-                  <Link
-                    href={targetHref}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-bold text-foreground transition-all group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground shadow-xs cursor-pointer"
-                  >
-                    <span>{resource.actionText}</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </main>
     </div>
   );
 }
+
+export default ResourcesClientView;

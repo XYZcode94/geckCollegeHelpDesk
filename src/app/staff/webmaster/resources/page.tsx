@@ -23,6 +23,7 @@ import {
   Layers,
   Table as TableIcon,
   ListPlus,
+  Building,
 } from "lucide-react";
 
 interface AttachmentItem {
@@ -38,23 +39,36 @@ interface DataMatrixState {
   rows: string[][];
 }
 
+interface ContactPersonState {
+  name: string;
+  role: string;
+  email: string;
+  phone: string;
+  office: string;
+}
+
 interface StudentResourceItem {
   id: string;
   slug: string;
   title: string;
   category: string;
-  description?: string | null;
+  description: string;
+  summary?: string | null;
   badge?: string | null;
+  importantNotice?: string | null;
   guideline?: string | null;
   externalUrl?: string | null;
-  fileUrl?: string | null;
-  fileName?: string | null;
+  actionText?: string | null;
+  keyFeatures?: string[] | null;
+  features?: string[] | null;
+  tables?: DataMatrixState | null;
+  dataMatrix?: DataMatrixState | null;
+  downloads?: AttachmentItem[] | null;
+  attachments?: AttachmentItem[] | null;
+  contactPerson?: ContactPersonState | null;
   inchargeName?: string | null;
   contactEmail?: string | null;
   contactPhone?: string | null;
-  features?: string[] | null;
-  dataMatrix?: DataMatrixState | null;
-  attachments?: AttachmentItem[] | null;
   isActive: boolean;
   updatedAt: string;
 }
@@ -69,6 +83,9 @@ const RESOURCE_CATEGORIES = [
   "Career Services",
   "Alumni Network",
   "Sports Facilities",
+  "Academic Support",
+  "Examinations",
+  "Announcements",
 ];
 
 export default function StudentResourcesManager() {
@@ -94,14 +111,18 @@ export default function StudentResourcesManager() {
     badge: "Official Desk",
     guideline: "",
     description: "",
+    summary: "",
+    actionText: "Access Resource",
     externalUrl: "",
     inchargeName: "",
+    inchargeRole: "Desk Coordinator",
+    inchargeOffice: "Main Administrative Building",
     contactEmail: "",
     contactPhone: "",
     isActive: true,
   });
 
-  // Hybrid JSON In-Memory States
+  // Dynamic Array & Matrix States
   const [featuresList, setFeaturesList] = useState<string[]>([]);
   const [newFeatureText, setNewFeatureText] = useState("");
 
@@ -146,10 +167,14 @@ export default function StudentResourcesManager() {
       badge: "Official Desk",
       guideline: "",
       description: "",
+      summary: "",
+      actionText: "Access Resource",
       externalUrl: "",
-      inchargeName: "",
-      contactEmail: "",
-      contactPhone: "",
+      inchargeName: "Desk Coordinator",
+      inchargeRole: "Desk Officer",
+      inchargeOffice: "Administrative Block",
+      contactEmail: "helpdesk@geckishanganj.ac.in",
+      contactPhone: "+91 1800-001-9911",
       isActive: true,
     });
     setFeaturesList([]);
@@ -163,27 +188,60 @@ export default function StudentResourcesManager() {
   const openEditModal = (item: StudentResourceItem) => {
     setEditingResource(item);
     setActiveTab("general");
+
+    const contact = item.contactPerson || {
+      name: item.inchargeName || "",
+      role: "Desk Officer",
+      office: "Administrative Block",
+      email: item.contactEmail || "",
+      phone: item.contactPhone || "",
+    };
+
     setFormData({
       title: item.title,
       slug: item.slug,
       category: item.category,
       badge: item.badge || "Official Desk",
-      guideline: item.guideline || "",
+      guideline: item.importantNotice || item.guideline || "",
       description: item.description || "",
+      summary: item.summary || item.description || "",
+      actionText: item.actionText || "Access Resource",
       externalUrl: item.externalUrl || "",
-      inchargeName: item.inchargeName || "",
-      contactEmail: item.contactEmail || "",
-      contactPhone: item.contactPhone || "",
+      inchargeName: contact.name || "",
+      inchargeRole: contact.role || "Desk Officer",
+      inchargeOffice: contact.office || "Administrative Block",
+      contactEmail: contact.email || "",
+      contactPhone: contact.phone || "",
       isActive: item.isActive,
     });
 
-    setFeaturesList(Array.isArray(item.features) ? item.features : []);
-    setAttachments(Array.isArray(item.attachments) ? item.attachments : []);
+    const parsedFeatures = Array.isArray(item.keyFeatures)
+      ? item.keyFeatures
+      : Array.isArray(item.features)
+      ? item.features
+      : [];
+    setFeaturesList(parsedFeatures);
 
-    if (item.dataMatrix && typeof item.dataMatrix === "object") {
-      setMatrixHeading(item.dataMatrix.heading || "");
-      setMatrixColumns(item.dataMatrix.columns && item.dataMatrix.columns.length > 0 ? item.dataMatrix.columns : ["Column 1", "Column 2"]);
-      setMatrixRows(item.dataMatrix.rows && item.dataMatrix.rows.length > 0 ? item.dataMatrix.rows : [["", ""]]);
+    const parsedAttachments = Array.isArray(item.downloads)
+      ? item.downloads
+      : Array.isArray(item.attachments)
+      ? item.attachments
+      : [];
+    setAttachments(parsedAttachments);
+
+    const tableObj = item.tables || item.dataMatrix;
+    if (tableObj && typeof tableObj === "object" && !Array.isArray(tableObj)) {
+      setMatrixHeading(tableObj.heading || "");
+      setMatrixColumns(
+        Array.isArray(tableObj.columns) && tableObj.columns.length > 0
+          ? tableObj.columns
+          : ["Column 1", "Column 2"]
+      );
+      setMatrixRows(
+        Array.isArray(tableObj.rows) && tableObj.rows.length > 0
+          ? tableObj.rows
+          : [["", ""]]
+      );
     } else {
       setMatrixHeading("");
       setMatrixColumns(["Column 1", "Column 2"]);
@@ -236,7 +294,7 @@ export default function StudentResourcesManager() {
     });
   };
 
-  // Multi-File Upload Handler
+  // File Upload Handler
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -297,28 +355,38 @@ export default function StudentResourcesManager() {
     setActionError(null);
 
     try {
-      const dataMatrixPayload =
-        matrixHeading.trim().length > 0 || matrixRows.some((r) => r.some((c) => c.trim().length > 0))
-          ? {
-              heading: matrixHeading.trim() || "Information Matrix",
-              columns: matrixColumns,
-              rows: matrixRows,
-            }
-          : {};
+      const filteredRows = matrixRows.filter((r) => r.some((c) => c.trim().length > 0));
+      const hasMatrix = matrixHeading.trim().length > 0 || filteredRows.length > 0;
+
+      const tablesPayload = hasMatrix
+        ? {
+            heading: matrixHeading.trim() || "Information Matrix",
+            columns: matrixColumns,
+            rows: filteredRows.length > 0 ? filteredRows : [new Array(matrixColumns.length).fill("")],
+          }
+        : null;
 
       const payload = {
-        ...formData,
-        badge: formData.badge.trim() || null,
-        guideline: formData.guideline.trim() || null,
+        title: formData.title.trim(),
+        slug: formData.slug.trim().toLowerCase(),
+        category: formData.category,
+        badge: formData.badge.trim() || "Official Desk",
+        description: formData.description.trim(),
+        summary: (formData.summary || formData.description).trim(),
+        importantNotice: formData.guideline.trim() || null,
+        keyFeatures: featuresList,
+        tables: tablesPayload,
+        downloads: attachments,
         externalUrl: formData.externalUrl.trim() || null,
-        inchargeName: formData.inchargeName.trim() || null,
-        contactEmail: formData.contactEmail.trim().toLowerCase() || null,
-        contactPhone: formData.contactPhone.trim() || null,
-        features: featuresList,
-        dataMatrix: dataMatrixPayload,
-        attachments: attachments,
-        fileUrl: attachments.length > 0 ? attachments[0].url : null,
-        fileName: attachments.length > 0 ? attachments[0].name : null,
+        actionText: formData.actionText.trim() || "Access Resource",
+        contactPerson: {
+          name: formData.inchargeName.trim() || "Administrative In-Charge",
+          role: formData.inchargeRole.trim() || "Desk Officer",
+          office: formData.inchargeOffice.trim() || "Administrative Block",
+          email: formData.contactEmail.trim().toLowerCase() || "helpdesk@geckishanganj.ac.in",
+          phone: formData.contactPhone.trim() || "+91 1800-001-9911",
+        },
+        isActive: formData.isActive,
       };
 
       const url = editingResource
@@ -385,10 +453,11 @@ export default function StudentResourcesManager() {
   const filtered = useMemo(() => {
     return resources.filter((item) => {
       const q = search.toLowerCase();
+      const incharge = item.contactPerson?.name || item.inchargeName || "";
       const matchesSearch =
         item.title.toLowerCase().includes(q) ||
         item.slug.toLowerCase().includes(q) ||
-        (item.inchargeName && item.inchargeName.toLowerCase().includes(q)) ||
+        incharge.toLowerCase().includes(q) ||
         (item.description && item.description.toLowerCase().includes(q));
 
       const matchesCategory = categoryFilter === "ALL" || item.category === categoryFilter;
@@ -509,8 +578,23 @@ export default function StudentResourcesManager() {
               </thead>
               <tbody className="divide-y divide-border">
                 {filtered.map((item) => {
-                  const docCount = Array.isArray(item.attachments) ? item.attachments.length : item.fileUrl ? 1 : 0;
-                  const hasTable = item.dataMatrix && typeof item.dataMatrix === "object" && Object.keys(item.dataMatrix).length > 0;
+                  const docCount = Array.isArray(item.downloads)
+                    ? item.downloads.length
+                    : Array.isArray(item.attachments)
+                    ? item.attachments.length
+                    : 0;
+
+                  const hasTable = Boolean(
+                    item.tables?.columns?.length ||
+                    item.dataMatrix?.columns?.length
+                  );
+
+                  const contact = item.contactPerson || {
+                    name: item.inchargeName,
+                    email: item.contactEmail,
+                    phone: item.contactPhone,
+                  };
+
                   return (
                     <tr key={item.id} className="hover:bg-muted/30 transition-colors">
                       <td className="py-3.5 px-4 min-w-0">
@@ -558,22 +642,22 @@ export default function StudentResourcesManager() {
                       </td>
 
                       <td className="py-3.5 px-3 min-w-0">
-                        {item.inchargeName ? (
+                        {contact.name ? (
                           <div className="space-y-0.5">
                             <div className="font-medium text-foreground flex items-center gap-1 truncate">
                               <User className="h-3 w-3 text-muted-foreground shrink-0" />
-                              <span className="truncate">{item.inchargeName}</span>
+                              <span className="truncate">{contact.name}</span>
                             </div>
-                            {item.contactEmail && (
+                            {contact.email && (
                               <div className="text-[10px] text-muted-foreground flex items-center gap-1 truncate">
                                 <Mail className="h-2.5 w-2.5 shrink-0" />
-                                <span className="truncate">{item.contactEmail}</span>
+                                <span className="truncate">{contact.email}</span>
                               </div>
                             )}
-                            {item.contactPhone && (
+                            {contact.phone && (
                               <div className="text-[10px] text-muted-foreground flex items-center gap-1 font-mono truncate">
                                 <Phone className="h-2.5 w-2.5 shrink-0" />
-                                <span className="truncate">{item.contactPhone}</span>
+                                <span className="truncate">{contact.phone}</span>
                               </div>
                             )}
                           </div>
@@ -584,6 +668,7 @@ export default function StudentResourcesManager() {
 
                       <td className="py-3.5 px-3 whitespace-nowrap">
                         <button
+                          type="button"
                           onClick={() => toggleStatus(item)}
                           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer border transition ${
                             item.isActive
@@ -608,6 +693,7 @@ export default function StudentResourcesManager() {
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
+                            type="button"
                             onClick={() => openEditModal(item)}
                             className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
                             title="Edit Resource"
@@ -615,6 +701,7 @@ export default function StudentResourcesManager() {
                             <Edit2 className="h-3.5 w-3.5" />
                           </button>
                           <button
+                            type="button"
                             onClick={() => handleDelete(item.id, item.title)}
                             className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition cursor-pointer"
                             title="Delete Resource"
@@ -632,7 +719,7 @@ export default function StudentResourcesManager() {
         )}
       </div>
 
-      {/* Comprehensive Editor Modal with Hybrid JSON Tabs */}
+      {/* Editor Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
           <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4 text-foreground max-h-[92vh] flex flex-col">
@@ -641,6 +728,7 @@ export default function StudentResourcesManager() {
                 {editingResource ? "Update Resource Details" : "Create New Resource"}
               </h2>
               <button
+                type="button"
                 onClick={() => setIsModalOpen(false)}
                 className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted cursor-pointer shrink-0"
               >
@@ -719,7 +807,7 @@ export default function StudentResourcesManager() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="space-y-1">
                       <label className="font-semibold text-foreground">Category *</label>
                       <select
@@ -745,6 +833,17 @@ export default function StudentResourcesManager() {
                         className="w-full h-9 px-3 rounded-xl border border-input bg-background text-xs outline-none focus:border-primary shadow-xs"
                       />
                     </div>
+
+                    <div className="space-y-1">
+                      <label className="font-semibold text-foreground">Action Button Label</label>
+                      <input
+                        type="text"
+                        placeholder="e.g., Access Resource, Browse Syllabi"
+                        value={formData.actionText}
+                        onChange={(e) => setFormData({ ...formData, actionText: e.target.value })}
+                        className="w-full h-9 px-3 rounded-xl border border-input bg-background text-xs outline-none focus:border-primary shadow-xs"
+                      />
+                    </div>
                   </div>
 
                   <div className="space-y-1">
@@ -759,11 +858,24 @@ export default function StudentResourcesManager() {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="font-semibold text-foreground">Overview & Summary</label>
-                    <textarea
-                      rows={3}
+                    <label className="font-semibold text-foreground">Card Description *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Short summary for directory cards..."
                       value={formData.description}
                       onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                      className="w-full h-9 px-3 rounded-xl border border-input bg-background text-xs outline-none focus:border-primary shadow-xs"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="font-semibold text-foreground">Overview & Full Operational Summary</label>
+                    <textarea
+                      rows={3}
+                      placeholder="Comprehensive details rendered inside the dedicated page..."
+                      value={formData.summary}
+                      onChange={(e) => setFormData({ ...formData, summary: e.target.value })}
                       className="w-full p-2.5 rounded-xl border border-input bg-background text-xs outline-none focus:border-primary shadow-xs resize-none"
                     />
                   </div>
@@ -807,7 +919,7 @@ export default function StudentResourcesManager() {
                   {/* Lead Information */}
                   <div className="border-t border-border pt-3 space-y-2">
                     <span className="font-semibold text-foreground block">Resource Lead & Coordinator</span>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <input
                         type="text"
                         placeholder="Name: Dr. Arvind Ramesh"
@@ -816,17 +928,38 @@ export default function StudentResourcesManager() {
                         className="h-8 px-2.5 rounded-xl border border-input bg-background text-xs outline-none"
                       />
                       <input
+                        type="text"
+                        placeholder="Role: Chief Coordinator"
+                        value={formData.inchargeRole}
+                        onChange={(e) => setFormData({ ...formData, inchargeRole: e.target.value })}
+                        className="h-8 px-2.5 rounded-xl border border-input bg-background text-xs outline-none"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Office: Room 102, Academic Block"
+                        value={formData.inchargeOffice}
+                        onChange={(e) => setFormData({ ...formData, inchargeOffice: e.target.value })}
+                        className="h-8 px-2.5 rounded-xl border border-input bg-background text-xs outline-none"
+                      />
+                      <input
                         type="email"
-                        placeholder="Email: hod.cse@geckishanganj.ac.in"
+                        placeholder="Email: coordinator@geckishanganj.ac.in"
                         value={formData.contactEmail}
                         onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
                         className="h-8 px-2.5 rounded-xl border border-input bg-background text-xs outline-none"
                       />
                       <input
                         type="tel"
-                        placeholder="Phone: 1800-001-9911"
+                        placeholder="Phone: +91 1800-001-9911"
                         value={formData.contactPhone}
                         onChange={(e) => setFormData({ ...formData, contactPhone: e.target.value })}
+                        className="h-8 px-2.5 rounded-xl border border-input bg-background text-xs outline-none"
+                      />
+                      <input
+                        type="url"
+                        placeholder="External Link (Optional)"
+                        value={formData.externalUrl}
+                        onChange={(e) => setFormData({ ...formData, externalUrl: e.target.value })}
                         className="h-8 px-2.5 rounded-xl border border-input bg-background text-xs outline-none"
                       />
                     </div>

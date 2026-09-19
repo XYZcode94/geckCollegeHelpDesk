@@ -79,6 +79,9 @@ model Staff {
   recordedVisitorLogs VisitorLog[]       @relation("StaffVisitorLogs")
   reportedIncidents   SecurityIncident[] @relation("StaffSecurityIncidents")
 
+  // Reverse 1-to-1 relation to institutional directory profile
+  facultyProfile   FacultyMember?
+  
   // Composite indexes for RBAC enforcement and departmental roster queries
   @@index([role, status])
   @@index([primaryDepartmentId, status])

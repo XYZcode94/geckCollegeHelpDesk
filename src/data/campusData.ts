@@ -40,10 +40,10 @@ export const campusFeaturesData: Record<string, CampusItemDetail> = {
       ]
     },
     coordinator: {
-      name: "Prof. R. K. Agrawal",
-      role: "Chief Hostel Warden",
-      email: "warden@geckishanganj.ac.in",
-      phone: "+91 1800-001-9911"
+      name: "Prof. Md Nisar Ahmed",
+      role: "Chief Hostel Incharge",
+      email: "nisarzhcet@gmail.com",
+      phone: "+91 8923777895"
     }
   },
 
@@ -62,17 +62,16 @@ export const campusFeaturesData: Record<string, CampusItemDetail> = {
     scheduleOrCapacity: {
       heading: "Meal Timings & Dining Hours",
       items: [
-        { label: "Breakfast", value: "07:30 AM - 09:15 AM" },
-        { label: "Lunch", value: "12:30 PM - 02:15 PM" },
-        { label: "Evening Tea & Snacks", value: "05:00 PM - 06:15 PM" },
-        { label: "Dinner", value: "07:45 PM - 09:30 PM" }
+        { label: "Breakfast", value: "08:30 AM - 10:30 AM" },
+        { label: "Lunch", value: "01:30 PM - 03:00 PM" },
+        { label: "Dinner", value: "08:45 PM - 10:10 PM" }
       ]
     },
     coordinator: {
-      name: "Mr. Satish Verma",
+      name: "Prof. Md Nisar Ahmed",
       role: "Mess Committee Supervisor",
-      email: "mess@geckishanganj.ac.in",
-      phone: "+91 1800-001-9911"
+      email: "nisarzhcet@gmail.com",
+      phone: "+91 8923777895"
     }
   },
 
@@ -85,7 +84,7 @@ export const campusFeaturesData: Record<string, CampusItemDetail> = {
     highlights: [
       "Dedicated hardware maker lab equipped with 3D printers and PCB milling machines",
       "Annual participation in IIT Bombay e-Yantra Robotics Challenge",
-      "Workshops on ROS2, Computer Vision with OpenCV, and Drone technology",
+      "Workshops on ROS2, and Drone technology",
       "Open hardware component lending library for student innovators"
     ],
     scheduleOrCapacity: {
@@ -93,8 +92,8 @@ export const campusFeaturesData: Record<string, CampusItemDetail> = {
       items: [
         { label: "Active Members", value: "120+ Engineers" },
         { label: "Weekly Hack Night", value: "Every Friday (05:30 PM - 08:30 PM)" },
-        { label: "Lab Location", value: "Robotics Block, Lab R-204" },
-        { label: "National Awards", value: "1st Place e-Yantra Finals" }
+        { label: "Lab Location", value: "e- Yantra Block, Lab R-215" },
+        { label: "National Awards", value: "participated in e-Yantra Finals" }
       ]
     },
     coordinator: {

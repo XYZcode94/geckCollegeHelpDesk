@@ -44,7 +44,7 @@ export const DEPARTMENTS: Record<string, Department> = {
     intakeCapacity: 60,
     hodName: "Dr. Neeraj Kumar",
     overview:
-      "The Department of Computer Science & Engineering provides rigorous technical education focused on core computer science disciplines, advanced algorithms, networking, software engineering, and machine learning.",
+      "The Department of Computer Science & Engineering provides technical education focused on core computer science disciplines, algorithms, networking, software engineering, and artificial intelligence.",
     labs: [
       "Advanced Computing & Programming Lab",
       "Computer Networks & Protocols Lab",
@@ -54,10 +54,10 @@ export const DEPARTMENTS: Record<string, Department> = {
     faculty: [
       {
         name: "Dr. Neeraj Kumar",
-        role: "Associate Professor",
+        role: "Associate Professor & HOD",
         qualification: "Ph.D. (CSE)",
         specialization: "Computer Science & Engineering",
-        email: "geckishanganj@gmail.com",
+        email: "neeraj.cse@geckishanganj.ac.in",
         phone: "9905832111",
       },
       {
@@ -124,14 +124,14 @@ export const DEPARTMENTS: Record<string, Department> = {
   aiml: {
     id: "aiml",
     slug: "aiml",
-    name: "Computer Science & Engineering (AI & Machine Learning)",
+    name: "Computer Science Engineering (AI & Machine Learning)",
     code: "AIML",
     tagline: "Architecting autonomous systems, predictive intelligence, and advanced data analytics.",
     establishedYear: 2022,
     intakeCapacity: 60,
     hodName: "Dr. Neeraj Kumar (In-Charge)",
     overview:
-      "An emerging specialized department at GEC Kishanganj focused on artificial intelligence paradigms, deep learning architectures, intelligent automation, and advanced data analytics.",
+      "The Department of Computer Science Engineering in Artificial Intelligence and Machine Learning is an emerging specialized branch at GEC Kishanganj focused on AI technologies, machine learning algorithms, advanced data analytics, and intelligent systems.",
     labs: [
       "Artificial Intelligence & Neural Computing Lab",
       "Machine Learning & Data Science Studio",
@@ -142,7 +142,7 @@ export const DEPARTMENTS: Record<string, Department> = {
         name: "Dr. Niraj Kumar",
         role: "Assistant Professor (Cross-Department)",
         qualification: "Ph.D. (IIT BHU Varanasi), M.Tech (NIT Jamshedpur)",
-        specialization: "Computer Vision, Deep Learning, Biometrics & Machine Learning",
+        specialization: "Computer Vision, Biometrics, Machine Learning, Deep Learning",
         email: "nirajkumarrocks99@gmail.com",
         phone: "9473441937",
       },
@@ -170,7 +170,7 @@ export const DEPARTMENTS: Record<string, Department> = {
     intakeCapacity: 60,
     hodName: "Prof. Abhishek Kumar Ravi",
     overview:
-      "Established in 2019, the Department of Civil Engineering delivers quality technical education with over half a dozen specialized testing laboratories, preparing engineers for careers across industry, research, and public infrastructure.",
+      "Established in 2019, the Department of Civil Engineering at GEC Kishanganj is dedicated to delivering quality technical education to undergraduate students. The department features over half a dozen specialized laboratories equipped with advanced testing instruments and modern equipment, supporting both academic practicals and research initiatives.",
     labs: [
       "Structural Engineering & Concrete Testing Lab",
       "Hydraulics & Fluid Machinery Lab",
@@ -200,7 +200,7 @@ export const DEPARTMENTS: Record<string, Department> = {
         name: "Prof. Mukesh Kumar",
         role: "Assistant Professor",
         qualification: "B.E. (BIT Mesra), M.Tech (NIT Patna)",
-        specialization: "Transportation Engineering, Hydrology, Soil Mechanics, E-waste modified bitumen",
+        specialization: "Transportation Engineering, Hydrology, Soil Mechanics, Performance of e-waste modified bitumen",
         email: "mukesh5611@gmail.com",
         phone: "8210415756",
       },
@@ -208,7 +208,7 @@ export const DEPARTMENTS: Record<string, Department> = {
         name: "Prof. Md Nisar Ahmed",
         role: "Assistant Professor & Media Incharge",
         qualification: "B.Tech & M.Tech in Hydraulic Structures (ZHCET, AMU)",
-        specialization: "Hydraulic Structures, Fluvial Hydraulics, Geotechnical, Gabion Stepped Weirs",
+        specialization: "Hydraulic Structures, Fluvial Hydraulics, Geotechnical, Flow through Gabion Stepped weir",
         email: "nisarzhcet@gmail.com",
       },
       {
@@ -251,7 +251,7 @@ export const DEPARTMENTS: Record<string, Department> = {
     intakeCapacity: 60,
     hodName: "Prof. Vikash Kumar",
     overview:
-      "The Department of Mechanical Engineering produces innovative engineers and researchers through rigorous technical instruction, updated laboratories, and technical exposure spanning design, thermal sciences, and additive manufacturing.",
+      "The Department of Mechanical Engineering at GEC Kishanganj strives to be globally recognized for quality engineering education and research. The primary objective is to produce well-qualified, innovative, and entrepreneurial engineers, academicians, and researchers capable of contributing effectively to technological advancements.",
     labs: [
       "Machine Design & Kinematics Lab",
       "Manufacturing Engineering & Central Workshop",
@@ -261,7 +261,7 @@ export const DEPARTMENTS: Record<string, Department> = {
     faculty: [
       {
         name: "Prof. Vikash Kumar",
-        role: "Assistant Professor, Head of Department (HOD) & Registrar",
+        role: "Assistant Professor & Head of Department (HOD - ME), Registrar (GECK)",
         qualification: "Assistant Professor in Mechanical Engineering",
         specialization: "Academic Administration & Mechanical Engineering",
         email: "vikash07332@gmail.com",
@@ -269,11 +269,19 @@ export const DEPARTMENTS: Record<string, Department> = {
       },
       {
         name: "Prof. Vikash Chandra Dinkar",
-        role: "Assistant Professor & Examination Controller",
+        role: "Assistant Professor (ME), HOD (EE), Examination Controller (GECK)",
         qualification: "Assistant Professor in Mechanical Engineering",
         specialization: "Examination Administration & Electrical/Mechanical Synergies",
         email: "vikashdinkarnitrkl@gmail.com",
         phone: "8340189100",
+      },
+      {
+        name: "Prof. Md. Meraj",
+        role: "Assistant Professor",
+        qualification: "Assistant Professor in Mechanical Engineering",
+        specialization: "Mechanical Engineering Instruction",
+        email: "md.meraj1221@gmail.com",
+        phone: "9897965833",
       },
       {
         name: "Prof. Md Salim Ahmad",
@@ -287,17 +295,9 @@ export const DEPARTMENTS: Record<string, Department> = {
         name: "Prof. Saket Saurabh",
         role: "Assistant Professor",
         qualification: "M.Tech in Manufacturing Engineering (IIT ISM Dhanbad), B.Tech (UCET VBU); Ex-JE Indian Railways",
-        specialization: "Non-Conventional Machining, Additive Manufacturing, Manufacturing Engineering, TOM",
+        specialization: "Non-Conventional Machining, Additive Manufacturing, Manufacturing Engineering, Theory of Machines",
         email: "saket10291@gmail.com",
         phone: "9386202610",
-      },
-      {
-        name: "Prof. Md. Meraj",
-        role: "Assistant Professor",
-        qualification: "Assistant Professor in Mechanical Engineering",
-        specialization: "Mechanical Engineering Instruction",
-        email: "md.meraj1221@gmail.com",
-        phone: "9897965833",
       },
       {
         name: "Prof. Ravi Raushan Kumar",
@@ -331,7 +331,7 @@ export const DEPARTMENTS: Record<string, Department> = {
     intakeCapacity: 60,
     hodName: "Prof. Vikash Chandra Dinkar",
     overview:
-      "The Department of Electrical Engineering delivers education in energy systems, electric drives, grid-connected inverters, HVDC transmission, and wind energy systems, collaborating actively with power industry sectors.",
+      "The Department of Electrical Engineering at GEC Kishanganj aims to deliver quality education and conduct cutting-edge research to build a strong academic reputation at both the state and national levels.",
     labs: [
       "Power Electronics & Electric Drives Lab",
       "Electrical Machines & Transformers Lab",
@@ -349,19 +349,19 @@ export const DEPARTMENTS: Record<string, Department> = {
       },
       {
         name: "Prof. Vikash Chandra Dinkar",
-        role: "Head of Department (EE) & Examination Controller",
-        qualification: "Assistant Professor",
-        specialization: "Electrical & Mechanical System Administration",
+        role: "Assistant Professor (ME), HOD (EE), Examination Controller (GECK)",
+        qualification: "Assistant Professor in Mechanical Engineering",
+        specialization: "Examination Administration & Electrical/Mechanical Synergies",
         email: "vikashdinkarnitrkl@gmail.com",
         phone: "8340189100",
       },
       {
-        name: "Dr. Sumit Raj",
+        name: "Prof. Manita Kumari",
         role: "Assistant Professor",
-        qualification: "Ph.D. (NIT Patna), M.Tech in Power Electronics & Drives (NIT Jamshedpur)",
-        specialization: "Multilevel Inverters, Electric Vehicles, Power Electronic Converters, Renewable Energy",
-        email: "sumitraj165@gmail.com",
-        phone: "8981105842",
+        qualification: "Assistant Professor in Electrical Engineering",
+        specialization: "Electrical Engineering Instruction",
+        email: "manitakumari202@gmail.com",
+        phone: "8126030695",
       },
       {
         name: "Prof. Kundan Kumar",
@@ -372,10 +372,18 @@ export const DEPARTMENTS: Record<string, Department> = {
         phone: "9097046927",
       },
       {
+        name: "Dr. Sumit Raj",
+        role: "Assistant Professor",
+        qualification: "Ph.D. (NIT Patna), M.Tech in Power Electronics & Drives (NIT Jamshedpur)",
+        specialization: "Multilevel Inverters, Electric Vehicles, Power Electronic Converters, Grid Connected Inverters, Renewable Energy",
+        email: "sumitraj165@gmail.com",
+        phone: "8981105842",
+      },
+      {
         name: "Prof. Dipak Kr Singh",
         role: "Assistant Professor",
         qualification: "M.Tech (NIT Patna)",
-        specialization: "Control System Engineering, HVDC Transmission System, Circuit Analysis, Machine Design",
+        specialization: "Control System Engineering, HVDC Transmission System, Circuit Analysis, Electrical Machine Design",
         email: "dipaksingh27@gmail.com",
         phone: "8116222484",
       },
@@ -383,17 +391,9 @@ export const DEPARTMENTS: Record<string, Department> = {
         name: "Prof. Omprakash Kumar",
         role: "Assistant Professor",
         qualification: "M.Tech in Power Electronics & Electrical Drives (IIT ISM Dhanbad), B.Tech (CUSAT)",
-        specialization: "Renewable Energy (DFIG Wind Systems), Signals & Systems, DSP, Network Theory, Control",
+        specialization: "Renewable Energy (DFIG based Wind Energy Systems), Signals & Systems, DSP, Network Theory, Control Systems",
         email: "apdrii21@gmail.com",
         phone: "8113037908",
-      },
-      {
-        name: "Prof. Manita Kumari",
-        role: "Assistant Professor",
-        qualification: "Assistant Professor in Electrical Engineering",
-        specialization: "Electrical Engineering Instruction",
-        email: "manitakumari202@gmail.com",
-        phone: "8126030695",
       },
       {
         name: "Prof. Md Baber Alam",
@@ -426,7 +426,7 @@ export const DEPARTMENTS: Record<string, Department> = {
     intakeCapacity: 60,
     hodName: "Dr. Vikas Kumar",
     overview:
-      "Equips engineers with competencies across analog and digital communication, semiconductor physics, optical fiber networks, and microwave chirp systems, actively conducting national outreach programs like PAHAL.",
+      "The Department of Electronics & Communication Engineering focuses on electronic devices, circuits, and communication systems. The curriculum equips students with theoretical knowledge and practical capabilities for system design, implementation, testing, and maintenance.",
     labs: [
       "Semiconductor & Nanoelectronics Simulation Lab",
       "Optical Communication & Photonics Lab",
@@ -434,30 +434,6 @@ export const DEPARTMENTS: Record<string, Department> = {
       "Signal Processing & Embedded Systems Lab",
     ],
     faculty: [
-      {
-        name: "Dr. Vikas Kumar",
-        role: "Assistant Professor, Nodal Officer (PAHAL & BSCC), Sports In-charge",
-        qualification: "Ph.D. (NIT Silchar), M.Tech (NIT Silchar), B.Tech (Assam University)",
-        specialization: "SOI VSTB FETs, Nanoelectronics, Radiation Resilience, TCAD Simulations",
-        email: "vikas88226@gmail.com",
-        phone: "8969334170",
-      },
-      {
-        name: "Prof. Deepak Kumar",
-        role: "Assistant Professor",
-        qualification: "Ph.D. Pursuing (IIT Patna), M.Tech (IIT ISM Dhanbad)",
-        specialization: "Speech Signal Processing with ML/DL, Microwave Chirp Signal Generation (Patent Holder)",
-        email: "deepak.purnia@gmail.com",
-        phone: "7250898068",
-      },
-      {
-        name: "Prof. Deva Nand Patel",
-        role: "Assistant Professor",
-        qualification: "M.Tech (IIT BHU Varanasi), B.Tech (BIET Jhansi)",
-        specialization: "Optical Communication & Photonics, Control Systems, Signals & Systems",
-        email: "devanandnssbp@gmail.com",
-        phone: "9170124920",
-      },
       {
         name: "Prof. Ozair Ahmad",
         role: "Assistant Professor",
@@ -467,12 +443,36 @@ export const DEPARTMENTS: Record<string, Department> = {
         phone: "7992280671",
       },
       {
+        name: "Prof. Deepak Kumar",
+        role: "Assistant Professor",
+        qualification: "Ph.D. Pursuing (IIT Patna), M.Tech (IIT ISM Dhanbad)",
+        specialization: "Speech Signal Processing with ML & DL, Microwave chirp signal generation (Patent holder)",
+        email: "deepak.purnia@gmail.com",
+        phone: "7250898068",
+      },
+      {
+        name: "Prof. Deva Nand Patel",
+        role: "Assistant Professor",
+        qualification: "M.Tech (IIT BHU Varanasi), B.Tech (BIET Jhansi)",
+        specialization: "Optical Communication & Photonics, Control Systems, Signal & Systems",
+        email: "devanandnssbp@gmail.com",
+        phone: "9170124920",
+      },
+      {
         name: "Prof. Karishma Parween",
         role: "Assistant Professor",
         qualification: "Assistant Professor in ECE",
         specialization: "Electronics & Communication Engineering",
         email: "kparween67@gmail.com",
         phone: "6205042150",
+      },
+      {
+        name: "Dr. Vikas Kumar",
+        role: "Assistant Professor, Nodal Officer (PAHAL Scheme & BSCC), Sports In-charge",
+        qualification: "Ph.D. (NIT Silchar), M.Tech (NIT Silchar), B.Tech (Assam University)",
+        specialization: "SOI VSTB FETs, Nanoelectronics, Radiation Resilience, TCAD Simulations",
+        email: "vikas88226@gmail.com",
+        phone: "8969334170",
       },
       {
         name: "Prof. Rigvendra Kumar Vardhan",
@@ -505,7 +505,7 @@ export const DEPARTMENTS: Record<string, Department> = {
     intakeCapacity: 0,
     hodName: "Dr. Sandeep Agarwal",
     overview:
-      "The Department of Basic Sciences and Humanities serves as the foundational academic pillar for engineering disciplines at GEC Kishanganj, providing intellectual foundations in applied sciences, mathematics, professional ethics, and technical writing.",
+      "The Department of Basic Sciences and Humanities serves as the foundational academic pillar for engineering disciplines at GEC Kishanganj. The department provides the essential intellectual and cultural foundation needed to analyze human relations, societal interaction, and problem-solving in modern contexts.",
     labs: [
       "Applied Physics & Material Science Lab",
       "Engineering Chemistry & Chemical Analysis Lab",
@@ -542,7 +542,7 @@ export const DEPARTMENTS: Record<string, Department> = {
         qualification: "Ph.D. (Mathematics, S.K.M. Univ.), M.Sc. & B.Sc. (T.M. Bhagalpur Univ.)",
         specialization: "Applied Mathematics, Space Dynamics, Sitnikov Restricted Three-Body Problem",
         email: "mdarahmanphd@gmail.com",
-        phone: "909703356",
+        phone: "9097003356",
       },
       {
         name: "Dr. Minal Vijay",

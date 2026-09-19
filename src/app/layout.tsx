@@ -6,13 +6,14 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import SiteShell from "@/components/SiteShell";
 import SmoothScroll from "@/components/SmoothScroll";
 import ScrollTransitions from "@/components/ScrollTransitions";
+import prisma from "@/lib/prisma";
 
 const manrope = Manrope({
   subsets: ["latin"],
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://geckishanganj.ac.in";
+const siteUrl = process.env.SITE_URL || "https://geckcollegehelpdesk.vercel.app/";
 
 export const viewport: Viewport = {
   themeColor: [
@@ -92,11 +93,33 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  let departments: { name: string; code: string; href: string }[] = [];
+
+  try {
+    const dbDepts = await prisma.department.findMany({
+      select: {
+        name: true,
+        code: true,
+        slug: true,
+      },
+      orderBy: { code: "asc" },
+    });
+
+    departments = dbDepts.map((d) => ({
+      name: d.name,
+      code: d.code,
+      href: `/departments/${(d.slug || d.code).toLowerCase()}`,
+    }));
+  } catch (error) {
+    console.error("Failed to prefetch departments in RootLayout:", error);
+    departments = [];
+  }
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body
@@ -109,7 +132,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <SiteShell>{children}</SiteShell>
+          <SiteShell initialDepartments={departments}>{children}</SiteShell>
           <SmoothScroll />
           <ScrollTransitions />
           <Analytics />

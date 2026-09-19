@@ -14,28 +14,37 @@ import {
   RefreshCw,
   Upload,
   ExternalLink,
-  Users,
   FileText,
   Mail,
   User,
   X,
   AlertCircle,
+  Layers,
+  Clock,
+  Link as LinkIcon,
 } from "lucide-react";
 
-interface CampusClubItem {
+interface CampusFeatureItem {
   id: string;
   slug: string;
   name: string;
   category: string;
+  tagline: string;
   description: string;
   bannerImage?: string | null;
-  logoUrl?: string | null;
-  facultyLead?: string | null;
-  studentLead?: string | null;
-  contactMail?: string | null;
-  joinUrl?: string | null;
-  achievements?: string | null;
-  isActive: boolean;
+  actionUrl?: string | null;
+  actionLabel?: string | null;
+  highlights: string[];
+  scheduleData?: {
+    heading: string;
+    items: Array<{ label: string; value: string }>;
+  };
+  coordinator?: {
+    name: string;
+    role: string;
+    email: string;
+    phone: string;
+  };
   updatedAt: string;
 }
 
@@ -63,7 +72,15 @@ interface MessMenuItem {
   updatedAt: string;
 }
 
-const CLUB_CATEGORIES = ["Technical", "Cultural", "Sports", "Robotics", "Literary"];
+const FEATURE_CATEGORIES = [
+  "Facility",
+  "Technical Club",
+  "Robotics Club",
+  "Cultural Club",
+  "Athletic Club",
+  "Literary Club",
+];
+
 const DAYS_OF_WEEK = [
   "MONDAY",
   "TUESDAY",
@@ -75,50 +92,59 @@ const DAYS_OF_WEEK = [
 ];
 
 export default function CampusFacilitiesManager() {
-  const [activeTab, setActiveTab] = useState<"CLUBS" | "HOSTELS" | "MESS">("CLUBS");
+  const [activeTab, setActiveTab] = useState<"FEATURES" | "HOSTELS" | "MESS">("FEATURES");
   const [loading, setLoading] = useState(true);
   const [actionError, setActionError] = useState<string | null>(null);
 
   // Data State
-  const [clubs, setClubs] = useState<CampusClubItem[]>([]);
+  const [features, setFeatures] = useState<CampusFeatureItem[]>([]);
   const [hostels, setHostels] = useState<HostelDetailItem[]>([]);
   const [availableHostelCodes, setAvailableHostelCodes] = useState<string[]>([]);
   const [messMenus, setMessMenus] = useState<MessMenuItem[]>([]);
 
   // Search & Filters
   const [search, setSearch] = useState("");
-  const [selectedClubCategory, setSelectedClubCategory] = useState("ALL");
+  const [selectedFeatureCategory, setSelectedFeatureCategory] = useState("ALL");
   const [selectedMessDay, setSelectedMessDay] = useState("ALL");
   const [selectedHostelFilter, setSelectedHostelFilter] = useState("ALL");
 
   // Modal State
-  const [isClubModalOpen, setIsClubModalOpen] = useState(false);
-  const [editingClub, setEditingClub] = useState<CampusClubItem | null>(null);
+  const [isFeatureModalOpen, setIsFeatureModalOpen] = useState(false);
+  const [editingFeature, setEditingFeature] = useState<CampusFeatureItem | null>(null);
+
   const [isHostelModalOpen, setIsHostelModalOpen] = useState(false);
   const [editingHostel, setEditingHostel] = useState<HostelDetailItem | null>(null);
+
   const [isMessModalOpen, setIsMessModalOpen] = useState(false);
   const [editingMess, setEditingMess] = useState<MessMenuItem | null>(null);
+
   const [saving, setSaving] = useState(false);
 
   // File Upload State
-  const [bannerFile, setBannerFile] = useState<File | null>(null);
+  const [facilityBannerFile, setFacilityBannerFile] = useState<File | null>(null);
   const [ruleBookFile, setRuleBookFile] = useState<File | null>(null);
 
-  // Club Form
-  const [clubForm, setClubForm] = useState({
+  // Form States
+  const [featureForm, setFeatureForm] = useState({
     name: "",
     slug: "",
-    category: CLUB_CATEGORIES[0],
+    category: FEATURE_CATEGORIES[0],
+    tagline: "",
     description: "",
-    facultyLead: "",
-    studentLead: "",
-    contactMail: "",
-    joinUrl: "",
-    achievements: "",
-    isActive: true,
+    actionUrl: "",
+    actionLabel: "",
+    highlightsString: "",
+    scheduleHeading: "Capacity & Operating Timings",
+    scheduleItem1Label: "Hours / Timings",
+    scheduleItem1Value: "Daily (08:00 AM - 08:00 PM)",
+    scheduleItem2Label: "Venue / Block",
+    scheduleItem2Value: "Main Campus Block",
+    coordName: "",
+    coordRole: "Faculty In-Charge",
+    coordEmail: "",
+    coordPhone: "+91 1800-001-9911",
   });
 
-  // Hostel Detail Form
   const [hostelForm, setHostelForm] = useState({
     hostelCode: "",
     overview: "",
@@ -127,7 +153,6 @@ export default function CampusFacilitiesManager() {
     feeStructure: "",
   });
 
-  // Mess Menu Form
   const [messForm, setMessForm] = useState({
     hostelCode: "ALL",
     dayOfWeek: DAYS_OF_WEEK[0],
@@ -149,7 +174,7 @@ export default function CampusFacilitiesManager() {
       }
       const data = await res.json();
       if (data.success) {
-        setClubs(data.clubs || []);
+        setFeatures(data.features || []);
         setHostels(data.hostels || []);
         setMessMenus(data.messMenus || []);
         setAvailableHostelCodes(data.hostelCodes || ["BH-1", "GH-1"]);
@@ -168,55 +193,74 @@ export default function CampusFacilitiesManager() {
     fetchData();
   }, []);
 
-  // Club Handlers
-  const openCreateClub = () => {
-    setEditingClub(null);
-    setBannerFile(null);
-    setClubForm({
+  // ─────────────────────────────────────────────────────────────────────────────
+  // FEATURE HANDLERS
+  // ─────────────────────────────────────────────────────────────────────────────
+  const openCreateFeature = () => {
+    setEditingFeature(null);
+    setFacilityBannerFile(null);
+    setFeatureForm({
       name: "",
       slug: "",
-      category: CLUB_CATEGORIES[0],
+      category: FEATURE_CATEGORIES[0],
+      tagline: "",
       description: "",
-      facultyLead: "",
-      studentLead: "",
-      contactMail: "",
-      joinUrl: "",
-      achievements: "",
-      isActive: true,
+      actionUrl: "",
+      actionLabel: "",
+      highlightsString: "",
+      scheduleHeading: "Capacity & Operating Timings",
+      scheduleItem1Label: "Hours / Timings",
+      scheduleItem1Value: "Daily (08:00 AM - 08:00 PM)",
+      scheduleItem2Label: "Venue / Block",
+      scheduleItem2Value: "Main Campus Block",
+      coordName: "",
+      coordRole: "Faculty In-Charge",
+      coordEmail: "",
+      coordPhone: "+91 1800-001-9911",
     });
-    setIsClubModalOpen(true);
+    setIsFeatureModalOpen(true);
   };
 
-  const openEditClub = (club: CampusClubItem) => {
-    setEditingClub(club);
-    setBannerFile(null);
-    setClubForm({
-      name: club.name,
-      slug: club.slug,
-      category: club.category,
-      description: club.description,
-      facultyLead: club.facultyLead || "",
-      studentLead: club.studentLead || "",
-      contactMail: club.contactMail || "",
-      joinUrl: club.joinUrl || "",
-      achievements: club.achievements || "",
-      isActive: club.isActive,
+  const openEditFeature = (item: CampusFeatureItem) => {
+    setEditingFeature(item);
+    setFacilityBannerFile(null);
+    const schedItems = item.scheduleData?.items || [];
+    const highlightsArr = Array.isArray(item.highlights) ? item.highlights : [];
+
+    setFeatureForm({
+      name: item.name || "",
+      slug: item.slug || "",
+      category: item.category || FEATURE_CATEGORIES[0],
+      tagline: item.tagline || "",
+      description: item.description || "",
+      actionUrl: item.actionUrl || "",
+      actionLabel: item.actionLabel || "",
+      highlightsString: highlightsArr.join(", "),
+      scheduleHeading: item.scheduleData?.heading || "Capacity & Operating Timings",
+      scheduleItem1Label: schedItems[0]?.label || "Hours / Schedule",
+      scheduleItem1Value: schedItems[0]?.value || "",
+      scheduleItem2Label: schedItems[1]?.label || "Capacity / Stats",
+      scheduleItem2Value: schedItems[1]?.value || "",
+      coordName: item.coordinator?.name || "",
+      coordRole: item.coordinator?.role || "In-Charge",
+      coordEmail: item.coordinator?.email || "",
+      coordPhone: item.coordinator?.phone || "+91 1800-001-9911",
     });
-    setIsClubModalOpen(true);
+    setIsFeatureModalOpen(true);
   };
 
-  const handleSaveClub = async (e: React.FormEvent) => {
+  const handleSaveFeature = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     setActionError(null);
 
     try {
-      let bannerImage = editingClub?.bannerImage || null;
+      let bannerImage = editingFeature?.bannerImage || null;
 
-      if (bannerFile) {
+      if (facilityBannerFile) {
         const uploadData = new FormData();
-        uploadData.append("file", bannerFile);
-        uploadData.append("folder", "campus-clubs");
+        uploadData.append("file", facilityBannerFile);
+        uploadData.append("folder", "campus-facilities");
 
         const uploadRes = await fetch("/api/upload", {
           method: "POST",
@@ -224,26 +268,57 @@ export default function CampusFacilitiesManager() {
         });
         const uploadJson = await uploadRes.json();
         if (!uploadRes.ok || !uploadJson.success) {
-          throw new Error(uploadJson.message || "Failed to upload club banner.");
+          throw new Error(uploadJson.message || "Failed to upload banner.");
         }
         bannerImage = uploadJson.url || uploadJson.fileUrl;
       }
 
+      const highlights = featureForm.highlightsString
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const items: Array<{ label: string; value: string }> = [];
+      if (featureForm.scheduleItem1Label.trim() && featureForm.scheduleItem1Value.trim()) {
+        items.push({
+          label: featureForm.scheduleItem1Label.trim(),
+          value: featureForm.scheduleItem1Value.trim(),
+        });
+      }
+      if (featureForm.scheduleItem2Label.trim() && featureForm.scheduleItem2Value.trim()) {
+        items.push({
+          label: featureForm.scheduleItem2Label.trim(),
+          value: featureForm.scheduleItem2Value.trim(),
+        });
+      }
+
       const payload = {
-        ...clubForm,
+        name: featureForm.name.trim(),
+        slug: featureForm.slug.trim().toLowerCase(),
+        category: featureForm.category,
+        tagline: featureForm.tagline.trim(),
+        description: featureForm.description.trim(),
         bannerImage,
-        facultyLead: clubForm.facultyLead.trim() || null,
-        studentLead: clubForm.studentLead.trim() || null,
-        contactMail: clubForm.contactMail.trim().toLowerCase() || null,
-        joinUrl: clubForm.joinUrl.trim() || null,
-        achievements: clubForm.achievements.trim() || null,
+        actionUrl: featureForm.actionUrl.trim() || null,
+        actionLabel: featureForm.actionLabel.trim() || null,
+        highlights,
+        scheduleData: {
+          heading: featureForm.scheduleHeading.trim() || "Capacity & Specifications",
+          items,
+        },
+        coordinator: {
+          name: featureForm.coordName.trim() || "In-Charge",
+          role: featureForm.coordRole.trim() || "Faculty Coordinator",
+          email: featureForm.coordEmail.trim().toLowerCase(),
+          phone: featureForm.coordPhone.trim(),
+        },
       };
 
-      const url = editingClub
-        ? `/api/staff/webmaster/campus?type=club&id=${editingClub.id}`
-        : "/api/staff/webmaster/campus?type=club";
+      const url = editingFeature
+        ? `/api/staff/webmaster/campus?type=feature&id=${editingFeature.id}`
+        : "/api/staff/webmaster/campus?type=feature";
 
-      const method = editingClub ? "PUT" : "POST";
+      const method = editingFeature ? "PUT" : "POST";
 
       const res = await fetch(url, {
         method,
@@ -253,47 +328,39 @@ export default function CampusFacilitiesManager() {
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "Failed to save club record.");
+        throw new Error(data.message || "Failed to save record.");
       }
 
-      setIsClubModalOpen(false);
-      fetchData();
+      setIsFeatureModalOpen(false);
+      await fetchData();
     } catch (err: unknown) {
-      setActionError(err instanceof Error ? err.message : "Error saving club.");
+      setActionError(err instanceof Error ? err.message : "Error saving record.");
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDeleteClub = async (id: string, name: string) => {
-    if (!confirm(`Delete club profile for "${name}"?`)) return;
+  const handleDeleteFeature = async (id: string, name: string) => {
+    if (!confirm(`Delete "${name}"? This removes its dedicated public page.`)) return;
 
     try {
-      const res = await fetch(`/api/staff/webmaster/campus?type=club&id=${id}`, {
+      const res = await fetch(`/api/staff/webmaster/campus?type=feature&id=${id}`, {
         method: "DELETE",
       });
-      if (res.ok) {
-        setClubs((prev) => prev.filter((c) => c.id !== id));
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setFeatures((prev) => prev.filter((f) => f.id !== id));
+      } else {
+        throw new Error(data.message || "Failed to delete record.");
       }
-    } catch {
-      setActionError("Failed to delete club.");
+    } catch (err: unknown) {
+      setActionError(err instanceof Error ? err.message : "Failed to delete record.");
     }
   };
 
-  // Hostel Handlers
-  const openEditHostel = (hostel: HostelDetailItem) => {
-    setEditingHostel(hostel);
-    setRuleBookFile(null);
-    setHostelForm({
-      hostelCode: hostel.hostelCode,
-      overview: hostel.overview,
-      amenities: hostel.amenities,
-      roomTypes: hostel.roomTypes || "Single, Double, Triple Occupancy",
-      feeStructure: hostel.feeStructure || "",
-    });
-    setIsHostelModalOpen(true);
-  };
-
+  // ─────────────────────────────────────────────────────────────────────────────
+  // HOSTEL HANDLERS
+  // ─────────────────────────────────────────────────────────────────────────────
   const openCreateHostel = () => {
     setEditingHostel(null);
     setRuleBookFile(null);
@@ -301,8 +368,21 @@ export default function CampusFacilitiesManager() {
       hostelCode: availableHostelCodes[0] || "BH-1",
       overview: "",
       amenities: "Wi-Fi, 24/7 Security, RO Drinking Water, Power Backup, Gym",
-      roomTypes: "Double Occupancy, Triple Occupancy",
-      feeStructure: "",
+      roomTypes: "Single, Double, Triple Occupancy",
+      feeStructure: "Rs. 24,000 / semester",
+    });
+    setIsHostelModalOpen(true);
+  };
+
+  const openEditHostel = (hostel: HostelDetailItem) => {
+    setEditingHostel(hostel);
+    setRuleBookFile(null);
+    setHostelForm({
+      hostelCode: hostel.hostelCode,
+      overview: hostel.overview || "",
+      amenities: hostel.amenities || "",
+      roomTypes: hostel.roomTypes || "Single, Double, Triple Occupancy",
+      feeStructure: hostel.feeStructure || "",
     });
     setIsHostelModalOpen(true);
   };
@@ -329,10 +409,12 @@ export default function CampusFacilitiesManager() {
       }
 
       const payload = {
-        ...hostelForm,
-        ruleBookUrl,
+        hostelCode: hostelForm.hostelCode.trim().toUpperCase(),
+        overview: hostelForm.overview.trim(),
+        amenities: hostelForm.amenities.trim(),
         roomTypes: hostelForm.roomTypes.trim() || null,
         feeStructure: hostelForm.feeStructure.trim() || null,
+        ruleBookUrl,
       };
 
       const res = await fetch("/api/staff/webmaster/campus?type=hostel", {
@@ -347,7 +429,7 @@ export default function CampusFacilitiesManager() {
       }
 
       setIsHostelModalOpen(false);
-      fetchData();
+      await fetchData();
     } catch (err: unknown) {
       setActionError(err instanceof Error ? err.message : "Error saving hostel profile.");
     } finally {
@@ -355,21 +437,9 @@ export default function CampusFacilitiesManager() {
     }
   };
 
-  // Mess Menu Handlers
-  const openEditMess = (menu: MessMenuItem) => {
-    setEditingMess(menu);
-    setMessForm({
-      hostelCode: menu.hostelCode,
-      dayOfWeek: menu.dayOfWeek,
-      breakfast: menu.breakfast,
-      lunch: menu.lunch,
-      snacks: menu.snacks || "",
-      dinner: menu.dinner,
-      specialNote: menu.specialNote || "",
-    });
-    setIsMessModalOpen(true);
-  };
-
+  // ─────────────────────────────────────────────────────────────────────────────
+  // MESS MENU HANDLERS
+  // ─────────────────────────────────────────────────────────────────────────────
   const openCreateMess = () => {
     setEditingMess(null);
     setMessForm({
@@ -384,6 +454,20 @@ export default function CampusFacilitiesManager() {
     setIsMessModalOpen(true);
   };
 
+  const openEditMess = (menu: MessMenuItem) => {
+    setEditingMess(menu);
+    setMessForm({
+      hostelCode: menu.hostelCode,
+      dayOfWeek: menu.dayOfWeek,
+      breakfast: menu.breakfast || "",
+      lunch: menu.lunch || "",
+      snacks: menu.snacks || "",
+      dinner: menu.dinner || "",
+      specialNote: menu.specialNote || "",
+    });
+    setIsMessModalOpen(true);
+  };
+
   const handleSaveMess = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -391,8 +475,12 @@ export default function CampusFacilitiesManager() {
 
     try {
       const payload = {
-        ...messForm,
+        hostelCode: messForm.hostelCode.trim().toUpperCase(),
+        dayOfWeek: messForm.dayOfWeek,
+        breakfast: messForm.breakfast.trim(),
+        lunch: messForm.lunch.trim(),
         snacks: messForm.snacks.trim() || null,
+        dinner: messForm.dinner.trim(),
         specialNote: messForm.specialNote.trim() || null,
       };
 
@@ -408,7 +496,7 @@ export default function CampusFacilitiesManager() {
       }
 
       setIsMessModalOpen(false);
-      fetchData();
+      await fetchData();
     } catch (err: unknown) {
       setActionError(err instanceof Error ? err.message : "Error saving mess menu.");
     } finally {
@@ -416,20 +504,22 @@ export default function CampusFacilitiesManager() {
     }
   };
 
-  // Filtering
-  const filteredClubs = useMemo(() => {
-    return clubs.filter((c) => {
+  // ─────────────────────────────────────────────────────────────────────────────
+  // FILTERING
+  // ─────────────────────────────────────────────────────────────────────────────
+  const filteredFeatures = useMemo(() => {
+    return features.filter((f) => {
       const q = search.toLowerCase();
       const matchesSearch =
-        c.name.toLowerCase().includes(q) ||
-        c.slug.toLowerCase().includes(q) ||
-        (c.facultyLead && c.facultyLead.toLowerCase().includes(q)) ||
-        (c.studentLead && c.studentLead.toLowerCase().includes(q));
+        f.name.toLowerCase().includes(q) ||
+        f.slug.toLowerCase().includes(q) ||
+        f.description.toLowerCase().includes(q) ||
+        (f.coordinator?.name && f.coordinator.name.toLowerCase().includes(q));
 
-      const matchesCat = selectedClubCategory === "ALL" || c.category === selectedClubCategory;
+      const matchesCat = selectedFeatureCategory === "ALL" || f.category === selectedFeatureCategory;
       return matchesSearch && matchesCat;
     });
-  }, [clubs, search, selectedClubCategory]);
+  }, [features, search, selectedFeatureCategory]);
 
   const filteredMessMenus = useMemo(() => {
     return messMenus.filter((m) => {
@@ -447,24 +537,24 @@ export default function CampusFacilitiesManager() {
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-semibold text-xs mb-1">
             <Sparkles className="h-4 w-4 shrink-0" />
-            <span className="truncate">Campus Features, Living & Student Life</span>
+            <span className="truncate">Campus Infrastructure, Living &amp; Student Life</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground truncate">
-            Clubs & Facilities CMS
+            Campus Features &amp; Living CMS
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5 max-w-2xl">
-            Manage public club profiles, hostel infrastructure details, and daily dining hall schedules.
+            Manage public facility landing pages, technical clubs, residential hostels, and dining schedules.
           </p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          {activeTab === "CLUBS" && (
+          {activeTab === "FEATURES" && (
             <button
-              onClick={openCreateClub}
+              onClick={openCreateFeature}
               className="inline-flex items-center gap-2 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground hover:opacity-90 shadow-xs cursor-pointer"
             >
               <Plus className="h-4 w-4" />
-              <span>Register Club</span>
+              <span>Create Page</span>
             </button>
           )}
 
@@ -501,15 +591,15 @@ export default function CampusFacilitiesManager() {
       {/* Tab Switcher */}
       <div className="flex items-center gap-2 border-b border-border overflow-x-auto no-scrollbar">
         <button
-          onClick={() => setActiveTab("CLUBS")}
+          onClick={() => setActiveTab("FEATURES")}
           className={`pb-3 px-3 text-xs font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition cursor-pointer shrink-0 ${
-            activeTab === "CLUBS"
+            activeTab === "FEATURES"
               ? "border-primary text-primary"
               : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
-          <Users className="h-4 w-4" />
-          <span>Student Clubs ({clubs.length})</span>
+          <Layers className="h-4 w-4" />
+          <span>Campus Features &amp; Clubs ({features.length})</span>
         </button>
 
         <button
@@ -538,16 +628,16 @@ export default function CampusFacilitiesManager() {
       </div>
 
       {/* ========================================================================= */}
-      {/* TAB 1: CLUBS MANAGEMENT                                                   */}
+      {/* TAB 1: ALL CAMPUS FEATURES (Facilities + Clubs Unified)                   */}
       {/* ========================================================================= */}
-      {activeTab === "CLUBS" && (
+      {activeTab === "FEATURES" && (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-card border border-border p-3 rounded-2xl shadow-xs">
             <div className="relative flex-1 min-w-[200px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <input
                 type="text"
-                placeholder="Search club name, advisor, lead..."
+                placeholder="Search facility name, club, coordinator..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-9 pr-3 py-1.5 border border-input rounded-xl bg-background text-xs outline-none focus:border-primary"
@@ -556,12 +646,12 @@ export default function CampusFacilitiesManager() {
             <div className="flex items-center gap-2 self-end sm:self-auto">
               <Filter className="h-3.5 w-3.5 text-muted-foreground hidden sm:block" />
               <select
-                value={selectedClubCategory}
-                onChange={(e) => setSelectedClubCategory(e.target.value)}
+                value={selectedFeatureCategory}
+                onChange={(e) => setSelectedFeatureCategory(e.target.value)}
                 className="py-1.5 px-2.5 text-xs rounded-xl border border-input bg-background text-foreground outline-none cursor-pointer"
               >
                 <option value="ALL">All Categories</option>
-                {CLUB_CATEGORIES.map((c) => (
+                {FEATURE_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>
@@ -581,94 +671,108 @@ export default function CampusFacilitiesManager() {
           {loading ? (
             <div className="py-16 text-center text-xs text-muted-foreground flex flex-col items-center justify-center gap-2">
               <Loader2 className="h-5 w-5 animate-spin text-primary" />
-              <span>Loading clubs directory...</span>
+              <span>Loading campus records...</span>
             </div>
-          ) : filteredClubs.length === 0 ? (
+          ) : filteredFeatures.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border p-12 text-center text-xs text-muted-foreground">
-              No campus clubs match your criteria. Click &quot;Register Club&quot; to begin.
+              No campus pages configured yet. Click &quot;Create Page&quot; to begin.
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-              {filteredClubs.map((club) => (
+              {filteredFeatures.map((feat) => (
                 <div
-                  key={club.id}
-                  className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs flex flex-col justify-between space-y-4 hover:border-primary/40 transition min-w-0"
+                  key={feat.id}
+                  className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs flex flex-col justify-between hover:border-primary/40 transition min-w-0"
                 >
-                  <div className="space-y-3 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary/10 text-primary text-[10px] font-bold">
-                          {club.category}
-                        </span>
-                        <h3 className="text-base font-bold text-foreground mt-1 truncate">{club.name}</h3>
-                        <code className="text-[10px] text-muted-foreground font-mono block truncate">
-                          /clubs/{club.slug}
-                        </code>
-                      </div>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${
-                          club.isActive
-                            ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
-                            : "bg-muted text-muted-foreground border-border"
-                        }`}
-                      >
-                        {club.isActive ? "Active" : "Archived"}
+                  {feat.bannerImage ? (
+                    <div className="relative w-full h-32 bg-muted overflow-hidden border-b border-border">
+                      <img
+                        src={feat.bannerImage}
+                        alt={feat.name}
+                        className="w-full h-full object-cover"
+                      />
+                      <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-xs text-white text-[10px] font-bold">
+                        {feat.category}
                       </span>
                     </div>
+                  ) : (
+                    <div className="p-4 sm:p-5 pb-0">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary/10 text-primary text-[10px] font-bold">
+                        {feat.category}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="p-4 sm:p-5 space-y-3 min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h3 className="text-base font-bold text-foreground mt-1 truncate">{feat.name}</h3>
+                        <code className="text-[10px] text-muted-foreground font-mono block truncate">
+                          /campus/{feat.slug}
+                        </code>
+                      </div>
+                    </div>
+
+                    {feat.tagline && (
+                      <p className="text-xs font-semibold text-primary line-clamp-1">{feat.tagline}</p>
+                    )}
 
                     <p className="text-xs text-muted-foreground line-clamp-3 leading-relaxed break-words">
-                      {club.description}
+                      {feat.description}
                     </p>
 
                     <div className="space-y-1.5 pt-2 border-t border-border/60 text-xs">
-                      {club.facultyLead && (
+                      {feat.coordinator?.name && (
                         <div className="flex items-center gap-1.5 text-muted-foreground min-w-0">
                           <User className="h-3 w-3 text-primary shrink-0" />
-                          <span className="truncate">Advisor: <strong className="text-foreground">{club.facultyLead}</strong></span>
+                          <span className="truncate">In-Charge: <strong className="text-foreground">{feat.coordinator.name}</strong></span>
                         </div>
                       )}
-                      {club.studentLead && (
-                        <div className="flex items-center gap-1.5 text-muted-foreground min-w-0">
-                          <Users className="h-3 w-3 text-emerald-500 shrink-0" />
-                          <span className="truncate">Lead: <strong className="text-foreground">{club.studentLead}</strong></span>
-                        </div>
-                      )}
-                      {club.contactMail && (
+                      {feat.coordinator?.email && (
                         <div className="flex items-center gap-1.5 text-muted-foreground text-[11px] min-w-0">
                           <Mail className="h-3 w-3 shrink-0" />
-                          <span className="truncate">{club.contactMail}</span>
+                          <span className="truncate">{feat.coordinator.email}</span>
+                        </div>
+                      )}
+                      {feat.highlights && feat.highlights.length > 0 && (
+                        <div className="text-[11px] text-muted-foreground truncate pt-0.5">
+                          <span className="font-semibold text-foreground">{feat.highlights.length} Items:</span> {feat.highlights.join(", ")}
+                        </div>
+                      )}
+                      {feat.actionUrl && (
+                        <div className="flex items-center gap-1.5 text-[11px] text-primary truncate pt-0.5">
+                          <LinkIcon className="h-3 w-3 shrink-0" />
+                          <span className="truncate font-medium">{feat.actionLabel || "Action Route"}: {feat.actionUrl}</span>
                         </div>
                       )}
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between pt-3 border-t border-border/60 gap-2">
-                    {club.joinUrl ? (
-                      <a
-                        href={club.joinUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline truncate"
-                      >
-                        <span className="truncate">Join Portal</span>
-                        <ExternalLink className="h-3 w-3 shrink-0" />
-                      </a>
-                    ) : (
-                      <span className="text-[10px] text-muted-foreground">No link</span>
-                    )}
+                  <div className="p-4 sm:p-5 pt-0 flex items-center justify-between border-t border-border/60 mt-auto gap-2">
+                    <a
+                      href={`/campus/${feat.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline truncate"
+                    >
+                      <span className="truncate">Live Page</span>
+                      <ExternalLink className="h-3 w-3 shrink-0" />
+                    </a>
 
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
-                        onClick={() => openEditClub(club)}
+                        type="button"
+                        onClick={() => openEditFeature(feat)}
                         className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
-                        title="Edit Club"
+                        title="Edit Record"
                       >
                         <Edit2 className="h-3.5 w-3.5" />
                       </button>
                       <button
-                        onClick={() => handleDeleteClub(club.id, club.name)}
+                        type="button"
+                        onClick={() => handleDeleteFeature(feat.id, feat.name)}
                         className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition cursor-pointer"
-                        title="Delete Club"
+                        title="Delete Record"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -682,7 +786,7 @@ export default function CampusFacilitiesManager() {
       )}
 
       {/* ========================================================================= */}
-      {/* TAB 2: HOSTEL LIVING PROFILE MANAGEMENT                                   */}
+      {/* TAB 2: HOSTEL LIVING PROFILE MANAGEMENT                                  */}
       {/* ========================================================================= */}
       {activeTab === "HOSTELS" && (
         <div className="space-y-4">
@@ -711,6 +815,7 @@ export default function CampusFacilitiesManager() {
                         <h3 className="text-base font-bold text-foreground truncate">Living Facilities</h3>
                       </div>
                       <button
+                        type="button"
                         onClick={() => openEditHostel(hostel)}
                         className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border border-border hover:bg-muted text-xs font-semibold text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
                       >
@@ -776,7 +881,7 @@ export default function CampusFacilitiesManager() {
       )}
 
       {/* ========================================================================= */}
-      {/* TAB 3: MESS MENU ROTATING SCHEDULE                                        */}
+      {/* TAB 3: MESS MENU ROTATING SCHEDULE                                       */}
       {/* ========================================================================= */}
       {activeTab === "MESS" && (
         <div className="space-y-4">
@@ -846,6 +951,7 @@ export default function CampusFacilitiesManager() {
                         <span className="font-extrabold text-sm text-foreground truncate">{menu.dayOfWeek}</span>
                       </div>
                       <button
+                        type="button"
                         onClick={() => openEditMess(menu)}
                         className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer shrink-0"
                         title="Edit Menu"
@@ -865,7 +971,7 @@ export default function CampusFacilitiesManager() {
                       </div>
                       {menu.snacks && (
                         <div>
-                          <span className="font-bold text-amber-600 dark:text-amber-400 block text-[11px] mb-0.5">Snacks & Tea</span>
+                          <span className="font-bold text-amber-600 dark:text-amber-400 block text-[11px] mb-0.5">Snacks &amp; Tea</span>
                           <span className="text-muted-foreground break-words leading-relaxed">{menu.snacks}</span>
                         </div>
                       )}
@@ -889,39 +995,40 @@ export default function CampusFacilitiesManager() {
       )}
 
       {/* ========================================================================= */}
-      {/* MODAL 1: CLUB EDITOR                                                      */}
+      {/* MODAL 1: CAMPUS FEATURE (FACILITY & CLUB) EDITOR                          */}
       {/* ========================================================================= */}
-      {isClubModalOpen && (
+      {isFeatureModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
           <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4 text-foreground max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between border-b border-border/80 pb-3 shrink-0">
               <h2 className="text-base font-bold truncate pr-2">
-                {editingClub ? "Edit Club Profile" : "Register Campus Club"}
+                {editingFeature ? `Edit ${editingFeature.name}` : "Create Campus Landing Page"}
               </h2>
               <button
-                onClick={() => setIsClubModalOpen(false)}
+                type="button"
+                onClick={() => setIsFeatureModalOpen(false)}
                 className="p-1 rounded-lg text-muted-foreground hover:bg-muted shrink-0 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveClub} className="space-y-4 text-xs overflow-y-auto pr-1 flex-1">
+            <form onSubmit={handleSaveFeature} className="space-y-4 text-xs overflow-y-auto pr-1 flex-1">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="font-semibold">Club Name *</label>
+                  <label className="font-semibold">Page Title *</label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. codex Club"
-                    value={clubForm.name}
+                    placeholder="e.g. Coding Club or Central Library"
+                    value={featureForm.name}
                     onChange={(e) =>
-                      setClubForm({
-                        ...clubForm,
+                      setFeatureForm({
+                        ...featureForm,
                         name: e.target.value,
-                        slug: !editingClub
+                        slug: !editingFeature
                           ? e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
-                          : clubForm.slug,
+                          : featureForm.slug,
                       })
                     }
                     className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none focus:border-primary"
@@ -933,10 +1040,11 @@ export default function CampusFacilitiesManager() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. codex-club"
-                    value={clubForm.slug}
-                    onChange={(e) => setClubForm({ ...clubForm, slug: e.target.value })}
-                    className="w-full h-9 px-3 rounded-xl border border-input bg-background font-mono outline-none focus:border-primary"
+                    disabled={Boolean(editingFeature)}
+                    placeholder="e.g. coding-club"
+                    value={featureForm.slug}
+                    onChange={(e) => setFeatureForm({ ...featureForm, slug: e.target.value })}
+                    className="w-full h-9 px-3 rounded-xl border border-input bg-background font-mono outline-none focus:border-primary disabled:opacity-60 disabled:cursor-not-allowed"
                   />
                 </div>
               </div>
@@ -945,11 +1053,11 @@ export default function CampusFacilitiesManager() {
                 <div className="space-y-1">
                   <label className="font-semibold">Category *</label>
                   <select
-                    value={clubForm.category}
-                    onChange={(e) => setClubForm({ ...clubForm, category: e.target.value })}
+                    value={featureForm.category}
+                    onChange={(e) => setFeatureForm({ ...featureForm, category: e.target.value })}
                     className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none cursor-pointer"
                   >
-                    {CLUB_CATEGORIES.map((cat) => (
+                    {FEATURE_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
                         {cat}
                       </option>
@@ -962,92 +1070,165 @@ export default function CampusFacilitiesManager() {
                   <label className="flex items-center justify-center gap-2 h-9 px-3 rounded-xl border border-dashed border-border bg-muted/20 hover:bg-muted/40 cursor-pointer">
                     <Upload className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                     <span className="text-muted-foreground truncate max-w-[140px]">
-                      {bannerFile ? bannerFile.name : "Choose Banner"}
+                      {facilityBannerFile
+                        ? facilityBannerFile.name
+                        : editingFeature?.bannerImage
+                        ? "Change Banner"
+                        : "Upload Banner"}
                     </span>
                     <input
                       type="file"
                       accept="image/*"
                       className="hidden"
                       onChange={(e) => {
-                        if (e.target.files?.[0]) setBannerFile(e.target.files[0]);
+                        if (e.target.files?.[0]) setFacilityBannerFile(e.target.files[0]);
                       }}
                     />
                   </label>
                 </div>
               </div>
 
+              {/* Action Link & Label */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-border/80 pt-3">
+                <div className="space-y-1">
+                  <label className="font-semibold">Portal / Registration URL</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. /hostel/register or https://..."
+                    value={featureForm.actionUrl}
+                    onChange={(e) => setFeatureForm({ ...featureForm, actionUrl: e.target.value })}
+                    className="w-full h-9 px-3 rounded-xl border border-input bg-background font-mono text-[11px] outline-none focus:border-primary"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="font-semibold">Custom Button Label</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Apply for Room, Join Club"
+                    value={featureForm.actionLabel}
+                    onChange={(e) => setFeatureForm({ ...featureForm, actionLabel: e.target.value })}
+                    className="w-full h-9 px-3 rounded-xl border border-input bg-background text-[11px] outline-none focus:border-primary"
+                  />
+                </div>
+              </div>
+
               <div className="space-y-1">
-                <label className="font-semibold">Charter & Objectives *</label>
+                <label className="font-semibold">Tagline</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Competitive Programming & Dev Collective"
+                  value={featureForm.tagline}
+                  onChange={(e) => setFeatureForm({ ...featureForm, tagline: e.target.value })}
+                  className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none focus:border-primary"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="font-semibold">Detailed Description *</label>
                 <textarea
                   rows={3}
                   required
-                  placeholder="Overview of workshops, annual hackathons, and membership criteria..."
-                  value={clubForm.description}
-                  onChange={(e) => setClubForm({ ...clubForm, description: e.target.value })}
+                  placeholder="Comprehensive description of the charter, labs, equipment, or service policies..."
+                  value={featureForm.description}
+                  onChange={(e) => setFeatureForm({ ...featureForm, description: e.target.value })}
                   className="w-full p-2.5 rounded-xl border border-input bg-background outline-none focus:border-primary resize-none"
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="space-y-1">
-                  <label className="font-semibold">Advisor</label>
-                  <input
-                    type="text"
-                    placeholder="Prof. A. N. Singh"
-                    value={clubForm.facultyLead}
-                    onChange={(e) => setClubForm({ ...clubForm, facultyLead: e.target.value })}
-                    className="w-full h-9 px-2.5 rounded-xl border border-input bg-background outline-none"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="font-semibold">Student Lead</label>
-                  <input
-                    type="text"
-                    placeholder="Ananya Verma"
-                    value={clubForm.studentLead}
-                    onChange={(e) => setClubForm({ ...clubForm, studentLead: e.target.value })}
-                    className="w-full h-9 px-2.5 rounded-xl border border-input bg-background outline-none"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="font-semibold">Contact Email</label>
-                  <input
-                    type="email"
-                    placeholder="codex@gec.ac.in"
-                    value={clubForm.contactMail}
-                    onChange={(e) => setClubForm({ ...clubForm, contactMail: e.target.value })}
-                    className="w-full h-9 px-2.5 rounded-xl border border-input bg-background outline-none"
-                  />
-                </div>
-              </div>
-
               <div className="space-y-1">
-                <label className="font-semibold">Registration URL</label>
+                <label className="font-semibold">Highlights &amp; Amenities (Comma Separated)</label>
                 <input
-                  type="url"
-                  placeholder="https://..."
-                  value={clubForm.joinUrl}
-                  onChange={(e) => setClubForm({ ...clubForm, joinUrl: e.target.value })}
+                  type="text"
+                  placeholder="Weekly Hackathons, ICPC Prep, Peer Mentoring, Linux Lab"
+                  value={featureForm.highlightsString}
+                  onChange={(e) => setFeatureForm({ ...featureForm, highlightsString: e.target.value })}
                   className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none"
                 />
               </div>
 
-              <label className="flex items-center gap-2 p-2 rounded-xl border border-border bg-muted/20 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={clubForm.isActive}
-                  onChange={(e) => setClubForm({ ...clubForm, isActive: e.target.checked })}
-                  className="rounded border-border text-primary focus:ring-primary"
-                />
-                <span className="font-medium text-foreground">Publish publicly on the portal</span>
-              </label>
+              <div className="border-t border-border/80 pt-3 space-y-2.5">
+                <span className="font-bold text-foreground flex items-center gap-1.5 text-[11px]">
+                  <Clock className="h-3.5 w-3.5 text-primary" /> Operating Hours &amp; Venue Specs
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-[10px] uppercase font-bold text-muted-foreground">Specification 1</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Weekly Meetup"
+                      value={featureForm.scheduleItem1Label}
+                      onChange={(e) => setFeatureForm({ ...featureForm, scheduleItem1Label: e.target.value })}
+                      className="w-full h-8 px-2.5 rounded-lg border border-input bg-background text-[11px]"
+                    />
+                    <input
+                      type="text"
+                      placeholder="e.g. Saturdays 05:00 PM - 07:30 PM"
+                      value={featureForm.scheduleItem1Value}
+                      onChange={(e) => setFeatureForm({ ...featureForm, scheduleItem1Value: e.target.value })}
+                      className="w-full h-8 px-2.5 rounded-lg border border-input bg-background text-[11px]"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] uppercase font-bold text-muted-foreground">Specification 2</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Meeting Hub"
+                      value={featureForm.scheduleItem2Label}
+                      onChange={(e) => setFeatureForm({ ...featureForm, scheduleItem2Label: e.target.value })}
+                      className="w-full h-8 px-2.5 rounded-lg border border-input bg-background text-[11px]"
+                    />
+                    <input
+                      type="text"
+                      placeholder="e.g. Computer Science Lab Block"
+                      value={featureForm.scheduleItem2Value}
+                      onChange={(e) => setFeatureForm({ ...featureForm, scheduleItem2Value: e.target.value })}
+                      className="w-full h-8 px-2.5 rounded-lg border border-input bg-background text-[11px]"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-t border-border/80 pt-3 space-y-2.5">
+                <span className="font-bold text-foreground flex items-center gap-1.5 text-[11px]">
+                  <User className="h-3.5 w-3.5 text-primary" /> Faculty / Student In-Charge
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input
+                    type="text"
+                    placeholder="Name: Dr. Niraj Kumar"
+                    value={featureForm.coordName}
+                    onChange={(e) => setFeatureForm({ ...featureForm, coordName: e.target.value })}
+                    className="w-full h-8 px-2.5 rounded-lg border border-input bg-background text-[11px]"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Role: Faculty Advisor"
+                    value={featureForm.coordRole}
+                    onChange={(e) => setFeatureForm({ ...featureForm, coordRole: e.target.value })}
+                    className="w-full h-8 px-2.5 rounded-lg border border-input bg-background text-[11px]"
+                  />
+                  <input
+                    type="email"
+                    placeholder="Email: advisor@gec.ac.in"
+                    value={featureForm.coordEmail}
+                    onChange={(e) => setFeatureForm({ ...featureForm, coordEmail: e.target.value })}
+                    className="w-full h-8 px-2.5 rounded-lg border border-input bg-background text-[11px]"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Phone: +91 94734 41937"
+                    value={featureForm.coordPhone}
+                    onChange={(e) => setFeatureForm({ ...featureForm, coordPhone: e.target.value })}
+                    className="w-full h-8 px-2.5 rounded-lg border border-input bg-background text-[11px]"
+                  />
+                </div>
+              </div>
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-border shrink-0">
                 <button
                   type="button"
-                  onClick={() => setIsClubModalOpen(false)}
+                  onClick={() => setIsFeatureModalOpen(false)}
                   className="h-8 px-3.5 rounded-xl border border-border text-muted-foreground hover:text-foreground cursor-pointer"
                 >
                   Cancel
@@ -1058,7 +1239,7 @@ export default function CampusFacilitiesManager() {
                   className="h-8 px-4 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer"
                 >
                   {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  <span>{editingClub ? "Save Changes" : "Register"}</span>
+                  <span>{editingFeature ? "Save Changes" : "Create Page"}</span>
                 </button>
               </div>
             </form>
@@ -1077,6 +1258,7 @@ export default function CampusFacilitiesManager() {
                 {editingHostel ? `Edit ${editingHostel.hostelCode} Profile` : "Configure Hostel Profile"}
               </h2>
               <button
+                type="button"
                 onClick={() => setIsHostelModalOpen(false)}
                 className="p-1 rounded-lg text-muted-foreground hover:bg-muted shrink-0 cursor-pointer"
               >
@@ -1088,10 +1270,10 @@ export default function CampusFacilitiesManager() {
               <div className="space-y-1">
                 <label className="font-semibold">Hostel Block Identifier *</label>
                 <select
-                  disabled={!!editingHostel}
+                  disabled={Boolean(editingHostel)}
                   value={hostelForm.hostelCode}
                   onChange={(e) => setHostelForm({ ...hostelForm, hostelCode: e.target.value })}
-                  className="w-full h-9 px-3 rounded-xl border border-input bg-background font-mono outline-none cursor-pointer disabled:opacity-60"
+                  className="w-full h-9 px-3 rounded-xl border border-input bg-background font-mono outline-none cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {availableHostelCodes.map((c) => (
                     <option key={c} value={c}>
@@ -1109,7 +1291,7 @@ export default function CampusFacilitiesManager() {
                   placeholder="Describe residence capacity, security checkpoints, common rooms, and gym facilities..."
                   value={hostelForm.overview}
                   onChange={(e) => setHostelForm({ ...hostelForm, overview: e.target.value })}
-                  className="w-full p-2.5 rounded-xl border border-input bg-background outline-none resize-none"
+                  className="w-full p-2.5 rounded-xl border border-input bg-background outline-none resize-none focus:border-primary"
                 />
               </div>
 
@@ -1121,7 +1303,7 @@ export default function CampusFacilitiesManager() {
                   placeholder="Wi-Fi, 24/7 Security, RO Purifier, Gym, Power Backup"
                   value={hostelForm.amenities}
                   onChange={(e) => setHostelForm({ ...hostelForm, amenities: e.target.value })}
-                  className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none"
+                  className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none focus:border-primary"
                 />
               </div>
 
@@ -1133,7 +1315,7 @@ export default function CampusFacilitiesManager() {
                     placeholder="Single, Double & Triple Occupancy"
                     value={hostelForm.roomTypes}
                     onChange={(e) => setHostelForm({ ...hostelForm, roomTypes: e.target.value })}
-                    className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none"
+                    className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none focus:border-primary"
                   />
                 </div>
 
@@ -1144,7 +1326,7 @@ export default function CampusFacilitiesManager() {
                     placeholder="e.g. Rs. 24,000 / sem"
                     value={hostelForm.feeStructure}
                     onChange={(e) => setHostelForm({ ...hostelForm, feeStructure: e.target.value })}
-                    className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none"
+                    className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -1154,7 +1336,11 @@ export default function CampusFacilitiesManager() {
                 <label className="flex items-center justify-center gap-2 h-9 px-3 rounded-xl border border-dashed border-border bg-muted/20 hover:bg-muted/40 cursor-pointer">
                   <Upload className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                   <span className="text-muted-foreground truncate max-w-[180px]">
-                    {ruleBookFile ? ruleBookFile.name : "Select PDF"}
+                    {ruleBookFile
+                      ? ruleBookFile.name
+                      : editingHostel?.ruleBookUrl
+                      ? "Replace PDF"
+                      : "Select PDF"}
                   </span>
                   <input
                     type="file"
@@ -1200,6 +1386,7 @@ export default function CampusFacilitiesManager() {
                 {editingMess ? "Update Daily Menu" : "Seed Daily Meal Schedule"}
               </h2>
               <button
+                type="button"
                 onClick={() => setIsMessModalOpen(false)}
                 className="p-1 rounded-lg text-muted-foreground hover:bg-muted shrink-0 cursor-pointer"
               >
@@ -1212,9 +1399,10 @@ export default function CampusFacilitiesManager() {
                 <div className="space-y-1">
                   <label className="font-semibold">Hostel Block *</label>
                   <select
+                    disabled={Boolean(editingMess)}
                     value={messForm.hostelCode}
                     onChange={(e) => setMessForm({ ...messForm, hostelCode: e.target.value })}
-                    className="w-full h-9 px-3 rounded-xl border border-input bg-background font-mono outline-none cursor-pointer"
+                    className="w-full h-9 px-3 rounded-xl border border-input bg-background font-mono outline-none cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     <option value="ALL">All Dining Halls</option>
                     {availableHostelCodes.map((code) => (
@@ -1228,9 +1416,10 @@ export default function CampusFacilitiesManager() {
                 <div className="space-y-1">
                   <label className="font-semibold">Day of Week *</label>
                   <select
+                    disabled={Boolean(editingMess)}
                     value={messForm.dayOfWeek}
                     onChange={(e) => setMessForm({ ...messForm, dayOfWeek: e.target.value })}
-                    className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none cursor-pointer"
+                    className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {DAYS_OF_WEEK.map((d) => (
                       <option key={d} value={d}>
@@ -1249,7 +1438,7 @@ export default function CampusFacilitiesManager() {
                   placeholder="e.g. Masala Dosa, Sambar, Boiled Eggs, Tea"
                   value={messForm.breakfast}
                   onChange={(e) => setMessForm({ ...messForm, breakfast: e.target.value })}
-                  className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none"
+                  className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none focus:border-primary"
                 />
               </div>
 
@@ -1261,18 +1450,18 @@ export default function CampusFacilitiesManager() {
                   placeholder="e.g. Jeera Rice, Chapati, Dal, Paneer Butter Masala"
                   value={messForm.lunch}
                   onChange={(e) => setMessForm({ ...messForm, lunch: e.target.value })}
-                  className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none"
+                  className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none focus:border-primary"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="font-semibold text-amber-600 dark:text-amber-400">Evening Tea & Snacks</label>
+                <label className="font-semibold text-amber-600 dark:text-amber-400">Evening Tea &amp; Snacks</label>
                 <input
                   type="text"
                   placeholder="e.g. Samosa / Veg Cutlet, Tea"
                   value={messForm.snacks}
                   onChange={(e) => setMessForm({ ...messForm, snacks: e.target.value })}
-                  className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none"
+                  className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none focus:border-primary"
                 />
               </div>
 
@@ -1284,7 +1473,7 @@ export default function CampusFacilitiesManager() {
                   placeholder="e.g. Rice, Roti, Chicken Curry / Shahi Paneer, Dessert"
                   value={messForm.dinner}
                   onChange={(e) => setMessForm({ ...messForm, dinner: e.target.value })}
-                  className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none"
+                  className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none focus:border-primary"
                 />
               </div>
 
@@ -1295,7 +1484,7 @@ export default function CampusFacilitiesManager() {
                   placeholder="e.g. Special festive dinner / Jain counter ready"
                   value={messForm.specialNote}
                   onChange={(e) => setMessForm({ ...messForm, specialNote: e.target.value })}
-                  className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none"
+                  className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none focus:border-primary"
                 />
               </div>
 

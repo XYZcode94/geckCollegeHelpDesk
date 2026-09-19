@@ -1,15 +1,14 @@
 import React from "react";
 import Link from "next/link";
 import prisma from "@/lib/prisma";
-import { campusFeaturesData } from "@/data/campusData";
 import { BackToHome } from "@/components/navigation/BackToHome";
-import { 
-  Building, 
-  Utensils, 
-  Users, 
-  Cpu, 
-  Music, 
-  Trophy, 
+import {
+  Building,
+  Utensils,
+  Users,
+  Cpu,
+  Music,
+  Trophy,
   Code2,
   ArrowRight,
   CheckCircle2,
@@ -18,12 +17,13 @@ import {
 
 export const dynamic = "force-dynamic";
 
-interface CampusFeatureItem {
+interface CampusCardItem {
   slug: string;
   name: string;
   category: string;
   tagline: string;
   description: string;
+  bannerImage?: string | null;
 }
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -32,51 +32,47 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   "eyantra-club": Cpu,
   "music-cultural-club": Music,
   "sports-club": Trophy,
+  "coding-club": Code2,
   "codex-club": Code2,
 };
 
 export default async function CampusPage() {
-  let allFeatures: CampusFeatureItem[] = [];
+  let allFeatures: any[] = [];
 
   try {
-    const dbFeatures = await prisma.campusFeature.findMany({
+    allFeatures = await prisma.campusFeature.findMany({
       orderBy: { createdAt: "asc" },
     });
-
-    if (dbFeatures.length > 0) {
-      allFeatures = dbFeatures.map((f) => ({
-        slug: f.slug,
-        name: f.name,
-        category: f.category,
-        tagline: f.tagline,
-        description: f.description,
-      }));
-    }
-  } catch (error) {
-    console.error("Failed to fetch campus features from DB, using fallback:", error);
+  } catch (err) {
+    console.error("Database query failed on /campus:", err);
   }
 
-  // Fallback to static mock data if database returns 0 records
-  if (allFeatures.length === 0) {
-    allFeatures = Object.values(campusFeaturesData).map((f) => ({
+  // 1. Resolve Living & Dining Facilities only
+  const facilities: CampusCardItem[] = allFeatures
+    .filter((f) => f.category?.toLowerCase() === "facility")
+    .map((f) => ({
       slug: f.slug,
       name: f.name,
       category: f.category,
-      tagline: f.tagline,
+      tagline: f.tagline || "",
       description: f.description,
+      bannerImage: f.bannerImage || null,
     }));
-  }
 
-  const facilities = allFeatures.filter(
-    (item) => item.category.toLowerCase() === "facility"
-  );
-  const clubs = allFeatures.filter(
-    (item) => item.category.toLowerCase() !== "facility"
-  );
+  // 2. Resolve Student Clubs & Technical Societies only
+  const clubs: CampusCardItem[] = allFeatures
+    .filter((f) => f.category?.toLowerCase() !== "facility")
+    .map((c) => ({
+      slug: c.slug,
+      name: c.name,
+      category: c.category,
+      tagline: c.tagline || "",
+      description: c.description,
+      bannerImage: c.bannerImage || null,
+    }));
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
-      {/* ── 1. Unified Institutional Header ── */}
       <header className="border-b border-border bg-gradient-to-b from-muted/40 via-background to-background pt-6 pb-10 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <BackToHome currentPage="Campus Life & Societies" />
@@ -100,7 +96,7 @@ export default async function CampusPage() {
                 Student Facilities, Hostels &amp; Technical Societies
               </h1>
               <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
-                Explore dedicated pages for residential hostel blocks, dining services, robotics innovation laboratories, and active student-led engineering societies.
+                Explore dedicated pages for residential hostel blocks, dining services, laboratories, and active student-led engineering societies.
               </p>
             </div>
 
@@ -112,9 +108,8 @@ export default async function CampusPage() {
         </div>
       </header>
 
-      {/* ── 2. Facilities & Clubs Grid ── */}
       <main className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8 space-y-12">
-        {/* Residential & Dining Infrastructure */}
+        {/* Section 1: Physical Campus Facilities */}
         {facilities.length > 0 && (
           <section id="facilities" className="space-y-6">
             <div className="flex items-center justify-between border-b border-border pb-3">
@@ -124,7 +119,7 @@ export default async function CampusPage() {
                 </div>
                 <div>
                   <h2 className="text-base sm:text-lg font-bold text-foreground">
-                    Residential &amp; Dining Infrastructure
+                    Campus Facilities &amp; Living Infrastructure
                   </h2>
                   <p className="text-xs text-muted-foreground">
                     Hostels, student mess facilities, and residential rules
@@ -132,7 +127,7 @@ export default async function CampusPage() {
                 </div>
               </div>
               <span className="font-mono text-[11px] text-muted-foreground hidden sm:inline">
-                24/7 Monitored Facilities
+                {facilities.length} Active Facilities
               </span>
             </div>
 
@@ -144,37 +139,54 @@ export default async function CampusPage() {
                   <div
                     key={item.slug}
                     id={item.slug}
-                    className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs hover:border-primary/50 hover:shadow-md transition-all"
+                    className="group flex flex-col justify-between rounded-2xl border border-border bg-card overflow-hidden shadow-xs hover:border-primary/50 hover:shadow-md transition-all"
                   >
                     <div>
-                      <div className="flex items-center justify-between border-b border-border pb-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                          <Icon className="h-5 w-5" />
+                      {item.bannerImage ? (
+                        <div className="relative w-full h-44 bg-muted overflow-hidden border-b border-border">
+                          <img
+                            src={item.bannerImage}
+                            alt={item.name}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                          <span className="absolute top-3 right-3 rounded-md bg-black/60 backdrop-blur-xs px-2.5 py-0.5 text-[11px] font-mono font-medium text-white">
+                            {item.category}
+                          </span>
                         </div>
-                        <span className="rounded-md bg-muted border border-border px-2.5 py-0.5 text-[11px] font-mono font-medium text-muted-foreground">
-                          {item.category}
-                        </span>
-                      </div>
+                      ) : (
+                        <div className="flex items-center justify-between border-b border-border p-5 sm:p-6 pb-3">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                            <Icon className="h-5 w-5" />
+                          </div>
+                          <span className="rounded-md bg-muted border border-border px-2.5 py-0.5 text-[11px] font-mono font-medium text-muted-foreground">
+                            {item.category}
+                          </span>
+                        </div>
+                      )}
 
-                      <div className="mt-4 space-y-1.5">
+                      <div className="p-5 sm:p-6 pt-4 space-y-1.5">
                         <h3 className="text-base sm:text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-snug">
                           {item.name}
                         </h3>
-                        <p className="text-xs font-semibold text-primary">{item.tagline}</p>
+                        {item.tagline && (
+                          <p className="text-xs font-semibold text-primary">{item.tagline}</p>
+                        )}
                         <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed pt-1">
                           {item.description}
                         </p>
                       </div>
                     </div>
 
-                    <div className="mt-6 pt-3.5 border-t border-border">
-                      <Link
-                        href={`/campus/${item.slug}`}
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-bold text-foreground transition-all group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground shadow-xs"
-                      >
-                        <span>Explore Facility Details</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
+                    <div className="p-5 sm:p-6 pt-0">
+                      <div className="pt-3.5 border-t border-border">
+                        <Link
+                          href={`/campus/${item.slug}`}
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-bold text-foreground transition-all group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground shadow-xs cursor-pointer"
+                        >
+                          <span>Explore Facility Details</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 );
@@ -183,7 +195,7 @@ export default async function CampusPage() {
           </section>
         )}
 
-        {/* Active Student Clubs & Societies */}
+        {/* Section 2: Student Clubs & Societies */}
         {clubs.length > 0 && (
           <section id="clubs" className="space-y-6">
             <div className="flex items-center justify-between border-b border-border pb-3">
@@ -201,7 +213,7 @@ export default async function CampusPage() {
                 </div>
               </div>
               <span className="font-mono text-[11px] text-muted-foreground hidden sm:inline">
-                Student-Led Initiatives
+                {clubs.length} Student Societies
               </span>
             </div>
 
@@ -213,37 +225,54 @@ export default async function CampusPage() {
                   <div
                     key={item.slug}
                     id={item.slug}
-                    className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs hover:border-primary/50 hover:shadow-md transition-all"
+                    className="group flex flex-col justify-between rounded-2xl border border-border bg-card overflow-hidden shadow-xs hover:border-primary/50 hover:shadow-md transition-all"
                   >
                     <div>
-                      <div className="flex items-center justify-between border-b border-border pb-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                          <Icon className="h-5 w-5" />
+                      {item.bannerImage ? (
+                        <div className="relative w-full h-44 bg-muted overflow-hidden border-b border-border">
+                          <img
+                            src={item.bannerImage}
+                            alt={item.name}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                          <span className="absolute top-3 right-3 rounded-md bg-black/60 backdrop-blur-xs px-2.5 py-0.5 text-[11px] font-mono font-medium text-white">
+                            {item.category}
+                          </span>
                         </div>
-                        <span className="rounded-md bg-muted border border-border px-2.5 py-0.5 text-[11px] font-mono font-medium text-muted-foreground">
-                          {item.category}
-                        </span>
-                      </div>
+                      ) : (
+                        <div className="flex items-center justify-between border-b border-border p-5 sm:p-6 pb-3">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                            <Icon className="h-5 w-5" />
+                          </div>
+                          <span className="rounded-md bg-muted border border-border px-2.5 py-0.5 text-[11px] font-mono font-medium text-muted-foreground">
+                            {item.category}
+                          </span>
+                        </div>
+                      )}
 
-                      <div className="mt-4 space-y-1.5">
-                        <h3 className="text-base sm:text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-snug">
+                      <div className="p-5 sm:p-6 pt-4 space-y-1.5">
+                        <h3 className="text-base sm:text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-snug capitalize">
                           {item.name}
                         </h3>
-                        <p className="text-xs font-semibold text-primary">{item.tagline}</p>
+                        {item.tagline && (
+                          <p className="text-xs font-semibold text-primary">{item.tagline}</p>
+                        )}
                         <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed pt-1">
                           {item.description}
                         </p>
                       </div>
                     </div>
 
-                    <div className="mt-6 pt-3.5 border-t border-border">
-                      <Link
-                        href={`/campus/${item.slug}`}
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-bold text-foreground transition-all group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground shadow-xs"
-                      >
-                        <span>View Club Activities &amp; Leadership</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
+                    <div className="p-5 sm:p-6 pt-0">
+                      <div className="pt-3.5 border-t border-border">
+                        <Link
+                          href={`/campus/${item.slug}`}
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-bold text-foreground transition-all group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground shadow-xs cursor-pointer"
+                        >
+                          <span>View Club Activities &amp; Leadership</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 );

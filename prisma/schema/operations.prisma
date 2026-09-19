@@ -128,3 +128,18 @@ model RoutingRule {
   @@index([routingTag])
   @@index([assignedStaffId])
 }
+
+
+
+model CampusFacilityStatus {
+  id            String   @id // e.g. "medical", "library", "mess", "security"
+  facilityName  String   // e.g. "Campus Health Center"
+  currentDetail String   // e.g. "Doctor on duty: Dr. Verma (OPD Active)"
+  status        String   // e.g. "Available", "Open", "Busy", "Closed"
+  route         String?  // e.g. "/resources/health"
+  order         Int      @default(0)
+  updatedAt     DateTime @updatedAt
+  createdAt     DateTime @default(now())
+
+  @@index([order])
+}
