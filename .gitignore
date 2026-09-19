@@ -52,6 +52,12 @@ token.json
 prisma/seed.ts
 prisma/seed-frontend.ts
 prisma/seed-routing.ts
+prisma/clean.ts
+prisma/check-photos.ts
+prisma/clean-campus.ts
+prisma/seed-anti.ts
+prisma/seed-campus.ts
+prisma/seed-resources.ts
 
 # Scripts folder
 scripts/

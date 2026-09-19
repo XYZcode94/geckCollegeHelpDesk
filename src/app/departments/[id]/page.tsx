@@ -3,18 +3,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DEPARTMENTS, Department as StaticDepartment } from "@/data/departments";
 import prisma from "@/lib/prisma";
-import { 
-  Building2, 
-  Users, 
-  BookOpen, 
-  FlaskConical, 
-  Mail, 
-  ArrowLeft, 
-  CheckCircle2, 
-  Phone, 
-  Sparkles, 
-  Award, 
-  Layers 
+import { resolveFacultyPhoto } from "@/lib/facultyPhotoResolver";
+import { FacultyGridAvatar } from "@/components/faculty/FacultyGridAvatar";
+import {
+  Building2,
+  Users,
+  BookOpen,
+  FlaskConical,
+  Mail,
+  ArrowLeft,
+  CheckCircle2,
+  Phone,
+  Sparkles,
+  Award,
+  Layers
 } from "lucide-react";
 
 interface Props {
@@ -81,7 +83,7 @@ export default async function DepartmentDetailPage({ params }: Props) {
   const { id } = await params;
   const normalizedId = id.toLowerCase().trim();
 
-  // 1. Fetch live record from Database with all relations
+  // 1. Fetch live department record from Database
   const dbDept = await prisma.department.findFirst({
     where: {
       OR: [
@@ -102,17 +104,6 @@ export default async function DepartmentDetailPage({ params }: Props) {
         },
       },
       publicProfile: true,
-      staffMembers: {
-        where: { status: "ACTIVE" },
-        select: {
-          id: true,
-          fullName: true,
-          email: true,
-          designation: true,
-          role: true,
-          avatarUrl: true,
-        },
-      },
       curricula: {
         include: {
           courses: {
@@ -127,8 +118,8 @@ export default async function DepartmentDetailPage({ params }: Props) {
   });
 
   // 2. Resolve Static Fallback if database record is missing
-  const staticDept: StaticDepartment | undefined = 
-    DEPARTMENTS[normalizedId] || 
+  const staticDept: StaticDepartment | undefined =
+    DEPARTMENTS[normalizedId] ||
     Object.values(DEPARTMENTS).find(
       (d) => d.code.toLowerCase() === normalizedId || d.slug?.toLowerCase() === normalizedId
     );
@@ -142,34 +133,34 @@ export default async function DepartmentDetailPage({ params }: Props) {
   const name = dbDept?.name || staticDept?.name || "Engineering Department";
   const establishedYear = dbDept?.establishedYear || staticDept?.establishedYear || 2019;
   const intakeCapacity = dbDept?.intakeCapacity || staticDept?.intakeCapacity || 60;
-  
-  const tagline = 
-    dbDept?.tagline || 
-    staticDept?.tagline || 
+
+  const tagline =
+    dbDept?.tagline ||
+    staticDept?.tagline ||
     "Advancing excellence in engineering education, outcome-based curricula, and technical innovation.";
 
-  const overview = 
-    dbDept?.overview || 
-    dbDept?.description || 
-    dbDept?.publicProfile?.labOverview || 
-    staticDept?.overview || 
+  const overview =
+    dbDept?.overview ||
+    dbDept?.description ||
+    dbDept?.publicProfile?.labOverview ||
+    staticDept?.overview ||
     "Program overview and departmental structure to be updated soon.";
 
   // HOD Information resolution
-  const hodName = 
-    dbDept?.publicProfile?.hodName || 
-    dbDept?.hod?.fullName || 
-    staticDept?.hodName || 
+  const hodName =
+    dbDept?.publicProfile?.hodName ||
+    dbDept?.hod?.fullName ||
+    staticDept?.hodName ||
     "To be appointed soon";
 
-  const hodEmail = 
-    dbDept?.publicProfile?.hodEmail || 
-    dbDept?.hod?.email || 
+  const hodEmail =
+    dbDept?.publicProfile?.hodEmail ||
+    dbDept?.hod?.email ||
     `hod.${code.toLowerCase()}@geckishanganj.ac.in`;
 
-  const hodPhone = 
-    dbDept?.publicProfile?.hodPhone || 
-    dbDept?.hod?.phone || 
+  const hodPhone =
+    dbDept?.publicProfile?.hodPhone ||
+    dbDept?.hod?.phone ||
     "+91 1800-001-9911";
 
   const hodMessage = dbDept?.publicProfile?.hodMessage || null;
@@ -192,66 +183,69 @@ export default async function DepartmentDetailPage({ params }: Props) {
   const achievements = dbDept?.publicProfile?.achievements || null;
   const clubActivities = dbDept?.publicProfile?.clubActivities || null;
 
-  // Fetch live staff avatars by email to hydrate JSON profile entries
-  const allStaffRecords = await prisma.staff.findMany({
+  // 4. Load all registered Staff to check for personal profile photos (e.g., Prof. Lalan Kumar Ram)
+  const registeredStaffList = await prisma.staff.findMany({
     where: { status: "ACTIVE" },
-    select: { id: true, email: true, avatarUrl: true, fullName: true },
+    select: {
+      id: true,
+      employeeId: true,
+      email: true,
+      avatarUrl: true,
+    },
   });
 
-  const staffAvatarMap = new Map<string, { avatarUrl: string | null; id: string }>();
-  for (const s of allStaffRecords) {
+  const staffByEmail = new Map<string, { id: string; employeeId: string; avatarUrl: string | null }>();
+  for (const s of registeredStaffList) {
     if (s.email) {
-      staffAvatarMap.set(s.email.toLowerCase().trim(), { avatarUrl: s.avatarUrl, id: s.id });
+      staffByEmail.set(s.email.toLowerCase().trim(), {
+        id: s.id,
+        employeeId: s.employeeId,
+        avatarUrl: s.avatarUrl,
+      });
     }
   }
 
-  // Faculty Members resolution
+  // 5. Faculty Directory Resolution
   let facultyList: FacultyCardItem[] = [];
-  const rawProfileFaculty = dbDept?.publicProfile?.facultyMembers;
 
-  if (Array.isArray(rawProfileFaculty) && rawProfileFaculty.length > 0) {
-    const jsonFaculty = rawProfileFaculty as unknown as JsonFacultyItem[];
-    facultyList = jsonFaculty.map((f) => {
+  const rawFacultyData = dbDept?.publicProfile?.facultyMembers;
+  const facultySource: JsonFacultyItem[] =
+    Array.isArray(rawFacultyData) && rawFacultyData.length > 0
+      ? (rawFacultyData as unknown as JsonFacultyItem[])
+      : staticDept?.faculty || [];
+
+  if (facultySource.length > 0) {
+    facultyList = facultySource.map((f, idx) => {
       const cleanEmail = (f.email || "").toLowerCase().trim();
-      const matched = staffAvatarMap.get(cleanEmail);
+      const registeredUser = staffByEmail.get(cleanEmail);
+      const facultyName = f.name || f.fullName || "Faculty Member";
+
+      const stableId =
+        registeredUser?.employeeId ||
+        f.id ||
+        (f.email ? f.email.split("@")[0] : `FAC-${code}-${idx + 1}`);
+
+      const { effectivePhotoUrl } = resolveFacultyPhoto({
+        personalPhotoUrl: registeredUser?.avatarUrl || null,
+        defaultPhotoUrl: f.image || f.avatarUrl || null,
+        stableId,
+        email: cleanEmail,
+        fullName: facultyName,
+      });
+
       return {
-        id: matched?.id || f.id || null,
-        name: f.name || f.fullName || "Faculty Member",
-        role: f.role || f.designation || "Faculty Member",
+        id: stableId,
+        name: facultyName,
+        role: f.role || f.designation || "Assistant Professor",
         qualification: f.qualification || "M.Tech / Ph.D.",
-        specialization: f.specialization || "Engineering Research",
+        specialization: f.specialization || "Engineering Instruction & Research",
         email: f.email || "",
-        avatarUrl: matched?.avatarUrl || f.image || f.avatarUrl || null,
-      };
-    });
-  } else if (dbDept?.staffMembers && dbDept.staffMembers.length > 0) {
-    facultyList = dbDept.staffMembers
-      .filter((s) => s.role === "FACULTY" || s.designation.toLowerCase().includes("professor") || s.role === "HOD")
-      .map((s) => ({
-        id: s.id,
-        name: s.fullName,
-        role: s.designation || "Assistant Professor",
-        qualification: "Faculty Member",
-        specialization: "Academic Instruction & Lab Mentorship",
-        email: s.email,
-        avatarUrl: s.avatarUrl,
-      }));
-  } else if (staticDept?.faculty && staticDept.faculty.length > 0) {
-    facultyList = staticDept.faculty.map((f) => {
-      const matched = staffAvatarMap.get(f.email.toLowerCase().trim());
-      return {
-        id: matched?.id || null,
-        name: f.name,
-        role: f.role,
-        qualification: f.qualification,
-        specialization: f.specialization,
-        email: f.email,
-        avatarUrl: matched?.avatarUrl || null,
+        avatarUrl: effectivePhotoUrl,
       };
     });
   }
 
-  // Curriculum Schemes
+  // 6. Curriculum Schemes
   let curriculumList: CurriculumSemesterItem[] = [];
   if (dbDept?.curricula && dbDept.curricula.length > 0) {
     curriculumList = dbDept.curricula.map((sem) => ({
@@ -279,16 +273,14 @@ export default async function DepartmentDetailPage({ params }: Props) {
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
-      
       {/* ── 1. Unified Institutional Header ── */}
       <header className="border-b border-border bg-linear-to-b from-muted/40 via-background to-background pt-6 pb-10 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          
           <nav aria-label="Breadcrumb" className="page-breadcrumb mb-5">
             <ol className="flex items-center gap-2 text-xs text-muted-foreground">
               <li>
-                <Link 
-                  href="/departments" 
+                <Link
+                  href="/departments"
                   className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#d8c89e] bg-[#fffdf7] px-3.5 font-bold text-[#18263b] shadow-[0_4px_12px_rgba(9,22,42,.06)] transition hover:border-[#c99023] hover:bg-[#f8efd7]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
@@ -327,16 +319,13 @@ export default async function DepartmentDetailPage({ params }: Props) {
               <span>Academic Block • GEC Kishanganj</span>
             </div>
           </div>
-
         </div>
       </header>
 
       {/* ── 2. Content Sections ── */}
       <main className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8 space-y-10">
-        
-        {/* ── Overview & In-Charge Contact ── */}
+        {/* Overview & In-Charge Contact */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
           <div className="lg:col-span-8 rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs space-y-4">
             <div className="flex items-center gap-2 pb-3 border-b border-border">
               <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
@@ -386,7 +375,6 @@ export default async function DepartmentDetailPage({ params }: Props) {
           </div>
 
           <div className="lg:col-span-4 space-y-5">
-            
             <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-3">
               <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block border-b border-border pb-2">
                 Departmental Leadership
@@ -436,11 +424,10 @@ export default async function DepartmentDetailPage({ params }: Props) {
                 </p>
               )}
             </div>
-
           </div>
         </section>
 
-        {/* ── Highlights ── */}
+        {/* Highlights */}
         {(placementStats || achievements || clubActivities) && (
           <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {placementStats && (
@@ -481,7 +468,7 @@ export default async function DepartmentDetailPage({ params }: Props) {
           </section>
         )}
 
-        {/* ── Faculty Directory ── */}
+        {/* ── Faculty Directory with Real Backend Credentials & Photos ── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2.5 pb-2 border-b border-border">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -496,10 +483,7 @@ export default async function DepartmentDetailPage({ params }: Props) {
           {facultyList.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {facultyList.map((member, idx) => {
-                const profileSlug = 
-                  member.id || 
-                  (member.email ? member.email.split("@")[0] : null) || 
-                  member.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+                const profileSlug = member.id || (member.email ? member.email.split("@")[0] : `faculty-${idx}`);
 
                 return (
                   <div
@@ -508,18 +492,10 @@ export default async function DepartmentDetailPage({ params }: Props) {
                   >
                     <div className="space-y-3">
                       <div className="flex items-center gap-3.5">
-                        <div className="relative h-14 w-14 rounded-xl overflow-hidden bg-primary/10 border border-primary/20 shrink-0 flex items-center justify-center text-primary font-bold text-lg">
-                          {member.avatarUrl ? (
-                            /* eslint-disable-next-line @next/next/no-img-element */
-                            <img
-                              src={member.avatarUrl}
-                              alt={member.name}
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            <span>{member.name.charAt(0)}</span>
-                          )}
-                        </div>
+                        <FacultyGridAvatar
+                          avatarUrl={member.avatarUrl}
+                          name={member.name}
+                        />
 
                         <div className="min-w-0">
                           <span className="text-[10px] font-bold text-primary uppercase tracking-wider block truncate">
@@ -618,7 +594,6 @@ export default async function DepartmentDetailPage({ params }: Props) {
             </div>
           )}
         </section>
-
       </main>
     </div>
   );

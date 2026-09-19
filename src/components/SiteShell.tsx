@@ -3,10 +3,15 @@
 import React, { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import CampusStatusStrip from "@/components/CampusStatusStrip";
-import { Navbar } from "@/components/Navbar";
+import { Navbar, type DepartmentNav } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
-export default function SiteShell({ children }: { children: React.ReactNode }) {
+interface SiteShellProps {
+  children: React.ReactNode;
+  initialDepartments?: DepartmentNav[];
+}
+
+export default function SiteShell({ children, initialDepartments = [] }: SiteShellProps) {
   const pathname = usePathname();
   const [headerVisible, setHeaderVisible] = useState(true);
   const previousScrollY = useRef(0);
@@ -44,9 +49,13 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="site-frame flex min-h-screen flex-col">
       {/* Sticky header container holding the two operational tiers */}
-      <header className={`sticky top-0 z-50 w-full bg-background/95 backdrop-blur-md transition-transform duration-300 ease-out ${headerVisible ? "translate-y-0" : "-translate-y-full"}`}>
+      <header
+        className={`sticky top-0 z-50 w-full bg-background/95 backdrop-blur-md transition-transform duration-300 ease-out ${
+          headerVisible ? "translate-y-0" : "-translate-y-full"
+        }`}
+      >
         <CampusStatusStrip />
-        <Navbar />
+        <Navbar initialDepartments={initialDepartments} />
       </header>
 
       <main className="flex-1">{children}</main>

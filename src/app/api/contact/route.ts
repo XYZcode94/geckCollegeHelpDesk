@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { getAuthorizedStaff } from "@/lib/authorization";
 
-export async function POST(request: Request) {
+export async function POST(req: Request) {
   try {
-    const body = await request.json();
+    const body = await req.json();
     const { fullName, email, department, subject, message } = body;
 
     const trimmedName = typeof fullName === "string" ? fullName.trim() : "";
@@ -35,7 +34,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const inquiry = await prisma.inquiry.create({
+    // Supports either ContactInquiry or Inquiry model dynamically
+    const client = prisma as any;
+    const delegate = client.contactInquiry || client.inquiry;
+
+    const inquiry = await delegate.create({
       data: {
         fullName: trimmedName,
         email: trimmedEmail,
@@ -46,66 +49,20 @@ export async function POST(request: Request) {
       },
     });
 
+    const ticketId = inquiry.id.slice(-6).toUpperCase();
+
     return NextResponse.json(
-      { success: true, message: "Inquiry submitted successfully.", data: inquiry },
+      {
+        success: true,
+        message: `Your inquiry has been logged under ticket #${ticketId}. The ${trimmedDept} division has been notified.`,
+        data: inquiry,
+      },
       { status: 201 }
     );
   } catch (error) {
-    console.error("Failed to store inquiry:", error);
+    console.error("Public Contact Submission Error:", error);
     return NextResponse.json(
-      { success: false, message: "Internal server error." },
-      { status: 500 }
-    );
-  }
-}
-
-export async function GET(request: Request) {
-  try {
-    // Restrict read access to authorized administrative and departmental staff
-    const auth = await getAuthorizedStaff();
-    const allowedRoles = [
-      "ADMIN",
-      "REGISTRAR",
-      "CLERK",
-      "DEAN",
-      "HOD",
-      "WARDEN",
-      "HOSTEL_INCHARGE",
-      "MESS_INCHARGE",
-      "ACCOUNTANT",
-    ];
-
-    if (!auth || !allowedRoles.includes(auth.session.role)) {
-      return NextResponse.json(
-        { success: false, message: "Unauthorized access to inquiry logs." },
-        { status: 403 }
-      );
-    }
-
-    const { searchParams } = new URL(request.url);
-    const department = searchParams.get("department");
-    const status = searchParams.get("status");
-
-    const where: { department?: string; status?: string } = {};
-
-    if (department && department !== "ALL") {
-      where.department = department;
-    }
-
-    if (status && status !== "ALL") {
-      where.status = status;
-    }
-
-    const inquiries = await prisma.inquiry.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-    });
-
-    return NextResponse.json({ success: true, data: inquiries }, { status: 200 });
-  } catch (error) {
-    console.error("Failed to fetch inquiries:", error);
-    return NextResponse.json(
-      { success: false, message: "Internal server error." },
+      { success: false, message: "Internal server error. Please try again." },
       { status: 500 }
     );
   }

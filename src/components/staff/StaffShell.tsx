@@ -4,7 +4,8 @@ import React, { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Briefcase,
+  ShieldAlert,
+  Radio,
   LayoutDashboard,
   User,
   BookOpen,
@@ -29,7 +30,7 @@ import {
   Sun,
   Moon,
   Wrench,
-  BookMarked,
+  Mail,
 } from "lucide-react";
 import type { StaffSession, StaffRoleType } from "@/lib/auth";
 
@@ -65,11 +66,14 @@ function getNavigationForRole(
     case "WEBMASTER":
       return [
         { label: "Control Center", href: "/staff/webmaster/dashboard", icon: LayoutDashboard },
+        { label: "Campus Status Strip", href: "/staff/webmaster/campus-status", icon: Radio },
+        { label: "Anti-Ragging / IC", href: "/staff/webmaster/anti-ragging", icon: ShieldAlert },
         { label: "Department Profiles", href: "/staff/webmaster/departments", icon: Building2 },
         { label: "Faculty Directory", href: "/staff/webmaster/faculty", icon: Users },
         { label: "Notice Board & Ticker", href: "/staff/webmaster/notices", icon: Bell },
         { label: "Student Resources", href: "/staff/webmaster/resources", icon: BookOpen },
         { label: "Clubs & Facilities", href: "/staff/webmaster/campus", icon: Sparkles },
+        { label: "Public Inquiries", href: "/staff/webmaster/inquiries", icon: Mail },
         { label: "My Profile", href: "/staff/profile", icon: User },
       ];
 
@@ -312,11 +316,12 @@ export function StaffShell({ staff, children }: StaffShellProps) {
 
             {navItems.map((item) => {
               const Icon = item.icon;
+              // Safe route matching: exact match or strict sub-path on a slash boundary
               const isActive =
                 pathname === item.href ||
                 (item.href !== "/staff/webmaster/dashboard" &&
                   item.href !== "/staff/dashboard" &&
-                  pathname.startsWith(item.href));
+                  pathname.startsWith(`${item.href}/`));
 
               return (
                 <Link

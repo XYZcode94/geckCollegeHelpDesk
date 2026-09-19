@@ -2,10 +2,12 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getStaffSession } from "@/lib/auth";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     const session = await getStaffSession();
-    const staffId = session?.staffId || (session as any)?.id;
+    const staffId = session?.staffId || (session as { id?: string })?.id;
 
     if (!staffId) {
       return NextResponse.json(
@@ -30,6 +32,15 @@ export async function GET() {
         dateOfJoining: true,
         status: true,
         hostelScope: true,
+        facultyProfile: {
+          select: {
+            id: true,
+            facultyCode: true,
+            defaultPhotoUrl: true,
+            office: true,
+            bio: true,
+          },
+        },
       },
     });
 
@@ -40,8 +51,15 @@ export async function GET() {
       );
     }
 
+    // Two-tier resolution: Personal photo overrides institutional default photo
+    const defaultPhotoUrl = staff.facultyProfile?.defaultPhotoUrl || null;
+    const effectivePhotoUrl = staff.avatarUrl || defaultPhotoUrl;
+
     const profileData = {
       ...staff,
+      avatarUrl: staff.avatarUrl,
+      defaultPhotoUrl,
+      effectivePhotoUrl,
       joiningDate: staff.dateOfJoining,
     };
 
@@ -51,7 +69,7 @@ export async function GET() {
       profile: profileData,
       data: profileData,
     });
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("Fetch profile error:", error);
     return NextResponse.json(
       { success: false, message: "Internal server error." },
@@ -63,7 +81,7 @@ export async function GET() {
 export async function PATCH(req: Request) {
   try {
     const session = await getStaffSession();
-    const staffId = session?.staffId || (session as any)?.id;
+    const staffId = session?.staffId || (session as { id?: string })?.id;
 
     if (!staffId) {
       return NextResponse.json(
@@ -87,8 +105,12 @@ export async function PATCH(req: Request) {
       dataToUpdate.phone = typeof phone === "string" ? phone.trim() : null;
     }
 
+    // Explicitly allow setting avatarUrl to null (removing personal photo restores default)
     if (avatarUrl !== undefined) {
-      dataToUpdate.avatarUrl = typeof avatarUrl === "string" ? avatarUrl.trim() : null;
+      dataToUpdate.avatarUrl =
+        typeof avatarUrl === "string" && avatarUrl.trim().length > 0
+          ? avatarUrl.trim()
+          : null;
     }
 
     const updated = await prisma.staff.update({
@@ -103,17 +125,32 @@ export async function PATCH(req: Request) {
         department: true,
         designation: true,
         role: true,
+        facultyProfile: {
+          select: {
+            defaultPhotoUrl: true,
+          },
+        },
       },
     });
+
+    const defaultPhotoUrl = updated.facultyProfile?.defaultPhotoUrl || null;
+    const effectivePhotoUrl = updated.avatarUrl || defaultPhotoUrl;
 
     return NextResponse.json({
       success: true,
       message: "Profile updated successfully.",
-      staff: updated,
-      profile: updated,
-      data: updated,
+      staff: {
+        ...updated,
+        defaultPhotoUrl,
+        effectivePhotoUrl,
+      },
+      profile: {
+        ...updated,
+        defaultPhotoUrl,
+        effectivePhotoUrl,
+      },
     });
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("Update profile error:", error);
     return NextResponse.json(
       { success: false, message: "Internal server error." },

@@ -1,7 +1,7 @@
+// src/app/campus/[slug]/page.tsx
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { campusFeaturesData } from "@/data/campusData";
 import GrievanceCard from "@/components/GrievanceCard";
 import prisma from "@/lib/prisma";
 import {
@@ -11,11 +11,12 @@ import {
   Mail,
   Phone,
   UserCheck,
-  Compass,
   ShieldCheck,
   Building,
   ArrowUpRight,
   Layers,
+  Compass,
+  ExternalLink,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -25,18 +26,20 @@ interface Props {
 }
 
 export async function generateStaticParams() {
-  const staticSlugs = Object.keys(campusFeaturesData).map((slug) => ({ slug }));
   try {
-    const dbFeatures = await prisma.campusFeature.findMany({
-      select: { slug: true },
-    });
-    const combined = new Set([
-      ...staticSlugs.map((s) => s.slug),
-      ...dbFeatures.map((f) => f.slug.toLowerCase()),
+    const [dbFeatures, dbClubs] = await Promise.all([
+      prisma.campusFeature.findMany({ select: { slug: true } }).catch(() => []),
+      prisma.campusClub.findMany({ select: { slug: true } }).catch(() => []),
     ]);
-    return Array.from(combined).map((slug) => ({ slug }));
+
+    const combinedStrings = new Set<string>([
+      ...dbFeatures.map((f) => f.slug.toLowerCase()),
+      ...dbClubs.map((c) => c.slug.replace(/^\/?clubs\//, "").toLowerCase()),
+    ]);
+
+    return Array.from(combinedStrings).map((slug) => ({ slug }));
   } catch {
-    return staticSlugs;
+    return [];
   }
 }
 
@@ -44,84 +47,158 @@ export default async function DedicatedCampusPage({ params }: Props) {
   const { slug } = await params;
   const normalizedSlug = slug.toLowerCase().trim();
 
-  // 1. Fetch live feature from PostgreSQL Database
-  let dbItem: any = null;
+  let dbItem: {
+    name: string;
+    category: string;
+    tagline: string;
+    description: string;
+    bannerImage?: string | null;
+    actionUrl?: string | null;
+    actionLabel?: string | null;
+    highlights: string[];
+    scheduleData: {
+      heading: string;
+      items: Array<{ label: string; value: string }>;
+    };
+    coordinator: {
+      name: string;
+      role: string;
+      email: string;
+      phone: string;
+    };
+  } | null = null;
+
   let otherFeatures: Array<{ slug: string; name: string }> = [];
 
   try {
-    const [feature, allDbFeatures] = await Promise.all([
-      prisma.campusFeature.findFirst({
-        where: {
-          slug: { equals: normalizedSlug, mode: "insensitive" },
-        },
-      }),
-      prisma.campusFeature.findMany({
-        select: { slug: true, name: true },
-      }),
-    ]);
+    // 1. Query live CampusFeature table (Hostels, Dining, Facilities, Societies)
+    const feature = await prisma.campusFeature.findFirst({
+      where: { slug: { equals: normalizedSlug, mode: "insensitive" } },
+    });
 
-    dbItem = feature;
-    otherFeatures = allDbFeatures.filter(
-      (f) => f.slug.toLowerCase() !== normalizedSlug
-    );
+    if (feature) {
+      dbItem = {
+        name: feature.name,
+        category: feature.category,
+        tagline: feature.tagline,
+        description: feature.description,
+        bannerImage: (feature as { bannerImage?: string | null }).bannerImage || null,
+        actionUrl: (feature as { actionUrl?: string | null }).actionUrl || null,
+        actionLabel: (feature as { actionLabel?: string | null }).actionLabel || null,
+        highlights: feature.highlights || [],
+        scheduleData: (feature.scheduleData as {
+          heading: string;
+          items: Array<{ label: string; value: string }>;
+        }) || { heading: "Schedule & Specifications", items: [] },
+        coordinator: (feature.coordinator as {
+          name: string;
+          role: string;
+          email: string;
+          phone: string;
+        }) || {
+          name: "Faculty Coordinator",
+          role: "In-Charge",
+          email: "campus@geckishanganj.ac.in",
+          phone: "+91 1800-001-9911",
+        },
+      };
+    } else {
+      // 2. Fallback check for CampusClub table
+      const clubMatch = await prisma.campusClub.findFirst({
+        where: {
+          OR: [
+            { slug: { equals: normalizedSlug, mode: "insensitive" } },
+            { slug: { equals: `/clubs/${normalizedSlug}`, mode: "insensitive" } },
+            { slug: { equals: `clubs/${normalizedSlug}`, mode: "insensitive" } },
+          ],
+        },
+      });
+
+      if (clubMatch) {
+        const parsedFeatures = Array.isArray(clubMatch.features)
+          ? (clubMatch.features as string[])
+          : [];
+
+        const defaultHighlights = [
+          "Weekly algorithmic sprints and coding contests",
+          "Open-source hackathons and engineering bootcamps",
+          "Student project mentoring and peer editorial reviews",
+        ];
+
+        dbItem = {
+          name: clubMatch.name,
+          category: clubMatch.category ? `${clubMatch.category} Club` : "Technical Club",
+          tagline: clubMatch.description ? clubMatch.description.slice(0, 80) : "Official Student Club",
+          description: clubMatch.description || "Active student organization at GEC Kishanganj.",
+          bannerImage: clubMatch.bannerImage || null,
+          actionUrl: clubMatch.joinUrl || null,
+          actionLabel: "Join Club Portal",
+          highlights: parsedFeatures.length > 0 ? parsedFeatures : defaultHighlights,
+          scheduleData: {
+            heading: "Leadership & Meeting Details",
+            items: [
+              { label: "Faculty Advisor", value: clubMatch.facultyLead || "In-Charge" },
+              { label: "Student Lead", value: clubMatch.studentLead || "Student Coordinator" },
+              { label: "Contact Channel", value: clubMatch.contactMail || "Official Desk" },
+              { label: "Meeting Hub", value: "Computer Science Lab Block" },
+            ],
+          },
+          coordinator: {
+            name: clubMatch.facultyLead || clubMatch.studentLead || "Faculty Advisor",
+            role: clubMatch.facultyLead
+              ? `Advisor (${clubMatch.studentLead ? `Lead: ${clubMatch.studentLead}` : "Faculty"})`
+              : "Club In-Charge",
+            email: clubMatch.contactMail || "campus@geckishanganj.ac.in",
+            phone: "+91 1800-001-9911",
+          },
+        };
+      }
+    }
+
+    // Load other units strictly from live database
+    const allDbFeatures = await prisma.campusFeature.findMany({
+      select: { slug: true, name: true },
+    });
+    otherFeatures = allDbFeatures.filter((f) => f.slug.toLowerCase() !== normalizedSlug);
   } catch (err) {
-    console.error("Failed to query campus feature from DB, falling back:", err);
+    console.error("Database query failed on /campus/[slug]:", err);
   }
 
-  // 2. Resolve Static Fallback if DB record missing
-  const staticItem = campusFeaturesData[normalizedSlug];
-
-  if (!dbItem && !staticItem) {
+  // Pure DB Enforcement: If no record in PostgreSQL, trigger 404
+  if (!dbItem) {
     notFound();
   }
 
-  // 3. Normalize Data (Database priority -> Static fallback)
-  const name = dbItem?.name || staticItem?.name || "Campus Unit";
-  const category = dbItem?.category || staticItem?.category || "Facility";
-  const tagline = dbItem?.tagline || staticItem?.tagline || "";
-  const description = dbItem?.description || staticItem?.description || "";
-  const highlights: string[] =
-    dbItem?.highlights && dbItem.highlights.length > 0
-      ? dbItem.highlights
-      : staticItem?.highlights || [];
+  const {
+    name,
+    category,
+    tagline,
+    description,
+    bannerImage,
+    actionUrl,
+    actionLabel,
+    highlights,
+    scheduleData,
+    coordinator,
+  } = dbItem;
 
-  // Parse Schedule/Capacity JSON or fallback
-  const scheduleOrCapacity = (dbItem?.scheduleData as {
-    heading: string;
-    items: Array<{ label: string; value: string }>;
-  }) ||
-    staticItem?.scheduleOrCapacity || {
-      heading: "Capacity & Operating Timings",
-      items: [],
-    };
+  // Compute smart fallback button label if no custom label is configured
+  const resolvedActionLabel =
+    actionLabel ||
+    (category.toLowerCase().includes("club")
+      ? "Join / Register Club"
+      : category.toLowerCase().includes("hostel")
+      ? "Apply for Room Allocation"
+      : category.toLowerCase().includes("mess") || category.toLowerCase().includes("dining")
+      ? "View Mess Guidelines"
+      : "Access Portal");
 
-  // Parse Coordinator JSON or fallback
-  const coordinator = (dbItem?.coordinator as {
-    name: string;
-    role: string;
-    email: string;
-    phone: string;
-  }) ||
-    staticItem?.coordinator || {
-      name: "Faculty Coordinator",
-      role: "In-Charge",
-      email: "campus@geckishanganj.ac.in",
-      phone: "+91 1800-001-9911",
-    };
-
-  // Fallback for related facilities list
-  if (otherFeatures.length === 0) {
-    otherFeatures = Object.values(campusFeaturesData)
-      .filter((item) => item.slug !== normalizedSlug)
-      .map((item) => ({ slug: item.slug, name: item.name }));
-  }
+  const isExternalLink = actionUrl?.startsWith("http://") || actionUrl?.startsWith("https://");
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
-      {/* ── 1. Unified Institutional Header ── */}
       <header className="border-b border-border bg-gradient-to-b from-muted/40 via-background to-background pt-6 pb-10 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* Breadcrumbs */}
           <nav aria-label="Breadcrumbs" className="mb-4">
             <ol className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <li>
@@ -134,7 +211,7 @@ export default async function DedicatedCampusPage({ params }: Props) {
                 </Link>
               </li>
               <li>•</li>
-              <li className="font-semibold text-foreground truncate max-w-[220px] sm:max-w-none">
+              <li className="font-semibold text-foreground truncate max-w-[220px] sm:max-w-none capitalize">
                 {name}
               </li>
             </ol>
@@ -155,23 +232,63 @@ export default async function DedicatedCampusPage({ params }: Props) {
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground">
+              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground capitalize">
                 {name}
               </h1>
+
+              {tagline && (
+                <p className="text-xs sm:text-sm font-semibold text-primary">
+                  {tagline}
+                </p>
+              )}
 
               <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
                 {description}
               </p>
             </div>
 
-            <div className="flex items-center gap-2 self-start md:self-auto">
+            {/* Dynamic Context Action Buttons */}
+            <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
+              {actionUrl ? (
+                <a
+                  href={actionUrl}
+                  target={isExternalLink ? "_blank" : undefined}
+                  rel={isExternalLink ? "noopener noreferrer" : undefined}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition-all cursor-pointer"
+                >
+                  <span>{resolvedActionLabel}</span>
+                  {isExternalLink ? (
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  ) : (
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  )}
+                </a>
+              ) : (
+                /* Contextual Fallback Action Button when no custom actionUrl is set */
+                <a
+                  href={
+                    category.toLowerCase().includes("club") && coordinator.email
+                      ? `mailto:${coordinator.email}?subject=Membership Inquiry for ${encodeURIComponent(name)}`
+                      : "#specifications"
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition-all cursor-pointer"
+                >
+                  <span>
+                    {category.toLowerCase().includes("club")
+                      ? "Join / Inquire"
+                      : "View Operating Specs"}
+                  </span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              )}
+
               {coordinator.email && (
                 <a
                   href={`mailto:${coordinator.email}`}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-bold text-foreground shadow-xs hover:bg-muted transition-all cursor-pointer"
                 >
                   <Mail className="h-3.5 w-3.5" />
-                  <span>Contact Coordinator</span>
+                  <span>Contact In-Charge</span>
                 </a>
               )}
             </div>
@@ -179,12 +296,26 @@ export default async function DedicatedCampusPage({ params }: Props) {
         </div>
       </header>
 
-      {/* ── 2. Main Content Grid (7 : 5 Layout) ── */}
-      <main className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8 space-y-8">
+        {/* Full-width Cover Banner */}
+        {bannerImage && (
+          <div className="relative w-full h-56 sm:h-72 md:h-80 rounded-2xl overflow-hidden border border-border bg-muted shadow-xs">
+            <img
+              src={bannerImage}
+              alt={name}
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+            <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 text-white">
+              <span className="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-xs text-[11px] font-mono uppercase tracking-wider font-bold">
+                {category}
+              </span>
+            </div>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column: Benefits & Schedules (7 cols) */}
           <div className="lg:col-span-7 space-y-6">
-            {/* Key Facilities & Highlights */}
             {highlights.length > 0 && (
               <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
                 <div className="flex items-center gap-2 pb-3 border-b border-border">
@@ -193,7 +324,7 @@ export default async function DedicatedCampusPage({ params }: Props) {
                   </div>
                   <div>
                     <h2 className="text-sm sm:text-base font-bold text-card-foreground">
-                      Key Facilities &amp; Student Amenities
+                      Key Facilities &amp; Highlights
                     </h2>
                     <p className="text-[11px] text-muted-foreground">
                       Core services, privileges, and infrastructure details
@@ -215,25 +346,24 @@ export default async function DedicatedCampusPage({ params }: Props) {
               </section>
             )}
 
-            {/* Operational Schedules / Capacity Specifications */}
-            {scheduleOrCapacity.items && scheduleOrCapacity.items.length > 0 && (
-              <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
+            {scheduleData.items && scheduleData.items.length > 0 && (
+              <section id="specifications" className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
                 <div className="flex items-center gap-2 pb-3 border-b border-border">
                   <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
                     <Compass className="h-4 w-4" />
                   </div>
                   <div>
                     <h2 className="text-sm sm:text-base font-bold text-card-foreground">
-                      {scheduleOrCapacity.heading}
+                      {scheduleData.heading}
                     </h2>
                     <p className="text-[11px] text-muted-foreground">
-                      Operating timetables, venue capacities, and usage guidelines
+                      Operating timetables, venue capacities, and meeting details
                     </p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {scheduleOrCapacity.items.map((entry, idx) => (
+                  {scheduleData.items.map((entry, idx) => (
                     <div
                       key={idx}
                       className="rounded-xl border border-border/80 p-3 bg-muted/20"
@@ -250,7 +380,6 @@ export default async function DedicatedCampusPage({ params }: Props) {
               </section>
             )}
 
-            {/* Other Campus Units Quick Navigation */}
             {otherFeatures.length > 0 && (
               <section className="rounded-2xl border border-border bg-card p-5 shadow-xs">
                 <div className="flex items-center justify-between mb-3 pb-2 border-b border-border">
@@ -270,7 +399,7 @@ export default async function DedicatedCampusPage({ params }: Props) {
                       href={`/campus/${other.slug}`}
                       className="flex items-center justify-between rounded-xl px-3 py-2 text-muted-foreground bg-muted/20 hover:bg-muted/60 hover:text-foreground transition-colors"
                     >
-                      <span className="truncate">{other.name}</span>
+                      <span className="truncate capitalize">{other.name}</span>
                       <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-60" />
                     </Link>
                   ))}
@@ -279,9 +408,7 @@ export default async function DedicatedCampusPage({ params }: Props) {
             )}
           </div>
 
-          {/* Right Column: Sticky Coordinator Desk & Grievance Card (5 cols) */}
           <aside className="lg:col-span-5 space-y-5 lg:sticky lg:top-24 h-fit">
-            {/* Coordinator In-Charge Card */}
             <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3 min-w-0">
@@ -292,7 +419,7 @@ export default async function DedicatedCampusPage({ params }: Props) {
                     <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
                       Faculty / Student In-Charge
                     </span>
-                    <h3 className="text-sm font-bold text-foreground truncate">
+                    <h3 className="text-sm font-bold text-foreground truncate capitalize">
                       {coordinator.name}
                     </h3>
                     <p className="text-[11px] text-primary truncate font-medium">
@@ -324,7 +451,6 @@ export default async function DedicatedCampusPage({ params }: Props) {
               </div>
             </div>
 
-            {/* Official Facility Grievance & Service Request Desk */}
             <GrievanceCard
               contextTitle={name}
               categoryDefault={category}

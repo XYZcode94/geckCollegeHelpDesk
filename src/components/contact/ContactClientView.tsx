@@ -48,6 +48,11 @@ interface Props {
   departments: DepartmentOption[];
   emergencyHelplines?: EmergencyHelpline[];
   securityStatusText?: string;
+  campusAddress?: string;
+  officeHours?: string;
+  officialEmail?: string;
+  mapEmbedUrl?: string;
+  coordinatesText?: string;
 }
 
 const DEFAULT_HELPLINES: EmergencyHelpline[] = [
@@ -77,6 +82,11 @@ export function ContactClientView({
   departments,
   emergencyHelplines = DEFAULT_HELPLINES,
   securityStatusText = "GATE_OPEN",
+  campusAddress = "Govt. Engineering College Kishanganj, Mahesh Bathna, Bihar 855107",
+  officeHours = "Monday to Friday: 09:00 AM – 05:00 PM IST (Excludes State Holidays)",
+  officialEmail = "registrar@geckishanganj.ac.in",
+  mapEmbedUrl = "https://www.google.com/maps/embed?pb=!1m23!1m12!1m3!1d1437.6418373423169!2d87.93937334607423!3d26.149184238629875!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m8!3e6!4m0!4m5!1s0x39e511d49252272f%3A0x3b19e1b5f2bf4a28!2sGovt.%20Engineering%20College%20Kishanganj%2C%204WXQ%2BHJX%2C%20Mahesh%20Bathna%2C%20Bihar%20855107!3m2!1d26.148946!2d87.9390651!5e1!3m2!1sen!2sin!4v1788386057794!5m2!1sen!2sin",
+  coordinatesText = "COORD: 26.1489° N, 87.9391° E",
 }: Props) {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
@@ -407,7 +417,7 @@ export function ContactClientView({
                     <span>Campus Location</span>
                   </div>
                   <span className="text-[11px] block leading-relaxed">
-                    Govt. Engineering College Kishanganj, Mahesh Bathna, Bihar 855107
+                    {campusAddress}
                   </span>
                 </div>
 
@@ -417,7 +427,7 @@ export function ContactClientView({
                     <span>Working Hours</span>
                   </div>
                   <span className="text-[11px] block leading-relaxed">
-                    Monday to Friday: 09:00 AM – 05:00 PM IST (Excludes State Holidays)
+                    {officeHours}
                   </span>
                 </div>
 
@@ -427,7 +437,7 @@ export function ContactClientView({
                     <span>Official Inquiries</span>
                   </div>
                   <span className="text-[11px] font-mono block text-foreground">
-                    registrar@geckishanganj.ac.in
+                    {officialEmail}
                   </span>
                 </div>
               </div>
@@ -442,7 +452,7 @@ export function ContactClientView({
                 </div>
 
                 <a
-                  href="https://maps.google.com/?q=Govt.+Engineering+College+Kishanganj,+Mahesh+Bathna,+Bihar+855107"
+                  href={`https://maps.google.com/?q=${encodeURIComponent(campusAddress)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer"
@@ -455,7 +465,7 @@ export function ContactClientView({
               <div className="relative w-full h-60 sm:h-64 lg:h-72 rounded-xl overflow-hidden border border-border bg-muted/30 shadow-inner">
                 <iframe
                   title="Govt. Engineering College Kishanganj Location"
-                  src="https://www.google.com/maps/embed?pb=!1m23!1m12!1m3!1d1437.6418373423169!2d87.93937334607423!3d26.149184238629875!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m8!3e6!4m0!4m5!1s0x39e511d49252272f%3A0x3b19e1b5f2bf4a28!2sGovt.%20Engineering%20College%20Kishanganj%2C%204WXQ%2BHJX%2C%20Mahesh%20Bathna%2C%20Bihar%20855107!3m2!1d26.148946!2d87.9390651!5e1!3m2!1sen!2sin!4v1788386057794!5m2!1sen!2sin"
+                  src={mapEmbedUrl}
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}
@@ -467,7 +477,7 @@ export function ContactClientView({
               </div>
 
               <div className="pt-1 flex items-center justify-between text-[10px] font-mono text-muted-foreground">
-                <span>COORD: 26.1489° N, 87.9391° E</span>
+                <span>{coordinatesText}</span>
                 <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                   {securityStatusText}
@@ -480,3 +490,5 @@ export function ContactClientView({
     </div>
   );
 }
+
+export default ContactClientView;

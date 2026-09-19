@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://geckishanganj.ac.in";
+  const baseUrl = process.env.SITE_URL || "https://geckcollegehelpdesk.vercel.app/";
 
   return {
     rules: [

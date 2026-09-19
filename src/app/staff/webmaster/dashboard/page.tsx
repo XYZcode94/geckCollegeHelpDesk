@@ -11,26 +11,37 @@ import {
   RefreshCw,
   FileText,
   Sparkles,
-  CheckCircle2,
   ExternalLink,
+  ShieldAlert,
+  GraduationCap,
+  Activity,
+  Layers,
+  CheckCircle2,
 } from "lucide-react";
 
 interface WebmasterStats {
+  departmentCount: number;
+  facultyCount: number;
+  antiRaggingCount: number;
   resourceCount: number;
   clubCount: number;
-  departmentCount: number;
+  featureCount: number;
   noticeCount: number;
 }
 
 export default function WebmasterDashboard() {
   const [stats, setStats] = useState<WebmasterStats>({
+    departmentCount: 0,
+    facultyCount: 0,
+    antiRaggingCount: 0,
     resourceCount: 0,
     clubCount: 0,
-    departmentCount: 0,
+    featureCount: 0,
     noticeCount: 0,
   });
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [lastSync, setLastSync] = useState<string | null>(null);
 
   const fetchStats = async () => {
     setRefreshing(true);
@@ -40,13 +51,19 @@ export default function WebmasterDashboard() {
         window.location.href = "/staff/login?from=/staff/webmaster/dashboard";
         return;
       }
-      if (!res.ok) {
-        console.error(`Stats API error: ${res.status}`);
-        return;
-      }
+      if (!res.ok) throw new Error("Stats request failed");
       const data = await res.json();
-      if (data.success) {
-        setStats(data.stats);
+      if (data.success && data.stats) {
+        setStats({
+          departmentCount: data.stats.departmentCount ?? 0,
+          facultyCount: data.stats.facultyCount ?? 0,
+          antiRaggingCount: data.stats.antiRaggingCount ?? 0,
+          resourceCount: data.stats.resourceCount ?? 0,
+          clubCount: data.stats.clubCount ?? 0,
+          featureCount: data.stats.featureCount ?? 0,
+          noticeCount: data.stats.noticeCount ?? 0,
+        });
+        setLastSync(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
       }
     } catch (err) {
       console.error("Failed to load portal stats:", err);
@@ -60,216 +77,235 @@ export default function WebmasterDashboard() {
     fetchStats();
   }, []);
 
+  const statCards = [
+    {
+      label: "Departments",
+      value: stats.departmentCount,
+      href: "/staff/webmaster/departments",
+      icon: Building2,
+      sub: "Active Branches",
+    },
+    {
+      label: "Faculty",
+      value: stats.facultyCount,
+      href: "/staff/webmaster/faculty",
+      icon: GraduationCap,
+      sub: "Roster Profiles",
+    },
+    {
+      label: "Anti-Ragging / IC",
+      value: stats.antiRaggingCount,
+      href: "/staff/webmaster/anti-ragging",
+      icon: ShieldAlert,
+      sub: "Council Members",
+    },
+    {
+      label: "Resources",
+      value: stats.resourceCount,
+      href: "/staff/webmaster/resources",
+      icon: BookOpen,
+      sub: "Curricular Docs",
+    },
+    {
+      label: "Clubs & Living",
+      value: stats.clubCount + stats.featureCount,
+      href: "/staff/webmaster/campus",
+      icon: Sparkles,
+      sub: `${stats.clubCount} Clubs, ${stats.featureCount} Facilities`,
+    },
+    {
+      label: "Notices",
+      value: stats.noticeCount,
+      href: "/staff/webmaster/notices",
+      icon: FileText,
+      sub: "Active Circulars",
+    },
+  ];
+
+  const modules = [
+    {
+      title: "Anti-Ragging & Internal Committee",
+      desc: "Link faculty members, configure statutory Presiding Officers, verify phone helplines, and update SHe-Box portal links.",
+      href: "/staff/webmaster/anti-ragging",
+      icon: ShieldAlert,
+      tag: "Statutory Council",
+      highlights: ["Presiding Officer setup", "Direct phone/email triggers", "SHe-Box gateway sync"],
+    },
+    {
+      title: "Department Showcase Profiles",
+      desc: "Manage branch landing pages (CSE, AIML, ECE, Civil, Mech, EE) including laboratory equipment lists and HOD addresses.",
+      href: "/staff/webmaster/departments",
+      icon: Building2,
+      tag: "Branch CMS",
+      highlights: ["HOD desk messages", "Lab infrastructure & specs", "Placement records & honors"],
+    },
+    {
+      title: "Faculty Directory Hub",
+      desc: "Maintain the global faculty directory with official email designations, employee IDs, and verified portrait photos.",
+      href: "/staff/webmaster/faculty",
+      icon: Users,
+      tag: "Directory",
+      highlights: ["Profile portraits & fallbacks", "Designation mapping", "Active/Inactive status"],
+    },
+    {
+      title: "Student Curricular Resources",
+      desc: "Upload and publish syllabus PDFs, exam seatings, academic calendars, and counseling services for student access.",
+      href: "/staff/webmaster/resources",
+      icon: BookOpen,
+      tag: "Academics",
+      highlights: ["BEU syllabus repositories", "Timetables & seating plans", "Career counseling desk"],
+    },
+    {
+      title: "Clubs, Hostels & Campus Dining",
+      desc: "Oversee e-Yantra, Codex club leads, cultural chapters, campus living facilities, and rotating weekly mess dining menus.",
+      href: "/staff/webmaster/campus",
+      icon: Layers,
+      tag: "Student Life",
+      highlights: ["Club lead assignments", "Weekly hostel dining plans", "Campus facility guides"],
+    },
+    {
+      title: "Notice Board & Ticker Broadcast",
+      desc: "Post urgent college announcements, tender notifications, admission dates, and live ticker alerts running on the homepage.",
+      href: "/staff/webmaster/notices",
+      icon: FileText,
+      tag: "Broadcast",
+      highlights: ["Homepage ticker alerts", "Departmental circulars", "PDF document attachments"],
+    },
+  ];
+
   return (
-    <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-6 sm:space-y-8 pb-20">
-      {/* Top Banner */}
-      <div className="rounded-2xl border border-border bg-card p-5 sm:p-7 shadow-xs relative overflow-hidden">
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-          <div className="space-y-2 min-w-0">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-semibold text-primary">
-              <Globe className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">Public Portal & Content Management</span>
-            </div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-foreground truncate">
-              Webmaster Control Center
-            </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed">
-              Live configuration console for public academic resources, student clubs, campus living facilities, and departmental showcase pages.
-            </p>
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-8 pb-24">
+      {/* ── Top Command Bar ── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-primary">
+            <Activity className="h-3.5 w-3.5" />
+            <span>Digital Operations Command</span>
           </div>
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+            Webmaster Control Center
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground">
+            Real-time status monitoring and CMS governance across all public GEC Kishanganj portals.
+          </p>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <button
-              onClick={fetchStats}
-              disabled={refreshing}
-              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-background hover:bg-muted text-xs font-semibold transition cursor-pointer disabled:opacity-50"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 shrink-0 ${refreshing ? "animate-spin" : ""}`} />
-              <span>Sync Feeds</span>
-            </button>
-            <a
-              href="/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary text-xs font-bold text-primary-foreground hover:opacity-90 transition shadow-xs"
-            >
-              <span>View Site</span>
-              <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-            </a>
-          </div>
+        <div className="flex items-center gap-3 shrink-0">
+          {lastSync && (
+            <span className="text-[11px] font-mono text-muted-foreground hidden sm:inline-block">
+              Synced {lastSync}
+            </span>
+          )}
+
+          <button
+            onClick={fetchStats}
+            disabled={refreshing}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-card hover:bg-muted text-xs font-semibold transition cursor-pointer text-foreground shadow-xs disabled:opacity-50"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin text-primary" : ""}`} />
+            <span>Sync Stats</span>
+          </button>
+
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition shadow-xs cursor-pointer"
+          >
+            <span>Public Site</span>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
         </div>
       </div>
 
-      {/* Metrics Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-        <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs flex items-center justify-between gap-3 min-w-0">
-          <div className="min-w-0">
-            <span className="text-[11px] sm:text-xs font-semibold text-muted-foreground uppercase tracking-wider block truncate">
-              Student Resources
-            </span>
-            <p className="mt-1 text-2xl font-extrabold text-foreground">
-              {loading ? "..." : stats.resourceCount}
-            </p>
-          </div>
-          <div className="p-3 rounded-xl bg-blue-500/10 text-blue-500 shrink-0">
-            <BookOpen className="h-5 w-5" />
-          </div>
-        </div>
+      {/* ── 6-Metric Stat Deck ── */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
+        {statCards.map((card, idx) => {
+          const Icon = card.icon;
+          return (
+            <Link
+              key={idx}
+              href={card.href}
+              className="rounded-2xl border border-border bg-card p-4 hover:border-primary/40 transition-all group flex flex-col justify-between space-y-3 shadow-xs"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">
+                  {card.label}
+                </span>
+                <Icon className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
+              </div>
 
-        <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs flex items-center justify-between gap-3 min-w-0">
-          <div className="min-w-0">
-            <span className="text-[11px] sm:text-xs font-semibold text-muted-foreground uppercase tracking-wider block truncate">
-              Campus Clubs
-            </span>
-            <p className="mt-1 text-2xl font-extrabold text-foreground">
-              {loading ? "..." : stats.clubCount}
-            </p>
-          </div>
-          <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-500 shrink-0">
-            <Users className="h-5 w-5" />
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs flex items-center justify-between gap-3 min-w-0">
-          <div className="min-w-0">
-            <span className="text-[11px] sm:text-xs font-semibold text-muted-foreground uppercase tracking-wider block truncate">
-              Department Portals
-            </span>
-            <p className="mt-1 text-2xl font-extrabold text-foreground">
-              {loading ? "..." : stats.departmentCount}
-            </p>
-          </div>
-          <div className="p-3 rounded-xl bg-amber-500/10 text-amber-500 shrink-0">
-            <Building2 className="h-5 w-5" />
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs flex items-center justify-between gap-3 min-w-0">
-          <div className="min-w-0">
-            <span className="text-[11px] sm:text-xs font-semibold text-muted-foreground uppercase tracking-wider block truncate">
-              Notices & Circulars
-            </span>
-            <p className="mt-1 text-2xl font-extrabold text-foreground">
-              {loading ? "..." : stats.noticeCount}
-            </p>
-          </div>
-          <div className="p-3 rounded-xl bg-purple-500/10 text-purple-500 shrink-0">
-            <FileText className="h-5 w-5" />
-          </div>
-        </div>
+              <div>
+                <p className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+                  {loading ? "..." : card.value}
+                </p>
+                <p className="text-[11px] text-muted-foreground truncate mt-0.5 font-medium">
+                  {card.sub}
+                </p>
+              </div>
+            </Link>
+          );
+        })}
       </div>
 
-      {/* Main CMS Management Modules */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-        {/* Panel 1: Student Resources */}
-        <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-5 min-w-0">
-          <div className="space-y-3 min-w-0">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-500 shrink-0">
-              <BookOpen className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-foreground">Student Resources CMS</h2>
-              <p className="text-xs text-muted-foreground mt-1 leading-relaxed line-clamp-2">
-                Academic Calendar, Syllabus, Timetables, Exam Schedules, Counseling, and Career Services.
-              </p>
-            </div>
-            <ul className="text-xs text-muted-foreground space-y-2 pt-2 border-t border-border/60">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-blue-500 shrink-0" />
-                <span className="truncate">Upload curriculum syllabus PDFs</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-blue-500 shrink-0" />
-                <span className="truncate">Publish exam schedules & seatings</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-blue-500 shrink-0" />
-                <span className="truncate">Maintain alumni & counseling desks</span>
-              </li>
-            </ul>
-          </div>
-
-          <Link
-            href="/staff/webmaster/resources"
-            className="inline-flex items-center justify-between w-full px-4 py-2.5 rounded-xl border border-border bg-muted/30 hover:bg-muted font-semibold text-xs transition"
-          >
-            <span>Configure Resources</span>
-            <ArrowRight className="h-4 w-4 shrink-0" />
-          </Link>
+      {/* ── CMS Operational Modules ── */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground font-mono">
+            Core Public Modules
+          </h2>
+          <span className="text-xs font-mono text-muted-foreground">
+            {modules.length} Modules Active
+          </span>
         </div>
 
-        {/* Panel 2: Campus Features & Clubs */}
-        <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-5 min-w-0">
-          <div className="space-y-3 min-w-0">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500 shrink-0">
-              <Sparkles className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-foreground">Clubs & Living Facilities</h2>
-              <p className="text-xs text-muted-foreground mt-1 leading-relaxed line-clamp-2">
-                Hostels, Mess daily menus, e-Yantra, codex Club, Sports, and Cultural societies.
-              </p>
-            </div>
-            <ul className="text-xs text-muted-foreground space-y-2 pt-2 border-t border-border/60">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-                <span className="truncate">Update weekly rotating dining plans</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-                <span className="truncate">Manage club leads, events, and photos</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-                <span className="truncate">Hostel fee structures & rulebook PDFs</span>
-              </li>
-            </ul>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {modules.map((mod, idx) => {
+            const Icon = mod.icon;
+            return (
+              <div
+                key={idx}
+                className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-5 hover:border-primary/40 transition-all group"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="h-10 w-10 rounded-xl bg-muted flex items-center justify-center text-foreground group-hover:text-primary group-hover:bg-primary/10 transition-colors shrink-0">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-muted text-muted-foreground border border-border">
+                      {mod.tag}
+                    </span>
+                  </div>
 
-          <Link
-            href="/staff/webmaster/campus"
-            className="inline-flex items-center justify-between w-full px-4 py-2.5 rounded-xl border border-border bg-muted/30 hover:bg-muted font-semibold text-xs transition"
-          >
-            <span>Configure Clubs & Hostels</span>
-            <ArrowRight className="h-4 w-4 shrink-0" />
-          </Link>
-        </div>
+                  <div className="space-y-1">
+                    <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors">
+                      {mod.title}
+                    </h3>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      {mod.desc}
+                    </p>
+                  </div>
 
-        {/* Panel 3: Department Showcase */}
-        <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-5 min-w-0 md:col-span-2 lg:col-span-1">
-          <div className="space-y-3 min-w-0">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500 shrink-0">
-              <Building2 className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-foreground">Department Showcases</h2>
-              <p className="text-xs text-muted-foreground mt-1 leading-relaxed line-clamp-2">
-                Branch profiles for CSE, AIML, ECE, MECH, Civil, and EE showing labs, faculty, and records.
-              </p>
-            </div>
-            <ul className="text-xs text-muted-foreground space-y-2 pt-2 border-t border-border/60">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-amber-500 shrink-0" />
-                <span className="truncate">HOD messages & official contacts</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-amber-500 shrink-0" />
-                <span className="truncate">Lab equipment lists & facilities</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-amber-500 shrink-0" />
-                <span className="truncate">Branch placement records & honors</span>
-              </li>
-            </ul>
-          </div>
+                  <ul className="text-xs text-muted-foreground space-y-1.5 pt-3 border-t border-border/60">
+                    {mod.highlights.map((h, i) => (
+                      <li key={i} className="flex items-center gap-2">
+                        <CheckCircle2 className="h-3 w-3 text-primary shrink-0" />
+                        <span className="truncate">{h}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
-          <Link
-            href="/staff/webmaster/departments"
-            className="inline-flex items-center justify-between w-full px-4 py-2.5 rounded-xl border border-border bg-muted/30 hover:bg-muted font-semibold text-xs transition"
-          >
-            <span>Manage Branch Profiles</span>
-            <ArrowRight className="h-4 w-4 shrink-0" />
-          </Link>
+                <Link
+                  href={mod.href}
+                  className="inline-flex items-center justify-between w-full px-4 py-2.5 rounded-xl border border-border bg-muted/40 hover:bg-foreground hover:text-background font-bold text-xs transition-all"
+                >
+                  <span>Open Console</span>
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+                </Link>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

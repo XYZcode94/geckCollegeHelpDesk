@@ -11,22 +11,28 @@ export const dynamic = "force-dynamic";
 export default async function ContactPage() {
   let departments: DepartmentOption[] = [];
   let securityStatusText = "GATE_OPEN";
+  let pageConfig: any = null;
 
   try {
-    // 1. Fetch live departments from DB so the 7th department displays in the dropdown
-    const dbDepts = await prisma.department.findMany({
-      select: {
-        code: true,
-        name: true,
-      },
-      orderBy: { code: "asc" },
-    });
+    const [dbDepts, configRecord] = await Promise.all([
+      prisma.department.findMany({
+        select: {
+          code: true,
+          name: true,
+        },
+        orderBy: { code: "asc" },
+      }),
+      prisma.contactPageConfig.findUnique({
+        where: { id: "default" },
+      }),
+    ]);
 
     if (dbDepts.length > 0) {
       departments = dbDepts;
     }
 
-    // 2. Fetch live status for Security Gate if present
+    pageConfig = configRecord;
+
     const client: any = prisma;
     if (client.liveStatus) {
       const securityRecord = await client.liveStatus.findFirst({
@@ -40,7 +46,7 @@ export default async function ContactPage() {
     console.error("Database query failed for contact page:", error);
   }
 
-  // Fallback defaults if DB is temporarily unreachable
+  // Fallback defaults if DB is temporarily empty
   if (departments.length === 0) {
     departments = [
       { code: "CSE", name: "Computer Science & Engineering" },
@@ -52,10 +58,21 @@ export default async function ContactPage() {
     ];
   }
 
+  const helplines: EmergencyHelpline[] | undefined =
+    Array.isArray(pageConfig?.emergencyHelplines) && pageConfig.emergencyHelplines.length > 0
+      ? pageConfig.emergencyHelplines
+      : undefined;
+
   return (
     <ContactClientView
       departments={departments}
+      emergencyHelplines={helplines}
       securityStatusText={securityStatusText}
+      campusAddress={pageConfig?.campusAddress}
+      officeHours={pageConfig?.officeHours}
+      officialEmail={pageConfig?.officialEmail}
+      mapEmbedUrl={pageConfig?.mapEmbedUrl}
+      coordinatesText={pageConfig?.coordinatesText}
     />
   );
 }

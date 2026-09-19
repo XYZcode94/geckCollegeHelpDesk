@@ -19,6 +19,9 @@ model Department {
   curricula      CurriculumSemester[]
   publicProfile  DepartmentProfile?
 
+  // Relational institutional faculty directory
+  facultyDirectory FacultyMember[]
+  
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -133,12 +136,15 @@ model CampusFeature {
   id           String   @id
   slug         String   @unique
   name         String
-  category     String   // "Facility" | "Technical Club" | "Cultural Club" | "Athletic Club"
+  category     String   
   tagline      String
   description  String
+  bannerImage  String?  
+  actionUrl    String?  // <--- Check this
+  actionLabel  String?  // <--- Check this
   highlights   String[] @default([])
-  scheduleData Json     // { heading: string, items: { label: string, value: string }[] }
-  coordinator  Json     // { name: string, role: string, email: string, phone: string }
+  scheduleData Json     
+  coordinator  Json     
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -168,21 +174,119 @@ model LiveStatus {
 }
 
 model CampusResource {
-  id              String   @id
+  id              String   @id @default(cuid())
   slug            String   @unique
   title           String
   category        String
-  badge           String
+  badge           String   @default("Official Desk")
   description     String
-  summary         String
-  keyFeatures     String[] @default([])
-  tables          Json?
-  downloads       Json?
-  contactPerson   Json
+  summary         String   @default("")
   importantNotice String?
+  keyFeatures     String[] @default([])
+  tables          Json?    // { heading: string, columns: string[], rows: string[][] }
+  downloads       Json?    // Array of { name: string, size: string, type: string, url: string }
+  contactPerson   Json     // { name: string, role: string, email: string, phone: string, office: string }
+  externalUrl     String?
+  actionText      String   @default("Access Resource")
+  isActive        Boolean  @default(true)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
   @@index([slug])
   @@index([category])
+}
+
+model FacultyMember {
+  id               String      @id @default(cuid())
+  facultyCode      String      @unique // Stable identifier: e.g. "EMP-CSE-SAKET-4" or "FAC-001"
+  fullName         String      // Non-unique: allows duplicate names without collisions
+  designation      String      // e.g. "Assistant Professor"
+  qualification    String      @default("M.Tech / Ph.D.")
+  specialization   String      @default("Engineering Research")
+  email            String      @unique
+  phone            String?
+  office           String?
+  bio              String?     @db.Text
+  
+  // Permanent institutional photo (unaffected when user deletes personal photo)
+  defaultPhotoUrl  String?
+
+  // Relational link to Department
+  departmentId     String
+  department       Department  @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  // Optional 1-to-1 link to ERP Staff account (null if unregistered)
+  staffId          String?     @unique
+  staff            Staff?      @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  antiRaggingRoles  AntiRaggingMember[]
+
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  @@index([departmentId])
+  @@index([facultyCode])
+  @@index([email])
+}
+
+// Stores incoming inquiries from guest users
+model ContactInquiry {
+  id          String   @id @default(cuid())
+  fullName    String
+  email       String
+  department  String
+  subject     String
+  message     String
+  status      String   @default("PENDING") // PENDING, RESOLVED, ARCHIVED
+  adminNote   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([department])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// Stores webmaster-editable contact page configurations
+model ContactPageConfig {
+  id                 String   @id @default("default")
+  campusAddress      String   @default("Govt. Engineering College Kishanganj, Mahesh Bathna, Bihar 855107")
+  officeHours        String   @default("Monday to Friday: 09:00 AM – 05:00 PM IST (Excludes State Holidays)")
+  officialEmail      String   @default("registrar@geckishanganj.ac.in")
+  mapEmbedUrl        String   @default("https://www.google.com/maps/embed?pb=!1m23!1m12!1m3!1d1437.6418373423169!2d87.93937334607423!3d26.149184238629875!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m8!3e6!4m0!4m5!1s0x39e511d49252272f%3A0x3b19e1b5f2bf4a28!2sGovt.%20Engineering%20College%20Kishanganj%2C%204WXQ%2BHJX%2C%20Mahesh%20Bathna%2C%20Bihar%20855107!3m2!1d26.148946!2d87.9390651!5e1!3m2!1sen!2sin!4v1788386057794!5m2!1sen!2sin")
+  coordinatesText    String   @default("COORD: 26.1489° N, 87.9391° E")
+  emergencyHelplines Json?
+  updatedAt          DateTime @updatedAt
+}
+
+
+model AntiRaggingConfig {
+  id              String               @id @default("default")
+  headerTitle     String               @default("Internal Committee (IC) & Women Safety Cell")
+  headerSubtitle  String               @default("Constituted under Sub-section (1) of Section 4 of the Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013.")
+  sheBoxUrl       String               @default("https://shebox.wcd.gov.in/")
+  statutoryNotice String               @default("Any aggrieved student, faculty member, or staff personnel can submit a written complaint directly to the Chairman / Nodal Officer.")
+  members         AntiRaggingMember[]
+  updatedAt       DateTime             @updatedAt
+}
+
+model AntiRaggingMember {
+  id          String            @id @default(cuid())
+  role        String            // "Chairman / Nodal Officer" or "Member"
+  isHead      Boolean           @default(false)
+  phone       String?
+  email       String?
+  order       Int               @default(0)
+
+  // Explicit foreign key to FacultyMember
+  facultyId   String
+  faculty     FacultyMember     @relation(fields: [facultyId], references: [id], onDelete: Cascade)
+
+  configId    String            @default("default")
+  config      AntiRaggingConfig @relation(fields: [configId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([facultyId])
+  @@index([configId])
 }
