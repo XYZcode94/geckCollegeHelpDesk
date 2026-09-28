@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { useUIStore } from "@/store/useUIStore";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import Image from "next/image";
+import { ABOUT_LINKS } from "@/lib/aboutLinks";
 
 import {
   Menu,
@@ -27,6 +28,8 @@ import {
   Home,
   ExternalLink,
   ArrowRight,
+  GraduationCap,
+  Info,
 } from "lucide-react";
 
 interface StudentSession {
@@ -81,18 +84,21 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
   const { isMobileMenuOpen, toggleMobileMenu, closeMobileMenu } = useUIStore();
 
   const [mounted, setMounted] = useState(false);
+  const [aboutDropdownOpen, setAboutDropdownOpen] = useState(false);
   const [deptDropdownOpen, setDeptDropdownOpen] = useState(false);
   const [campusDropdownOpen, setCampusDropdownOpen] = useState(false);
   const [loginDropdownOpen, setLoginDropdownOpen] = useState(false);
+
+  const [mobileAboutOpen, setMobileAboutOpen] = useState(false);
   const [mobileDeptOpen, setMobileDeptOpen] = useState(false);
   const [mobileCampusOpen, setMobileCampusOpen] = useState(false);
 
-  // Departments are initialized instantly from server-side props
   const departments = useMemo(() => initialDepartments, [initialDepartments]);
 
   const [student, setStudent] = useState<StudentSession | null>(null);
   const [staff, setStaff] = useState<StaffSession | null>(null);
 
+  const aboutTimerRef = useRef<NodeJS.Timeout | null>(null);
   const deptTimerRef = useRef<NodeJS.Timeout | null>(null);
   const campusTimerRef = useRef<NodeJS.Timeout | null>(null);
   const loginDropdownRef = useRef<HTMLDivElement>(null);
@@ -113,7 +119,6 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
 
     const syncSessions = async () => {
       const staffStored = localStorage.getItem("staff_session");
-
       if (staffStored) {
         try {
           if (isMounted) setStaff(JSON.parse(staffStored));
@@ -125,7 +130,6 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
       }
 
       const studentStored = localStorage.getItem("student_session");
-
       if (studentStored) {
         try {
           if (isMounted) setStudent(JSON.parse(studentStored));
@@ -136,10 +140,8 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
 
       try {
         const res = await fetch("/api/student/profile", { cache: "no-store" });
-
         if (res.ok) {
           const data = await res.json();
-
           if (data.success && data.student && isMounted) {
             setStudent(data.student);
             localStorage.setItem("student_session", JSON.stringify(data.student));
@@ -189,9 +191,18 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
     setLoginDropdownOpen(false);
   }, [pathname, closeMobileMenu]);
 
+  useEffect(() => {
+    return () => {
+      if (aboutTimerRef.current) clearTimeout(aboutTimerRef.current);
+      if (deptTimerRef.current) clearTimeout(deptTimerRef.current);
+      if (campusTimerRef.current) clearTimeout(campusTimerRef.current);
+    };
+  }, []);
+
   if (isInternalWorkspace) return null;
 
   const campusLinks = [
+    { name: "Student Help Desk", href: "/student-helpdesk", icon: GraduationCap, desc: "Syllabus, PYQs, mid-sem papers & timetable" },
     { name: "Academic Resources", href: "/resources", icon: BookOpen, desc: "Syllabus, circulars & repository" },
     { name: "Campus Life & Hostels", href: "/campus", icon: Compass, desc: "Hostels, mess schedules & athletic grounds" },
     { name: "Anti-Ragging Cell", href: "/anti-ragging", icon: ShieldAlert, desc: "Mandatory guidelines, squad & reporting" },
@@ -230,7 +241,7 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 py-6 space-y-5">
+        <div className="flex-1 overflow-y-auto px-5 py-6 space-y-4">
           {student ? (
             <Link
               href="/student/profile"
@@ -299,6 +310,16 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
               <span>Home</span>
             </Link>
             <Link
+              href="/student-helpdesk"
+              onClick={closeMobileMenu}
+              className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs font-bold transition-colors ${
+                isActive("/student-helpdesk") ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-foreground"
+              }`}
+            >
+              <GraduationCap className="h-4 w-4" />
+              <span>Help Desk</span>
+            </Link>
+            <Link
               href="/notices"
               onClick={closeMobileMenu}
               className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs font-bold transition-colors ${
@@ -318,19 +339,40 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
               <FileSpreadsheet className="h-4 w-4" />
               <span>Exam Results</span>
             </Link>
-            <Link
-              href="/admission-help"
-              onClick={closeMobileMenu}
-              className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs font-bold transition-colors ${
-                isActive("/admission-help") ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-foreground"
-              }`}
-            >
-              <FileCheck className="h-4 w-4" />
-              <span>Admissions</span>
-            </Link>
           </div>
 
-          {/* Dynamic Academic Departments (Instantly loaded from Server) */}
+          {/* About Us Accordion (Mobile) */}
+          <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
+            <button
+              type="button"
+              onClick={() => setMobileAboutOpen(!mobileAboutOpen)}
+              className="w-full flex items-center justify-between p-3.5 text-xs font-bold text-foreground cursor-pointer"
+            >
+              <div className="flex items-center gap-2.5">
+                <Info className="h-4 w-4 text-primary" />
+                <span>About Us</span>
+              </div>
+              <ChevronDown className={`h-3.5 w-3.5 transition-transform ${mobileAboutOpen ? "rotate-180" : ""}`} />
+            </button>
+
+            {mobileAboutOpen && (
+              <div className="border-t border-border px-2 py-1.5 space-y-1 bg-muted/20">
+                {ABOUT_LINKS.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={closeMobileMenu}
+                    className="flex items-center justify-between px-3 py-2 rounded-xl text-xs hover:bg-muted/60 text-foreground transition-colors"
+                  >
+                    <span>{link.name}</span>
+                    <ArrowRight className="h-3 w-3 text-muted-foreground opacity-60" />
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Academic Departments (Mobile) */}
           {departments.length > 0 && (
             <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
               <button
@@ -365,7 +407,7 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
             </div>
           )}
 
-          {/* Campus Services Dropdown */}
+          {/* Campus Services Dropdown (Mobile) */}
           <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
             <button
               type="button"
@@ -417,25 +459,69 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
                 GEC KISHANGANJ
               </span>
               <span className="text-[9px] font-mono font-semibold text-muted-foreground uppercase tracking-[.12em] hidden sm:block">
-                Dept. of Science, Tech &amp; Tech Education, Govt. of Bihar
+                Dept. of Science, Tech &amp;<br /> Tech Education, Govt. of Bihar
               </span>
             </div>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <div className="hidden lg:flex items-center gap-1.5">
+          <div className="hidden lg:flex items-center gap-1">
             <Link
               href="/"
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors ${
                 isActive("/") ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
               }`}
             >
               Home
             </Link>
 
+            {/* About Us Dropdown */}
+            <div
+              className="relative"
+              onMouseEnter={() => {
+                if (aboutTimerRef.current) clearTimeout(aboutTimerRef.current);
+                setAboutDropdownOpen(true);
+              }}
+              onMouseLeave={() => {
+                aboutTimerRef.current = setTimeout(() => setAboutDropdownOpen(false), 120);
+              }}
+            >
+              <button
+                type="button"
+                className={`flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors ${
+                  isActive("/about") ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                }`}
+              >
+                <span>About Us</span>
+                <ChevronDown className="h-3 w-3" />
+              </button>
+
+              {aboutDropdownOpen && (
+                <div className="absolute left-0 top-full pt-1.5 w-64 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
+                  <div className="rounded-2xl border border-border bg-card p-1.5 shadow-xl max-h-96 overflow-y-auto">
+                    {ABOUT_LINKS.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setAboutDropdownOpen(false)}
+                        className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors ${
+                          pathname === item.href
+                            ? "bg-primary/10 text-primary font-semibold"
+                            : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                        }`}
+                      >
+                        <span>{item.name}</span>
+                        <span className="text-xs opacity-60">»</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
             <Link
               href="/notices"
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors ${
                 isActive("/notices") ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
               }`}
             >
@@ -445,7 +531,7 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
 
             <Link
               href="/result"
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors ${
                 isActive("/result") ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
               }`}
             >
@@ -454,14 +540,14 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
 
             <Link
               href="/admission-help"
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors ${
                 isActive("/admission-help") ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
               }`}
             >
               Admissions
             </Link>
 
-            {/* Department Dropdown (Instantly visible from Server HTML) */}
+            {/* Department Dropdown */}
             {departments.length > 0 && (
               <div
                 className="relative"
@@ -475,7 +561,7 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
               >
                 <button
                   type="button"
-                  className={`flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors ${
+                  className={`flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors ${
                     isActive("/departments") ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
                   }`}
                 >
@@ -505,7 +591,7 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
               </div>
             )}
 
-            {/* Campus Life Dropdown */}
+            {/* Campus Services Dropdown */}
             <div
               className="relative"
               onMouseEnter={() => {
@@ -518,11 +604,11 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
             >
               <button
                 type="button"
-                className={`flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground hover:bg-muted/60 cursor-pointer transition-colors ${
-                  isActive("/resources") || isActive("/campus") || isActive("/anti-ragging") || isActive("/contact") ? "text-primary" : ""
+                className={`flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground hover:bg-muted/60 cursor-pointer transition-colors ${
+                  isActive("/student-helpdesk") || isActive("/resources") || isActive("/campus") || isActive("/anti-ragging") || isActive("/contact") ? "text-primary" : ""
                 }`}
               >
-                <span>Campus Life</span>
+                <span>Services</span>
                 <ChevronDown className="h-3 w-3" />
               </button>
 

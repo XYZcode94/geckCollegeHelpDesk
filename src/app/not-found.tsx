@@ -7,6 +7,7 @@ import { Search, ArrowRight, Home, Unplug } from "lucide-react";
 
 const ALL_PAGES = [
   { name: "Home Page", href: "/" },
+  { name: "Student Help Desk", href: "/student-helpdesk" },
   { name: "Notices & Circulars", href: "/notices" },
   { name: "Examination Results", href: "/results" },
   { name: "Admissions Desk", href: "/admission-help" },

@@ -1,20 +1,24 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
 import BackToHome from "@/components/navigation/BackToHome";
-import { 
-  Calendar, 
-  Tag, 
-  AlertTriangle, 
-  Search, 
-  RefreshCw, 
-  FileText, 
+import {
+  Calendar,
+  Tag,
+  AlertTriangle,
+  Search,
+  RefreshCw,
+  FileText,
   ExternalLink,
   Paperclip,
   Download,
   Bell,
-  Inbox
+  Inbox,
+  Eye,
+  X,
+  Share2,
+  Check,
 } from "lucide-react";
 
 export interface NoticeItem {
@@ -28,8 +32,9 @@ export interface NoticeItem {
   fileType?: string | null;
 }
 
-const CATEGORIES = [
+const DEFAULT_CATEGORIES = [
   "ALL",
+  "General",
   "Academics",
   "Examinations",
   "Events",
@@ -46,14 +51,26 @@ function isImageFile(fileUrl?: string | null, fileType?: string | null): boolean
   if (type.includes("image") || type.includes("png") || type.includes("jpg") || type.includes("jpeg") || type.includes("webp")) {
     return true;
   }
-  const urlLower = fileUrl.toLowerCase();
+  // Strip query parameters before checking extension
+  const cleanUrl = fileUrl.split("?")[0].toLowerCase();
   return (
-    urlLower.endsWith(".png") ||
-    urlLower.endsWith(".jpg") ||
-    urlLower.endsWith(".jpeg") ||
-    urlLower.endsWith(".webp") ||
-    urlLower.endsWith(".gif")
+    cleanUrl.endsWith(".png") ||
+    cleanUrl.endsWith(".jpg") ||
+    cleanUrl.endsWith(".jpeg") ||
+    cleanUrl.endsWith(".webp") ||
+    cleanUrl.endsWith(".gif")
   );
+}
+
+function formatDate(isoString: string): string {
+  try {
+    const d = new Date(isoString);
+    if (isNaN(d.getTime())) return "Recent";
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+  } catch {
+    return "Recent";
+  }
 }
 
 interface Props {
@@ -65,6 +82,8 @@ export function NoticesClientView({ initialNotices }: Props) {
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("ALL");
+  const [previewNotice, setPreviewNotice] = useState<NoticeItem | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const fetchNotices = async () => {
     setLoading(true);
@@ -82,6 +101,19 @@ export function NoticesClientView({ initialNotices }: Props) {
     }
   };
 
+  // Derive categories dynamically from notices to prevent orphan categories
+  const categories = useMemo(() => {
+    const set = new Set<string>(DEFAULT_CATEGORIES);
+    notices.forEach((n) => {
+      if (n.category) {
+        // Capitalize first letter, lower remaining
+        const formatted = n.category.charAt(0).toUpperCase() + n.category.slice(1).toLowerCase();
+        set.add(formatted);
+      }
+    });
+    return Array.from(set);
+  }, [notices]);
+
   const filteredNotices = useMemo(() => {
     return notices.filter((item) => {
       const q = searchQuery.toLowerCase().trim();
@@ -91,9 +123,13 @@ export function NoticesClientView({ initialNotices }: Props) {
         (item.description && item.description.toLowerCase().includes(q)) ||
         (item.category && item.category.toLowerCase().includes(q));
 
+      const itemCat = (item.category || "").trim().toLowerCase();
+      const selectedCat = selectedCategory.trim().toLowerCase();
+
       const matchesCategory =
         selectedCategory === "ALL" ||
-        item.category?.trim().toLowerCase() === selectedCategory.trim().toLowerCase();
+        itemCat === selectedCat ||
+        (selectedCat === "general" && (!item.category || itemCat === "general"));
 
       return matchesSearch && matchesCategory;
     });
@@ -104,10 +140,31 @@ export function NoticesClientView({ initialNotices }: Props) {
     [notices]
   );
 
+  const handleShare = async (notice: NoticeItem) => {
+    const url = typeof window !== "undefined" ? `${window.location.origin}/notices#${notice.id}` : "";
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(url);
+      setCopiedId(notice.id);
+      setTimeout(() => setCopiedId(null), 2000);
+    }
+  };
+
+  // Prevent page scroll when modal preview is active
+  useEffect(() => {
+    if (previewNotice) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [previewNotice]);
+
   return (
     <div className="min-h-screen bg-background text-foreground pb-20 transition-colors duration-300">
       {/* ── 1. Unified Institutional Header ── */}
-      <header className="border-b border-border bg-gradient-to-b from-muted/40 via-background to-background pt-6 pb-10 sm:pb-12">
+      <header className="border-b border-border bg-gradient-to-b from-muted/50 via-background to-background pt-6 pb-10 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <BackToHome currentPage="Notices & Circulars" />
 
@@ -122,13 +179,13 @@ export function NoticesClientView({ initialNotices }: Props) {
                   Real-time Bulletin
                 </span>
                 {urgentCount > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 text-xs font-bold text-amber-600 dark:text-amber-400">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-destructive/10 border border-destructive/20 px-2 py-0.5 text-xs font-bold text-destructive">
                     <AlertTriangle className="h-3 w-3" /> {urgentCount} Urgent Action Required
                   </span>
                 )}
               </div>
 
-              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground">
+              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground font-serif">
                 Campus Notices &amp; Administrative Circulars
               </h1>
               <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
@@ -139,7 +196,7 @@ export function NoticesClientView({ initialNotices }: Props) {
             <button
               onClick={fetchNotices}
               disabled={loading}
-              className="inline-flex items-center gap-2 self-start md:self-auto rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground shadow-xs hover:bg-muted transition-colors disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-2 self-start md:self-auto rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground shadow-xs hover:bg-muted hover:border-primary/40 transition-all disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-primary" : ""}`} />
               <span>Refresh Feed</span>
@@ -159,13 +216,13 @@ export function NoticesClientView({ initialNotices }: Props) {
               placeholder="Search circulars by order no., keyword, topic..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-xl border border-border bg-background pl-10 pr-4 py-2 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all placeholder:text-muted-foreground/60"
+              className="w-full rounded-xl border border-border bg-background pl-10 pr-4 py-2 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-muted-foreground/60 text-foreground"
             />
           </div>
 
           {/* Category Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto w-full lg:w-auto pb-1 lg:pb-0 scrollbar-none">
-            {CATEGORIES.map((cat) => {
+            {categories.map((cat) => {
               const active = selectedCategory.toUpperCase() === cat.toUpperCase();
               return (
                 <button
@@ -174,7 +231,7 @@ export function NoticesClientView({ initialNotices }: Props) {
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer ${
                     active
                       ? "bg-primary text-primary-foreground shadow-xs"
-                      : "bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground border border-transparent"
+                      : "bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground border border-transparent"
                   }`}
                 >
                   {cat === "ALL" ? "All Circulars" : cat}
@@ -215,28 +272,37 @@ export function NoticesClientView({ initialNotices }: Props) {
               const showImageBanner = isImageFile(notice.fileUrl, notice.fileType);
               const isPdf =
                 (notice.fileType || "").toLowerCase().includes("pdf") ||
-                (notice.fileUrl || "").toLowerCase().endsWith(".pdf");
+                (notice.fileUrl || "").toLowerCase().includes(".pdf");
 
               return (
                 <article
                   key={notice.id}
+                  id={notice.id}
                   className={`group rounded-2xl border bg-card p-5 sm:p-6 shadow-xs hover:border-primary/40 hover:shadow-md transition-all overflow-hidden ${
                     notice.isImportant
-                      ? "border-amber-500/30 bg-amber-500/[0.02]"
+                      ? "border-amber-500/40 bg-accent/20 dark:bg-accent/10"
                       : "border-border"
                   }`}
                 >
                   {/* Image banner for visual circulars */}
                   {notice.fileUrl && showImageBanner && (
-                    <div className="relative mb-4 -mx-5 -mt-5 sm:-mx-6 sm:-mt-6 h-56 sm:h-72 w-[calc(100%+2.5rem)] sm:w-[calc(100%+3rem)] overflow-hidden border-b border-border bg-muted/20">
+                    <div
+                      onClick={() => setPreviewNotice(notice)}
+                      className="relative mb-4 -mx-5 -mt-5 sm:-mx-6 sm:-mt-6 h-56 sm:h-72 w-[calc(100%+2.5rem)] sm:w-[calc(100%+3rem)] overflow-hidden border-b border-border bg-muted/30 cursor-pointer group/img"
+                    >
                       <Image
                         src={notice.fileUrl}
                         alt={notice.title}
                         fill
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 1200px"
-                        className="object-cover transition-transform duration-300 group-hover:scale-[1.01]"
+                        className="object-cover transition-transform duration-300 group-hover/img:scale-[1.02]"
                         priority={notice.isImportant}
                       />
+                      <div className="absolute inset-0 bg-black/20 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-background/90 text-foreground text-xs font-semibold shadow-md backdrop-blur-xs">
+                          <Eye className="h-3.5 w-3.5" /> Quick Preview
+                        </span>
+                      </div>
                     </div>
                   )}
 
@@ -244,7 +310,7 @@ export function NoticesClientView({ initialNotices }: Props) {
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <div className="flex items-center gap-2 flex-wrap">
                       {notice.isImportant && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
                           <AlertTriangle className="h-3 w-3" />
                           Urgent Notice
                         </span>
@@ -255,19 +321,32 @@ export function NoticesClientView({ initialNotices }: Props) {
                         {notice.category}
                       </span>
 
-                      <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground font-mono" suppressHydrationWarning>
+                      <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground font-mono">
                         <Calendar className="h-3.5 w-3.5 text-muted-foreground/70" />
-                        {notice.date ? new Date(notice.date).toLocaleDateString("en-IN", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        }) : "Recent"}
+                        {formatDate(notice.date)}
                       </span>
                     </div>
 
-                    <span className="text-[10px] font-mono text-muted-foreground/60 hidden sm:inline">
-                      Official Reference: GEC/NOT/{notice.id.slice(-6).toUpperCase()}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleShare(notice)}
+                        aria-label="Copy direct link"
+                        className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md hover:bg-muted"
+                      >
+                        {copiedId === notice.id ? (
+                          <span className="inline-flex items-center gap-1 text-[10px] text-emerald-600 font-mono">
+                            <Check className="h-3 w-3" /> Copied
+                          </span>
+                        ) : (
+                          <Share2 className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+
+                      <span className="text-[10px] font-mono text-muted-foreground/60 hidden sm:inline">
+                        GEC/NOT/{notice.id.slice(-6).toUpperCase()}
+                      </span>
+                    </div>
                   </div>
 
                   {/* Title & Description */}
@@ -275,11 +354,13 @@ export function NoticesClientView({ initialNotices }: Props) {
                     {notice.title}
                   </h2>
 
-                  <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">
-                    {notice.description}
-                  </p>
+                  {notice.description && (
+                    <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">
+                      {notice.description}
+                    </p>
+                  )}
 
-                  {/* Attachment Downloader */}
+                  {/* Attachment Downloader / Preview Bar */}
                   {notice.fileUrl && (
                     <div className="mt-4 pt-3.5 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -287,31 +368,39 @@ export function NoticesClientView({ initialNotices }: Props) {
                         <span>Authorized Digital Attachment Available</span>
                       </div>
 
-                      <a
-                        href={notice.fileUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border border-border bg-background hover:border-primary hover:bg-primary hover:text-primary-foreground transition-all shadow-xs shrink-0 cursor-pointer"
-                      >
-                        {isPdf ? (
-                          <>
-                            <FileText className="h-4 w-4 text-rose-500 group-hover:text-current" />
-                            <span>Download Official Circular (PDF)</span>
-                            <Download className="h-3.5 w-3.5 opacity-80" />
-                          </>
-                        ) : showImageBanner ? (
-                          <>
-                            <ExternalLink className="h-4 w-4" />
-                            <span>View Full Resolution</span>
-                          </>
-                        ) : (
-                          <>
-                            <Paperclip className="h-4 w-4" />
-                            <span>Download Attachment ({notice.fileType || "DOC"})</span>
-                            <Download className="h-3.5 w-3.5 opacity-80" />
-                          </>
-                        )}
-                      </a>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {/* Quick preview button */}
+                        <button
+                          type="button"
+                          onClick={() => setPreviewNotice(notice)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-border bg-background hover:bg-muted text-foreground transition-colors"
+                        >
+                          <Eye className="h-3.5 w-3.5 text-primary" />
+                          <span>Preview</span>
+                        </button>
+
+                        {/* Direct link/download button */}
+                        <a
+                          href={notice.fileUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          download
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border border-primary bg-primary text-primary-foreground hover:opacity-90 transition-all shadow-xs shrink-0 cursor-pointer"
+                        >
+                          {isPdf ? (
+                            <>
+                              <FileText className="h-3.5 w-3.5" />
+                              <span>Download PDF</span>
+                              <Download className="h-3 w-3 opacity-80" />
+                            </>
+                          ) : (
+                            <>
+                              <Download className="h-3.5 w-3.5" />
+                              <span>Download</span>
+                            </>
+                          )}
+                        </a>
+                      </div>
                     </div>
                   )}
                 </article>
@@ -320,6 +409,64 @@ export function NoticesClientView({ initialNotices }: Props) {
           )}
         </div>
       </main>
+
+      {/* ── 3. In-App Document Preview Modal ── */}
+      {previewNotice && previewNotice.fileUrl && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="relative w-full max-w-4xl h-[85vh] rounded-2xl border border-border bg-card shadow-2xl flex flex-col overflow-hidden">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-5 py-3 border-b border-border bg-muted/40">
+              <div className="min-w-0 pr-4">
+                <h3 className="font-bold text-sm text-foreground truncate">
+                  {previewNotice.title}
+                </h3>
+                <p className="text-[11px] text-muted-foreground font-mono">
+                  {formatDate(previewNotice.date)} • {previewNotice.category}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <a
+                  href={previewNotice.fileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-1.5 rounded-lg border border-border bg-background hover:text-primary transition-colors text-xs font-semibold inline-flex items-center gap-1"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Open Original</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setPreviewNotice(null)}
+                  className="p-1.5 rounded-lg border border-border bg-background hover:bg-muted text-foreground transition-colors"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Modal Viewport */}
+            <div className="flex-1 bg-muted/10 overflow-auto p-4 flex items-center justify-center">
+              {isImageFile(previewNotice.fileUrl, previewNotice.fileType) ? (
+                <div className="relative w-full h-full max-h-[75vh]">
+                  <Image
+                    src={previewNotice.fileUrl}
+                    alt={previewNotice.title}
+                    fill
+                    className="object-contain"
+                  />
+                </div>
+              ) : (
+                <iframe
+                  src={previewNotice.fileUrl}
+                  title={previewNotice.title}
+                  className="w-full h-full rounded-xl border border-border bg-background"
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

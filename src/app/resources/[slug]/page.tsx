@@ -1,4 +1,3 @@
-// src/app/resources/[slug]/page.tsx
 import React from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -20,6 +19,7 @@ import {
   Sparkles,
   ExternalLink,
 } from "lucide-react";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +38,30 @@ interface AttachmentItemPayload {
   url?: string;
   size?: string;
   type?: string;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const normalizedSlug = slug.toLowerCase().trim();
+
+  try {
+    const item = await prisma.campusResource.findFirst({
+      where: { slug: { equals: normalizedSlug, mode: "insensitive" }, isActive: true },
+      select: { title: true, description: true },
+    });
+    if (item) {
+      return {
+        title: `${item.title} | GEC Kishanganj`,
+        description: item.description,
+      };
+    }
+  } catch {
+    // fallback
+  }
+
+  return {
+    title: "Campus Resource Desk | GEC Kishanganj",
+  };
 }
 
 export async function generateStaticParams() {
@@ -85,7 +109,7 @@ export default async function DedicatedResourcePage({ params }: Props) {
     console.error("Database lookup failed for resource slug:", err);
   }
 
-  // 100% Database Enforcement: If record doesn't exist in PostgreSQL, trigger 404
+  // If record doesn't exist in PostgreSQL, trigger 404
   if (!dbResource) {
     notFound();
   }
@@ -98,18 +122,15 @@ export default async function DedicatedResourcePage({ params }: Props) {
   const guideline: string | null = dbResource.importantNotice || null;
   const keyFeatures: string[] = Array.isArray(dbResource.keyFeatures) ? dbResource.keyFeatures : [];
 
-  // Table Data Matrix strictly from backend JSON
   const tableData: DataMatrixPayload | null =
     dbResource.tables && typeof dbResource.tables === "object" && !Array.isArray(dbResource.tables)
       ? (dbResource.tables as DataMatrixPayload)
       : null;
 
-  // Downloads strictly from backend JSON
   const downloads: AttachmentItemPayload[] = Array.isArray(dbResource.downloads)
     ? (dbResource.downloads as AttachmentItemPayload[])
     : [];
 
-  // Contact person strictly from backend JSON
   const contact = (dbResource.contactPerson as any) || {};
   const contactPerson = {
     name: contact.name || "Administrative In-Charge",
@@ -122,7 +143,7 @@ export default async function DedicatedResourcePage({ params }: Props) {
   return (
     <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
       {/* ── 1. Header ── */}
-      <header className="border-b border-border bg-gradient-to-b from-muted/40 via-background to-background pt-6 pb-10 sm:pb-12">
+      <header className="border-b border-border bg-gradient-to-b from-muted/50 via-background to-background pt-6 pb-10 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumbs" className="mb-4">
             <ol className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -152,12 +173,12 @@ export default async function DedicatedResourcePage({ params }: Props) {
                 <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground bg-muted px-2 py-0.5 rounded-md border border-border font-mono">
                   {badge}
                 </span>
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-primary bg-accent px-2 py-0.5 rounded-md border border-primary/30">
                   <ShieldCheck className="h-3 w-3" /> Verified Portal
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground">
+              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground font-serif">
                 {title}
               </h1>
 

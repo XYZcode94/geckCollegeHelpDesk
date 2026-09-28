@@ -5,8 +5,15 @@ import {
   ResultsHubClientView,
   BEUExamItem,
 } from "@/components/results/ResultsHubClientView";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "BEU Examination Results & Grade Cards | GEC Kishanganj",
+  description:
+    "Official semester scorecards, provisional results, and back-paper grade archives affiliated with Bihar Engineering University (BEU), Patna.",
+};
 
 export default async function ResultsHubPage() {
   let exams: BEUExamItem[] = [];
@@ -16,9 +23,9 @@ export default async function ResultsHubPage() {
       orderBy: [{ isLatest: "desc" }, { createdAt: "desc" }],
     });
 
-    if (dbExams.length > 0) {
+    if (dbExams && dbExams.length > 0) {
       exams = dbExams.map((item) => ({
-        id: item.id,
+        id: String(item.id),
         title: item.title,
         semesterNumber: item.semesterNumber,
         sessionYear: item.sessionYear,
@@ -26,14 +33,14 @@ export default async function ResultsHubPage() {
         examHeld: item.examHeld,
         publishedDate: item.publishedDate,
         examId: item.examId,
-        isLatest: item.isLatest,
+        isLatest: Boolean(item.isLatest),
       }));
     }
   } catch (error) {
     console.error("Database BEU exams query failed, falling back to static:", error);
   }
 
-  // Fallback to static mock records if the database has not been seeded or returned empty
+  // Fallback to static mock records if database has not been seeded or returned empty
   if (exams.length === 0) {
     exams = beuExamDirectory;
   }
