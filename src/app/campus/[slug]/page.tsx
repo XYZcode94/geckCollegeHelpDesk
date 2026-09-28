@@ -1,6 +1,6 @@
-// src/app/campus/[slug]/page.tsx
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import GrievanceCard from "@/components/GrievanceCard";
 import prisma from "@/lib/prisma";
@@ -18,11 +18,36 @@ import {
   Compass,
   ExternalLink,
 } from "lucide-react";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
 
 interface Props {
   params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const normalizedSlug = slug.toLowerCase().trim();
+
+  try {
+    const item = await prisma.campusFeature.findFirst({
+      where: { slug: { equals: normalizedSlug, mode: "insensitive" } },
+      select: { name: true, description: true },
+    });
+    if (item) {
+      return {
+        title: `${item.name} | GEC Kishanganj`,
+        description: item.description,
+      };
+    }
+  } catch {
+    // fallback
+  }
+
+  return {
+    title: "Campus Facility | GEC Kishanganj",
+  };
 }
 
 export async function generateStaticParams() {
@@ -35,11 +60,17 @@ export async function generateStaticParams() {
     const combinedStrings = new Set<string>([
       ...dbFeatures.map((f) => f.slug.toLowerCase()),
       ...dbClubs.map((c) => c.slug.replace(/^\/?clubs\//, "").toLowerCase()),
+      "hostel",
+      "mess",
+      "eyantra-club",
+      "codex-club",
+      "sports-club",
+      "music-cultural-club",
     ]);
 
     return Array.from(combinedStrings).map((slug) => ({ slug }));
   } catch {
-    return [];
+    return [{ slug: "hostel" }, { slug: "mess" }];
   }
 }
 
@@ -71,7 +102,7 @@ export default async function DedicatedCampusPage({ params }: Props) {
   let otherFeatures: Array<{ slug: string; name: string }> = [];
 
   try {
-    // 1. Query live CampusFeature table (Hostels, Dining, Facilities, Societies)
+    // 1. Query live CampusFeature table
     const feature = await prisma.campusFeature.findFirst({
       where: { slug: { equals: normalizedSlug, mode: "insensitive" } },
     });
@@ -155,7 +186,6 @@ export default async function DedicatedCampusPage({ params }: Props) {
       }
     }
 
-    // Load other units strictly from live database
     const allDbFeatures = await prisma.campusFeature.findMany({
       select: { slug: true, name: true },
     });
@@ -164,7 +194,73 @@ export default async function DedicatedCampusPage({ params }: Props) {
     console.error("Database query failed on /campus/[slug]:", err);
   }
 
-  // Pure DB Enforcement: If no record in PostgreSQL, trigger 404
+  // Built-in institutional fallback for Core Hostels & Dining if DB has not seeded
+  if (!dbItem && (normalizedSlug === "hostel" || normalizedSlug === "campus/hostel")) {
+    dbItem = {
+      name: "Residential Hostel Blocks",
+      category: "Living Infrastructure",
+      tagline: "Eco-Friendly Safe Boarding for Engineering Scholars",
+      description:
+        "The permanent residential campus at Mahesh Bathana offers secure, fully-equipped hostels for undergraduate engineers. Amenities include 24/7 power backup, Wi-Fi coverage, reading lounges, and resident warden surveillance.",
+      bannerImage: "/campus/hero.jpg",
+      actionUrl: "/admission-help",
+      actionLabel: "Hostel Fee & Allotment Rules",
+      highlights: [
+        "Biometric attendance entry and 24x7 security personnel",
+        "High-speed fiber-optic Wi-Fi in each wing",
+        "RO drinking water plants with regular TDS testing",
+        "Common recreation room with indoor games & television",
+      ],
+      scheduleData: {
+        heading: "Operating Norms & Curfew Schedule",
+        items: [
+          { label: "Morning Ingress", value: "06:00 AM" },
+          { label: "Evening Curfew Roll Call", value: "07:30 PM" },
+          { label: "Study Silent Hours", value: "09:00 PM – 06:00 AM" },
+          { label: "Visitor Hours", value: "04:30 PM – 06:30 PM (Sun)" },
+        ],
+      },
+      coordinator: {
+        name: "Chief Hostel Warden",
+        role: "Hostel Administrative Cell",
+        email: "hostel@geckishanganj.ac.in",
+        phone: "+91 1800-001-9911",
+      },
+    };
+  } else if (!dbItem && normalizedSlug === "mess") {
+    dbItem = {
+      name: "Central Student Mess & Dining",
+      category: "Living Infrastructure",
+      tagline: "Nutritious & Hygienic Student Dining Halls",
+      description:
+        "Operated under student mess committee supervision and periodic administrative audits, the dining facility provides wholesome vegetarian and non-vegetarian meals following a scheduled weekly menu.",
+      bannerImage: "/campus/library.jpg",
+      actionUrl: "#specifications",
+      actionLabel: "View Meal Timetable",
+      highlights: [
+        "Four structured daily meals (Breakfast, Lunch, Snacks, Dinner)",
+        "Equipped with modern commercial steam cooking apparatus",
+        "Monthly mess menu revisions decided by elected student representatives",
+        "Water purifier plants with strict sanitation protocols",
+      ],
+      scheduleData: {
+        heading: "Daily Dining Hall Timetable",
+        items: [
+          { label: "Breakfast Session", value: "07:30 AM – 09:00 AM" },
+          { label: "Lunch Session", value: "12:30 PM – 02:30 PM" },
+          { label: "Evening Tea & Snacks", value: "05:00 PM – 06:00 PM" },
+          { label: "Dinner Session", value: "08:00 PM – 09:45 PM" },
+        ],
+      },
+      coordinator: {
+        name: "Mess In-Charge Officer",
+        role: "Dining & Food Quality Committee",
+        email: "mess@geckishanganj.ac.in",
+        phone: "+91 1800-001-9911",
+      },
+    };
+  }
+
   if (!dbItem) {
     notFound();
   }
@@ -182,7 +278,6 @@ export default async function DedicatedCampusPage({ params }: Props) {
     coordinator,
   } = dbItem;
 
-  // Compute smart fallback button label if no custom label is configured
   const resolvedActionLabel =
     actionLabel ||
     (category.toLowerCase().includes("club")
@@ -197,7 +292,7 @@ export default async function DedicatedCampusPage({ params }: Props) {
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
-      <header className="border-b border-border bg-gradient-to-b from-muted/40 via-background to-background pt-6 pb-10 sm:pb-12">
+      <header className="border-b border-border bg-gradient-to-b from-muted/50 via-background to-background pt-6 pb-10 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumbs" className="mb-4">
             <ol className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -224,7 +319,7 @@ export default async function DedicatedCampusPage({ params }: Props) {
                   <Layers className="h-3 w-3" />
                   {category}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="inline-flex items-center gap-1 rounded-md bg-accent border border-primary/30 px-2 py-0.5 text-xs font-bold text-primary">
                   <ShieldCheck className="h-3 w-3" /> Active Campus Unit
                 </span>
                 <span className="text-xs text-muted-foreground font-mono">
@@ -232,7 +327,7 @@ export default async function DedicatedCampusPage({ params }: Props) {
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground capitalize">
+              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground font-serif capitalize">
                 {name}
               </h1>
 
@@ -247,7 +342,6 @@ export default async function DedicatedCampusPage({ params }: Props) {
               </p>
             </div>
 
-            {/* Dynamic Context Action Buttons */}
             <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
               {actionUrl ? (
                 <a
@@ -264,7 +358,6 @@ export default async function DedicatedCampusPage({ params }: Props) {
                   )}
                 </a>
               ) : (
-                /* Contextual Fallback Action Button when no custom actionUrl is set */
                 <a
                   href={
                     category.toLowerCase().includes("club") && coordinator.email
@@ -300,10 +393,13 @@ export default async function DedicatedCampusPage({ params }: Props) {
         {/* Full-width Cover Banner */}
         {bannerImage && (
           <div className="relative w-full h-56 sm:h-72 md:h-80 rounded-2xl overflow-hidden border border-border bg-muted shadow-xs">
-            <img
+            <Image
               src={bannerImage}
               alt={name}
-              className="w-full h-full object-cover"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
             <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 text-white">

@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
-import { BackToHome } from "@/components/navigation/BackToHome";
+import BackToHome from "@/components/navigation/BackToHome";
 import {
   BookOpen,
   Bell,
@@ -81,7 +81,7 @@ export function ResourcesClientView({ initialResources, categories }: Props) {
   return (
     <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
       {/* ── 1. Unified Institutional Header ── */}
-      <header className="border-b border-border bg-gradient-to-b from-muted/40 via-background to-background pt-6 pb-10 sm:pb-12">
+      <header className="border-b border-border bg-gradient-to-b from-muted/50 via-background to-background pt-6 pb-10 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <BackToHome currentPage="Academic Resources" />
 
@@ -95,12 +95,12 @@ export function ResourcesClientView({ initialResources, categories }: Props) {
                 <span className="inline-flex items-center gap-1 rounded-md bg-muted border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground font-mono">
                   {initialResources.length} Centralized Desks
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="inline-flex items-center gap-1 rounded-md bg-accent border border-primary/30 px-2 py-0.5 text-xs font-bold text-primary">
                   <CheckCircle2 className="h-3 w-3" /> Verified Information
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground">
+              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground font-serif">
                 Student Resources &amp; Academic Portals
               </h1>
               <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
@@ -110,7 +110,7 @@ export function ResourcesClientView({ initialResources, categories }: Props) {
 
             <div className="flex items-center gap-2 self-start md:self-auto px-3.5 py-2 rounded-xl bg-card border border-border text-xs text-muted-foreground shadow-xs">
               <BookOpen className="h-4 w-4 text-primary shrink-0" />
-              <span>Session <strong>2026–2027</strong> Active</span>
+              <span>Session <strong className="text-foreground">2026–2027</strong> Active</span>
             </div>
           </div>
         </div>
@@ -127,11 +127,11 @@ export function ResourcesClientView({ initialResources, categories }: Props) {
               placeholder="Search resource, desk, service, or keyword..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-xl border border-border bg-background pl-10 pr-4 py-2 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all placeholder:text-muted-foreground/60"
+              className="w-full rounded-xl border border-border bg-background pl-10 pr-4 py-2 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-muted-foreground/60 text-foreground"
             />
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto w-full lg:w-auto pb-1 lg:pb-0 no-scrollbar">
+          <div className="flex items-center gap-1.5 overflow-x-auto w-full lg:w-auto pb-1 lg:pb-0 scrollbar-none">
             {categories.map((cat) => {
               const active = selectedCategory.toUpperCase() === cat.toUpperCase();
               return (
@@ -142,7 +142,7 @@ export function ResourcesClientView({ initialResources, categories }: Props) {
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer ${
                     active
                       ? "bg-primary text-primary-foreground shadow-xs"
-                      : "bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground border border-transparent"
+                      : "bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground border border-transparent"
                   }`}
                 >
                   {cat === "ALL" ? "All Portals" : cat}
@@ -161,7 +161,7 @@ export function ResourcesClientView({ initialResources, categories }: Props) {
           <span className="font-mono text-[11px] hidden sm:inline">Official GEC Kishanganj Services</span>
         </div>
 
-        {/* Dynamic Cards Grid or Empty Database Fallback */}
+        {/* Dynamic Cards Grid */}
         {filteredResources.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center flex flex-col items-center justify-center gap-3">
             <div className="p-3 rounded-full bg-muted text-muted-foreground">

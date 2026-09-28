@@ -66,10 +66,10 @@ export const LEGACY_FACULTY_PHOTO_MAP: Record<string, string> = {
   "prof-niraj-kumar-nirala": "/faculty/Prof. Niraj Kumar Nirala.jpg",
 
   // Prof. Mukesh Kumar
-  "emp-civil-mukes-3": "/faculty/Prof. Mukesh Kumar.jpg",
-  "mukesh5611@gmail.com": "/faculty/Prof. Mukesh Kumar.jpg",
-  "mukesh.ce@geckishanganj.ac.in": "/faculty/Prof. Mukesh Kumar.jpg",
-  "prof-mukesh-kumar": "/faculty/Prof. Mukesh Kumar.jpg",
+  "emp-civil-mukes-3": "/faculty/Prof. Mukesh Kumar.jpeg",
+  "mukesh5611@gmail.com": "/faculty/Prof. Mukesh Kumar.jpeg",
+  "mukesh.ce@geckishanganj.ac.in": "/faculty/Prof. Mukesh Kumar.jpeg",
+  "prof-mukesh-kumar": "/faculty/Prof. Mukesh Kumar.jpeg",
 
   // Prof. Md Nisar Ahmed
   "emp-civil-mdnis-4": "/faculty/Prof. Md Nisar Ahmed.jpg",
@@ -105,16 +105,16 @@ export const LEGACY_FACULTY_PHOTO_MAP: Record<string, string> = {
   "prof-vikash-chandra-dinkar": "/faculty/Prof. Vikash Chandra Dinkar.jpg",
 
   // Prof. Md Salim Ahmad
-  "emp-mech-mdsal-3": "/faculty/Prof. Md Salim Ahmad.jpg",
-  "ahmad.salim85@yahoo.com": "/faculty/Prof. Md Salim Ahmad.jpg",
-  "salim.me@geckishanganj.ac.in": "/faculty/Prof. Md Salim Ahmad.jpg",
-  "prof-md-salim-ahmad": "/faculty/Prof. Md Salim Ahmad.jpg",
+  "emp-mech-mdsal-3": "/faculty/Prof. Md Salim Ahmad.jpeg",
+  "ahmad.salim85@yahoo.com": "/faculty/Prof. Md Salim Ahmad.jpeg",
+  "salim.me@geckishanganj.ac.in": "/faculty/Prof. Md Salim Ahmad.jpeg",
+  "prof-md-salim-ahmad": "/faculty/Prof. Md Salim Ahmad.jpeg",
 
   // Prof. Saket Saurabh
-  "emp-mech-saket-4": "/faculty/Prof. Saket Saurabh.jpg",
-  "saket10291@gmail.com": "/faculty/Prof. Saket Saurabh.jpg",
-  "saket.me@geckishanganj.ac.in": "/faculty/Prof. Saket Saurabh.jpg",
-  "prof-saket-saurabh": "/faculty/Prof. Saket Saurabh.jpg",
+  "emp-mech-saket-4": "/faculty/Prof. Saket Saurabh.jpeg",
+  "saket10291@gmail.com": "/faculty/Prof. Saket Saurabh.jpeg",
+  "saket.me@geckishanganj.ac.in": "/faculty/Prof. Saket Saurabh.jpeg",
+  "prof-saket-saurabh": "/faculty/Prof. Saket Saurabh.jpeg",
 
   // Prof. Md. Meraj
   "emp-mech-mdmer-5": "/faculty/Prof. Md. Meraj.jpg",
@@ -230,9 +230,9 @@ export const LEGACY_FACULTY_PHOTO_MAP: Record<string, string> = {
   "dr-shachi-ranjan-kumar": "/faculty/Dr. Shachi Ranjan Kumar.jpg",
 
   // Prof. Nilay Das
-  "emp-bsh-nilay-3": "/faculty/Prof. Nilay Das.jpg",
-  "nilay00061@gmail.com": "/faculty/Prof. Nilay Das.jpg",
-  "nilay.bsh@geckishanganj.ac.in": "/faculty/Prof. Nilay Das.jpg",
+  "emp-bsh-nilay-3": "/faculty/Prof. Nilay Das.jpeg",
+  "nilay00061@gmail.com": "/faculty/Prof. Nilay Das.jpeg",
+  "nilay.bsh@geckishanganj.ac.in": "/faculty/Prof. Nilay Das.jpeg",
   "prof-nilay-das": "/faculty/Prof. Nilay Das.jpg",
 
   // Dr. Md Ataur Rahman

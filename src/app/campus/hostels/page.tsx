@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
+import BackToHome from "@/components/navigation/BackToHome";
 import {
   Building,
   Wifi,
@@ -15,12 +16,13 @@ import {
   Users,
   CheckCircle2,
   XCircle,
-  ArrowLeft,
   Loader2,
   Compass,
   CreditCard,
   BedDouble,
   ChevronRight,
+  Phone,
+  Mail,
 } from "lucide-react";
 
 interface HostelProfile {
@@ -29,6 +31,8 @@ interface HostelProfile {
   gender: "MALE" | "FEMALE";
   capacity: number;
   wardenName: string;
+  wardenPhone?: string;
+  wardenEmail?: string;
   overview: string;
   amenities: string;
   roomTypes: string;
@@ -38,7 +42,6 @@ interface HostelProfile {
   updatedAt: string;
 }
 
-// Standard amenities list to check against backend amenities string
 const STANDARD_AMENITIES = [
   { key: "wifi", label: "High-Speed Wi-Fi", icon: Wifi, query: ["wifi", "wi-fi", "internet"] },
   { key: "gym", label: "Fitness Gymnasium", icon: Dumbbell, query: ["gym", "fitness", "workout"] },
@@ -48,9 +51,63 @@ const STANDARD_AMENITIES = [
   { key: "security", label: "Biometric & CCTV Security", icon: ShieldCheck, query: ["security", "cctv", "biometric", "guard"] },
 ];
 
+const DEFAULT_HOSTELS_DATA: HostelProfile[] = [
+  {
+    code: "BH-1",
+    name: "Aryabhata Boys Hostel",
+    gender: "MALE",
+    capacity: 240,
+    wardenName: "Prof. Vikash Kumar",
+    wardenPhone: "+91 95708 72406",
+    wardenEmail: "warden.bh1@geckishanganj.ac.in",
+    overview:
+      "A modern, well-ventilated 4-storey residential block primarily housing 1st and 2nd year undergraduate engineers. Equipped with continuous generator power backup, study reading rooms, and biometric entry security.",
+    amenities: "High-speed Wi-Fi, 24/7 Power Backup, RO Purified Water, Common TV Lounge, CCTV Security",
+    roomTypes: "Triple Occupancy & Double Occupancy",
+    feeStructure: "₹56,000 / Year (Includes Boarding & Mess Charges)",
+    ruleBookUrl: "/documents/Hostel_Rules_GECK.pdf",
+    images: ["/campus/hero.jpg"],
+    updatedAt: new Date().toISOString(),
+  },
+  {
+    code: "BH-2",
+    name: "Chanakya Boys Hostel",
+    gender: "MALE",
+    capacity: 220,
+    wardenName: "Prof. Abishek Kumar Ravi",
+    wardenPhone: "+91 95708 72406",
+    wardenEmail: "warden.bh2@geckishanganj.ac.in",
+    overview:
+      "Designated for pre-final and final year B.Tech students. Features a dedicated high-speed computer network room, quiet study corners, and direct access to athletic and football grounds.",
+    amenities: "High-speed Wi-Fi, Fitness Gymnasium, RO Purified Water, 24/7 Power Backup, CCTV Security",
+    roomTypes: "Double & Single Occupancy",
+    feeStructure: "₹56,000 / Year (Includes Boarding & Mess Charges)",
+    ruleBookUrl: "/documents/Hostel_Rules_GECK.pdf",
+    images: ["/campus/hero.jpg"],
+    updatedAt: new Date().toISOString(),
+  },
+  {
+    code: "GH-1",
+    name: "Gargi Girls Hostel",
+    gender: "FEMALE",
+    capacity: 180,
+    wardenName: "Dr. Ananya Roy",
+    wardenPhone: "+91 95708 72406",
+    wardenEmail: "warden.gh1@geckishanganj.ac.in",
+    overview:
+      "Dedicated, highly secure on-campus accommodation for female engineering students with 24-hour female security guards, biometric turnstiles, indoor games room, and automated laundry services.",
+    amenities: "High-speed Wi-Fi, Fitness Gymnasium, RO Purified Water, Common TV Lounge, 24/7 Power Backup, Biometric & CCTV Security",
+    roomTypes: "Double & Triple Occupancy",
+    feeStructure: "₹56,000 / Year (Includes Boarding & Mess Charges)",
+    ruleBookUrl: "/documents/Hostel_Rules_GECK.pdf",
+    images: ["/campus/hero.jpg"],
+    updatedAt: new Date().toISOString(),
+  },
+];
+
 export default function HostelsDetailPage() {
-  const [hostels, setHostels] = useState<HostelProfile[]>([]);
-  const [selectedCode, setSelectedCode] = useState<string>("");
+  const [hostels, setHostels] = useState<HostelProfile[]>(DEFAULT_HOSTELS_DATA);
+  const [selectedCode, setSelectedCode] = useState<string>("BH-1");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -63,7 +120,7 @@ export default function HostelsDetailPage() {
           setSelectedCode(json.hostels[0].code);
         }
       } catch (err) {
-        console.error("Failed to load hostel data:", err);
+        console.error("Failed to load hostel data, using default:", err);
       } finally {
         setLoading(false);
       }
@@ -79,7 +136,6 @@ export default function HostelsDetailPage() {
     [hostels, selectedCode]
   );
 
-  // Helper to test if an amenity exists in backend's amenities comma-separated string
   const checkAmenityAvailability = (amenitiesString: string, queries: string[]) => {
     if (!amenitiesString) return false;
     const lower = amenitiesString.toLowerCase();
@@ -95,44 +151,12 @@ export default function HostelsDetailPage() {
     );
   }
 
-  if (!activeHostel) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 py-16 text-center space-y-4">
-        <Building className="h-12 w-12 text-muted-foreground mx-auto" />
-        <h2 className="text-lg font-bold">No Hostel Facilities Configured</h2>
-        <p className="text-xs text-muted-foreground">
-          Residential hostel blocks have not been registered yet in the Webmaster CMS.
-        </p>
-        <Link
-          href="/campus"
-          className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" /> Return to Campus Hub
-        </Link>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
       {/* Header Bar */}
-      <header className="border-b border-border bg-gradient-to-b from-muted/40 via-background to-background pt-6 pb-8">
+      <header className="border-b border-border bg-gradient-to-b from-muted/50 via-background to-background pt-6 pb-8">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-3">
-          <nav aria-label="Breadcrumbs">
-            <ol className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <li>
-                <Link
-                  href="/campus"
-                  className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  <span>Campus Hub</span>
-                </Link>
-              </li>
-              <li>•</li>
-              <li className="font-semibold text-foreground">Hostel Living &amp; Residences</li>
-            </ol>
-          </nav>
+          <BackToHome currentPage="Hostel Living & Residences" />
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -140,7 +164,7 @@ export default function HostelsDetailPage() {
                 <Compass className="h-3.5 w-3.5" />
                 <span>On-Campus Student Housing</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight font-serif">
                 Hostel Facilities Directory
               </h1>
               <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 max-w-2xl">
@@ -159,16 +183,16 @@ export default function HostelsDetailPage() {
       {/* Main Content Layout: Sidebar + Detail Panel */}
       <main className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* ── Left Sidebar: Boys & Girls Blocks List ── */}
+          {/* Left Sidebar: Boys & Girls Blocks List */}
           <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
             <div className="rounded-2xl border border-border bg-card p-4 shadow-xs space-y-4">
-              <h2 className="text-xs font-extrabold tracking-wider uppercase text-muted-foreground">
+              <h2 className="text-xs font-bold tracking-wider uppercase text-muted-foreground">
                 Residential Blocks
               </h2>
 
-              {/* Boys Hostels Section */}
+              {/* Boys Hostels */}
               <div className="space-y-1.5">
-                <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400 block px-1">
+                <span className="text-[11px] font-bold text-primary block px-1">
                   Boys Wings ({boysHostels.length})
                 </span>
                 {boysHostels.map((h) => {
@@ -179,28 +203,32 @@ export default function HostelsDetailPage() {
                       onClick={() => setSelectedCode(h.code)}
                       className={`w-full flex items-center justify-between p-3 rounded-xl border text-left transition-all cursor-pointer ${
                         isSelected
-                          ? "bg-primary/10 border-primary text-foreground font-bold shadow-xs"
-                          : "bg-background border-border/70 hover:bg-muted/50 text-muted-foreground hover:text-foreground"
+                          ? "bg-primary text-primary-foreground border-primary font-bold shadow-xs"
+                          : "bg-background border-border/80 hover:bg-muted/50 text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       <div className="min-w-0 pr-2">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-black">{h.code}</span>
+                          <span className="font-mono text-xs font-bold">{h.code}</span>
                           <span className="text-xs truncate">{h.name}</span>
                         </div>
-                        <span className="text-[10px] text-muted-foreground font-medium block mt-0.5">
-                          Capacity: {h.capacity} Students
+                        <span className={`text-[10px] block mt-0.5 ${isSelected ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
+                          Capacity: {h.capacity} Residents
                         </span>
                       </div>
-                      <ChevronRight className={`h-4 w-4 shrink-0 transition-transform ${isSelected ? "text-primary translate-x-0.5" : "text-muted-foreground/60"}`} />
+                      <ChevronRight
+                        className={`h-4 w-4 shrink-0 transition-transform ${
+                          isSelected ? "text-primary-foreground translate-x-0.5" : "text-muted-foreground/60"
+                        }`}
+                      />
                     </button>
                   );
                 })}
               </div>
 
-              {/* Girls Hostels Section */}
-              <div className="space-y-1.5 pt-2 border-t border-border/70">
-                <span className="text-[11px] font-bold text-rose-600 dark:text-rose-400 block px-1">
+              {/* Girls Hostels */}
+              <div className="space-y-1.5 pt-2 border-t border-border/80">
+                <span className="text-[11px] font-bold text-primary block px-1">
                   Girls Wings ({girlsHostels.length})
                 </span>
                 {girlsHostels.map((h) => {
@@ -211,20 +239,24 @@ export default function HostelsDetailPage() {
                       onClick={() => setSelectedCode(h.code)}
                       className={`w-full flex items-center justify-between p-3 rounded-xl border text-left transition-all cursor-pointer ${
                         isSelected
-                          ? "bg-primary/10 border-primary text-foreground font-bold shadow-xs"
-                          : "bg-background border-border/70 hover:bg-muted/50 text-muted-foreground hover:text-foreground"
+                          ? "bg-primary text-primary-foreground border-primary font-bold shadow-xs"
+                          : "bg-background border-border/80 hover:bg-muted/50 text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       <div className="min-w-0 pr-2">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-black">{h.code}</span>
+                          <span className="font-mono text-xs font-bold">{h.code}</span>
                           <span className="text-xs truncate">{h.name}</span>
                         </div>
-                        <span className="text-[10px] text-muted-foreground font-medium block mt-0.5">
-                          Capacity: {h.capacity} Students
+                        <span className={`text-[10px] block mt-0.5 ${isSelected ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
+                          Capacity: {h.capacity} Residents
                         </span>
                       </div>
-                      <ChevronRight className={`h-4 w-4 shrink-0 transition-transform ${isSelected ? "text-primary translate-x-0.5" : "text-muted-foreground/60"}`} />
+                      <ChevronRight
+                        className={`h-4 w-4 shrink-0 transition-transform ${
+                          isSelected ? "text-primary-foreground translate-x-0.5" : "text-muted-foreground/60"
+                        }`}
+                      />
                     </button>
                   );
                 })}
@@ -232,27 +264,20 @@ export default function HostelsDetailPage() {
             </div>
           </aside>
 
-          {/* ── Right Panel: Selected Hostel Detailed View ── */}
+          {/* Right Panel: Selected Hostel Detailed View */}
           <section className="lg:col-span-8 space-y-6">
-            {/* Header Card */}
             <div className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/80 pb-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-lg bg-primary/10 border border-primary/20 font-mono font-extrabold text-primary text-xs">
+                    <span className="px-2.5 py-0.5 rounded-lg bg-primary/10 border border-primary/20 font-mono font-bold text-primary text-xs">
                       {activeHostel.code}
                     </span>
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                        activeHostel.gender === "MALE"
-                          ? "bg-blue-500/10 text-blue-600 border-blue-500/20"
-                          : "bg-rose-500/10 text-rose-600 border-rose-500/20"
-                      }`}
-                    >
-                      {activeHostel.gender === "MALE" ? "Boys Residence" : "Girls Residence"}
+                    <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold border border-primary/20 bg-accent text-primary">
+                      {activeHostel.gender === "MALE" ? "Boys Resident Wing" : "Girls Resident Wing"}
                     </span>
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-black text-foreground">
+                  <h2 className="text-xl sm:text-2xl font-bold text-foreground font-serif">
                     {activeHostel.name}
                   </h2>
                 </div>
@@ -262,7 +287,7 @@ export default function HostelsDetailPage() {
                     href={activeHostel.ruleBookUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 self-start sm:self-auto px-3.5 py-2 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs font-bold hover:bg-destructive/20 transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 self-start sm:self-auto px-3.5 py-2 rounded-xl bg-accent border border-primary/30 text-primary text-xs font-bold hover:opacity-90 transition cursor-pointer"
                   >
                     <FileText className="h-3.5 w-3.5" />
                     <span>Hostel Rulebook (PDF)</span>
@@ -282,27 +307,27 @@ export default function HostelsDetailPage() {
 
               {/* Stats Highlights Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                <div className="rounded-xl border border-border/80 bg-muted/20 p-3">
+                <div className="rounded-xl border border-border bg-muted/20 p-3">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-                    <Users className="h-3 w-3 text-primary" /> Total Capacity
+                    <Users className="h-3.5 w-3.5 text-primary" /> Total Capacity
                   </span>
-                  <span className="text-sm font-extrabold text-foreground mt-1 block">
+                  <span className="text-sm font-bold text-foreground mt-1 block">
                     {activeHostel.capacity} Residents
                   </span>
                 </div>
 
-                <div className="rounded-xl border border-border/80 bg-muted/20 p-3">
+                <div className="rounded-xl border border-border bg-muted/20 p-3">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-                    <BedDouble className="h-3 w-3 text-emerald-500" /> Room Layouts
+                    <BedDouble className="h-3.5 w-3.5 text-primary" /> Room Layouts
                   </span>
                   <span className="text-xs font-bold text-foreground mt-1 block truncate" title={activeHostel.roomTypes}>
                     {activeHostel.roomTypes}
                   </span>
                 </div>
 
-                <div className="rounded-xl border border-border/80 bg-muted/20 p-3">
+                <div className="rounded-xl border border-border bg-muted/20 p-3">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-                    <CreditCard className="h-3 w-3 text-amber-500" /> Fee Schedule
+                    <CreditCard className="h-3.5 w-3.5 text-primary" /> Fee Schedule
                   </span>
                   <span className="text-xs font-bold text-foreground mt-1 block truncate" title={activeHostel.feeStructure}>
                     {activeHostel.feeStructure}
@@ -311,7 +336,7 @@ export default function HostelsDetailPage() {
               </div>
             </div>
 
-            {/* ── Amenities Checklist (Available / Unavailable) ── */}
+            {/* Amenities Checklist */}
             <div className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
               <div className="flex items-center justify-between border-b border-border/80 pb-3">
                 <div className="flex items-center gap-2">
@@ -319,11 +344,11 @@ export default function HostelsDetailPage() {
                     <Building className="h-4 w-4" />
                   </div>
                   <div>
-                    <h3 className="text-sm sm:text-base font-bold text-foreground">
+                    <h3 className="text-sm sm:text-base font-bold text-foreground font-serif">
                       Facilities &amp; Amenities Checklist
                     </h3>
                     <p className="text-[11px] text-muted-foreground">
-                      Live status of resources in {activeHostel.code}
+                      Live status of resources inside {activeHostel.code}
                     </p>
                   </div>
                 </div>
@@ -339,8 +364,8 @@ export default function HostelsDetailPage() {
                       key={item.key}
                       className={`flex items-center justify-between p-3 rounded-xl border transition-colors ${
                         isAvailable
-                          ? "bg-muted/20 border-border/80"
-                          : "bg-muted/5 border-border/40 opacity-70"
+                          ? "bg-card border-border/80"
+                          : "bg-muted/10 border-border/40 opacity-60"
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
@@ -359,7 +384,7 @@ export default function HostelsDetailPage() {
                       </div>
 
                       {isAvailable ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-[10px] font-bold shrink-0">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-accent text-primary border border-primary/20 text-[10px] font-bold shrink-0">
                           <CheckCircle2 className="h-3 w-3" /> Available
                         </span>
                       ) : (
@@ -372,38 +397,52 @@ export default function HostelsDetailPage() {
                 })}
               </div>
 
-              {/* Raw amenities notes from database */}
               {activeHostel.amenities && (
                 <div className="p-3 rounded-xl bg-muted/30 border border-border/60 text-xs text-muted-foreground">
-                  <span className="font-bold text-foreground">Listed Features: </span>
+                  <span className="font-bold text-foreground">Listed Facilities: </span>
                   {activeHostel.amenities}
                 </div>
               )}
             </div>
 
-            {/* Warden Incharge Contact Card */}
-            <div className="rounded-2xl border border-border bg-card p-5 shadow-xs flex items-center justify-between gap-4">
+            {/* Warden In-Charge Contact Card */}
+            <div className="rounded-2xl border border-border bg-card p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
                   <UserCheck className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
                     Chief Resident Warden
                   </span>
-                  <h4 className="text-sm font-bold text-foreground truncate capitalize">
+                  <h4 className="text-sm font-bold text-foreground truncate">
                     {activeHostel.wardenName}
                   </h4>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-[11px] text-primary truncate font-medium">
                     Supervising {activeHostel.name}
                   </p>
                 </div>
               </div>
 
-              <div className="text-right shrink-0">
-                <span className="text-[10px] text-muted-foreground block">
-                  Last verified: {new Date(activeHostel.updatedAt).toLocaleDateString()}
-                </span>
+              <div className="flex items-center gap-2">
+                {activeHostel.wardenEmail && (
+                  <a
+                    href={`mailto:${activeHostel.wardenEmail}`}
+                    className="p-2 rounded-xl border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
+                    title={activeHostel.wardenEmail}
+                  >
+                    <Mail className="h-4 w-4 text-primary" />
+                  </a>
+                )}
+                {activeHostel.wardenPhone && (
+                  <a
+                    href={`tel:${activeHostel.wardenPhone}`}
+                    className="p-2 rounded-xl border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
+                    title={activeHostel.wardenPhone}
+                  >
+                    <Phone className="h-4 w-4 text-primary" />
+                  </a>
+                )}
               </div>
             </div>
           </section>

@@ -1,9 +1,8 @@
-
 "use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { BackToHome } from "@/components/navigation/BackToHome";
+import BackToHome from "@/components/navigation/BackToHome";
 import {
   CheckCircle2,
   Building,
@@ -18,6 +17,8 @@ import {
   FolderDown,
   Landmark,
   GraduationCap,
+  Copy,
+  Check,
 } from "lucide-react";
 
 export type FeeStudentType =
@@ -40,6 +41,15 @@ interface Props {
 export function AdmissionHelpClientView({ departments }: Props) {
   const [activeTab, setActiveTab] = useState<"steps" | "docs" | "fees" | "downloads" | "intake">("steps");
   const [selectedFeeCategory, setSelectedFeeCategory] = useState<FeeStudentType>("regular-dayscholar");
+  const [copiedBankField, setCopiedBankField] = useState<string | null>(null);
+
+  const copyToClipboard = (text: string, fieldName: string) => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text);
+      setCopiedBankField(fieldName);
+      setTimeout(() => setCopiedBankField(null), 2000);
+    }
+  };
 
   const steps = [
     {
@@ -254,7 +264,7 @@ export function AdmissionHelpClientView({ departments }: Props) {
   return (
     <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
       {/* ── 1. Unified Header ── */}
-      <header className="border-b border-border bg-gradient-to-b from-muted/40 via-background to-background pt-6 pb-10 sm:pb-12">
+      <header className="border-b border-border bg-gradient-to-b from-muted/50 via-background to-background pt-6 pb-10 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <BackToHome currentPage="Admissions & Reporting" />
 
@@ -268,12 +278,12 @@ export function AdmissionHelpClientView({ departments }: Props) {
                 <span className="inline-flex items-center gap-1 rounded-md bg-muted border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground font-mono">
                   {departments.length} Approved Engineering Branches
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="inline-flex items-center gap-1 rounded-md bg-accent border border-primary/30 px-2 py-0.5 text-xs font-bold text-primary">
                   <ShieldCheck className="h-3 w-3" /> AICTE &amp; BEU Patna Approved
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground">
+              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground font-serif">
                 Admission &amp; Verification Helpdesk
               </h1>
               <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
@@ -283,7 +293,7 @@ export function AdmissionHelpClientView({ departments }: Props) {
 
             <div className="flex items-center gap-2 self-start md:self-auto px-3.5 py-2 rounded-xl bg-card border border-border text-xs text-muted-foreground shadow-xs">
               <Building className="h-4 w-4 text-primary shrink-0" />
-              <span>Reporting Venue: <strong>Central Auditorium, GEC Kishanganj</strong></span>
+              <span>Reporting Venue: <strong className="text-foreground">Central Auditorium, GEC Kishanganj</strong></span>
             </div>
           </div>
         </div>
@@ -388,10 +398,10 @@ export function AdmissionHelpClientView({ departments }: Props) {
               ))}
             </div>
 
-            <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4 sm:p-5 flex items-start gap-3 text-xs text-amber-900 dark:text-amber-300">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+            <div className="rounded-2xl border border-primary/20 bg-accent/30 p-4 sm:p-5 flex items-start gap-3 text-xs text-foreground">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-primary" />
               <div className="space-y-1">
-                <span className="font-bold block">Important Candidate Notice:</span>
+                <span className="font-bold block text-primary">Important Candidate Advisory:</span>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   Failure to report physically during your allotted counseling round dates will automatically lead to the cancellation of the allotted seat. Ensure all original certificates and two sets of self-attested photocopies are brought on day one.
                 </p>
@@ -421,9 +431,9 @@ export function AdmissionHelpClientView({ departments }: Props) {
               {requiredDocuments.map((doc, idx) => (
                 <div
                   key={idx}
-                  className="flex items-start gap-4 p-5 rounded-2xl border border-border bg-card shadow-xs transition-all hover:border-primary/40 hover:shadow-sm"
+                  className="flex items-start gap-4 p-5 rounded-2xl border border-border bg-card shadow-xs transition-all hover:border-primary/40 hover:shadow-xs"
                 >
-                  <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                   <div>
                     <h3 className="text-sm font-bold text-foreground">{doc.title}</h3>
                     <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{doc.desc}</p>
@@ -494,7 +504,7 @@ export function AdmissionHelpClientView({ departments }: Props) {
                       <tr key={idx} className="hover:bg-muted/20 transition-colors">
                         <td className="py-3 px-4 font-medium">{row.particular}</td>
                         <td className="py-3 px-4 font-mono font-semibold">{row.gen}</td>
-                        <td className="py-3 px-4 font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                        <td className="py-3 px-4 font-mono font-semibold text-primary">
                           {row.scst}
                         </td>
                       </tr>
@@ -555,21 +565,48 @@ export function AdmissionHelpClientView({ departments }: Props) {
                 </div>
               </div>
 
+              {/* Official Institutional Bank Details Card */}
               <div className="rounded-2xl border border-border bg-muted/20 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
+                <div className="flex items-start gap-3">
                   <div className="h-10 w-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
                     <Landmark className="h-5 w-5 text-primary" />
                   </div>
-                  <div className="space-y-0.5">
+                  <div className="space-y-1">
                     <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">
                       Official Institutional Bank Details
                     </span>
                     <strong className="block text-xs sm:text-sm text-foreground">
                       Principal, Government Engineering College, Kishanganj
                     </strong>
-                    <span className="text-xs text-muted-foreground">
-                      SBI Paschim Palli, Kishanganj · A/C: <span className="font-mono font-bold text-foreground">38244211901</span> · IFSC: <span className="font-mono font-bold text-foreground">SBIN0006426</span>
-                    </span>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                      <span>SBI Paschim Palli, Kishanganj</span>
+                      
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard("38244211901", "account")}
+                        className="inline-flex items-center gap-1 hover:text-foreground transition-colors cursor-pointer"
+                      >
+                        <span>A/C: <strong className="font-mono text-foreground">38244211901</strong></span>
+                        {copiedBankField === "account" ? (
+                          <Check className="h-3 w-3 text-primary" />
+                        ) : (
+                          <Copy className="h-3 w-3" />
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard("SBIN0006426", "ifsc")}
+                        className="inline-flex items-center gap-1 hover:text-foreground transition-colors cursor-pointer"
+                      >
+                        <span>IFSC: <strong className="font-mono text-foreground">SBIN0006426</strong></span>
+                        {copiedBankField === "ifsc" ? (
+                          <Check className="h-3 w-3 text-primary" />
+                        ) : (
+                          <Copy className="h-3 w-3" />
+                        )}
+                      </button>
+                    </div>
                   </div>
                 </div>
 
@@ -586,7 +623,7 @@ export function AdmissionHelpClientView({ departments }: Props) {
           </div>
         )}
 
-        {/* ── Tab 4: Approved Seat Intake Matrix (7 Branches) ── */}
+        {/* ── Tab 4: Approved Seat Intake Matrix ── */}
         {activeTab === "intake" && (
           <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xs space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border">
@@ -621,15 +658,15 @@ export function AdmissionHelpClientView({ departments }: Props) {
 
                   <div className="pt-4 mt-3 border-t border-border flex items-center justify-between text-xs">
                     <span className="text-muted-foreground">Sanctioned Intake:</span>
-                    <span className="font-mono font-bold text-foreground">60 Seats</span>
+                    <span className="font-mono font-bold text-foreground">{dept.intake || 60} Seats</span>
                   </div>
                 </div>
               ))}
             </div>
 
             <div className="rounded-2xl border border-border bg-muted/20 p-4 text-xs text-muted-foreground leading-relaxed">
-              <strong className="text-foreground">Lateral Entry Note: </strong>
-              An additional 10% supernumerary seats (6 seats per discipline) are reserved strictly for Diploma holders through BCECE (LE) in the 3rd Semester (2nd Year).
+              <strong className="text-foreground">Lateral Entry Reservation: </strong>
+              An additional 10% supernumerary seats (6 seats per discipline) are reserved strictly for Diploma holders through BCECE (LE) for direct admission into the 3rd Semester (2nd Year).
             </div>
           </div>
         )}
@@ -655,10 +692,10 @@ export function AdmissionHelpClientView({ departments }: Props) {
               {officialDownloads.map((doc) => (
                 <div
                   key={doc.id}
-                  className="flex flex-col justify-between sm:flex-row sm:items-center gap-4 p-5 rounded-2xl border border-border bg-card shadow-xs transition-all hover:border-primary/40 hover:shadow-sm"
+                  className="flex flex-col justify-between sm:flex-row sm:items-center gap-4 p-5 rounded-2xl border border-border bg-card shadow-xs transition-all hover:border-primary/40 hover:shadow-xs"
                 >
                   <div className="flex items-start gap-3.5">
-                    <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                     <div>
                       <div className="flex items-center gap-2 mb-0.5">
                         <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-primary bg-primary/10 px-1.5 py-0.5 rounded border border-primary/20">

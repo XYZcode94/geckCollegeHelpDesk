@@ -4,8 +4,15 @@ import {
   NoticesClientView,
   NoticeItem,
 } from "@/components/notices/NoticesClientView";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Notices & Circulars | GEC Kishanganj",
+  description:
+    "Official regulatory orders, academic calendars, exam datesheets, and administrative circulars of Government Engineering College Kishanganj.",
+};
 
 export default async function NoticesPage() {
   let notices: NoticeItem[] = [];
@@ -17,26 +24,20 @@ export default async function NoticesPage() {
         { date: "desc" },
         { id: "desc" },
       ],
-      take: 50,
+      take: 100,
     });
 
     if (dbNotices && dbNotices.length > 0) {
-      notices = dbNotices.map((n) => {
-        const timestamp = n.date
-          ? new Date(n.date).toISOString()
-          : new Date().toISOString();
-
-        return {
-          id: n.id,
-          title: n.title,
-          description: n.description || "",
-          date: timestamp,
-          category: n.category || "GENERAL",
-          isImportant: Boolean(n.isImportant),
-          fileUrl: n.fileUrl || null,
-          fileType: n.fileType || null,
-        };
-      });
+      notices = dbNotices.map((n) => ({
+        id: String(n.id),
+        title: n.title,
+        description: n.description || "",
+        date: n.date ? new Date(n.date).toISOString() : new Date().toISOString(),
+        category: n.category ? n.category.trim() : "General",
+        isImportant: Boolean(n.isImportant),
+        fileUrl: n.fileUrl || null,
+        fileType: n.fileType || null,
+      }));
     }
   } catch (error) {
     console.error("Server-side notices query failed:", error);

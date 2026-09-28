@@ -30,7 +30,8 @@ const supportLinks = [
   ["Training & Placement", "/training-placement"],
   ["Exam Results", "/result"],
   ["Student Portal", "/student/login"],
-  ["Contact & Helpdesk", "/contact"],
+  ["Student Help Desk", "/student-helpdesk"],
+  ["Contact & Helplines", "/contact"],
 ] as const;
 
 /* =========================================================
@@ -245,7 +246,7 @@ export const Footer = () => {
           </p>
 
           <Link
-            href="/contact"
+            href="/student-helpdesk"
             className="
               inline-flex
               shrink-0
@@ -259,7 +260,7 @@ export const Footer = () => {
               hover:underline
             "
           >
-            Contact the helpdesk
+            Student Help Desk
 
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
