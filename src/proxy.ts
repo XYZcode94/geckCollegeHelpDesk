@@ -1,11 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
-import { verifyStudentSession, verifyStaffSession, type StaffRoleType } from "@/lib/auth";
-
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "college_super_secure_jwt_secret_key_2026"
-);
+import { getJwtSecret, verifyStudentSession, verifyStaffSession, type StaffRoleType } from "@/lib/auth";
 
 const ROLE_ROUTE_MAP: Partial<Record<StaffRoleType | "WEBMASTER" | "FACILITY_MANAGER" | "ESTATE_INCHARGE", string>> = {
   ADMIN: "/admin",
@@ -63,7 +59,7 @@ export async function proxy(request: NextRequest) {
     let isValidAdmin = false;
     if (adminToken) {
       try {
-        const { payload } = await jwtVerify(adminToken, JWT_SECRET);
+        const { payload } = await jwtVerify(adminToken, getJwtSecret());
         if (payload.role === "ADMIN") {
           isValidAdmin = true;
         }
@@ -112,7 +108,7 @@ export async function proxy(request: NextRequest) {
     let isValidTempSession = false;
     if (tempToken) {
       try {
-        const { payload } = await jwtVerify(tempToken, JWT_SECRET);
+        const { payload } = await jwtVerify(tempToken, getJwtSecret());
         if (payload.scope === "PROVISIONAL_PASSWORD_RESET" && payload.staffId) {
           isValidTempSession = true;
         }

@@ -4,6 +4,7 @@ import { jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { validatePassword } from "@/lib/passwordValidator";
+import { getJwtSecret } from "@/lib/auth";
 import {
   getStaffSession,
   createStaffSession,
@@ -11,10 +12,6 @@ import {
 } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
-
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "college_super_secure_jwt_secret_key_2026"
-);
 
 const ROLE_ROUTE_MAP: Record<string, string> = {
   SUPER_ADMIN: "/admin",
@@ -99,7 +96,7 @@ export async function POST(req: Request) {
     // A. Check provisional setup token (from cookie OR body fallback)
     if (tempToken) {
       try {
-        const { payload } = await jwtVerify(tempToken, JWT_SECRET);
+        const { payload } = await jwtVerify(tempToken, getJwtSecret());
         if (payload?.staffId) {
           targetStaffId = String(payload.staffId);
         }
@@ -111,7 +108,7 @@ export async function POST(req: Request) {
     // B. Check active staff session token fallback
     if (!targetStaffId && sessionToken) {
       try {
-        const { payload } = await jwtVerify(sessionToken, JWT_SECRET);
+        const { payload } = await jwtVerify(sessionToken, getJwtSecret());
         if (payload?.staffId) {
           targetStaffId = String(payload.staffId);
         }

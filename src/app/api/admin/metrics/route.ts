@@ -2,12 +2,9 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { jwtVerify } from "jose";
 import prisma from "@/lib/prisma";
+import { getJwtSecret } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
-
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "college_super_secure_jwt_secret_key_2026"
-);
 
 export async function GET() {
   try {
@@ -24,7 +21,7 @@ export async function GET() {
 
     let adminPayload: any;
     try {
-      const { payload } = await jwtVerify(token, JWT_SECRET);
+      const { payload } = await jwtVerify(token, getJwtSecret());
       adminPayload = payload;
     } catch {
       return NextResponse.json(

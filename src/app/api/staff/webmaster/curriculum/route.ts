@@ -3,12 +3,9 @@ import { cookies } from "next/headers";
 import { jwtVerify } from "jose";
 import prisma from "@/lib/prisma";
 import { getAuthorizedStaff } from "@/lib/authorization";
+import { getJwtSecret } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
-
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "college_super_secure_jwt_secret_key_2026"
-);
 
 const ALLOWED_ROLES = ["WEBMASTER", "ADMIN", "SUPER_ADMIN"];
 
@@ -29,7 +26,7 @@ async function checkWebmasterAccess() {
   if (!token) return null;
 
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET);
+    const { payload } = await jwtVerify(token, getJwtSecret());
     const role = String(payload.role || "").toUpperCase();
     if (ALLOWED_ROLES.includes(role)) return payload;
     return null;

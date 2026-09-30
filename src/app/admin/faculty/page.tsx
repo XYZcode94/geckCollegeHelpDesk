@@ -50,14 +50,18 @@ export default function AdminFacultyManager() {
         researchInterests: formData.researchInterests.split(",").map((s) => s.trim()),
       }),
     });
+    const result = await res.json().catch(() => null);
 
     if (res.ok) {
-      alert("Faculty details saved successfully!");
+      const initialCredentials = result?.initialPassword
+        ? `\n\nEmployee ID: ${result.faculty.employeeId}\nTemporary password: ${result.initialPassword}\nThe faculty member must change this password after signing in.`
+        : "";
+      alert(`Faculty details saved successfully.${initialCredentials}`);
       setIsModalOpen(false);
       setEditingFaculty(null);
       window.location.reload();
     } else {
-      alert("Failed to save record.");
+      alert(result?.error || "Failed to save record.");
     }
   };
 

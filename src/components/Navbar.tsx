@@ -102,6 +102,8 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
   const deptTimerRef = useRef<NodeJS.Timeout | null>(null);
   const campusTimerRef = useRef<NodeJS.Timeout | null>(null);
   const loginDropdownRef = useRef<HTMLDivElement>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuCloseRef = useRef<HTMLButtonElement>(null);
 
   const staffDashboardRoute = ROLE_ROUTE_MAP[staff?.role || ""] || "/staff/dashboard";
 
@@ -179,12 +181,23 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
   }, []);
 
   useEffect(() => {
-    if (isMobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-  }, [isMobileMenuOpen]);
+    if (!isMobileMenuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const focusFrame = requestAnimationFrame(() => mobileMenuCloseRef.current?.focus());
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeMobileMenu();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      cancelAnimationFrame(focusFrame);
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+      if (mobileMenuButtonRef.current?.isConnected) mobileMenuButtonRef.current.focus();
+    };
+  }, [isMobileMenuOpen, closeMobileMenu]);
 
   useEffect(() => {
     closeMobileMenu();
@@ -217,7 +230,29 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
 
   const mobileMenuModal = isMobileMenuOpen && mounted
     ? createPortal(
-      <div className="fixed inset-0 z-[100] flex flex-col bg-background/95 backdrop-blur-xl animate-in fade-in duration-200" style={{ height: "100dvh" }}>
+      <div
+        id="mobile-navigation"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Site navigation"
+        onKeyDown={(event) => {
+          if (event.key !== "Tab") return;
+          const focusable = event.currentTarget.querySelectorAll<HTMLElement>(
+            'a[href], button:not(:disabled), [tabindex]:not([tabindex="-1"])'
+          );
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last?.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first?.focus();
+          }
+        }}
+        className="fixed inset-0 z-[100] flex flex-col bg-background/95 backdrop-blur-xl animate-in fade-in duration-200"
+        style={{ height: "100dvh" }}
+      >
         <div className="flex items-center justify-between px-5 h-16 border-b border-border bg-card/60 shrink-0">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-card border border-border p-1 shadow-xs">
@@ -232,16 +267,17 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <button
+              ref={mobileMenuCloseRef}
               onClick={closeMobileMenu}
               aria-label="Close navigation"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-muted/60 text-foreground hover:bg-muted transition cursor-pointer"
+              className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-muted/60 text-foreground hover:bg-muted transition cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 py-6 space-y-4">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-6 space-y-4">
           {student ? (
             <Link
               href="/student/profile"
@@ -719,9 +755,12 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
 
             {/* Mobile Drawer Trigger */}
             <button
+              ref={mobileMenuButtonRef}
               onClick={toggleMobileMenu}
               aria-label="Toggle navigation drawer"
-              className="flex lg:hidden h-8 w-8 items-center justify-center rounded-xl border border-border bg-card text-foreground cursor-pointer hover:bg-muted/60 transition"
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-navigation"
+              className="flex lg:hidden h-10 w-10 items-center justify-center rounded-xl border border-border bg-card text-foreground cursor-pointer hover:bg-muted/60 transition"
             >
               <Menu className="h-4 w-4" />
             </button>

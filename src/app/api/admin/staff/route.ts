@@ -5,12 +5,9 @@ import bcrypt from "bcryptjs";
 import { jwtVerify } from "jose";
 import nodemailer from "nodemailer";
 import prisma from "@/lib/prisma";
+import { getJwtSecret } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
-
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "college_super_secure_jwt_secret_key_2026"
-);
 
 // Comprehensive institutional hierarchy map
 const STAFF_HIERARCHY_MAP: Record<
@@ -131,7 +128,7 @@ async function verifyAdminAuth() {
   if (!token) return null;
 
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET);
+    const { payload } = await jwtVerify(token, getJwtSecret());
     const role = String(payload.role || "").toUpperCase();
     if (role === "ADMIN" || role === "SUPER_ADMIN") {
       return payload;
