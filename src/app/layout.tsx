@@ -4,7 +4,6 @@ import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import SiteShell from "@/components/SiteShell";
-import SmoothScroll from "@/components/SmoothScroll";
 import ScrollTransitions from "@/components/ScrollTransitions";
 import prisma from "@/lib/prisma";
 
@@ -124,7 +123,7 @@ export default async function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body
         suppressHydrationWarning
-        className={`${manrope.className} min-h-screen flex flex-col bg-background text-foreground antialiased transition-colors duration-300`}
+        className={`${manrope.className} min-h-svh flex flex-col bg-background text-foreground antialiased transition-colors duration-300`}
       >
         <ThemeProvider
           attribute="class"
@@ -133,7 +132,6 @@ export default async function RootLayout({
           disableTransitionOnChange
         >
           <SiteShell initialDepartments={departments}>{children}</SiteShell>
-          <SmoothScroll />
           <ScrollTransitions />
           <Analytics />
         </ThemeProvider>

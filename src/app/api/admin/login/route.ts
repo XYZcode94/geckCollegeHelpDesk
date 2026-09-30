@@ -3,12 +3,9 @@ import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 import { SignJWT } from "jose";
 import prisma from "@/lib/prisma";
+import { getJwtSecret } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
-
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "college_super_secure_jwt_secret_key_2026"
-);
 
 export async function POST(req: Request) {
   try {
@@ -70,7 +67,7 @@ export async function POST(req: Request) {
       .setProtectedHeader({ alg: "HS256" })
       .setIssuedAt()
       .setExpirationTime("24h")
-      .sign(JWT_SECRET);
+      .sign(getJwtSecret());
 
     // 5. Set secure HTTP-only cookie
     const cookieStore = await cookies();

@@ -1,54 +1,106 @@
 import { NextResponse } from "next/server";
+import crypto from "node:crypto";
 import prisma from "@/lib/prisma";
-import * as bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
+import { canManageFaculty } from "@/lib/faculty-authorization";
 
 export async function POST(req: Request) {
   try {
+    if (!(await canManageFaculty())) {
+      return NextResponse.json({ error: "Administrative authorization required." }, { status: 403 });
+    }
+
     const body = await req.json();
     const { id, fullName, email, designation, departmentId, phone } = body;
 
-    if (!fullName || !email || !departmentId) {
+    if (
+      typeof fullName !== "string" ||
+      !fullName.trim() ||
+      typeof email !== "string" ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+      typeof departmentId !== "string" ||
+      !departmentId.trim() ||
+      (id !== undefined && typeof id !== "string")
+    ) {
       return NextResponse.json({ error: "Missing required fields (fullName, email, departmentId)" }, { status: 400 });
     }
 
-    // Generate a unique employee ID if creating a new one
-    const employeeId = `EMP-${Date.now().toString().slice(-6)}`;
+    const cleanEmail = email.trim().toLowerCase();
+    const duplicateEmail = await prisma.staff.findFirst({
+      where: {
+        email: cleanEmail,
+        ...(id ? { id: { not: id } } : {}),
+      },
+      select: { id: true },
+    });
+    if (duplicateEmail) {
+      return NextResponse.json({ error: "This email is already assigned to another staff account." }, { status: 409 });
+    }
 
-    let savedStaff;
+    let faculty;
+    let initialPassword: string | undefined;
     if (id) {
-      // Update existing staff record
-      savedStaff = await prisma.staff.update({
+      const existingStaff = await prisma.staff.findUnique({
+        where: { id },
+        select: { id: true },
+      });
+      if (!existingStaff) {
+        return NextResponse.json({ error: "Faculty account not found." }, { status: 404 });
+      }
+
+      faculty = await prisma.staff.update({
         where: { id },
         data: {
-          fullName,
-          email,
-          designation: designation || "Assistant Professor",
-          primaryDepartmentId: departmentId,
-          phone: phone || null,
+          fullName: fullName.trim(),
+          email: cleanEmail,
+          designation: typeof designation === "string" && designation.trim() ? designation.trim() : "Assistant Professor",
+          primaryDepartmentId: departmentId.trim(),
+          phone: typeof phone === "string" && phone.trim() ? phone.trim() : null,
+        },
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          employeeId: true,
+          designation: true,
+          primaryDepartmentId: true,
         },
       });
     } else {
-      // Create new staff record with default hashed password
-      const defaultPassword = await bcrypt.hash("Gec@2026", 10);
-      savedStaff = await prisma.staff.create({
+      initialPassword = crypto.randomBytes(24).toString("base64url");
+      const passwordHash = await bcrypt.hash(initialPassword, 12);
+      faculty = await prisma.staff.create({
         data: {
-          fullName,
-          email,
-          employeeId,
-          designation: designation || "Assistant Professor",
-          primaryDepartmentId: departmentId,
-          phone: phone || null,
-          passwordHash: defaultPassword,
+          fullName: fullName.trim(),
+          email: cleanEmail,
+          employeeId: `EMP-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
+          designation: typeof designation === "string" && designation.trim() ? designation.trim() : "Assistant Professor",
+          primaryDepartmentId: departmentId.trim(),
+          phone: typeof phone === "string" && phone.trim() ? phone.trim() : null,
+          passwordHash,
           role: "FACULTY",
           status: "ACTIVE",
-          department: "Engineering", // Fallback string field matching your schema
+          mustChangePassword: true,
+          department: "Engineering",
+        },
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          employeeId: true,
+          designation: true,
+          primaryDepartmentId: true,
         },
       });
     }
 
-    return NextResponse.json({ success: true, faculty: savedStaff });
+    return NextResponse.json({
+      success: true,
+      faculty,
+      ...(initialPassword ? { initialPassword } : {}),
+    });
   } catch (error: any) {
     console.error("Failed to save faculty:", error);
-    return NextResponse.json({ error: error.message || "Internal server error" }, { status: 500 });
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

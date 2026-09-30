@@ -2,12 +2,13 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
+import { createStudentSession, verifyStudentSession } from "@/lib/auth";
 
 export async function POST(req: Request) {
   try {
-    const { newEmail, currentEmail, otp } = await req.json();
+    const { newEmail, otp } = await req.json();
 
-    if (!newEmail || !otp) {
+    if (typeof newEmail !== "string" || typeof otp !== "string" || !newEmail || !otp) {
       return NextResponse.json(
         { success: false, message: "Missing required fields." },
         { status: 400 }
@@ -15,39 +16,18 @@ export async function POST(req: Request) {
     }
 
     const cleanNewEmail = newEmail.toLowerCase().trim();
-    const cleanCurrentEmail = currentEmail ? currentEmail.toLowerCase().trim() : null;
-
-    // 1. Identify student via cookies
     const cookieStore = await cookies();
-    const allCookies = cookieStore.getAll();
-    let student = null;
-
-    for (const c of allCookies) {
-      try {
-        const parsed = JSON.parse(decodeURIComponent(c.value));
-        if (parsed.id || parsed.studentId || parsed.rollNo || parsed.email) {
-          student = await prisma.student.findFirst({
-            where: {
-              OR: [
-                { id: parsed.id || parsed.studentId || undefined },
-                { rollNo: parsed.rollNo || undefined },
-                { email: parsed.email || undefined },
-              ],
-            },
-          });
-          if (student) break;
-        }
-      } catch {
-        // Not a JSON cookie
-      }
+    const session = await verifyStudentSession(cookieStore.get("student_session")?.value);
+    if (!session) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized. Please log in again." },
+        { status: 401 }
+      );
     }
 
-    // 2. Fallback using current email
-    if (!student && cleanCurrentEmail) {
-      student = await prisma.student.findUnique({
-        where: { email: cleanCurrentEmail },
-      });
-    }
+    const student = await prisma.student.findUnique({
+      where: { id: session.studentId },
+    });
 
     if (!student) {
       return NextResponse.json(
@@ -92,7 +72,17 @@ export async function POST(req: Request) {
       );
     }
 
-    // 5. Update student email in Neon PostgreSQL
+    const existingEmail = await prisma.student.findUnique({
+      where: { email: cleanNewEmail },
+      select: { id: true },
+    });
+    if (existingEmail && existingEmail.id !== student.id) {
+      return NextResponse.json(
+        { success: false, message: "This email is already registered to another account." },
+        { status: 409 }
+      );
+    }
+
     const updatedStudent = await prisma.student.update({
       where: { id: student.id },
       data: { email: cleanNewEmail },
@@ -103,22 +93,7 @@ export async function POST(req: Request) {
       where: { studentId: student.id },
     });
 
-    // 7. Sync cookies if student_session exists
-    const sessionCookie = cookieStore.get("student_session");
-    if (sessionCookie) {
-      try {
-        const parsed = JSON.parse(decodeURIComponent(sessionCookie.value));
-        parsed.email = cleanNewEmail;
-        cookieStore.set("student_session", JSON.stringify(parsed), {
-          httpOnly: true,
-          secure: process.env.NODE_ENV === "production",
-          sameSite: "lax",
-          path: "/",
-        });
-      } catch {
-        // Ignored
-      }
-    }
+    await createStudentSession(updatedStudent.id, updatedStudent.email);
 
     return NextResponse.json({
       success: true,

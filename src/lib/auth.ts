@@ -12,20 +12,28 @@ const STAFF_COOKIE = "staff_session";
 const isProduction = process.env.NODE_ENV === "production";
 
 function getKey(secretEnv: string | undefined, envVarName: string): Uint8Array {
-  if (isProduction && !secretEnv) {
-    throw new Error(`CRITICAL CONFIG ERROR: Missing ${envVarName} in production environment.`);
+  if (!secretEnv || secretEnv.length < 32) {
+    throw new Error(`${envVarName} must be configured with at least 32 characters.`);
   }
 
-  const secret =
-    secretEnv ||
-    `dev_fallback_${envVarName.toLowerCase()}_minimum_32_characters_long`;
-
-  return new TextEncoder().encode(secret);
+  return new TextEncoder().encode(secretEnv);
 }
 
-const adminKey = getKey(process.env.ADMIN_SESSION_SECRET, "ADMIN_SESSION_SECRET");
-const studentKey = getKey(process.env.STUDENT_SESSION_SECRET, "STUDENT_SESSION_SECRET");
-const staffKey = getKey(process.env.STAFF_SESSION_SECRET, "STAFF_SESSION_SECRET");
+function getAdminKey(): Uint8Array {
+  return getKey(process.env.ADMIN_SESSION_SECRET, "ADMIN_SESSION_SECRET");
+}
+
+function getStudentKey(): Uint8Array {
+  return getKey(process.env.STUDENT_SESSION_SECRET, "STUDENT_SESSION_SECRET");
+}
+
+function getStaffKey(): Uint8Array {
+  return getKey(process.env.STAFF_SESSION_SECRET, "STAFF_SESSION_SECRET");
+}
+
+export function getJwtSecret(): Uint8Array {
+  return getKey(process.env.JWT_SECRET, "JWT_SECRET");
+}
 
 const STRICT_COOKIE_OPTIONS = {
   httpOnly: true,
@@ -130,7 +138,7 @@ export async function createAdminSession(adminId?: string): Promise<string> {
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setIssuedAt()
     .setExpirationTime("24h")
-    .sign(adminKey);
+    .sign(getAdminKey());
 
   const cookieStore = await cookies();
   cookieStore.set(ADMIN_COOKIE, token, {
@@ -145,7 +153,7 @@ export async function verifyAdminSession(token: string | undefined): Promise<Adm
   if (!token || typeof token !== "string") return null;
 
   try {
-    const { payload } = await jwtVerify(token, adminKey, {
+    const { payload } = await jwtVerify(token, getAdminKey(), {
       algorithms: ["HS256"],
     });
 
@@ -197,7 +205,7 @@ export async function createStudentSession(studentId: string, email: string): Pr
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(studentKey);
+    .sign(getStudentKey());
 
   const cookieStore = await cookies();
   cookieStore.set(STUDENT_COOKIE, token, {
@@ -212,7 +220,7 @@ export async function verifyStudentSession(token: string | undefined): Promise<S
   if (!token || typeof token !== "string") return null;
 
   try {
-    const { payload } = await jwtVerify(token, studentKey, {
+    const { payload } = await jwtVerify(token, getStudentKey(), {
       algorithms: ["HS256"],
     });
 
@@ -284,7 +292,7 @@ export async function createStaffSession(params: {
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setIssuedAt()
     .setExpirationTime("24h")
-    .sign(staffKey);
+    .sign(getStaffKey());
 
   const cookieStore = await cookies();
   cookieStore.set(STAFF_COOKIE, token, {
@@ -299,7 +307,7 @@ export async function verifyStaffSession(token: string | undefined): Promise<Sta
   if (!token || typeof token !== "string") return null;
 
   try {
-    const { payload } = await jwtVerify(token, staffKey, {
+    const { payload } = await jwtVerify(token, getStaffKey(), {
       algorithms: ["HS256"],
     });
 

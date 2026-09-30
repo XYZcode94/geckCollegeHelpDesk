@@ -3,13 +3,9 @@ import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 import { SignJWT } from "jose";
 import prisma from "@/lib/prisma";
-import { createStaffSession, type StaffRoleType } from "@/lib/auth";
+import { createStaffSession, getJwtSecret, type StaffRoleType } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
-
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "college_super_secure_jwt_secret_key_2026"
-);
 
 const ROLE_ROUTE_MAP: Record<string, string> = {
   SUPER_ADMIN: "/admin",
@@ -108,7 +104,7 @@ export async function POST(req: Request) {
         .setProtectedHeader({ alg: "HS256" })
         .setIssuedAt()
         .setExpirationTime("15m")
-        .sign(JWT_SECRET);
+        .sign(getJwtSecret());
 
       const cookieStore = await cookies();
 

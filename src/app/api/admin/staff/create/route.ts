@@ -6,13 +6,9 @@ import { jwtVerify } from "jose";
 import nodemailer from "nodemailer";
 import prisma from "@/lib/prisma";
 import { getAuthorizedStaff } from "@/lib/authorization";
-import { getAdminSession } from "@/lib/auth";
+import { getAdminSession, getJwtSecret } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
-
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "college_super_secure_jwt_secret_key_2026"
-);
 
 const STAFF_HIERARCHY_MAP: Record<
   string,
@@ -173,7 +169,7 @@ async function checkAdminPrivilege(): Promise<boolean> {
 
   if (adminCookie) {
     try {
-      const { payload } = await jwtVerify(adminCookie, JWT_SECRET);
+      const { payload } = await jwtVerify(adminCookie, getJwtSecret());
       const role = String(payload.role || "").toUpperCase();
       if (role === "ADMIN" || role === "SUPER_ADMIN") return true;
     } catch {

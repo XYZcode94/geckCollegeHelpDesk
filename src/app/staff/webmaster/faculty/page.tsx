@@ -59,13 +59,17 @@ export default function WebmasterFacultyPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(formData),
     });
+    const result = await res.json().catch(() => null);
 
     if (res.ok) {
-      alert("Staff/Faculty profile saved successfully!");
+      const initialCredentials = result?.initialPassword
+        ? `\n\nEmployee ID: ${result.faculty.employeeId}\nTemporary password: ${result.initialPassword}\nThe faculty member must change this password after signing in.`
+        : "";
+      alert(`Staff/Faculty profile saved successfully.${initialCredentials}`);
       setIsModalOpen(false);
       fetchData();
     } else {
-      alert("Failed to save record.");
+      alert(result?.error || "Failed to save record.");
     }
   };
 

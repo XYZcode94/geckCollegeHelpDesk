@@ -7,7 +7,7 @@ export default function ScrollTransitions() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const elements = Array.from(document.querySelectorAll<HTMLElement>(
-      ".site-frame main img, .site-frame [data-scroll-drop], .site-frame .image-story"
+      ".site-frame main [data-scroll-drop], .site-frame main .image-story"
     ));
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
