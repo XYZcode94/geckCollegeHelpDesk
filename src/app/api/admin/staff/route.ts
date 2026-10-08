@@ -352,7 +352,7 @@ export async function POST(req: Request) {
 
     if (emailUser && emailPass) {
       try {
-        const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+        const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://geckcollegehelpdesk.vercel.app/";
         const loginLink = `${baseUrl}/staff/login`;
 
         const transporter = nodemailer.createTransport({
