@@ -1,40 +1,105 @@
-import { ExternalLink, Award, GraduationCap, Laptop, Landmark, Globe } from "lucide-react";
+
+import {
+  ExternalLink,
+  Award,
+  GraduationCap,
+  Laptop,
+  Landmark,
+  Globe,
+  University,
+  Bell,
+  FileCheck,
+  BookOpen,
+  Monitor,
+  Building2,
+  ShieldCheck,
+  BriefcaseBusiness,
+} from "lucide-react";
 
 const ESSENTIAL_LINKS = [
+  // Existing portals
   {
     title: "NPTEL & SWAYAM",
-    desc: "National MOOC portal for BEU mandatory credit-transfer online courses and certifications.",
+    desc: "National online learning platforms for engineering courses and certifications.",
     category: "Academics",
     href: "https://swayam.gov.in",
     icon: Globe,
   },
   {
     title: "National Scholarship Portal (NSP)",
-    desc: "Central sector post-matric scholarship schemes for minority, SC/ST, and OBC students.",
+    desc: "Central government scholarship schemes for eligible students.",
     category: "Scholarship",
     href: "https://scholarships.gov.in",
     icon: Award,
   },
   {
     title: "Post Matric Scholarship (PMS) Bihar",
-    desc: "Dedicated state portal for BC/EBC & SC/ST post-matric financial grants for engineering students.",
+    desc: "Bihar post-matric scholarship portal for eligible BC, EBC and SC/ST students.",
     category: "State Welfare",
     href: "https://pmsonline.bih.nic.in",
     icon: Landmark,
   },
   {
     title: "Bihar Student Credit Card (BSCC)",
-    desc: "MNSSBY zero/low-interest education loans up to ₹4 Lakhs for tuition and living stipends.",
+    desc: "Bihar government education loan scheme for eligible students.",
     category: "Financial Aid",
     href: "https://www.7nishchay-yuvaupmission.bihar.gov.in",
     icon: GraduationCap,
   },
   {
-    title: "AICTE Internship Enterprise Portal",
-    desc: "Verified government and corporate internship openings mandatory for pre-final year credits.",
+    title: "AICTE Internship Portal",
+    desc: "Explore internship opportunities and technical skill development programmes.",
     category: "Careers",
     href: "https://internship.aicte-india.org",
     icon: Laptop,
+  },
+
+  // University portals
+  {
+    title: "Bihar Engineering University (BEU)",
+    desc: "Official university website for academic information and announcements.",
+    category: "University",
+    href: "https://beu-bih.ac.in/",
+    icon: University,
+  },
+
+  {
+    title: "BEU Student ERP",
+    desc: "University student examination and academic services portal.",
+    category: "Student Services",
+    href: "https://beu.intelliexams.com/beuexams/LoginScreens/frmStudentLoginPage.aspx",
+    icon: Monitor,
+  },
+
+  // Institutional portals
+  {
+    title: "GEC Kishanganj",
+    desc: "Official college website for notices, departments, admissions and campus information.",
+    category: "College",
+    href: "https://www.geckishanganj.org/",
+    icon: Building2,
+  },
+  
+  {
+    title: "AICTE Official Portal",
+    desc: "Technical education approvals, regulations, initiatives and academic resources.",
+    category: "Technical Education",
+    href: "https://www.aicte-india.org/",
+    icon: ShieldCheck,
+  },
+  {
+    title: "NPTEL Official Portal",
+    desc: "Engineering courses, online learning and certification resources.",
+    category: "Online Learning",
+    href: "https://nptel.ac.in/",
+    icon: GraduationCap,
+  },
+  {
+    title: "Bihar Internship Portal",
+    desc: "Explore internship and skill development opportunities in Bihar.",
+    category: "Careers",
+    href: "https://internship.bihar.gov.in/",
+    icon: BriefcaseBusiness,
   },
 ];
 
@@ -46,13 +111,14 @@ export const EssentialPortals = () => {
           Welfare Portals & Direct Links
         </h2>
         <p className="text-xs text-muted-foreground sm:text-sm">
-          Official statutory portals for tuition assistance, scholarship verification, and internships.
+          Official university, academic, scholarship and student service portals.
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {ESSENTIAL_LINKS.map((link, idx) => {
           const Icon = link.icon;
+
           return (
             <a
               key={idx}
@@ -68,6 +134,7 @@ export const EssentialPortals = () => {
                   </div>
                   <ExternalLink className="h-4 w-4 text-muted-foreground opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary group-hover:opacity-100" />
                 </div>
+
                 <div className="mt-3">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
                     {link.category}
