@@ -218,7 +218,7 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
     { name: "Student Help Desk", href: "/student-helpdesk", icon: GraduationCap, desc: "Syllabus, PYQs, mid-sem papers & timetable" },
     { name: "Academic Resources", href: "/resources", icon: BookOpen, desc: "Syllabus, circulars & repository" },
     { name: "Campus Life & Hostels", href: "/campus", icon: Compass, desc: "Hostels, mess schedules & athletic grounds" },
-    { name: "Anti-Ragging Cell", href: "/anti-ragging", icon: ShieldAlert, desc: "Mandatory guidelines, squad & reporting" },
+    { name: "Internal Committee (IC) & Women Safety Cell", href: "/anti-ragging", icon: ShieldAlert, desc: "Mandatory guidelines, squad & reporting" },
     { name: "Helpline & Public Desks", href: "/contact", icon: Phone, desc: "Emergency lines & guest inquiries" },
   ];
 

@@ -21,6 +21,7 @@ import {
   ExternalLink,
   ChevronDown,
   Navigation,
+  User,
 } from "lucide-react";
 
 const contactSchema = z.object({
@@ -58,22 +59,27 @@ interface Props {
 const DEFAULT_HELPLINES: EmergencyHelpline[] = [
   {
     title: "Campus Security & Gate",
-    number: "+91 1800-001-9911",
+    number: "update soon..",
     type: "security",
   },
   {
     title: "Medical & Ambulance",
-    number: "+91 1800-001-9912",
+    number: "108",
     type: "medical",
   },
   {
     title: "Fire Safety Desk",
-    number: "+91 1800-001-9913",
+    number: "112",
     type: "fire",
   },
   {
-    title: "Anti-Ragging / Women Cell",
-    number: "+91 1800-001-9914",
+    title: "Anti-Ragging",
+    number: "1800-180-5522",
+    type: "women",
+  },
+  {
+    title: "Women Cell",
+    number: "1091",
     type: "women",
   },
 ];
@@ -145,6 +151,11 @@ export function ContactClientView({
       case "fire":
         return {
           icon: Flame,
+          badge: "text-orange-600 dark:text-orange-400 bg-orange-500/10 border-orange-500/20",
+        };
+      case "women":
+        return {
+          icon: User,
           badge: "text-orange-600 dark:text-orange-400 bg-orange-500/10 border-orange-500/20",
         };
       default:

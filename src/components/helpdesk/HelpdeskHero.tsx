@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, Sparkles, BookOpenCheck, ShieldAlert, X } from "lucide-react";
+import { Search, Sparkles, BookOpenCheck, ShieldAlert, X, Mail, Phone } from "lucide-react";
 
 interface HelpdeskHeroProps {
   searchQuery: string;
@@ -56,15 +56,60 @@ export const HelpdeskHero = ({ searchQuery, setSearchQuery }: HelpdeskHeroProps)
           </div>
         </div>
 
+
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-primary border border-primary/20">
             <ShieldAlert className="h-4 w-4" />
           </div>
           <div>
-            <p className="text-[11px] text-muted-foreground font-mono">Anti-Ragging Squad</p>
-            <p className="text-xs sm:text-sm font-semibold text-foreground">1800-180-5522</p>
+            <p className="text-[11px] text-muted-foreground font-mono">
+              National Anti-Ragging Portal
+            </p>
+            <a
+              href="https://www.antiragging.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs sm:text-sm font-semibold text-foreground hover:text-primary transition-colors"
+            >
+              www.antiragging.in
+            </a>
           </div>
         </div>
+
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-primary border border-primary/20">
+            <Mail className="h-4 w-4" />
+          </div>
+          <div>
+            <p className="text-[11px] text-muted-foreground font-mono">
+              Anti-Ragging Support Email
+            </p>
+            <a
+              href="mailto:helpline@antiragging.in"
+              className="text-xs sm:text-sm font-semibold text-foreground hover:text-primary transition-colors"
+            >
+              helpline@antiragging.in
+            </a>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-primary border border-primary/20">
+            <Phone className="h-4 w-4" />
+          </div>
+          <div>
+            <p className="text-[11px] text-muted-foreground font-mono">
+              National Anti-Ragging Helpline (Toll-Free)
+            </p>
+            <a
+              href="tel:18001805522"
+              className="text-xs sm:text-sm font-semibold text-foreground hover:text-primary transition-colors"
+            >
+              1800-180-5522
+            </a>
+          </div>
+        </div>
+
       </div>
     </div>
   );
