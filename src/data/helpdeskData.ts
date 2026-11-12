@@ -1,13 +1,3 @@
-export interface LiveStatusItem {
-  id: string;
-  facility: string;
-  status: "Open" | "Closed" | "Serving" | "24/7 Active";
-  statusColor: "emerald" | "amber" | "rose" | "indigo";
-  currentDetail: string;
-  inCharge: string;
-  contact: string;
-}
-
 export interface AdmissionStep {
   stepNumber: number;
   title: string;
@@ -34,47 +24,7 @@ export interface FeeCategory {
   paymentMode: string;
 }
 
-// 1. Live Status Strip Data
-export const liveCampusStatus: LiveStatusItem[] = [
-  {
-    id: "medical",
-    facility: "Campus Health Centre & OPD",
-    status: "Open",
-    statusColor: "emerald",
-    currentDetail: "Dr. Hemant Joshi (MD, Gen. Medicine) on duty",
-    inCharge: "Dispensary Block, Room 1",
-    contact: "+91 1800-001-9912",
-  },
-  {
-    id: "library",
-    facility: "Central Reading Hall",
-    status: "Open",
-    statusColor: "emerald",
-    currentDetail: "142 Seats Available • RFID Checkout Active",
-    inCharge: "Ground Floor Circulation Desk",
-    contact: "Ext: 4580",
-  },
-  {
-    id: "mess",
-    facility: "Central Dining Hall",
-    status: "Serving",
-    statusColor: "indigo",
-    currentDetail: "Lunch: Paneer Butter Masala / Dal Tadka / Rice / Roti",
-    inCharge: "Mess Hall 1 & 2",
-    contact: "Mess Supervisor (Ext: 221)",
-  },
-  {
-    id: "security",
-    facility: "Anti-Ragging & Security Control",
-    status: "24/7 Active",
-    statusColor: "emerald",
-    currentDetail: "Main Gate Quick Response Team Active",
-    inCharge: "Control Room, Gate 1",
-    contact: "+91 1800-001-9911",
-  },
-];
-
-// 2. Admission Helpdesk & Reporting Workflow
+// Admission Helpdesk & Reporting Workflow
 export const admissionReportingSteps: AdmissionStep[] = [
   {
     stepNumber: 1,

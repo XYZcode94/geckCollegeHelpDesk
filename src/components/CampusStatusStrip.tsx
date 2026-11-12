@@ -1,13 +1,8 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
-import { liveCampusStatus } from "@/data/helpdeskData";
 import {
-  Stethoscope,
-  BookOpen,
-  Utensils,
-  ShieldAlert,
   Radio,
   ChevronLeft,
   ChevronRight,
@@ -15,48 +10,15 @@ import {
   Play,
   ArrowUpRight,
 } from "lucide-react";
+import { normalizeCampusDestination } from "@/lib/campusStatus";
 
 interface StatusItem {
   id: string;
   facility: string;
   currentDetail: string;
   status: string;
+  route: string;
 }
-
-const facilityConfig: Record<
-  string,
-  {
-    icon: React.ComponentType<{ className?: string }>;
-    route: string;
-    accent: string;
-    iconBg: string;
-  }
-> = {
-  medical: {
-    icon: Stethoscope,
-    route: "/resources/health",
-    accent: "text-rose-500 dark:text-rose-400",
-    iconBg: "bg-rose-500/10 border-rose-500/20",
-  },
-  library: {
-    icon: BookOpen,
-    route: "/resources/library",
-    accent: "text-blue-500 dark:text-blue-400",
-    iconBg: "bg-blue-500/10 border-blue-500/20",
-  },
-  mess: {
-    icon: Utensils,
-    route: "/campus/mess",
-    accent: "text-amber-500 dark:text-amber-400",
-    iconBg: "bg-amber-500/10 border-amber-500/20",
-  },
-  security: {
-    icon: ShieldAlert,
-    route: "/contact",
-    accent: "text-emerald-500 dark:text-emerald-400",
-    iconBg: "bg-emerald-500/10 border-emerald-500/20",
-  },
-};
 
 const getStatusBadgeStyle = (status: string) => {
   const s = status.toLowerCase();
@@ -73,41 +35,61 @@ const getStatusBadgeStyle = (status: string) => {
 };
 
 export default function CampusStatusStrip() {
-  const [items, setItems] = useState<StatusItem[]>(() =>
-    liveCampusStatus.map((item) => ({
-      id: item.id,
-      facility: item.facility,
-      currentDetail: item.currentDetail,
-      status: item.status,
-    }))
-  );
-
+  const [items, setItems] = useState<StatusItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const rotateTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Periodic API synchronization
   useEffect(() => {
     let isMounted = true;
 
     const fetchLiveUpdates = async () => {
       try {
         const res = await fetch("/api/status", { cache: "no-store" });
-        if (!res.ok) return;
+        if (!res.ok) throw new Error("Campus status request failed");
 
-        const data = await res.json();
-        if (data.success && Array.isArray(data.data) && data.data.length > 0 && isMounted) {
-          setItems(
-            data.data.map((d: any) => ({
-              id: d.facilityId || d.id,
-              facility: d.facilityName || d.facility,
-              currentDetail: d.currentDetail,
-              status: d.status,
-            }))
-          );
+        const data: {
+          success?: boolean;
+          data?: Array<{
+            id?: string;
+            facilityId?: string;
+            facility?: string;
+            facilityName?: string;
+            currentDetail?: string;
+            status?: string;
+            route?: string | null;
+          }>;
+        } = await res.json();
+        if (!data.success || !Array.isArray(data.data)) {
+          throw new Error("Campus status response is invalid");
+        }
+
+        const nextItems = data.data.flatMap((item) => {
+          const id = item.facilityId || item.id;
+          const facility = item.facilityName || item.facility;
+          const route = normalizeCampusDestination(item.route);
+          if (!id || !facility || !route) return [];
+
+          return [{
+            id,
+            facility,
+            currentDetail: item.currentDetail || "",
+            status: item.status || "",
+            route,
+          }];
+        });
+
+        if (isMounted) {
+          setItems(nextItems);
+          setCurrentIndex((index) => (nextItems.length ? index % nextItems.length : 0));
+          setLoadError(false);
         }
       } catch {
-        // Retain fallback data if request fails
+        if (isMounted) setLoadError(true);
+      } finally {
+        if (isMounted) setIsLoading(false);
       }
     };
 
@@ -120,7 +102,6 @@ export default function CampusStatusStrip() {
     };
   }, []);
 
-  // Horizontal auto-shuffle ticker
   useEffect(() => {
     if (isPaused || items.length <= 1) return;
 
@@ -134,19 +115,13 @@ export default function CampusStatusStrip() {
   }, [isPaused, items.length]);
 
   const handleNext = () => {
+    if (items.length <= 1) return;
     setCurrentIndex((prev) => (prev + 1) % items.length);
   };
 
   const handlePrev = () => {
+    if (items.length <= 1) return;
     setCurrentIndex((prev) => (prev - 1 + items.length) % items.length);
-  };
-
-  const currentItem = items[currentIndex] || items[0];
-  const conf = facilityConfig[currentItem?.id] || {
-    icon: Radio,
-    route: "/",
-    accent: "text-primary",
-    iconBg: "bg-primary/10 border-primary/20",
   };
 
   return (
@@ -172,16 +147,21 @@ export default function CampusStatusStrip() {
             </div>
           </div>
 
-          {/* Central Rotating Card Slide */}
           <div className="relative flex-1 overflow-hidden h-8 sm:h-9">
+            {items.length === 0 && (
+              <div
+                role="status"
+                className="flex h-full items-center px-2 text-xs text-muted-foreground"
+              >
+                {isLoading
+                  ? "Loading campus status..."
+                  : loadError
+                    ? "Campus status is temporarily unavailable."
+                    : "No campus status updates are available."}
+              </div>
+            )}
+
             {items.map((item, idx) => {
-              const itemConf = facilityConfig[item.id] || {
-                icon: Radio,
-                route: "/",
-                accent: "text-primary",
-                iconBg: "bg-primary/10 border-primary/20",
-              };
-              const ItemIcon = itemConf.icon;
               const isCurrent = idx === currentIndex;
 
               return (
@@ -196,13 +176,13 @@ export default function CampusStatusStrip() {
                   }`}
                 >
                   <Link
-                    href={itemConf.route}
+                    href={item.route}
                     className="group inline-flex items-center gap-2.5 min-w-0 pr-2 hover:opacity-90 transition-opacity"
                   >
                     <div
-                      className={`flex h-6 w-6 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-lg border transition-transform duration-200 group-hover:scale-105 ${itemConf.iconBg}`}
+                    className="flex h-6 w-6 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary transition-transform duration-200 group-hover:scale-105"
                     >
-                      <ItemIcon className={`h-3 w-3 sm:h-3.5 sm:w-3.5 ${itemConf.accent}`} />
+                    <Radio className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                     </div>
 
                     <div className="flex items-center gap-2 min-w-0">
@@ -255,6 +235,7 @@ export default function CampusStatusStrip() {
               type="button"
               onClick={() => setIsPaused(!isPaused)}
               title={isPaused ? "Resume auto-rotation" : "Pause auto-rotation"}
+              disabled={items.length <= 1}
               className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
             >
               {isPaused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
@@ -266,6 +247,7 @@ export default function CampusStatusStrip() {
                 type="button"
                 onClick={handlePrev}
                 aria-label="Previous Status"
+                disabled={items.length <= 1}
                 className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
@@ -274,6 +256,7 @@ export default function CampusStatusStrip() {
                 type="button"
                 onClick={handleNext}
                 aria-label="Next Status"
+                disabled={items.length <= 1}
                 className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
               >
                 <ChevronRight className="h-3.5 w-3.5" />
