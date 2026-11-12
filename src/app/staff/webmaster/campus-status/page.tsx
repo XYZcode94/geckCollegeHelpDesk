@@ -21,6 +21,7 @@ import {
   X,
   ChevronRight,
 } from "lucide-react";
+import { normalizeCampusDestination } from "@/lib/campusStatus";
 
 interface StatusCard {
   id: string;
@@ -84,6 +85,10 @@ export default function WebmasterCampusStatusPage() {
     try {
       const res = await fetch("/api/status", { cache: "no-store" });
       const data = await res.json();
+      if (!res.ok || !data.success || !Array.isArray(data.data)) {
+        throw new Error(data.message || "Failed to load live facility status.");
+      }
+
       if (data.success && Array.isArray(data.data)) {
         const formatted = data.data.map((d: any) => ({
           id: d.facilityId || d.id,
@@ -130,6 +135,10 @@ export default function WebmasterCampusStatusPage() {
   const handleAddNewStrip = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newFacility.name.trim()) return;
+    if (!normalizeCampusDestination(newFacility.route)) {
+      setErrorMsg("Enter an internal destination route beginning with /, such as /campus/sports.");
+      return;
+    }
 
     const generatedId = newFacility.name
       .toLowerCase()
@@ -165,6 +174,14 @@ export default function WebmasterCampusStatusPage() {
   };
 
   const handlePublish = async () => {
+    const invalidRoute = items.find((item) => !normalizeCampusDestination(item.route));
+    if (invalidRoute) {
+      setErrorMsg(
+        `Enter a valid internal destination route beginning with / for "${invalidRoute.facilityName}".`
+      );
+      return;
+    }
+
     setSaving(true);
     setSuccessMsg(null);
     setErrorMsg(null);
@@ -182,7 +199,7 @@ export default function WebmasterCampusStatusPage() {
       }
 
       setSuccessMsg("Live Campus Status Strip published successfully!");
-      fetchStatusData();
+      await fetchStatusData();
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Save failed.");
     } finally {
@@ -520,7 +537,7 @@ export default function WebmasterCampusStatusPage() {
                       placeholder="/resources/health"
                     />
                     <Link
-                      href={selectedItem.route || "/"}
+                      href={normalizeCampusDestination(selectedItem.route) || "/"}
                       target="_blank"
                       className="p-2.5 rounded-xl border border-border hover:bg-muted text-muted-foreground transition shrink-0"
                       title="Test destination link"
