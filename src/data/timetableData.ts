@@ -99,7 +99,7 @@ export const TIMETABLE_REGISTRY: BranchTimetable[] = [
   },
   {
     branchCode: "AIML",
-    branchName: "CSE (Artificial Intelligence & Machine Learning)",
+    branchName: "Computer Science & Engineering (AI & Machine Learning)",
     semester: 5,
     session: "2026–2027 (Odd Sem)",
     effectiveFrom: "01 August 2026",

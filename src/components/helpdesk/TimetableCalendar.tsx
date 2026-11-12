@@ -54,7 +54,7 @@ export const TimetableCalendar = () => {
           <div className="mt-4 divide-y divide-border/60">
             {[
               { code: "CSE", branch: "Computer Science & Engg.", sems: "3rd & 5th Sem", updated: "Aug 2026" },
-              { code: "AIML", branch: "AI & Machine Learning", sems: "3rd & 5th Sem", updated: "Aug 2026" },
+              { code: "AIML", branch: "CSE (AI & ML)", sems: "3rd & 5th Sem", updated: "Aug 2026" },
               { code: "ECE", branch: "Electronics & Comm. Engg.", sems: "3rd & 5th Sem", updated: "Aug 2026" },
               { code: "CIVIL", branch: "Civil & Mechanical Engg.", sems: "3rd, 5th & 7th Sem", updated: "Aug 2026" },
             ].map((item, idx) => (

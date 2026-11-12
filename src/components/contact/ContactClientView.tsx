@@ -88,7 +88,7 @@ export function ContactClientView({
   departments,
   emergencyHelplines = DEFAULT_HELPLINES,
   securityStatusText = "GATE_OPEN",
-  campusAddress = "Govt. Engineering College Kishanganj, Mahesh Bathna, Bihar 855107",
+  campusAddress = "Govt. Engineering College Kishanganj, Mahesh Bathana, Bihar 855107",
   officeHours = "Monday to Friday: 09:00 AM – 05:00 PM IST (Excludes State Holidays)",
   officialEmail = "registrar@geckishanganj.ac.in",
   mapEmbedUrl = "https://www.google.com/maps/embed?pb=!1m23!1m12!1m3!1d1437.6418373423169!2d87.93937334607423!3d26.149184238629875!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m8!3e6!4m0!4m5!1s0x39e511d49252272f%3A0x3b19e1b5f2bf4a28!2sGovt.%20Engineering%20College%20Kishanganj%2C%204WXQ%2BHJX%2C%20Mahesh%20Bathna%2C%20Bihar%20855107!3m2!1d26.148946!2d87.9390651!5e1!3m2!1sen!2sin!4v1788386057794!5m2!1sen!2sin",
@@ -124,7 +124,7 @@ export function ContactClientView({
       }
 
       setStatus("success");
-      setStatusMessage(result.message || "Your inquiry has been recorded and routed.");
+      setStatusMessage(result.message || "Your inquiry has been recorded.");
       reset();
     } catch (err: unknown) {
       setStatus("error");
@@ -194,7 +194,7 @@ export function ContactClientView({
               </h1>
 
               <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
-                Dispatch official inquiries across academic engineering branches, hostel allotment offices, or connect directly with round-the-clock emergency safety dispatchers.
+                Contact an academic department or campus office, or find the appropriate emergency helpline.
               </p>
             </div>
 
@@ -257,7 +257,7 @@ export function ContactClientView({
                 Submit an Official Inquiry
               </h2>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Logged directly into departmental ticketing queues for administrative resolution.
+                Your inquiry will be recorded and assigned a tracking number after submission.
               </p>
             </div>
 
@@ -318,7 +318,7 @@ export function ContactClientView({
                       className="w-full appearance-none rounded-xl border border-border bg-background px-3.5 py-2.5 pr-9 text-xs text-foreground focus:border-primary focus:outline-none transition-colors cursor-pointer"
                     >
                       <option value="" className="text-muted-foreground">
-                        Select Division / Section
+                        Select a department or office
                       </option>
 
                       <optgroup label="Residential & Dining (Hostel/Mess)">
@@ -334,7 +334,7 @@ export function ContactClientView({
 
                       {/* Live Dynamic Engineering Departments from DB */}
                       {departments.length > 0 && (
-                        <optgroup label="Academic Engineering Departments">
+                        <optgroup label="Academic Departments">
                           {departments.map((dept) => (
                             <option key={dept.code} value={dept.code}>
                               {dept.name} ({dept.code})

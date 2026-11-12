@@ -67,7 +67,7 @@ type FormData = {
 
 const ACADEMIC_DEPARTMENTS = [
   { name: "Computer Science & Engineering", code: "CSE" },
-  { name: "Artificial Intelligence & Machine Learning", code: "AIML" },
+  { name: "Computer Science & Engineering (AI & Machine Learning)", code: "AIML" },
   { name: "Electronics & Communication Engineering", code: "ECE" },
   { name: "Electrical Engineering", code: "EE" },
   { name: "Mechanical Engineering", code: "MECH" },

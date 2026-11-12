@@ -59,7 +59,7 @@ export default function ContactInquiriesManager() {
 
   // Contact Page Settings Form State
   const [configForm, setConfigForm] = useState({
-    campusAddress: "Govt. Engineering College Kishanganj, Mahesh Bathna, Bihar 855107",
+    campusAddress: "Govt. Engineering College Kishanganj, Mahesh Bathana, Bihar 855107",
     officeHours: "Monday to Friday: 09:00 AM – 05:00 PM IST (Excludes State Holidays)",
     officialEmail: "registrar@geckishanganj.ac.in",
     mapEmbedUrl: "",

@@ -1,5 +1,6 @@
 import React from "react";
 import prisma from "@/lib/prisma";
+import { DEPARTMENTS } from "@/data/departments";
 import {
   AdmissionHelpClientView,
   DepartmentBranch,
@@ -19,10 +20,12 @@ export default async function AdmissionHelpPage() {
 
   try {
     const dbDepts = await prisma.department.findMany({
+      where: { intakeCapacity: { gt: 0 } },
       select: {
         id: true,
         name: true,
         code: true,
+        intakeCapacity: true,
       },
       orderBy: { code: "asc" },
     });
@@ -32,7 +35,7 @@ export default async function AdmissionHelpPage() {
         id: d.id,
         name: d.name,
         code: d.code,
-        intake: 60,
+        intake: d.intakeCapacity,
       }));
     }
   } catch (error) {
@@ -41,14 +44,14 @@ export default async function AdmissionHelpPage() {
 
   // Fallback defaults if DB returns empty
   if (departments.length === 0) {
-    departments = [
-      { id: "civil", name: "Civil Engineering", code: "CIVIL", intake: 60 },
-      { id: "mech", name: "Mechanical Engineering", code: "MECH", intake: 60 },
-      { id: "ee", name: "Electrical Engineering", code: "EE", intake: 60 },
-      { id: "ece", name: "Electronics & Communication Engineering", code: "ECE", intake: 60 },
-      { id: "cse", name: "Computer Science & Engineering", code: "CSE", intake: 60 },
-      { id: "aiml", name: "Artificial Intelligence & Machine Learning", code: "AIML", intake: 60 },
-    ];
+    departments = Object.values(DEPARTMENTS)
+      .filter((department) => department.intakeCapacity > 0)
+      .map((department) => ({
+        id: department.id,
+        name: department.name,
+        code: department.code,
+        intake: department.intakeCapacity,
+      }));
   }
 
   return <AdmissionHelpClientView departments={departments} />;
