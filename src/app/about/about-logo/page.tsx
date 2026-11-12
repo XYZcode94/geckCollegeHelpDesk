@@ -32,10 +32,17 @@ export default function AboutLogoPage() {
 
         <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
           <p>
-            The new <strong className="text-foreground">Government Engineering College Kishanganj</strong> logo was created in{" "}
-            <span className="font-semibold text-foreground">September 2022</span> with active creative assistance from college students by{" "}
-            <strong className="text-foreground">Dr. Sandeep Agarwal</strong> (Assistant Professor, Department of Physics) and approved by{" "}
-            <strong className="text-foreground">Dr. Neeraj Kumar</strong>, Principal. The core vision and mission of the college were embedded into the design architecture of the emblem.
+            The{" "}
+            <strong className="text-foreground">Government Engineering College Kishanganj</strong>{" "}
+            logo was created in{" "}
+            <span className="font-semibold text-foreground">September 2022</span>{" "}
+            with creative assistance from college students and{" "}
+            <strong className="text-foreground">Dr. Sandeep Agarwal</strong>, an
+            Assistant Professor in the Department of Basic Sciences &amp;
+            Humanities. It was approved by{" "}
+            <strong className="text-foreground">Dr. Neeraj Kumar</strong>,
+            Principal. The design incorporates the college&apos;s vision and
+            mission.
           </p>
           <p>
             The logo features an <strong className="text-foreground">open book</strong> that stands for book knowledge, which is imparted to students by teachers represented by the{" "}

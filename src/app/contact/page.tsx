@@ -1,5 +1,6 @@
 import React from "react";
 import prisma from "@/lib/prisma";
+import { DEPARTMENTS } from "@/data/departments";
 import {
   ContactClientView,
   DepartmentOption,
@@ -48,14 +49,7 @@ export default async function ContactPage() {
 
   // Fallback defaults if DB is temporarily empty
   if (departments.length === 0) {
-    departments = [
-      { code: "CSE", name: "Computer Science & Engineering" },
-      { code: "AIML", name: "Artificial Intelligence & Machine Learning" },
-      { code: "ECE", name: "Electronics & Communication" },
-      { code: "EE", name: "Electrical Engineering" },
-      { code: "MECH", name: "Mechanical Engineering" },
-      { code: "Civil", name: "Civil Engineering" },
-    ];
+    departments = Object.values(DEPARTMENTS).map(({ code, name }) => ({ code, name }));
   }
 
   const helplines: EmergencyHelpline[] | undefined =

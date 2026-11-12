@@ -39,12 +39,12 @@ export const DEPARTMENTS: Record<string, Department> = {
     slug: "cse",
     name: "Computer Science & Engineering",
     code: "CSE",
-    tagline: "Pioneering algorithms, network protocols, computer vision, and software engineering.",
+    tagline: "Build a foundation in algorithms, data structures, software development, networks, and machine learning.",
     establishedYear: 2019,
     intakeCapacity: 60,
     hodName: "Dr. Neeraj Kumar",
     overview:
-      "The Department of Computer Science & Engineering provides technical education focused on core computer science disciplines, algorithms, networking, software engineering, and artificial intelligence.",
+      "The department offers undergraduate education in computer science and engineering, with coursework in programming, algorithms, operating systems, databases, networks, software engineering, artificial intelligence, and machine learning.",
     labs: [
       "Advanced Computing & Programming Lab",
       "Computer Networks & Protocols Lab",
@@ -124,14 +124,14 @@ export const DEPARTMENTS: Record<string, Department> = {
   aiml: {
     id: "aiml",
     slug: "aiml",
-    name: "Computer Science Engineering (AI & Machine Learning)",
+    name: "Computer Science & Engineering (AI & Machine Learning)",
     code: "AIML",
-    tagline: "Architecting autonomous systems, predictive intelligence, and advanced data analytics.",
+    tagline: "Study artificial intelligence, machine learning, data analytics, and intelligent systems.",
     establishedYear: 2022,
     intakeCapacity: 60,
-    hodName: "Dr. Neeraj Kumar (In-Charge)",
+    hodName: "Dr. Niraj Kumar",
     overview:
-      "The Department of Computer Science Engineering in Artificial Intelligence and Machine Learning is an emerging specialized branch at GEC Kishanganj focused on AI technologies, machine learning algorithms, advanced data analytics, and intelligent systems.",
+      "The Computer Science & Engineering program with an AI & Machine Learning specialization combines core computing subjects with focused study in artificial intelligence, machine learning, data analytics, and related practical work.",
     labs: [
       "Artificial Intelligence & Neural Computing Lab",
       "Machine Learning & Data Science Studio",
@@ -165,12 +165,12 @@ export const DEPARTMENTS: Record<string, Department> = {
     slug: "civil",
     name: "Civil Engineering",
     code: "CIVIL",
-    tagline: "Constructing resilient infrastructure, sustainable transportation, and advanced hydraulic structures.",
+    tagline: "Study structural, geotechnical, transportation, hydraulic, and environmental engineering.",
     establishedYear: 2019,
     intakeCapacity: 60,
     hodName: "Prof. Abhishek Kumar Ravi",
     overview:
-      "Established in 2019, the Department of Civil Engineering at GEC Kishanganj is dedicated to delivering quality technical education to undergraduate students. The department features over half a dozen specialized laboratories equipped with advanced testing instruments and modern equipment, supporting both academic practicals and research initiatives.",
+      "The Civil Engineering program covers structural analysis and design, geotechnical engineering, transportation, hydraulics, water resources, and environmental engineering, alongside laboratory and field-based coursework.",
     labs: [
       "Structural Engineering & Concrete Testing Lab",
       "Hydraulics & Fluid Machinery Lab",
@@ -246,12 +246,12 @@ export const DEPARTMENTS: Record<string, Department> = {
     slug: "mech",
     name: "Mechanical Engineering",
     code: "MECH",
-    tagline: "Innovating precision manufacturing, thermal fluid sciences, and machine design.",
+    tagline: "Study thermodynamics, fluid mechanics, machine design, manufacturing, and automation.",
     establishedYear: 2019,
     intakeCapacity: 60,
     hodName: "Prof. Vikash Kumar",
     overview:
-      "The Department of Mechanical Engineering at GEC Kishanganj strives to be globally recognized for quality engineering education and research. The primary objective is to produce well-qualified, innovative, and entrepreneurial engineers, academicians, and researchers capable of contributing effectively to technological advancements.",
+      "The Mechanical Engineering curriculum spans engineering mechanics, thermodynamics, fluid machinery, materials, machine design, manufacturing, and automation, supported by laboratory and project work.",
     labs: [
       "Machine Design & Kinematics Lab",
       "Manufacturing Engineering & Central Workshop",
@@ -326,12 +326,12 @@ export const DEPARTMENTS: Record<string, Department> = {
     slug: "ee",
     name: "Electrical Engineering",
     code: "EE",
-    tagline: "Advancing smart grid integration, power electronics, electric drives, and renewable systems.",
+    tagline: "Study circuits, electrical machines, control systems, power systems, power electronics, and signal processing.",
     establishedYear: 2019,
     intakeCapacity: 60,
-    hodName: "Prof. Vikash Chandra Dinkar",
+    hodName: "Prof. (Dr) Bhagwan Shree Ram",
     overview:
-      "The Department of Electrical Engineering at GEC Kishanganj aims to deliver quality education and conduct cutting-edge research to build a strong academic reputation at both the state and national levels.",
+      "The Electrical Engineering curriculum covers circuits, electrical machines, electronics, control systems, power systems, power electronics, and digital signal processing, with associated laboratory coursework.",
     labs: [
       "Power Electronics & Electric Drives Lab",
       "Electrical Machines & Transformers Lab",
@@ -421,12 +421,12 @@ export const DEPARTMENTS: Record<string, Department> = {
     slug: "ece",
     name: "Electronics & Communication Engineering",
     code: "ECE",
-    tagline: "Bridging semiconductor devices, optical communication, signal processing, and IoT systems.",
+    tagline: "Study electronic devices, digital systems, communication, signal processing, and networks.",
     establishedYear: 2019,
     intakeCapacity: 60,
     hodName: "Dr. Vikas Kumar",
     overview:
-      "The Department of Electronics & Communication Engineering focuses on electronic devices, circuits, and communication systems. The curriculum equips students with theoretical knowledge and practical capabilities for system design, implementation, testing, and maintenance.",
+      "The Electronics & Communication Engineering curriculum covers electronic devices and circuits, digital systems, communication, signal processing, instrumentation, and computer networks, with associated laboratory coursework.",
     labs: [
       "Semiconductor & Nanoelectronics Simulation Lab",
       "Optical Communication & Photonics Lab",
@@ -500,12 +500,12 @@ export const DEPARTMENTS: Record<string, Department> = {
     slug: "bsh",
     name: "Basic Sciences & Humanities",
     code: "BSH",
-    tagline: "Foundational pillars of applied physics, chemical sciences, mathematics, and critical inquiry.",
+    tagline: "Support engineering education through foundational courses in mathematics, physics, chemistry, communication, and humanities.",
     establishedYear: 2019,
     intakeCapacity: 0,
     hodName: "Dr. Sandeep Agarwal",
     overview:
-      "The Department of Basic Sciences and Humanities serves as the foundational academic pillar for engineering disciplines at GEC Kishanganj. The department provides the essential intellectual and cultural foundation needed to analyze human relations, societal interaction, and problem-solving in modern contexts.",
+      "The Department of Basic Sciences & Humanities supports undergraduate engineering programs through foundational courses in mathematics, physics, chemistry, communication, and humanities.",
     labs: [
       "Applied Physics & Material Science Lab",
       "Engineering Chemistry & Chemical Analysis Lab",

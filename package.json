@@ -10,7 +10,13 @@
     "lint": "next lint",
     "postinstall": "prisma generate --schema=prisma/schema",
     "contract:emit": "prisma contract emit",
-    "seed": "prisma db seed"
+    "seed": "prisma db seed",
+    "seed:aiml-syllabus": "tsx prisma/seed-aiml-syllabus.ts",
+    "seed:cse-syllabus": "tsx prisma/seed-cse-syllabus.ts",
+    "seed:civil-syllabus": "tsx prisma/seed-civil-syllabus.ts",
+    "seed:me-syllabus": "tsx prisma/seed-me-syllabus.ts",
+    "seed:ee-syllabus": "tsx prisma/seed-ee-syllabus.ts",
+    "seed:ece-syllabus": "tsx prisma/seed-ece-syllabus.ts"
   },
   "prisma": {
     "schema": "prisma/schema",

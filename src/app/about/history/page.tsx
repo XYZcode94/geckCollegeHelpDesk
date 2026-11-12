@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Building2, Compass, MapPin } from "lucide-react";
+import { Building2, MapPin } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "History & Genesis | GEC Kishanganj",
@@ -14,26 +14,33 @@ export default function HistoryPage() {
           History & Institutional Genesis
         </h1>
         <p className="mt-1 text-xs font-medium uppercase tracking-widest text-primary">
-          Dept. of Science, Technology & Technical Education, Govt. of Bihar
+          Department of Science, Technology and Technical Education, Government of Bihar
         </p>
       </div>
 
       <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
         <p>
-          Government Engineering College Kishanganj is working under the{" "}
+          Government Engineering College Kishanganj operates under the{" "}
           <strong className="text-foreground">
-            Department of Science, Technology & Technical Education
+            Department of Science, Technology and Technical Education
           </strong>{" "}
           and is affiliated with{" "}
           <strong className="text-foreground">
             Bihar Engineering University (BEU), Patna
-          </strong>. It was established by the Government of Bihar under the flagship{" "}
-          <span className="font-semibold text-primary">“Saat Nishchaya Scheme”</span> with the primary motive of facilitating the contribution of youth towards economic and social betterment through the expansion of higher technical education and strengthening the supply side of skilled engineers in the state.
+          </strong>. The Government of Bihar established the college under the{" "}
+          <span className="font-semibold text-primary">“Saat Nishchaya Scheme”</span>{" "}
+          to expand access to higher technical education and develop engineering talent in the state.
         </p>
 
         <p>
-          The permanent institute campus is located at{" "}
-          <strong className="text-foreground">Mahesh Bathana (Kishanganj)</strong>, situated gracefully on the banks of the sacred river Mahananda. The college provides undergraduate programs in Civil Engineering, Electrical Engineering, Electronics and Communication Engineering, Mechanical Engineering, Basic Sciences and Humanities, Computer Science & Engineering, and Computer Science & Engineering with specialization in Artificial Intelligence and Machine Learning.
+          The permanent campus is located in{" "}
+          <strong className="text-foreground">Mahesh Bathana, Kishanganj</strong>.
+          The college offers B.Tech programs in Civil Engineering, Electrical
+          Engineering, Electronics &amp; Communication Engineering, Mechanical
+          Engineering, Computer Science &amp; Engineering, and Computer Science
+          &amp; Engineering (AI &amp; Machine Learning). The Department of Basic
+          Sciences &amp; Humanities supports these programs with foundational
+          coursework.
         </p>
       </div>
 
@@ -42,11 +49,13 @@ export default function HistoryPage() {
           <div className="flex items-center gap-2.5">
             <Building2 className="h-4 w-4 text-primary" />
             <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
-              Intake & Recognition
+              Approved Intake
             </h3>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            Each branch has an approved intake capacity of 60 seats, authorized by AICTE, New Delhi and the Department of Science and Technology, Government of Bihar.
+            Each of the six undergraduate engineering branches has an approved
+            intake of 60 seats per year. The Department of Basic Sciences &amp;
+            Humanities supports these programs and has no separate B.Tech intake.
           </p>
         </div>
 
@@ -54,11 +63,11 @@ export default function HistoryPage() {
           <div className="flex items-center gap-2.5">
             <MapPin className="h-4 w-4 text-primary" />
             <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
-              Strategic Border Location
+              Permanent Campus
             </h3>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            Situated in the foothills of the Himalayas, Kishanganj is a unique border district adjacent to four international borders and neighboring states.
+            The institute&apos;s permanent campus is located in Mahesh Bathana, Kishanganj, Bihar.
           </p>
         </div>
       </div>

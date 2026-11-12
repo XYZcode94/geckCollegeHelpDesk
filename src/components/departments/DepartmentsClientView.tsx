@@ -60,26 +60,25 @@ export function DepartmentsClientView({ initialDepartments }: Props) {
                   Academic Disciplines
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-md bg-muted border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground font-mono">
-                  B.Tech Programs (4 Years)
+                  B.Tech programs &amp; academic support
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                  <CheckCircle2 className="h-3 w-3" /> AICTE Approved • BEU Patna
+                  <CheckCircle2 className="h-3 w-3" /> AICTE-approved programs • BEU-affiliated
                 </span>
               </div>
 
               <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground">
-                Engineering Departments &amp; Specializations
+                Academic Departments
               </h1>
               <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
-                Explore undergraduate engineering curricula, departmental specialized laboratories,
-                faculty leadership, research focus areas, and AICTE semester credit schemes.
+                Explore the college&apos;s engineering programs, academic support, curricula, and department profiles.
               </p>
             </div>
 
             <div className="flex items-center gap-2 self-start md:self-auto px-3.5 py-2 rounded-xl bg-card border border-border text-xs text-muted-foreground shadow-xs">
               <Building2 className="h-4 w-4 text-primary shrink-0" />
               <span>
-                <strong>{initialDepartments.length} Approved</strong> Undergraduate Disciplines
+                <strong>{initialDepartments.length}</strong> Academic Departments
               </span>
             </div>
           </div>
@@ -128,7 +127,9 @@ export function DepartmentsClientView({ initialDepartments }: Props) {
                         Est. {dept.establishedYear}
                       </span>
                       <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                        {dept.intakeCapacity} Seats/Yr
+                        {dept.intakeCapacity > 0
+                          ? `${dept.intakeCapacity} Seats/Yr`
+                          : "No B.Tech intake"}
                       </span>
                     </div>
                   </div>
@@ -172,10 +173,10 @@ export function DepartmentsClientView({ initialDepartments }: Props) {
                 {/* Action Footer */}
                 <div className="mt-6 pt-3.5 border-t border-border flex items-center justify-between text-xs font-bold text-primary">
                   <span className="text-[11px] font-medium text-muted-foreground truncate max-w-[170px]">
-                    HOD: {dept.hodName}
+                    Department Head: {dept.hodName}
                   </span>
                   <span className="inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                    <span>Explore Branch</span>
+                    <span>Explore Department</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </span>
                 </div>

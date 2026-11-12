@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { CheckCircle2, ShieldCheck, Award } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Affiliation & Intake | GEC Kishanganj",
-  description: "AICTE New Delhi approvals and BEU Patna university affiliation details.",
+  description: "AICTE approval and Bihar Engineering University affiliation details for GEC Kishanganj.",
 };
 
 const INTAKE_DATA = [
@@ -11,8 +11,8 @@ const INTAKE_DATA = [
   { sl: 2, branch: "Mechanical Engineering", year: 2019, intake: 60 },
   { sl: 3, branch: "Electrical Engineering", year: 2019, intake: 60 },
   { sl: 4, branch: "Electronics & Communication Engineering", year: 2019, intake: 60 },
-  { sl: 5, branch: "Computer Science & Engineering", year: 2023, intake: 60 },
-  { sl: 6, branch: "CSE (Artificial Intelligence & Machine Learning)", year: 2023, intake: 60 },
+  { sl: 5, branch: "Computer Science & Engineering", year: 2019, intake: 60 },
+  { sl: 6, branch: "Computer Science & Engineering (AI & Machine Learning)", year: 2022, intake: 60 },
 ];
 
 export default function AffiliationPage() {
@@ -23,23 +23,23 @@ export default function AffiliationPage() {
           Affiliation & Approved Intake
         </h1>
         <p className="mt-1 text-xs font-medium uppercase tracking-widest text-primary">
-          AICTE New Delhi & BEU Patna
+          AICTE, New Delhi &amp; BEU, Patna
         </p>
       </div>
 
       <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 sm:p-5 text-sm leading-relaxed text-muted-foreground">
         <div className="flex items-center gap-2 text-foreground font-semibold">
           <ShieldCheck className="h-4 w-4 text-primary" />
-          <span>Statutory University & Council Affiliation</span>
+          <span>Accreditation &amp; University Affiliation</span>
         </div>
         <p className="mt-2">
           GEC Kishanganj is approved by the{" "}
           <strong className="text-foreground">
             All India Council for Technical Education (AICTE), New Delhi
           </strong>{" "}
-          and permanently affiliated with the{" "}
+          and affiliated with the{" "}
           <strong className="text-foreground">
-            Bihar Engineering University, Patna (BEU, Patna)
+            Bihar Engineering University (BEU), Patna
           </strong>.
         </p>
       </div>
@@ -49,7 +49,7 @@ export default function AffiliationPage() {
           Approved Intake Capacity by AICTE
         </h2>
         <p className="text-xs text-muted-foreground mt-0.5">
-          Annual B.Tech seats recognized across four-year degree disciplines.
+          Annual B.Tech intake across the six four-year engineering programs.
         </p>
       </div>
 

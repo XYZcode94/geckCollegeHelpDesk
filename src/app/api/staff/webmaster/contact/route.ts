@@ -63,7 +63,7 @@ export async function PUT(req: Request) {
       },
       create: {
         id: "default",
-        campusAddress: campusAddress?.trim() || "Govt. Engineering College Kishanganj, Mahesh Bathna, Bihar 855107",
+        campusAddress: campusAddress?.trim() || "Govt. Engineering College Kishanganj, Mahesh Bathana, Bihar 855107",
         officeHours: officeHours?.trim() || "Monday to Friday: 09:00 AM – 05:00 PM IST (Excludes State Holidays)",
         officialEmail: officialEmail?.trim() || "registrar@geckishanganj.ac.in",
         mapEmbedUrl: mapEmbedUrl?.trim() || "https://www.google.com/maps/embed?pb=...",

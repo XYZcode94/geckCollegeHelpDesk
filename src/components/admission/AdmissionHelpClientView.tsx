@@ -31,7 +31,7 @@ export interface DepartmentBranch {
   id: string;
   name: string;
   code: string;
-  intake?: number;
+  intake: number;
 }
 
 interface Props {
@@ -279,7 +279,7 @@ export function AdmissionHelpClientView({ departments }: Props) {
                   {departments.length} Approved Engineering Branches
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-md bg-accent border border-primary/30 px-2 py-0.5 text-xs font-bold text-primary">
-                  <ShieldCheck className="h-3 w-3" /> AICTE &amp; BEU Patna Approved
+                  <ShieldCheck className="h-3 w-3" /> AICTE-approved • BEU-affiliated
                 </span>
               </div>
 
@@ -629,14 +629,14 @@ export function AdmissionHelpClientView({ departments }: Props) {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border">
               <div>
                 <h2 className="text-base sm:text-lg font-bold text-foreground">
-                  AICTE &amp; State Government Approved Seat Intake
+                  Approved B.Tech Seat Intake
                 </h2>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  BCECEB UGEAC (JEE Main) &amp; BCECE-LE Counseling sanctioned capacity across all academic branches.
+                  Annual sanctioned intake for the undergraduate engineering branches listed below.
                 </p>
               </div>
               <span className="text-xs font-mono text-primary bg-primary/10 px-3 py-1 rounded-lg border border-primary/20 font-bold self-start sm:self-auto">
-                Total Seats: {departments.length * 60}+
+                Total seats: {departments.reduce((total, department) => total + department.intake, 0)}
               </span>
             </div>
 
@@ -658,7 +658,7 @@ export function AdmissionHelpClientView({ departments }: Props) {
 
                   <div className="pt-4 mt-3 border-t border-border flex items-center justify-between text-xs">
                     <span className="text-muted-foreground">Sanctioned Intake:</span>
-                    <span className="font-mono font-bold text-foreground">{dept.intake || 60} Seats</span>
+                    <span className="font-mono font-bold text-foreground">{dept.intake} seats</span>
                   </div>
                 </div>
               ))}

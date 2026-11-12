@@ -194,8 +194,8 @@ export function LandingClientView({ departments, notices }: Props) {
           <div className="hero-reveal mt-14 grid max-w-4xl grid-cols-2 gap-4 border-t border-white/25 pt-5 sm:grid-cols-4">
             {[
               ["2019", "Established"],
-              [String(departments.length || 7), "B.Tech branches"],
-              ["60+", "Seats per branch"],
+              [String(departments.length), "B.Tech branches"],
+              ["4 years", "Program duration"],
               ["Bihar", "Built for progress"],
             ].map(([a, b]) => (
               <div key={b}>
@@ -295,7 +295,7 @@ export function LandingClientView({ departments, notices }: Props) {
             <p className="eyebrow text-primary">A PUBLIC INSTITUTION, FORWARD-LOOKING</p>
             <h2 className="display-title mt-4">Rooted in Bihar.<br /><span>Built for the world.</span></h2>
             <p className="copy mt-6">
-              Government Engineering College Kishanganj is working under the Department of Science, Technology &amp; Technical Education and is affiliated with Bihar Engineering University (BEU), Patna. It was established by the Government of Bihar under the “Saat Nishchaya Scheme” with the motive of facilitating the contribution of youth towards economic and social betterment through the development of higher education and strengthening the supply of skilled workers in the state. The institute campus is located in Mahesh Bathna, Kishanganj, on the bank of the River Mahananda. The institute is approved by AICTE, New Delhi.
+              Government Engineering College Kishanganj operates under the Department of Science, Technology and Technical Education, Government of Bihar, and is affiliated with Bihar Engineering University, Patna. Established under the Saat Nishchaya Scheme, the college expands access to higher technical education in the state. Its permanent campus is located in Mahesh Bathana, Kishanganj, near the Mahananda River. The institute is approved by AICTE, New Delhi.
             </p>
           </div>
           <div className="relative pt-8 lg:pt-0">
@@ -338,7 +338,7 @@ export function LandingClientView({ departments, notices }: Props) {
               [
                 "03",
                 "About logo",
-                "The new Government Engineering College Kishanganj logo was created in September 2022 with assistance from college students by Dr. Sandeep Agarwal, Assistant Professor of the Department of Physics, and approved by Dr. Neeraj Kumar, Principal. The vision and mission were included in the design of the new logo. The logo features an open book for book knowledge imparted to students by teachers represented by the traditional Indian oil lamp. Further lamp brightens the student’s understanding of science—the classical atomic description of the atom—symbolized by the exterior engineering gear.",
+                "The college logo was created in September 2022 with creative assistance from college students and Dr. Sandeep Agarwal, an Assistant Professor in the Department of Basic Sciences & Humanities. It was approved by Dr. Neeraj Kumar, Principal. The design incorporates the college’s vision and mission and features an open book, a traditional Indian oil lamp, and an engineering gear.",
               ],
             ].map(([n, t, c], i) => (
               <article
@@ -445,7 +445,7 @@ export function LandingClientView({ departments, notices }: Props) {
             <p className="eyebrow text-primary">PROGRAMMES</p>
             <h2 className="display-title mt-4">Begin with a strong foundation.</h2>
             <p className="copy mt-5">
-              Our B.Tech programs blend enduring fundamentals with the tools and challenges of contemporary engineering.
+              The B.Tech programs combine engineering fundamentals with current technical coursework and practical learning.
             </p>
             <div className="mt-7 space-y-1">
               {departments.map((d, i) => (

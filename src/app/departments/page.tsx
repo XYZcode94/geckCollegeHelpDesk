@@ -51,7 +51,7 @@ export default async function DepartmentsIndexPage() {
         const hodName =
           dept.publicProfile?.hodName ||
           dept.hod?.fullName ||
-          "To be appointed";
+          "Not listed";
 
         return {
           id: dept.id,
@@ -64,8 +64,8 @@ export default async function DepartmentsIndexPage() {
             dept.publicProfile?.labOverview ||
             "Program overview and departmental structure to be updated soon.",
           hodName,
-          establishedYear: dept.establishedYear || 2019,
-          intakeCapacity: dept.intakeCapacity || 60,
+          establishedYear: dept.establishedYear ?? 2019,
+          intakeCapacity: dept.intakeCapacity ?? 0,
           labs,
         };
       });

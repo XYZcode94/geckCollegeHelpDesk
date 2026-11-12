@@ -18,11 +18,18 @@ interface Course {
   title: string;
   credits: number;
   type: string;
+  lectureHours?: number | null;
+  lectureHoursDisplay?: string | null;
+  tutorialHours?: number | null;
+  practicalHours?: number | null;
+  duration?: string | null;
 }
 
 interface Semester {
   id: string;
   semester: string;
+  semesterNumber?: number | null;
+  specialization?: string | null;
   courses: Course[];
 }
 
@@ -276,6 +283,11 @@ export function ManageCurriculumModal({
                     <div className="p-3 bg-muted/40 border-b border-border flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
                         <span className="font-bold text-foreground text-sm">{sem.semester}</span>
+                        {sem.specialization && sem.specialization !== "All Specializations" && (
+                          <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-semibold">
+                            {sem.specialization}
+                          </span>
+                        )}
                         <span className="px-2 py-0.5 rounded-full bg-accent border border-primary/20 text-primary font-mono text-[10px] font-bold">
                           {totalCredits} Credits
                         </span>
@@ -390,12 +402,30 @@ export function ManageCurriculumModal({
                             className="p-2.5 px-3 flex items-center justify-between gap-3 hover:bg-muted/20 transition"
                           >
                             <div className="flex items-center gap-3 min-w-0">
-                              <span className="font-mono font-bold text-primary px-2 py-0.5 rounded bg-primary/10 border border-primary/20 text-[10px] shrink-0">
-                                {course.code}
-                              </span>
-                              <span className="font-medium text-foreground truncate block">
-                                {course.title}
-                              </span>
+                              {course.code && (
+                                <span className="font-mono font-bold text-primary px-2 py-0.5 rounded bg-primary/10 border border-primary/20 text-[10px] shrink-0">
+                                  {course.code}
+                                </span>
+                              )}
+                              <div className="min-w-0">
+                                <span className="font-medium text-foreground truncate block">
+                                  {course.title}
+                                </span>
+                                {(course.lectureHours != null ||
+                                  course.lectureHoursDisplay != null ||
+                                  course.tutorialHours != null ||
+                                  course.practicalHours != null ||
+                                  course.duration) && (
+                                  <span className="text-[9px] text-muted-foreground">
+                                    {(course.lectureHours != null ||
+                                      course.lectureHoursDisplay != null ||
+                                      course.tutorialHours != null ||
+                                      course.practicalHours != null) &&
+                                      `L/T/P ${course.lectureHoursDisplay ?? course.lectureHours ?? "—"}/${course.tutorialHours ?? "—"}/${course.practicalHours ?? "—"}`}
+                                    {course.duration && ` · ${course.duration}`}
+                                  </span>
+                                )}
+                              </div>
                               <span className="hidden sm:inline-block px-1.5 py-0.5 rounded bg-muted text-[10px] text-muted-foreground shrink-0 font-medium">
                                 {course.type}
                               </span>

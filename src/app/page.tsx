@@ -16,6 +16,7 @@ export default async function CollegeLandingPage() {
   try {
     const [dbDepts, dbNotices] = await Promise.all([
       prisma.department.findMany({
+        where: { intakeCapacity: { gt: 0 } },
         select: {
           id: true,
           code: true,
@@ -39,7 +40,7 @@ export default async function CollegeLandingPage() {
       }),
     ]);
 
-    // 1. Process Departments (All DB branches mapped)
+    // 1. Process undergraduate engineering branches
     if (dbDepts && dbDepts.length > 0) {
       departments = dbDepts.map((d) => ({
         id: d.id,
@@ -66,13 +67,15 @@ export default async function CollegeLandingPage() {
 
   // Fallback if database has no rows
   if (departments.length === 0) {
-    departments = Object.values(DEPARTMENTS).map((s) => ({
-      id: s.id,
-      code: s.code,
-      name: s.name,
-      description: s.overview,
-      href: `/departments/${s.id}`,
-    }));
+    departments = Object.values(DEPARTMENTS)
+      .filter((department) => department.intakeCapacity > 0)
+      .map((s) => ({
+        id: s.id,
+        code: s.code,
+        name: s.name,
+        description: s.overview,
+        href: `/departments/${s.id}`,
+      }));
   }
 
   return <LandingClientView departments={departments} notices={notices} />;

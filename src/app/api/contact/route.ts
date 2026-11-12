@@ -54,7 +54,7 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         success: true,
-        message: `Your inquiry has been logged under ticket #${ticketId}. The ${trimmedDept} division has been notified.`,
+        message: `Your inquiry has been logged under ticket #${ticketId}.`,
         data: inquiry,
       },
       { status: 201 }

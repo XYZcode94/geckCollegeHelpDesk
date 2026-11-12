@@ -59,10 +59,16 @@ export async function GET(req: Request) {
       where: { departmentId },
       include: {
         courses: {
-          orderBy: { code: "asc" },
+          orderBy: [
+            { order: "asc" },
+            { code: "asc" },
+          ],
         },
       },
-      orderBy: { semester: "asc" },
+      orderBy: [
+        { semesterNumber: "asc" },
+        { semester: "asc" },
+      ],
     });
 
     return NextResponse.json({ success: true, semesters }, { status: 200 });
@@ -154,6 +160,7 @@ export async function POST(req: Request) {
           title: String(title).trim(),
           credits: Math.max(1, Number(credits) || 1),
           type: type || "Theory",
+          order: await prisma.curriculumCourse.count({ where: { semesterId } }) + 1,
         },
       });
 

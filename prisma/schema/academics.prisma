@@ -98,23 +98,31 @@ model FacultySubject {
 }
 
 model CurriculumSemester {
-  id           String             @id @default(cuid())
-  departmentId String
-  department   Department         @relation(fields: [departmentId], references: [id], onDelete: Cascade)
-  semester     String             // e.g., "Semester III"
-  courses      CurriculumCourse[]
+  id              String             @id @default(cuid())
+  departmentId    String
+  department      Department         @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  semester        String             // e.g., "Semester III"
+  semesterNumber  Int?
+  specialization  String?
+  courses         CurriculumCourse[]
 
   @@index([departmentId])
 }
 
 model CurriculumCourse {
-  id         String             @id @default(cuid())
-  semesterId String
-  semester   CurriculumSemester @relation(fields: [semesterId], references: [id], onDelete: Cascade)
-  code       String
-  title      String
-  credits    Int
-  type       String             // "Theory" | "Practical" | "Elective"
+  id              String             @id @default(cuid())
+  semesterId      String
+  semester        CurriculumSemester @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+  code            String
+  title           String
+  credits         Float
+  type            String             // "Theory" | "Practical" | "Elective"
+  lectureHours    Int?
+  lectureHoursDisplay String?
+  tutorialHours   Int?
+  practicalHours  Int?
+  duration        String?
+  order           Int                @default(0)
 
   @@index([semesterId])
 }
