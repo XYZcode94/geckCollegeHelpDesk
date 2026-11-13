@@ -1,3 +1,4 @@
+// Historical source data for the one-time timetable migration only.
 export interface PeriodSlot {
   slot: number;
   time: string;

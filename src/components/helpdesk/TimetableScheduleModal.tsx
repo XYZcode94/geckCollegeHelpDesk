@@ -1,74 +1,75 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Clock,
   X,
   Download,
-  Calendar,
-  Building,
   UserCheck,
   FlaskConical,
-  BookOpen,
   MapPin,
-  Sparkles,
-  ChevronRight,
   Printer,
 } from "lucide-react";
-import { TIMETABLE_REGISTRY, BranchTimetable } from "@/data/timetableData";
+import { TIMETABLE_DAYS, type TimetableDay, type TimetableRecord } from "@/types/timetable";
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
-  initialBranch?: string;
+  initialTimetableId: string;
+  timetables: TimetableRecord[];
 }
 
-const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
+function formatDay(day: TimetableDay) {
+  return day.charAt(0) + day.slice(1).toLowerCase();
+}
 
 export const TimetableScheduleModal: React.FC<Props> = ({
   isOpen,
   onClose,
-  initialBranch = "CSE",
+  initialTimetableId,
+  timetables,
 }) => {
-  const [selectedBranchCode, setSelectedBranchCode] = useState<string>(initialBranch);
-  const [selectedDay, setSelectedDay] = useState<typeof DAYS[number]>("Monday");
+  const [selectedTimetableId, setSelectedTimetableId] = useState(initialTimetableId);
+  const [selectedDay, setSelectedDay] = useState<TimetableDay | null>(null);
 
-  const activeRoutine = useMemo(() => {
-    return (
-      TIMETABLE_REGISTRY.find((b) => b.branchCode === selectedBranchCode) ||
-      TIMETABLE_REGISTRY[0]
-    );
-  }, [selectedBranchCode]);
+  const activeRoutine = useMemo(
+    () => timetables.find(({ id }) => id === selectedTimetableId) || timetables[0],
+    [selectedTimetableId, timetables]
+  );
+  const activeDay = selectedDay && activeRoutine?.periods.some(({ day }) => day === selectedDay)
+    ? selectedDay
+    : activeRoutine?.periods[0]?.day || "MONDAY";
+  const activeDayPeriods = useMemo(
+    () => activeRoutine?.periods.filter(({ day }) => day === activeDay) || [],
+    [activeRoutine, activeDay]
+  );
 
-  const activeDaySchedule = useMemo(() => {
-    return (
-      activeRoutine.schedule.find((d) => d.day === selectedDay) ||
-      activeRoutine.schedule[0]
-    );
-  }, [activeRoutine, selectedDay]);
+  if (!isOpen || !activeRoutine) return null;
 
-  if (!isOpen) return null;
+  const selectRoutine = (routine: TimetableRecord) => {
+    setSelectedTimetableId(routine.id);
+    setSelectedDay(routine.periods[0]?.day || "MONDAY");
+  };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-background/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-5xl max-h-[92vh] flex flex-col rounded-2xl border border-border bg-card shadow-2xl overflow-hidden">
-        {/* Header Strip */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 border-b border-border bg-muted/30">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-3 backdrop-blur-md animate-in fade-in duration-200 sm:p-6">
+      <div className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+        <div className="flex flex-col justify-between gap-3 border-b border-border bg-muted/30 px-6 py-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Clock className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2 py-0.5 rounded border border-primary/20">
-                  {activeRoutine.session}
+                <span className="rounded border border-primary/20 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+                  {activeRoutine.academicYear.replace("-", "–")} · Batch {activeRoutine.admissionBatch}
                 </span>
-                <span className="text-[11px] text-muted-foreground hidden sm:inline font-mono">
+                <span className="hidden font-mono text-[11px] text-muted-foreground sm:inline">
                   Semester {activeRoutine.semester} Routine
                 </span>
               </div>
-              <h2 className="text-base sm:text-lg font-bold font-serif text-foreground mt-0.5">
-                {activeRoutine.branchName} Timetable
+              <h2 className="mt-0.5 font-serif text-base font-bold text-foreground sm:text-lg">
+                {activeRoutine.department.name} Timetable
               </h2>
             </div>
           </div>
@@ -77,140 +78,137 @@ export const TimetableScheduleModal: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-background hover:bg-muted text-xs font-semibold text-foreground transition-colors cursor-pointer"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
             >
               <Printer className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Print</span>
             </button>
-            <a
-              href={activeRoutine.pdfUrl}
-              download
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-all shadow-2xs"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>Download PDF</span>
-            </a>
+            {activeRoutine.pdfUrl && (
+              <a
+                href={activeRoutine.pdfUrl}
+                download={activeRoutine.pdfName || true}
+                target={activeRoutine.pdfUrl.startsWith("http") ? "_blank" : undefined}
+                rel={activeRoutine.pdfUrl.startsWith("http") ? "noopener noreferrer" : undefined}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-2xs transition-all hover:opacity-90"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Download PDF</span>
+              </a>
+            )}
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg border border-border bg-background hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              className="cursor-pointer rounded-lg border border-border bg-background p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              aria-label="Close timetable"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        {/* Branch Switcher & Meta Ribbon */}
-        <div className="p-4 border-b border-border bg-card flex flex-col md:flex-row gap-3 items-start md:items-center justify-between">
-          <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto scrollbar-none pb-1 md:pb-0">
-            {TIMETABLE_REGISTRY.map((b) => {
-              const active = b.branchCode === selectedBranchCode;
+        <div className="flex flex-col items-start justify-between gap-3 border-b border-border bg-card p-4 md:flex-row md:items-center">
+          <div className="flex w-full items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none md:w-auto md:pb-0">
+            {timetables.map((routine) => {
+              const active = routine.id === activeRoutine.id;
               return (
                 <button
-                  key={b.branchCode}
+                  key={routine.id}
                   type="button"
-                  onClick={() => setSelectedBranchCode(b.branchCode)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
+                  onClick={() => selectRoutine(routine)}
+                  className={`shrink-0 cursor-pointer rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
                     active
                       ? "bg-primary text-primary-foreground shadow-2xs"
-                      : "bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground border border-transparent"
+                      : "border border-transparent bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
                 >
-                  {b.branchCode}
+                  {routine.department.code} · S{routine.semester} · B{routine.admissionBatch}
                 </button>
               );
             })}
           </div>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <MapPin className="h-3.5 w-3.5 text-primary" /> {activeRoutine.roomNo}
-            </span>
-            <span className="flex items-center gap-1">
-              <UserCheck className="h-3.5 w-3.5 text-primary" /> Coord: {activeRoutine.classCoordinator}
-            </span>
+            {activeRoutine.roomNo && (
+              <span className="flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5 text-primary" /> {activeRoutine.roomNo}
+              </span>
+            )}
+            {activeRoutine.classCoordinator && (
+              <span className="flex items-center gap-1">
+                <UserCheck className="h-3.5 w-3.5 text-primary" /> Coord: {activeRoutine.classCoordinator}
+              </span>
+            )}
           </div>
         </div>
 
-        {/* Day Selector Tabs */}
-        <div className="px-6 pt-3 pb-0 bg-muted/20 border-b border-border flex items-center gap-2 overflow-x-auto scrollbar-none">
-          {DAYS.map((day) => {
-            const active = selectedDay === day;
-            const hasSchedule = activeRoutine.schedule.some((d) => d.day === day);
+        <div className="flex items-center gap-2 overflow-x-auto border-b border-border bg-muted/20 px-6 pt-3 pb-0 scrollbar-none">
+          {TIMETABLE_DAYS.map((day) => {
+            const active = activeDay === day;
+            const hasSchedule = activeRoutine.periods.some((period) => period.day === day);
             return (
               <button
                 key={day}
                 type="button"
                 onClick={() => setSelectedDay(day)}
                 disabled={!hasSchedule}
-                className={`pb-2.5 px-3 border-b-2 text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                className={`cursor-pointer whitespace-nowrap border-b-2 px-3 pb-2.5 text-xs font-bold transition-all ${
                   active
-                    ? "border-primary text-primary font-black"
+                    ? "border-primary font-black text-primary"
                     : hasSchedule
-                    ? "border-transparent text-muted-foreground hover:text-foreground"
-                    : "border-transparent text-muted-foreground/40 cursor-not-allowed"
+                      ? "border-transparent text-muted-foreground hover:text-foreground"
+                      : "cursor-not-allowed border-transparent text-muted-foreground/40"
                 }`}
               >
-                {day}
+                {formatDay(day)}
               </button>
             );
           })}
         </div>
 
-        {/* Periods List */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3">
-          {activeDaySchedule ? (
-            activeDaySchedule.periods.map((period, idx) => {
+        <div className="flex-1 space-y-3 overflow-y-auto p-4 sm:p-6">
+          {activeDayPeriods.length > 0 ? (
+            activeDayPeriods.map((period) => {
               const isRecess = period.code === "RECESS";
-
               return (
                 <div
-                  key={idx}
-                  className={`flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl border transition-all gap-3 ${
+                  key={`${period.day}-${period.slot}`}
+                  className={`flex flex-col justify-between gap-3 rounded-xl border p-4 transition-all sm:flex-row sm:items-center ${
                     isRecess
-                      ? "bg-muted/20 border-dashed border-border/80 opacity-80"
+                      ? "border-dashed border-border/80 bg-muted/20 opacity-80"
                       : period.isLab
-                      ? "bg-accent/30 border-primary/30 hover:border-primary/50"
-                      : "bg-background border-border hover:border-border/90"
+                        ? "border-primary/30 bg-accent/30 hover:border-primary/50"
+                        : "border-border bg-background hover:border-border/90"
                   }`}
                 >
-                  <div className="flex items-start sm:items-center gap-3.5">
-                    <div
-                      className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 font-mono text-xs font-bold ${
-                        isRecess
-                          ? "bg-muted text-muted-foreground"
-                          : period.isLab
+                  <div className="flex items-start gap-3.5 sm:items-center">
+                    <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold ${
+                      isRecess
+                        ? "bg-muted text-muted-foreground"
+                        : period.isLab
                           ? "bg-primary text-primary-foreground"
                           : "bg-primary/10 text-primary"
-                      }`}
-                    >
+                    }`}>
                       {isRecess ? "R" : period.isLab ? <FlaskConical className="h-4 w-4" /> : `P${period.slot}`}
                     </div>
-
                     <div>
-                      <div className="flex items-center gap-2 mb-0.5">
-                        <span className="font-mono text-[11px] font-bold text-primary">
-                          {period.code}
-                        </span>
+                      <div className="mb-0.5 flex items-center gap-2">
+                        <span className="font-mono text-[11px] font-bold text-primary">{period.code}</span>
                         {period.isLab && (
-                          <span className="px-1.5 py-0.2 rounded-sm bg-primary/10 border border-primary/20 text-primary text-[10px] font-bold">
+                          <span className="rounded-sm border border-primary/20 bg-primary/10 px-1.5 py-0.2 text-[10px] font-bold text-primary">
                             Practical Lab Session
                           </span>
                         )}
                       </div>
-                      <h4 className="text-sm font-bold text-foreground">
-                        {period.subject}
-                      </h4>
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground mt-1">
-                        <span>Faculty: <strong className="text-foreground font-medium">{period.faculty}</strong></span>
+                      <h4 className="text-sm font-bold text-foreground">{period.subject}</h4>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                        <span>Faculty: <strong className="font-medium text-foreground">{period.faculty}</strong></span>
                         <span>•</span>
-                        <span>Venue: <strong className="text-foreground font-medium">{period.room}</strong></span>
+                        <span>Venue: <strong className="font-medium text-foreground">{period.room}</strong></span>
                       </div>
                     </div>
                   </div>
-
-                  <div className="text-left sm:text-right shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/60">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-card border border-border font-mono text-xs font-bold text-foreground shadow-2xs">
+                  <div className="shrink-0 border-t border-border/60 pt-2 text-left sm:border-t-0 sm:pt-0 sm:text-right">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1 font-mono text-xs font-bold text-foreground shadow-2xs">
                       <Clock className="h-3 w-3 text-muted-foreground" />
                       {period.time}
                     </span>
@@ -219,19 +217,20 @@ export const TimetableScheduleModal: React.FC<Props> = ({
               );
             })
           ) : (
-            <div className="py-12 text-center text-muted-foreground text-xs">
-              No periods scheduled for {selectedDay}.
+            <div className="py-12 text-center text-xs text-muted-foreground">
+              No periods scheduled for {formatDay(activeDay)}.
             </div>
           )}
         </div>
 
-        {/* Footer */}
-        <div className="px-6 py-3 border-t border-border bg-muted/20 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground">
+        <div className="flex flex-col items-center justify-between gap-2 border-t border-border bg-muted/20 px-6 py-3 text-xs text-muted-foreground sm:flex-row">
           <div className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" />
+            <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
             <span>Attendance Mandatory (75% Minimum BEU Examination Clearance Rule)</span>
           </div>
-          <span className="font-mono text-[11px]">Effective: {activeRoutine.effectiveFrom}</span>
+          {activeRoutine.effectiveFrom && (
+            <span className="font-mono text-[11px]">Effective: {activeRoutine.effectiveFrom}</span>
+          )}
         </div>
       </div>
     </div>
