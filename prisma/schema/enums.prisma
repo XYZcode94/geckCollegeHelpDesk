@@ -94,6 +94,15 @@ enum AcademicDocumentCategory {
   MIDSEM
 }
 
+enum TimetableDay {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+}
+
 enum GrievanceStatus {
   PENDING
   IN_PROGRESS

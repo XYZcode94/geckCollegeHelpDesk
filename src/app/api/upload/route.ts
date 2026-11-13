@@ -28,10 +28,33 @@ export async function POST(request: Request) {
     const file = formData.get("file") as File | null;
     const rawFolder = (formData.get("folder") as string) || "avatars";
 
-    if (rawFolder.trim().toLowerCase() === "academic-repository") {
+    const uploadFolder = rawFolder.trim().toLowerCase();
+    if (uploadFolder === "academic-repository") {
       const auth = await getAuthorizedStaff();
       if (!auth || !["WEBMASTER", "ADMIN", "SUPER_ADMIN"].includes(auth.session.role)) {
         return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
+      }
+    } else if (uploadFolder === "timetables") {
+      const auth = await getAuthorizedStaff();
+      if (!auth?.permissions.includes("timetable.manage")) {
+        return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
+      }
+      if (file && file.type !== "application/pdf") {
+        return NextResponse.json(
+          { success: false, message: "Timetables must be uploaded as PDF files." },
+          { status: 400 }
+        );
+      }
+    } else if (uploadFolder === "academic-calendar") {
+      const auth = await getAuthorizedStaff();
+      if (!auth?.permissions.includes("academic-calendar.manage")) {
+        return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
+      }
+      if (file && (file.type !== "application/pdf" || !file.name.toLowerCase().endsWith(".pdf"))) {
+        return NextResponse.json(
+          { success: false, message: "Academic calendar documents must be uploaded as PDF files." },
+          { status: 400 }
+        );
       }
     }
 

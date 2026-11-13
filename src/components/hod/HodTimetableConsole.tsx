@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { Calendar, Clock, Plus, BookOpen, User, MapPin } from "lucide-react";
+import { Clock, User, MapPin } from "lucide-react";
 import type { DepartmentTimetableSlot } from "@/types/hod";
+import { ACADEMIC_SEMESTERS } from "@/types/academic-document";
 
 const DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"] as const;
 
@@ -12,9 +13,9 @@ interface Props {
 }
 
 export function HodTimetableConsole({ initialTimetable, departmentName }: Props) {
-  const [timetable, setTimetable] = useState<DepartmentTimetableSlot[]>(initialTimetable);
+  const timetable = initialTimetable;
   const [selectedDay, setSelectedDay] = useState<string>("MONDAY");
-  const [selectedSemester, setSelectedSemester] = useState<number>(6);
+  const [selectedSemester, setSelectedSemester] = useState<number>(initialTimetable[0]?.semester ?? 1);
 
   const filteredSlots = timetable.filter(
     (slot) => slot.dayOfWeek === selectedDay && slot.semester === selectedSemester
@@ -38,7 +39,7 @@ export function HodTimetableConsole({ initialTimetable, departmentName }: Props)
           </div>
 
           <div className="flex bg-muted p-1.5 rounded-xl text-xs font-bold border border-border shadow-inner">
-            {[2, 4, 6, 8].map((sem) => (
+            {ACADEMIC_SEMESTERS.map((sem) => (
               <button
                 key={sem}
                 type="button"

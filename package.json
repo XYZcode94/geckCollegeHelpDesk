@@ -8,7 +8,7 @@
     "build": "prisma generate --schema=prisma/schema && next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "tsx --test tests/academic-document.test.ts",
+    "test": "tsx --test tests/academic-document.test.ts tests/timetable.test.ts tests/academic-calendar.test.ts",
     "postinstall": "prisma generate --schema=prisma/schema",
     "contract:emit": "prisma contract emit",
     "seed": "prisma db seed",
@@ -18,7 +18,9 @@
     "seed:me-syllabus": "tsx prisma/seed-me-syllabus.ts",
     "seed:ee-syllabus": "tsx prisma/seed-ee-syllabus.ts",
     "seed:ece-syllabus": "tsx prisma/seed-ece-syllabus.ts",
-    "migrate:academic-repository": "prisma db execute --schema=prisma/schema --file=prisma/academic-repository.sql && tsx prisma/migrate-academic-repository.ts"
+    "migrate:academic-repository": "prisma db execute --schema=prisma/schema --file=prisma/academic-repository.sql && tsx prisma/migrate-academic-repository.ts",
+    "migrate:timetable": "prisma db execute --schema=prisma/schema --file=prisma/timetable.sql && tsx prisma/migrate-timetable.ts",
+    "migrate:academic-calendar": "prisma db execute --schema=prisma/schema --file=prisma/academic-calendar.sql && tsx prisma/migrate-academic-calendar.ts"
   },
   "prisma": {
     "schema": "prisma/schema",

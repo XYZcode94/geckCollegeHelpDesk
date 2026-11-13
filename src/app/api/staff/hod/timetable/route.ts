@@ -1,64 +1,73 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { verifyStaffSession } from "@/lib/auth";
+import { getAuthorizedStaff } from "@/lib/authorization";
 import prisma from "@/lib/prisma";
 
-export async function GET(request: Request) {
-  try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("staff_session")?.value;
-    const session = await verifyStaffSession(token);
+export const dynamic = "force-dynamic";
 
-    if (!session || (session.role !== "HOD" && session.role !== "SUPER_ADMIN" && session.role !== "ADMIN")) {
+export async function GET() {
+  try {
+    const auth = await getAuthorizedStaff();
+    const allowedRoles = ["HOD", "ADMIN", "SUPER_ADMIN"];
+    if (
+      !auth ||
+      !auth.permissions.includes("timetable.view") ||
+      !allowedRoles.includes(auth.session.role)
+    ) {
       return NextResponse.json({ success: false, message: "Unauthorized HOD access." }, { status: 403 });
     }
 
-    // Find HOD's department
     const staff = await prisma.staff.findUnique({
-      where: { id: session.staffId },
-      include: { headedDepartment: true, primaryDepartment: true },
+      where: { id: auth.session.staffId },
+      select: {
+        headedDepartment: { select: { id: true, code: true } },
+        primaryDepartment: { select: { id: true, code: true } },
+      },
+    });
+    const department = staff?.headedDepartment || staff?.primaryDepartment;
+    if (auth.session.role === "HOD" && !department) {
+      return NextResponse.json(
+        { success: false, message: "No department is assigned to this HOD." },
+        { status: 403 }
+      );
+    }
+
+    const timetables = await prisma.timetable.findMany({
+      where: {
+        archivedAt: null,
+        ...(department ? { departmentId: department.id } : {}),
+      },
+      include: {
+        department: { select: { code: true } },
+        periods: { orderBy: [{ day: "asc" }, { slot: "asc" }] },
+      },
+      orderBy: [{ academicYear: "desc" }, { semester: "asc" }],
     });
 
-    const deptCode = staff?.headedDepartment?.code || staff?.primaryDepartment?.code || "CSE";
-
-    // Fetch timetable or return robust institutional defaults if unseeded
     return NextResponse.json({
       success: true,
-      departmentCode: deptCode,
-      timetable: [
-        {
-          id: "slot-1",
-          dayOfWeek: "MONDAY",
-          timeSlot: "09:30 AM - 10:30 AM",
-          subjectCode: "CS601",
-          subjectName: "Advanced Compiler Design",
-          facultyName: "Dr. S. K. Roy",
-          roomNumber: "LH-101",
-          semester: 6,
-        },
-        {
-          id: "slot-2",
-          dayOfWeek: "MONDAY",
-          timeSlot: "10:30 AM - 11:30 AM",
-          subjectCode: "CS602",
-          subjectName: "Artificial Intelligence & Neural Networks",
-          facultyName: "Prof. Ananya Sharma",
-          roomNumber: "LH-101",
-          semester: 6,
-        },
-        {
-          id: "slot-3",
-          dayOfWeek: "TUESDAY",
-          timeSlot: "11:45 AM - 01:15 PM",
-          subjectCode: "CS603",
-          subjectName: "Distributed Systems Laboratory",
-          facultyName: "Dr. R. V. Murthy",
-          roomNumber: "Lab-3",
-          semester: 6,
-        },
-      ],
+      departmentCode: department?.code ?? null,
+      timetable: timetables.flatMap((timetable) =>
+        timetable.periods.map((period) => ({
+          id: `${timetable.id}-${period.id}`,
+          dayOfWeek: period.day,
+          timeSlot: period.time,
+          subjectCode: period.code,
+          subjectName: period.subject,
+          facultyName: period.faculty,
+          roomNumber: period.room,
+          semester: timetable.semester,
+          academicYear: timetable.academicYear,
+          admissionBatch: timetable.admissionBatch,
+          branch: timetable.department.code,
+          isPublished: timetable.isPublished,
+        }))
+      ),
     });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+  } catch (error) {
+    console.error("HOD timetable GET error:", error);
+    return NextResponse.json(
+      { success: false, message: "Failed to load departmental timetables." },
+      { status: 500 }
+    );
   }
 }

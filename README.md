@@ -35,6 +35,14 @@ Run `npm run migrate:academic-repository` to apply the additive academic-documen
 
 The importer preserves the legacy links and generic year in `legacyYear`. Imported records remain unpublished and unverified until staff confirm the document files and category-specific academic year. It does not create or upload the missing PDF files. Configure `DATABASE_URL` and `DIRECT_URL` in the local environment before running the migration; do not commit credentials.
 
+## Timetable migration
+
+Run `npm run migrate:timetable` to create timetable tables and import the existing hardcoded registry as unpublished, unverified legacy records. The migration is safe to rerun and does not invent an admission-batch assignment or import the HOD sample slots. The Webmaster must assign a verified batch and PDF before publishing a routine. Configure `DATABASE_URL` and `DIRECT_URL` before running the migration; do not commit credentials.
+
+## Academic calendar migration
+
+Run `npm run migrate:academic-calendar` to create the annual calendar tables and import the existing 2026 holiday list exactly as currently published, including the five existing summary-card highlights. The importer is idempotent and preserves any existing calendar. New or edited calendars remain unpublished until their content is verified; an official PDF is optional, and is only exposed publicly after PDF verification. Configure `DATABASE_URL` and `DIRECT_URL` before running the migration; do not commit credentials.
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
