@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
-import { ArrowLeft, Sparkles, Image as ImageIcon, Filter, Calendar, ArrowRight } from "lucide-react";
+import { ArrowLeft, Sparkles, Image as ImageIcon, ImageOff, Filter, Calendar, ArrowRight } from "lucide-react";
 import { getOptimizedDriveUrl } from "@/lib/driveImage";
 
 export interface AlbumItem {
@@ -21,6 +21,46 @@ interface Props {
 
 export function GalleryIndexClientView({ initialAlbums, categories }: Props) {
   const [selectedCategory, setSelectedCategory] = useState("ALL");
+  const [driveCovers, setDriveCovers] = useState<Record<string, string>>({});
+  const [failedCovers, setFailedCovers] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const controller = new AbortController();
+    Promise.all(initialAlbums.map(async (album): Promise<[string, string] | null> => {
+      try {
+        const response = await fetch(`/api/gallery/${encodeURIComponent(album.id)}?page=1&limit=1`, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!response.ok) return null;
+        const data = await response.json();
+        const firstPhoto = data.success && Array.isArray(data.images) ? data.images[0] : null;
+        return firstPhoto?.id
+          ? [album.id, `/api/gallery/photo/${encodeURIComponent(firstPhoto.id)}?variant=thumbnail`]
+          : null;
+      } catch (error) {
+        if (error instanceof Error && error.name !== "AbortError") {
+          console.error(`Unable to load gallery cover for ${album.id}:`, error);
+        }
+        return null;
+      }
+    })).then((entries) => {
+      if (controller.signal.aborted) return;
+      const availableCovers = entries.filter((entry): entry is [string, string] => entry !== null);
+      const availableIds = new Set(availableCovers.map(([id]) => id));
+      setDriveCovers(Object.fromEntries(availableCovers));
+      setFailedCovers((current) => ({
+        ...current,
+        ...Object.fromEntries(
+          initialAlbums
+            .filter((album) => !album.coverUrl && !availableIds.has(album.id))
+            .map(({ id }) => [id, true])
+        ),
+      }));
+    });
+
+    return () => controller.abort();
+  }, [initialAlbums]);
 
   const filteredAlbums = useMemo(() => {
     return initialAlbums.filter((album) =>
@@ -83,7 +123,8 @@ export function GalleryIndexClientView({ initialAlbums, categories }: Props) {
         {/* Albums Masonry / Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-7">
           {filteredAlbums.map((album) => {
-            const coverImage = getOptimizedDriveUrl(album.coverUrl, { width: 800, height: 600, crop: true });
+            const coverImage = driveCovers[album.id] ||
+              getOptimizedDriveUrl(album.coverUrl, { width: 800, height: 600, crop: true });
 
             return (
               <Link
@@ -93,23 +134,22 @@ export function GalleryIndexClientView({ initialAlbums, categories }: Props) {
               >
                 {/* Cover Photo Container */}
                 <div className="h-56 bg-muted/40 relative overflow-hidden flex items-center justify-center border-b border-border">
-                  <ImageIcon className="absolute h-10 w-10 text-muted-foreground/20" />
-
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={coverImage}
-                    alt={album.title}
-                    className="w-full h-full object-cover relative z-10 group-hover:scale-105 transition-transform duration-500 ease-out"
-                    loading="lazy"
-                    decoding="async"
-                    onError={(e) => {
-                      const target = e.currentTarget;
-                      const match = album.coverUrl.match(/id=([^&]+)/) || album.coverUrl.match(/\/d\/([^/]+)/);
-                      if (match && match[1] && !target.src.includes("&sz=")) {
-                        target.src = `https://drive.google.com/thumbnail?id=${match[1]}&sz=w800`;
-                      }
-                    }}
-                  />
+                  {coverImage && !failedCovers[album.id] ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={coverImage}
+                      alt={album.title}
+                      className="relative z-10 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      loading="lazy"
+                      decoding="async"
+                      onError={() => setFailedCovers((current) => ({ ...current, [album.id]: true }))}
+                    />
+                  ) : (
+                    <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-muted via-muted/70 to-primary/10 text-muted-foreground">
+                      {failedCovers[album.id] ? <ImageOff className="h-10 w-10 opacity-40" /> : <ImageIcon className="h-10 w-10 opacity-30" />}
+                      <span className="text-xs font-semibold">{failedCovers[album.id] ? "Cover image unavailable" : "Loading event photos…"}</span>
+                    </div>
+                  )}
 
                   {/* Top Subtle Scrim */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10" />

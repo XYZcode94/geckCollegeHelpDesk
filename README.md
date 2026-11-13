@@ -43,6 +43,10 @@ Run `npm run migrate:timetable` to create timetable tables and import the existi
 
 Run `npm run migrate:academic-calendar` to create the annual calendar tables and import the existing 2026 holiday list exactly as currently published, including the five existing summary-card highlights. The importer is idempotent and preserves any existing calendar. New or edited calendars remain unpublished until their content is verified; an official PDF is optional, and is only exposed publicly after PDF verification. Configure `DATABASE_URL` and `DIRECT_URL` before running the migration; do not commit credentials.
 
+## Gallery migration
+
+Run `npm run migrate:gallery` to add database-backed Drive folder, publication, archive, and ordering fields and import the existing two gallery albums without overwriting existing album details. Known broken cover links are cleared; cards use the first accessible event photo and show a non-broken placeholder when no photo is available. The Freshers Party folder ID currently configured in the project no longer exists in Drive, so Webmaster must replace it with the correct folder ID or upload a cover before publishing its gallery. Existing albums remain published by the migration. Configure `DATABASE_URL` and `DIRECT_URL` before running the migration; do not commit credentials.
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.

@@ -1,8 +1,9 @@
 export interface EventAlbum {
-  id: string;          // Must match the ID in your Express backend (e.g., freshers2K24)
+  id: string;
   title: string;
   category: string;
-  cover: string;       // Google Drive cover image URL
+  cover: string | null;
+  folderId: string | null;
   date: string;
   description: string;
 }
@@ -19,7 +20,8 @@ export const galleryAlbums: EventAlbum[] = [
     id: "freshers2K24",
     title: "Freshers Party 2024",
     category: "Freshers",
-    cover: "https://drive.google.com/uc?export=view&id=18UBBktdosSWHAVJixm4qqjSz4VfTHxep", // Replace with an actual Drive image ID
+    cover: null,
+    folderId: null,
     date: "August 2024",
     description: "Welcoming the incoming engineering cohort with cultural performances.",
   },
@@ -27,7 +29,8 @@ export const galleryAlbums: EventAlbum[] = [
     id: "sportsFest2K25",
     title: "Annual Sports Fest 2025",
     category: "Sports Meet",
-    cover: "https://drive.google.com/uc?export=view&id=1tDv2a3UXb33SRIS01wawsECed3mzXgqc", // Replace with an actual Drive image ID
+    cover: null,
+    folderId: "1qYuXP2IaGSyjLExK5R47Ei-QGmDp0NXP",
     date: "March 2025",
     description: "Championship trophies distributed across track, football, and cricket.",
   },

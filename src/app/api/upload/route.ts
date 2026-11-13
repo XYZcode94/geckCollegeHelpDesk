@@ -56,6 +56,17 @@ export async function POST(request: Request) {
           { status: 400 }
         );
       }
+    } else if (uploadFolder === "gallery") {
+      const auth = await getAuthorizedStaff();
+      if (!auth?.permissions.includes("gallery.manage")) {
+        return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
+      }
+      if (file && !file.type.startsWith("image/")) {
+        return NextResponse.json(
+          { success: false, message: "Gallery covers must be uploaded as image files." },
+          { status: 400 }
+        );
+      }
     }
 
     if (!file) {
