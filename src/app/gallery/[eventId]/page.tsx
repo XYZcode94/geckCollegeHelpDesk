@@ -16,7 +16,6 @@ import {
   Sparkles,
 } from "lucide-react";
 import { galleryAlbums } from "@/data/galleryData";
-import { getOptimizedDriveUrl } from "@/lib/driveImage";
 
 const SkeletonCard = ({ height }: { height: number }) => (
   <div
@@ -103,6 +102,10 @@ export default function DedicatedEventGalleryPage({
     setError("");
     try {
       const res = await fetch(`/api/gallery/${eventId}?page=${page}&limit=40`);
+      if (res.status === 404) {
+        setHasMore(false);
+        return;
+      }
       if (!res.ok) throw new Error("Failed to fetch gallery images.");
 
       const data = await res.json();
@@ -223,7 +226,11 @@ export default function DedicatedEventGalleryPage({
           <div className="mt-8 flex flex-wrap items-center gap-3 text-xs font-mono uppercase tracking-wider text-muted-foreground border-t border-border pt-4">
             <span className="flex items-center gap-1.5 font-semibold text-foreground">
               <Camera className="h-4 w-4 text-primary" />
-              {photos.length > 0 ? `${photos.length} Photographs Documented` : "Loading Archive..."}
+              {loading
+                ? "Loading Archive…"
+                : photos.length > 0
+                  ? `${photos.length} Photographs Documented`
+                  : "No photos available"}
             </span>
             <span>·</span>
             <span>Mahesh Bathana Campus</span>
@@ -251,16 +258,21 @@ export default function DedicatedEventGalleryPage({
               </div>
             ))}
           </div>
+        ) : photos.length === 0 && !error ? (
+          <div className="mx-auto my-12 max-w-lg rounded-2xl border border-dashed border-border bg-card/60 p-8 text-center">
+            <ImageOff className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
+            <h2 className="font-semibold">No accessible photos in this album yet</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              The album’s Google Drive folder may be missing or empty. A Webmaster can update its folder or cover image.
+            </p>
+          </div>
         ) : (
           <div className="flex gap-5">
             {columns.map((col, ci) => (
               <div key={ci} className="flex-1 flex flex-col gap-5">
                 {col.map((photo) => {
-                  const thumb = getOptimizedDriveUrl(photo.id || photo.thumbnail, {
-                    width: 600,
-                    height: 600,
-                    crop: false,
-                  });
+                  const thumb = photo.thumbnail ||
+                    `/api/gallery/photo/${encodeURIComponent(photo.id)}?variant=thumbnail`;
 
                   return (
                     <article
@@ -279,12 +291,6 @@ export default function DedicatedEventGalleryPage({
                         loading="lazy"
                         decoding="async"
                         className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105"
-                        onError={(e) => {
-                          const target = e.currentTarget;
-                          if (!target.src.includes("&sz=")) {
-                            target.src = `https://drive.google.com/thumbnail?id=${photo.id}&sz=w600`;
-                          }
-                        }}
                       />
 
                       {/* Hover overlay */}
@@ -394,7 +400,8 @@ export default function DedicatedEventGalleryPage({
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={getOptimizedDriveUrl(photos[selectedIndex]?.id, { full: true })}
+                src={photos[selectedIndex]?.full ||
+                  `/api/gallery/photo/${encodeURIComponent(photos[selectedIndex]?.id || "")}?variant=full`}
                 alt={photos[selectedIndex]?.name || "Institutional record"}
                 onError={() => setHasImageError(true)}
                 className={`max-h-[82vh] max-w-[88vw] object-contain rounded-xl shadow-2xl transition-transform duration-300 ${

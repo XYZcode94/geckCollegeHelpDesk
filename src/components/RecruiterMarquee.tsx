@@ -4,13 +4,14 @@ import React from "react";
 
 const recruiters = [
   "Tata Consultancy Services",
-  "Amazon",
-  "Walmart",
-  "Nagarro",
-  "Infosys",
-  "Wipro",
-  "Tech Mahindra",
-  "Cognizant",
+  "Mac Auto India Pvt. Ltd.",
+  "Statix Electric",
+  "Jaya Hind",
+  "Dhoot Transmission Pvt. Ltd.",
+  "Ashok Leyland",
+  "Q Spider",
+  "Hiremi",
+  "Intellipaat",
 ];
 
 export default function RecruiterMarquee() {

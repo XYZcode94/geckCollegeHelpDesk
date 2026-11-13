@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
-import { google, drive_v3 } from "googleapis";
+import { drive_v3 } from "googleapis";
 import prisma from "@/lib/prisma";
+import { cacheGalleryPhotoIds, getGalleryDriveClient } from "@/lib/gallery-drive";
+import { galleryAlbums } from "@/data/galleryData";
 
 export const dynamic = "force-dynamic";
 
@@ -16,35 +18,10 @@ interface DriveImage {
 const cache = new Map<string, { timestamp: number; images: DriveImage[] }>();
 const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 
-// Fallback Map: frontend IDs to Google Drive Folder IDs
-const EVENT_FOLDER_MAP: Record<string, string> = {
-  sportsFest2K25: "1qYuXP2IaGSyjLExK5R47Ei-QGmDp0NXP",
-  freshers2K24: "1zZbCpJfw7hRMUCRckQr7UNBM6ntzsnPq",
-};
+const LEGACY_FOLDER_IDS = new Map(galleryAlbums.map(({ id, folderId }) => [id, folderId]));
 
-// Extract Google Drive ID from raw folder strings or URLs
-function extractDriveFolderId(input: string | null | undefined): string | null {
-  if (!input) return null;
-  const match =
-    input.match(/id=([a-zA-Z0-9_-]+)/) ||
-    input.match(/folders\/([a-zA-Z0-9_-]+)/) ||
-    input.match(/\/d\/([a-zA-Z0-9_-]+)/);
-  return match ? match[1] : input.trim();
-}
-
-// Google Drive Auth Initialization
-function getDriveClient() {
-  const auth = process.env.GOOGLE_CREDENTIALS_JSON
-    ? new google.auth.GoogleAuth({
-        credentials: JSON.parse(process.env.GOOGLE_CREDENTIALS_JSON),
-        scopes: ["https://www.googleapis.com/auth/drive.readonly"],
-      })
-    : new google.auth.GoogleAuth({
-        keyFile: "./google-credentials.json",
-        scopes: ["https://www.googleapis.com/auth/drive.readonly"],
-      });
-
-  return google.drive({ version: "v3", auth });
+function getErrorMessage(error: unknown) {
+  return error instanceof Error ? error.message : "Gallery fetch failed.";
 }
 
 async function getAllImagesFromFolder(
@@ -56,7 +33,7 @@ async function getAllImagesFromFolder(
   let pageToken: string | undefined = undefined;
 
   do {
-    const listRes: any = await drive.files.list({
+    const listRes: { data: drive_v3.Schema$FileList } = await drive.files.list({
       q: `'${folderId}' in parents and mimeType contains 'image/' and trashed = false`,
       fields: "nextPageToken, files(id, name)",
       pageSize: 100,
@@ -71,9 +48,8 @@ async function getAllImagesFromFolder(
           id: file.id,
           name: file.name,
           folderName,
-          // Fast edge CDN endpoints (WebP + CDN cached)
-          thumbnail: `https://lh3.googleusercontent.com/d/${file.id}=w600-h600`,
-          full: `https://lh3.googleusercontent.com/d/${file.id}=s0`,
+          thumbnail: `/api/gallery/photo/${encodeURIComponent(file.id)}?variant=thumbnail`,
+          full: `/api/gallery/photo/${encodeURIComponent(file.id)}?variant=full`,
         });
       }
     }
@@ -99,7 +75,7 @@ async function getImagesFromParentFolder(
   let pageToken: string | undefined = undefined;
 
   do {
-    const folderRes: any = await drive.files.list({
+    const folderRes: { data: drive_v3.Schema$FileList } = await drive.files.list({
       q: `'${parentFolderId}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false`,
       fields: "nextPageToken, files(id, name)",
       pageSize: 100,
@@ -132,11 +108,10 @@ export async function GET(
   try {
     const { eventId } = await params;
     const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get("page") || "1", 10);
-    const limit = parseInt(searchParams.get("limit") || "40", 10);
+    const page = Math.max(1, Number.parseInt(searchParams.get("page") || "1", 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(searchParams.get("limit") || "40", 10) || 40));
 
-    // 1. Fetch live album metadata from Database
-    let albumMeta: any = null;
+    let albumMeta: Awaited<ReturnType<typeof prisma.galleryAlbum.findFirst>> = null;
     try {
       albumMeta = await prisma.galleryAlbum.findFirst({
         where: {
@@ -147,18 +122,20 @@ export async function GET(
       console.error("Prisma Album lookup failed:", dbErr);
     }
 
-    // 2. Resolve Drive Folder ID (Database coverUrl/folder or EVENT_FOLDER_MAP)
-    let folderId = EVENT_FOLDER_MAP[eventId];
-    if (!folderId && albumMeta?.coverUrl) {
-      folderId = extractDriveFolderId(albumMeta.coverUrl) || "";
+    if (albumMeta && (!albumMeta.isPublished || albumMeta.archivedAt)) {
+      return NextResponse.json({ success: false, message: "This gallery album is not available." }, { status: 404 });
     }
+    if (!albumMeta && !LEGACY_FOLDER_IDS.has(eventId)) {
+      return NextResponse.json({ success: false, message: "Gallery album not found." }, { status: 404 });
+    }
+
+    const folderId = albumMeta ? albumMeta.folderId : LEGACY_FOLDER_IDS.get(eventId);
 
     if (!folderId) {
       return NextResponse.json(
         {
           success: false,
-          message: "No Drive folder mapped for this event ID",
-          album: albumMeta,
+          message: "No Google Drive folder is configured for this gallery album.",
         },
         { status: 404 }
       );
@@ -173,10 +150,11 @@ export async function GET(
     if (cachedData && now - cachedData.timestamp < CACHE_TTL_MS) {
       allEventImages = cachedData.images;
     } else {
-      const drive = getDriveClient();
+      const drive = getGalleryDriveClient();
       allEventImages = await getImagesFromParentFolder(drive, folderId);
       cache.set(folderId, { timestamp: now, images: allEventImages });
     }
+    cacheGalleryPhotoIds(folderId, allEventImages.map(({ id }) => id));
 
     // 4. Pagination Slicing
     const start = (page - 1) * limit;
@@ -200,10 +178,10 @@ export async function GET(
       hasMore: end < allEventImages.length,
       images: paginatedImages,
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Gallery API Error:", err);
     return NextResponse.json(
-      { success: false, message: err.message || "Gallery fetch failed" },
+      { success: false, message: getErrorMessage(err) },
       { status: 500 }
     );
   }

@@ -12,6 +12,7 @@ import {
   FileText,
   FileSpreadsheet,
   CalendarDays,
+  Images,
   Sparkles,
   ExternalLink,
   ShieldAlert,
@@ -180,6 +181,14 @@ export default function WebmasterDashboard() {
       icon: CalendarDays,
       tag: "Academic Calendar",
       highlights: ["Dynamic calendar-year filters", "Holiday and vacation events", "Verified PDF downloads"],
+    },
+    {
+      title: "Campus Photo Gallery",
+      desc: "Manage event albums, cover images, Google Drive photo folders, and public visibility.",
+      href: "/staff/webmaster/gallery",
+      icon: Images,
+      tag: "Campus Archive",
+      highlights: ["Sports and Freshers albums", "Database-backed metadata", "Publish, archive, and cover controls"],
     },
     {
       title: "Clubs, Hostels & Campus Dining",

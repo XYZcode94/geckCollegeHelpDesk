@@ -10,33 +10,33 @@ export const dynamic = "force-dynamic";
 
 export default async function GalleryPage() {
   let albums: AlbumItem[] = [];
+  let useStaticFallback = false;
 
   try {
     const dbAlbums = await prisma.galleryAlbum.findMany({
-      orderBy: { createdAt: "desc" },
+      where: { isPublished: true, archivedAt: null },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
     });
 
-    if (dbAlbums.length > 0) {
-      albums = dbAlbums.map((a) => ({
-        id: a.id,
-        title: a.title,
-        category: a.category,
-        coverUrl: a.coverUrl,
-        date: a.date,
-        description: a.description,
-      }));
-    }
+    albums = dbAlbums.map((a) => ({
+      id: a.id,
+      title: a.title,
+      category: a.category,
+      coverUrl: a.coverUrl || "",
+      date: a.date,
+      description: a.description,
+    }));
   } catch (error) {
     console.error("Database gallery fetch failed, falling back to static:", error);
+    useStaticFallback = true;
   }
 
-  // Fallback to static mock datasets
-  if (albums.length === 0) {
+  if (useStaticFallback) {
     albums = galleryAlbums.map((a) => ({
       id: a.id,
       title: a.title,
       category: a.category,
-      coverUrl: a.cover,
+      coverUrl: a.cover || "",
       date: a.date,
       description: a.description,
     }));

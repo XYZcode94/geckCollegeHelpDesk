@@ -199,8 +199,8 @@ body {
 .image-story > div { position: relative; max-width: 30rem; padding: 2rem; }
 .image-story h3 { margin-top: .5rem; font-family: inherit; font-size: 2rem; font-weight: 800; line-height: 1.1; color: #ffffff; }
 .image-story p { margin: .8rem 0 1.5rem; color: #d3dae7; }
-.image-story-first { background-image: url('/campus/library.jpg'); }
-.image-story-second { background-image: url('/campus/hero.jpg'); }
+.image-story-first { background-image: url('/campus/campus_night.jpg'); }
+.image-story-second { background-image: url('/campus/academic.jpg'); }
 
 .scroll-drop-ready { opacity: 0; transform: translate3d(0, -50px, 0) scale(.98); transition: opacity .75s cubic-bezier(.16,1,.3,1), transform .85s cubic-bezier(.16,1,.3,1); will-change: opacity, transform; }
 .scroll-drop-ready.scroll-drop-in { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }

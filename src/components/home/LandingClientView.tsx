@@ -98,37 +98,37 @@ const galleryItems = [
     title: "Central Academic Complex",
     category: "Campus Architecture",
     tag: "Main Administrative Wing",
-    image: "/campus/hero.jpg",
+    image: "/campus/campus.jpg",
   },
   {
-    title: "Central Digital Library & Reading Hall",
+    title: "Auditorium Hall",
     category: "Academic Facilities",
-    tag: "85,000+ Volumes",
-    image: "/campus/library.jpg",
+    tag: "1,000+ Volumes",
+    image: "/campus/hall.jpg",
   },
   {
-    title: "e-Yantra Robotics & Embedded Studio",
-    category: "Innovation Suites",
-    tag: "IIT Bombay Initiative",
-    image: "/campus/hero.jpg",
+    title: "Night view",
+    category: "campus",
+    tag: "Night",
+    image: "/campus/night_view.jpg",
   },
   {
     title: "Residential Hostels & Green Lawns",
     category: "Student Life",
     tag: "Boys & Girls Wings",
-    image: "/campus/library.jpg",
+    image: "/campus/hostel.jpg",
   },
   {
-    title: "High Performance Computing Suite",
+    title: "High Tech Performing workshop",
     category: "Departmental Labs",
-    tag: "AI / ML Workstations",
-    image: "/campus/hero.jpg",
+    tag: "workshop",
+    image: "/campus/workshop.jpg",
   },
   {
     title: "River Mahananda Front Campus",
     category: "Campus Grounds",
     tag: "33+ Acre Eco Grounds",
-    image: "/campus/library.jpg",
+    image: "/campus/zoomgeck.png",
   },
 ];
 
@@ -165,7 +165,7 @@ export function LandingClientView({ departments, notices }: Props) {
     <div className="home-editorial overflow-x-hidden">
       {/* ── 1. Hero Section ── */}
       <section ref={heroRef} className="hero-editorial relative isolate min-h-[760px] overflow-hidden bg-[#09162a] text-white">
-        <div className="hero-photo absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/campus/hero.jpg')" }} />
+        <div className="hero-photo absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/campus/1000007610.jpg')" }} />
         <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,16,34,.94)_0%,rgba(5,16,34,.64)_49%,rgba(5,16,34,.18)_100%)]" />
         <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#09162a] to-transparent" />
 
@@ -302,7 +302,7 @@ export function LandingClientView({ departments, notices }: Props) {
             <div
               data-scroll-drop
               className="aspect-[1.28] rounded-[2rem] bg-cover bg-center shadow-2xl"
-              style={{ backgroundImage: "url('/campus/library.jpg')" }}
+              style={{ backgroundImage: "url('/campus/background.png')" }}
             />
             <div className="absolute -bottom-5 -left-4 rounded-2xl border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground shadow-xl sm:-left-8">
               <Landmark className="mr-2 inline h-5 w-5 text-primary" />
@@ -431,7 +431,7 @@ export function LandingClientView({ departments, notices }: Props) {
           <div
             data-scroll-drop
             className="min-h-[430px] rounded-[2rem] bg-cover bg-center overflow-hidden relative shadow-md"
-            style={{ backgroundImage: "linear-gradient(0deg, rgba(9,22,42,.75), transparent 55%), url('/campus/hero.jpg')" }}
+            style={{ backgroundImage: "linear-gradient(0deg, rgba(9,22,42,.75), transparent 55%), url('/campus/1000146704.jpg')" }}
           >
             <div className="flex h-full items-end p-7">
               <div className="rounded-xl bg-[#09162a]/90 border border-white/10 px-5 py-4 text-white backdrop-blur-md">
@@ -484,10 +484,10 @@ export function LandingClientView({ departments, notices }: Props) {
             <Story
               href="/resources"
               style="image-story-second"
-              label="RESEARCH"
+              label="ACADEMIC"
               title="Ideas into impact."
               text="Labs, projects and resources for curious minds."
-              action="Discover resources"
+              action="Discover Academic"
             />
           </div>
         </div>
@@ -570,8 +570,8 @@ export function LandingClientView({ departments, notices }: Props) {
             </div>
             <div className="divide-y divide-border/40">
               {[
-                ["85%", "Placement rate"],
-                ["40+", "Recruiting partners"],
+                ["22%", "Placement rate"],
+                ["10+", "Recruiting partners"],
                 ["6.2 LPA", "Highest package"],
               ].map(([n, l]) => (
                 <div key={l} className="flex items-center justify-between py-5 first:pt-0 last:pb-0">
