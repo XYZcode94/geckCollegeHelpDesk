@@ -5,6 +5,7 @@ import {
   TIMETABLE_ACADEMIC_YEARS,
   TIMETABLE_ADMISSION_BATCHES,
 } from "@/types/timetable";
+import { databaseErrorResponse } from "@/lib/database-error-response";
 
 export const dynamic = "force-dynamic";
 
@@ -59,9 +60,6 @@ export async function GET(request: Request) {
     });
   } catch (error) {
     console.error("Public timetables GET error:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to load published timetables." },
-      { status: 500 }
-    );
+    return databaseErrorResponse(error, "timetable");
   }
 }
