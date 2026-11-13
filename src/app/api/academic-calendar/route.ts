@@ -4,6 +4,7 @@ import {
   academicCalendarFilterSchema,
   buildPublicAcademicCalendarWhere,
 } from "@/lib/academic-calendar";
+import { databaseErrorResponse } from "@/lib/database-error-response";
 
 export const dynamic = "force-dynamic";
 
@@ -66,9 +67,6 @@ export async function GET(request: Request) {
     });
   } catch (error) {
     console.error("Public academic calendar GET error:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to load published academic calendars." },
-      { status: 500 }
-    );
+    return databaseErrorResponse(error, "academic calendar");
   }
 }

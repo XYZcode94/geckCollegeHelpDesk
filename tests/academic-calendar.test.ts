@@ -9,6 +9,7 @@ import {
 } from "../src/lib/academic-calendar";
 import { BEU_HOLIDAYS_2026 } from "../src/data/beuHolidays2026";
 import { ROLE_PERMISSIONS } from "../src/lib/authorization";
+import { databaseErrorResponse } from "../src/lib/database-error-response";
 
 const holidayEvent = {
   dateLabel: "2 March - 4 March",
@@ -118,4 +119,16 @@ test("publishing requires verified content and at least one complete event", () 
 test("Webmaster has explicit view and management permissions for academic calendars", () => {
   assert.equal(ROLE_PERMISSIONS.WEBMASTER.includes("academic-calendar.view"), true);
   assert.equal(ROLE_PERMISSIONS.WEBMASTER.includes("academic-calendar.manage"), true);
+});
+
+test("database error handling tells operators how to initialize a missing schema", async () => {
+  const calendarResponse = databaseErrorResponse({ code: "P2021" }, "academic calendar");
+  const calendarBody = await calendarResponse.json();
+  assert.equal(calendarResponse.status, 503);
+  assert.match(calendarBody.message, /npm run migrate:academic-calendar/);
+
+  const timetableResponse = databaseErrorResponse({ code: "P2022" }, "timetable");
+  const timetableBody = await timetableResponse.json();
+  assert.equal(timetableResponse.status, 503);
+  assert.match(timetableBody.message, /npm run migrate:timetable/);
 });
