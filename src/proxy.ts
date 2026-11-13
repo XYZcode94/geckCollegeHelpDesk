@@ -191,7 +191,8 @@ export async function proxy(request: NextRequest) {
     if (
       pathname.startsWith("/staff/webmaster") &&
       userRole !== "WEBMASTER" &&
-      userRole !== "ADMIN"
+      userRole !== "ADMIN" &&
+      userRole !== "SUPER_ADMIN"
     ) {
       return applyNoCacheHeaders(NextResponse.redirect(new URL(defaultDashboard, request.url)));
     }

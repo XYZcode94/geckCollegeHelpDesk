@@ -27,7 +27,7 @@ export async function GET() {
       prisma.department.count().catch(() => 0),
       prisma.facultyMember.count().catch(() => 0),
       prisma.antiRaggingMember.count().catch(() => 0),
-      prisma.studentResource.count().catch(() => 0),
+      prisma.campusResource.count().catch(() => 0),
       prisma.campusClub.count().catch(() => 0),
       prisma.campusFeature.count().catch(() => 0),
       prisma.notice.count().catch(() => 0),
