@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import {
   FileText,
   X,
@@ -12,49 +12,79 @@ import {
   FolderArchive,
 } from "lucide-react";
 import {
-  BEU_PAPERS_DATASET,
-  BRANCHES,
-  SEMESTERS,
-  BranchCode,
-} from "./ResourceMatrix";
+  ACADEMIC_BRANCHES,
+  ACADEMIC_SEMESTERS,
+  getAcademicDocumentYear,
+  type AcademicBranch,
+  type AcademicDocumentListItem,
+} from "@/types/academic-document";
+
+const BRANCHES = ACADEMIC_BRANCHES;
+const SEMESTERS = ACADEMIC_SEMESTERS;
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
-  initialBranch?: BranchCode;
+  initialBranch?: AcademicBranch;
+  documents: AcademicDocumentListItem[];
 }
 
 export const FullRepositorySheetModal: React.FC<Props> = ({
   isOpen,
   onClose,
-  initialBranch = "ALL",
+  initialBranch = "CSE",
+  documents,
 }) => {
   const [search, setSearch] = useState("");
   const [selectedBranch, setSelectedBranch] = useState<string>(initialBranch);
   const [selectedSem, setSelectedSem] = useState<string>("ALL");
   const [selectedType, setSelectedType] = useState<string>("ALL");
+  const [selectedYear, setSelectedYear] = useState("ALL");
+
+  useEffect(() => {
+    if (isOpen) setSelectedBranch(initialBranch);
+  }, [isOpen, initialBranch]);
 
   const filteredItems = useMemo(() => {
-    return BEU_PAPERS_DATASET.filter((item) => {
+    return documents.filter((item) => {
       const q = search.toLowerCase().trim();
       const matchesSearch =
         !q ||
         item.title.toLowerCase().includes(q) ||
-        item.code.toLowerCase().includes(q) ||
+        (item.courseCode || "").toLowerCase().includes(q) ||
         item.branch.toLowerCase().includes(q);
 
       const matchesBranch =
         selectedBranch === "ALL" || item.branch === selectedBranch;
 
       const matchesSem =
-        selectedSem === "ALL" || String(item.semester) === selectedSem;
+        selectedSem === "ALL" || item.semesters.includes(Number(selectedSem));
 
       const matchesType =
-        selectedType === "ALL" || item.type === selectedType;
+        selectedType === "ALL" || item.category === selectedType.toUpperCase();
+      const matchesYear =
+        selectedYear === "ALL" || getAcademicDocumentYear(item) === selectedYear;
 
-      return matchesSearch && matchesBranch && matchesSem && matchesType;
+      return matchesSearch && matchesBranch && matchesSem && matchesType && matchesYear;
     });
-  }, [search, selectedBranch, selectedSem, selectedType]);
+  }, [documents, search, selectedBranch, selectedSem, selectedType, selectedYear]);
+
+  const availableYears = useMemo(() => {
+    if (selectedType === "ALL") return [];
+    return Array.from(
+      new Set(
+        documents
+          .filter(
+            (document) =>
+              (selectedBranch === "ALL" || document.branch === selectedBranch) &&
+              (selectedSem === "ALL" || document.semesters.includes(Number(selectedSem))) &&
+              document.category === selectedType.toUpperCase()
+          )
+          .map(getAcademicDocumentYear)
+          .filter((year): year is string => Boolean(year))
+      )
+    ).sort((a, b) => b.localeCompare(a));
+  }, [documents, selectedBranch, selectedSem, selectedType]);
 
   if (!isOpen) return null;
 
@@ -130,7 +160,10 @@ export const FullRepositorySheetModal: React.FC<Props> = ({
                   <button
                     key={c.key}
                     type="button"
-                    onClick={() => setSelectedType(c.key)}
+                    onClick={() => {
+                      setSelectedType(c.key);
+                      setSelectedYear("ALL");
+                    }}
                     className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
                       active
                         ? "bg-primary text-primary-foreground shadow-2xs font-bold"
@@ -142,6 +175,23 @@ export const FullRepositorySheetModal: React.FC<Props> = ({
                 );
               })}
             </div>
+            {selectedType !== "ALL" && (
+              <label className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+                {selectedType === "syllabus"
+                  ? "Admission batch"
+                  : selectedType === "pyq"
+                    ? "Exam year"
+                    : "Academic year"}
+                <select
+                  value={selectedYear}
+                  onChange={(event) => setSelectedYear(event.target.value)}
+                  className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground"
+                >
+                  <option value="ALL">All</option>
+                  {availableYears.map((year) => <option key={year} value={year}>{year}</option>)}
+                </select>
+              </label>
+            )}
           </div>
 
           {/* Department & Semester Pills Grid */}
@@ -153,7 +203,10 @@ export const FullRepositorySheetModal: React.FC<Props> = ({
               </span>
               <button
                 type="button"
-                onClick={() => setSelectedBranch("ALL")}
+                onClick={() => {
+                  setSelectedBranch("ALL");
+                  setSelectedYear("ALL");
+                }}
                 className={`px-2.5 py-0.5 rounded-md text-xs font-semibold cursor-pointer ${
                   selectedBranch === "ALL"
                     ? "bg-secondary text-secondary-foreground font-bold"
@@ -166,7 +219,10 @@ export const FullRepositorySheetModal: React.FC<Props> = ({
                 <button
                   key={b}
                   type="button"
-                  onClick={() => setSelectedBranch(b)}
+                  onClick={() => {
+                    setSelectedBranch(b);
+                    setSelectedYear("ALL");
+                  }}
                   className={`px-2.5 py-0.5 rounded-md text-xs font-semibold cursor-pointer ${
                     selectedBranch === b
                       ? "bg-secondary text-secondary-foreground font-bold"
@@ -185,7 +241,10 @@ export const FullRepositorySheetModal: React.FC<Props> = ({
               </span>
               <button
                 type="button"
-                onClick={() => setSelectedSem("ALL")}
+                onClick={() => {
+                  setSelectedSem("ALL");
+                  setSelectedYear("ALL");
+                }}
                 className={`px-2 py-0.5 rounded-md text-xs font-semibold cursor-pointer ${
                   selectedSem === "ALL"
                     ? "bg-secondary text-secondary-foreground font-bold"
@@ -198,7 +257,10 @@ export const FullRepositorySheetModal: React.FC<Props> = ({
                 <button
                   key={sem}
                   type="button"
-                  onClick={() => setSelectedSem(String(sem))}
+                  onClick={() => {
+                    setSelectedSem(String(sem));
+                    setSelectedYear("ALL");
+                  }}
                   className={`px-2 py-0.5 rounded-md text-xs font-semibold cursor-pointer ${
                     selectedSem === String(sem)
                       ? "bg-secondary text-secondary-foreground font-bold"
@@ -242,7 +304,7 @@ export const FullRepositorySheetModal: React.FC<Props> = ({
                   TYPE
                 </th>
                 <th className="py-3 px-4 font-serif text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  EXAM YEAR
+                  BATCH / YEAR
                 </th>
                 <th className="py-3 px-4 text-right font-serif text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                   DIRECT DOWNLOAD
@@ -264,7 +326,7 @@ export const FullRepositorySheetModal: React.FC<Props> = ({
                 filteredItems.map((item) => (
                   <tr key={item.id} className="hover:bg-muted/30 transition-colors">
                     <td className="py-3.5 px-4 font-mono font-bold text-primary whitespace-nowrap">
-                      {item.code}
+                      {item.courseCode || "—"}
                     </td>
 
                     <td className="py-3.5 px-4 font-medium text-foreground">
@@ -272,33 +334,46 @@ export const FullRepositorySheetModal: React.FC<Props> = ({
                     </td>
 
                     <td className="py-3.5 px-4 font-mono text-xs text-muted-foreground whitespace-nowrap">
-                      <span className="font-bold text-foreground">{item.branch}</span> • S{item.semester}
+                      <span className="font-bold text-foreground">{item.branch}</span>
+                      {" · "}
+                      {item.semesters.map((semester) => `S${semester}`).join(", ")}
                     </td>
 
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       <span className="inline-block px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border border-primary/20 bg-accent text-primary">
-                        {item.type === "pyq" ? "BEU PYQ" : item.type === "midsem" ? "MID-SEM" : "SYLLABUS"}
+                        {item.category === "PYQ"
+                          ? "BEU PYQ"
+                          : item.category === "MIDSEM"
+                            ? "MID-SEM"
+                            : "SYLLABUS"}
                       </span>
+                      {item.examType && (
+                        <span className="ml-1 text-[10px] text-muted-foreground">{item.examType}</span>
+                      )}
                     </td>
 
                     <td className="py-3.5 px-4 font-mono text-muted-foreground whitespace-nowrap">
-                      {item.year}
+                      {getAcademicDocumentYear(item) || "Year not set"}
                     </td>
 
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                      <a
-                        href={item.downloadUrl}
-                        download
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-bold text-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground transition-all shadow-2xs"
-                      >
-                        <Download className="h-3.5 w-3.5" />
-                        <span>Download</span>
-                        {item.fileSize && (
-                          <span className="text-[10px] font-mono opacity-80 hidden md:inline">
-                            ({item.fileSize})
-                          </span>
-                        )}
-                      </a>
+                      {item.fileUrl ? (
+                        <a
+                          href={item.fileUrl}
+                          download
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-bold text-foreground shadow-2xs transition-all hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          <span>Download</span>
+                          {(item.fileSizeDisplay || item.fileSizeBytes) && (
+                            <span className="hidden font-mono text-[10px] opacity-80 md:inline">
+                              ({item.fileSizeDisplay || `${Math.round((item.fileSizeBytes || 0) / 1024)} KB`})
+                            </span>
+                          )}
+                        </a>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">Unavailable</span>
+                      )}
                     </td>
                   </tr>
                 ))

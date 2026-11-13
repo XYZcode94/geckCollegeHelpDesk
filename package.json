@@ -8,6 +8,7 @@
     "build": "prisma generate --schema=prisma/schema && next build",
     "start": "next start",
     "lint": "next lint",
+    "test": "tsx --test tests/academic-document.test.ts",
     "postinstall": "prisma generate --schema=prisma/schema",
     "contract:emit": "prisma contract emit",
     "seed": "prisma db seed",
@@ -16,7 +17,8 @@
     "seed:civil-syllabus": "tsx prisma/seed-civil-syllabus.ts",
     "seed:me-syllabus": "tsx prisma/seed-me-syllabus.ts",
     "seed:ee-syllabus": "tsx prisma/seed-ee-syllabus.ts",
-    "seed:ece-syllabus": "tsx prisma/seed-ece-syllabus.ts"
+    "seed:ece-syllabus": "tsx prisma/seed-ece-syllabus.ts",
+    "migrate:academic-repository": "prisma db execute --schema=prisma/schema --file=prisma/academic-repository.sql && tsx prisma/migrate-academic-repository.ts"
   },
   "prisma": {
     "schema": "prisma/schema",

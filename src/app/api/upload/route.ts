@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { v2 as cloudinary } from "cloudinary";
+import { getAuthorizedStaff } from "@/lib/authorization";
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -26,6 +27,13 @@ export async function POST(request: Request) {
     const formData = await request.formData();
     const file = formData.get("file") as File | null;
     const rawFolder = (formData.get("folder") as string) || "avatars";
+
+    if (rawFolder.trim().toLowerCase() === "academic-repository") {
+      const auth = await getAuthorizedStaff();
+      if (!auth || !["WEBMASTER", "ADMIN", "SUPER_ADMIN"].includes(auth.session.role)) {
+        return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
+      }
+    }
 
     if (!file) {
       return NextResponse.json({ success: false, message: "No file was uploaded." }, { status: 400 });

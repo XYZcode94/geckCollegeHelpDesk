@@ -72,6 +72,7 @@ function getNavigationForRole(
         { label: "Faculty Directory", href: "/staff/webmaster/faculty", icon: Users },
         { label: "Notice Board & Ticker", href: "/staff/webmaster/notices", icon: Bell },
         { label: "Student Resources", href: "/staff/webmaster/resources", icon: BookOpen },
+        { label: "Academic Repository", href: "/staff/webmaster/academic-repository", icon: FileSpreadsheet },
         { label: "Clubs & Facilities", href: "/staff/webmaster/campus", icon: Sparkles },
         { label: "Public Inquiries", href: "/staff/webmaster/inquiries", icon: Mail },
         { label: "My Profile", href: "/staff/profile", icon: User },

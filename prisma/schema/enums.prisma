@@ -88,6 +88,12 @@ enum VisitorStatus {
   REJECTED
 }
 
+enum AcademicDocumentCategory {
+  SYLLABUS
+  PYQ
+  MIDSEM
+}
+
 enum GrievanceStatus {
   PENDING
   IN_PROGRESS

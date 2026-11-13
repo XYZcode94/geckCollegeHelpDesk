@@ -10,6 +10,7 @@ import {
   ArrowRight,
   RefreshCw,
   FileText,
+  FileSpreadsheet,
   Sparkles,
   ExternalLink,
   ShieldAlert,
@@ -154,6 +155,14 @@ export default function WebmasterDashboard() {
       icon: BookOpen,
       tag: "Academics",
       highlights: ["BEU syllabus repositories", "Timetables & seating plans", "Career counseling desk"],
+    },
+    {
+      title: "Academic Repository",
+      desc: "Manage branch- and semester-specific syllabus documents, previous-year papers, and mid-semester papers.",
+      href: "/staff/webmaster/academic-repository",
+      icon: FileSpreadsheet,
+      tag: "Syllabus & Exams",
+      highlights: ["Upload and edit documents", "Set branch, semester, and year", "Verify and publish for students"],
     },
     {
       title: "Clubs, Hostels & Campus Dining",

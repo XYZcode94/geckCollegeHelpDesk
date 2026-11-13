@@ -17,6 +17,7 @@ model Department {
   sharedFaculty  FacultyDepartment[]
   subjects       Subject[]
   curricula      CurriculumSemester[]
+  academicDocuments AcademicDocument[]
   publicProfile  DepartmentProfile?
 
   // Relational institutional faculty directory
@@ -202,6 +203,46 @@ model CampusResource {
 
   @@index([slug])
   @@index([category])
+}
+
+model AcademicDocument {
+  id              String                   @id @default(cuid())
+  sourceKey       String?                  @unique
+  departmentId    String
+  department      Department               @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  category        AcademicDocumentCategory
+  courseCode      String?
+  title           String
+  admissionBatch  String?
+  examYear        Int?
+  academicYear    String?
+  examType        String?
+  fileUrl         String?
+  fileName        String?
+  fileType        String?
+  fileSizeBytes   Int?
+  fileSizeDisplay String?
+  legacyYear      Int?
+  isVerified      Boolean                  @default(false)
+  isPublished     Boolean                  @default(false)
+  semesters       AcademicDocumentSemester[]
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+
+  @@index([category, isPublished])
+  @@index([departmentId, category, isPublished])
+  @@index([examYear])
+  @@index([admissionBatch])
+  @@index([academicYear])
+}
+
+model AcademicDocumentSemester {
+  documentId String
+  document   AcademicDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  semester   Int
+
+  @@id([documentId, semester])
+  @@index([semester])
 }
 
 model FacultyMember {

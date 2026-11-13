@@ -6,6 +6,10 @@ import prisma from "@/lib/prisma";
 import { resolveFacultyPhoto } from "@/lib/facultyPhotoResolver";
 import { FacultyGridAvatar } from "@/components/faculty/FacultyGridAvatar";
 import {
+  SemesterCurriculum,
+  type CurriculumSemesterItem,
+} from "@/components/departments/SemesterCurriculum";
+import {
   Building2,
   Users,
   BookOpen,
@@ -45,39 +49,6 @@ interface FacultyCardItem {
   specialization: string;
   email: string;
   avatarUrl: string | null;
-}
-
-interface CourseItem {
-  code: string;
-  title: string;
-  credits: number;
-  type?: string;
-  lectureHours?: number | null;
-  lectureHoursDisplay?: string | null;
-  tutorialHours?: number | null;
-  practicalHours?: number | null;
-  duration?: string | null;
-}
-
-interface CurriculumSemesterItem {
-  semester: string;
-  semesterNumber?: number | null;
-  specialization?: string | null;
-  courses: CourseItem[];
-}
-
-function getCourseMode(course: CourseItem) {
-  const type = course.type?.toLowerCase().replace(/_/g, " ");
-  if (type === "lab" || type === "practical") return "Practical";
-  if (type === "theory") return "Theory";
-  if (type === "elective") {
-    if ((course.practicalHours ?? 0) > 0) return "Practical elective";
-    if ((course.lectureHours ?? 0) > 0) return "Theory elective";
-  }
-  if (type === "open course") return "Open course";
-  if (type === "internship") return "Internship";
-  if (type === "elective") return "Elective";
-  return type ? type.replace(/\b\w/g, (letter) => letter.toUpperCase()) : "Course";
 }
 
 export async function generateStaticParams() {
@@ -585,116 +556,28 @@ export default async function DepartmentDetailPage({ params }: Props) {
 
         {intakeCapacity > 0 && (
           <section className="space-y-5">
-          <div className="flex items-center gap-2.5 pb-2 border-b border-border">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <BookOpen className="h-4 w-4" />
-            </div>
-            <div>
-              <h2 className="text-base sm:text-lg font-bold">Curriculum Scheme &amp; Semester Credits</h2>
-              <p className="text-xs text-muted-foreground">Course codes and credit weightages under Bihar Engineering University</p>
-            </div>
-          </div>
-
-          {curriculumList.length > 0 ? (
-            <div className="space-y-5">
-              {curriculumList.map((sem, idx) => (
-                <div
-                  key={idx}
-                  className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/30 px-3 py-3 sm:px-5">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <h3 className="text-sm font-bold text-foreground">{sem.semester}</h3>
-                      {sem.specialization && (
-                        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                          {sem.specialization}
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-3 text-[11px] font-medium text-muted-foreground">
-                      <span>{sem.courses.length} courses</span>
-                      <span className="font-semibold text-foreground">
-                        {sem.courses.reduce((sum, course) => sum + (course.credits || 0), 0)} credits
-                      </span>
-                    </div>
+            {curriculumList.length > 0 ? (
+              <SemesterCurriculum departmentName={name} curricula={curriculumList} />
+            ) : (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2.5 border-b border-border pb-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <BookOpen className="h-4 w-4" />
                   </div>
-
-                  {sem.courses.length > 0 ? (
-                    <table className="w-full table-fixed text-left text-xs">
-                      <caption className="sr-only">{sem.semester} course codes, subjects, credits, and course modes</caption>
-                      <colgroup>
-                        <col className="w-[22%] sm:w-[20%]" />
-                        <col className="w-[39%] sm:w-[46%]" />
-                        <col className="w-[15%] sm:w-[12%]" />
-                        <col className="w-[24%] sm:w-[22%]" />
-                      </colgroup>
-                      <thead className="bg-muted/50 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground sm:text-[11px]">
-                        <tr>
-                          <th scope="col" className="px-2 py-2.5 sm:px-4">Course code</th>
-                          <th scope="col" className="px-2 py-2.5 sm:px-4">Subject name</th>
-                          <th scope="col" className="px-1 py-2.5 text-center sm:px-3">Credits</th>
-                          <th scope="col" className="px-2 py-2.5 text-center sm:px-4">Theory / practical</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-border">
-                        {sem.courses.map((course, cIdx) => {
-                          const mode = getCourseMode(course);
-                          const isPractical = mode.startsWith("Practical");
-
-                          return (
-                            <tr key={`${course.code}-${course.title}-${cIdx}`} className="align-top">
-                              <td className="break-all px-2 py-3 font-mono text-[10px] font-semibold text-primary sm:px-4 sm:text-xs">
-                                {course.code || "—"}
-                              </td>
-                              <td className="whitespace-normal break-words px-2 py-3 text-[11px] font-medium leading-4 text-foreground sm:px-4 sm:text-xs">
-                                {course.title}
-                                {(course.lectureHours != null ||
-                                  course.lectureHoursDisplay != null ||
-                                  course.tutorialHours != null ||
-                                  course.practicalHours != null ||
-                                  course.duration) && (
-                                  <span className="mt-1 block text-[10px] font-normal text-muted-foreground">
-                                    {(course.lectureHours != null ||
-                                      course.lectureHoursDisplay != null ||
-                                      course.tutorialHours != null ||
-                                      course.practicalHours != null) &&
-                                      `L/T/P ${course.lectureHoursDisplay ?? course.lectureHours ?? "—"}/${course.tutorialHours ?? "—"}/${course.practicalHours ?? "—"}`}
-                                    {course.duration && ` · ${course.duration}`}
-                                  </span>
-                                )}
-                              </td>
-                              <td className="px-1 py-3 text-center font-mono font-semibold text-foreground sm:px-3">
-                                {course.credits}
-                              </td>
-                              <td className="px-1 py-3 text-center sm:px-3">
-                                <span
-                                  className={`inline-flex max-w-full justify-center rounded-full px-1.5 py-1 text-[9px] font-semibold leading-3 sm:px-2 sm:text-[10px] ${
-                                    isPractical
-                                      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                                      : "bg-primary/10 text-primary"
-                                  }`}
-                                >
-                                  {mode}
-                                </span>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  ) : (
-                    <p className="px-4 py-6 text-center text-xs text-muted-foreground">
-                      No courses are listed for this semester yet.
+                  <div>
+                    <h2 className="text-base font-bold sm:text-lg">
+                      Curriculum Scheme &amp; Semester Credits
+                    </h2>
+                    <p className="text-xs text-muted-foreground">
+                      Select a semester to view its complete syllabus
                     </p>
-                  )}
+                  </div>
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-dashed border-border p-8 text-center text-xs text-muted-foreground">
-              The current curriculum is not available here. Please contact the department for the latest syllabus.
-            </div>
-          )}
+                <div className="rounded-2xl border border-dashed border-border p-8 text-center text-xs text-muted-foreground">
+                  The current curriculum is not available here. Please contact the department for the latest syllabus.
+                </div>
+              </div>
+            )}
           </section>
         )}
       </main>
