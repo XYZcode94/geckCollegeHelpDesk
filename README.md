@@ -44,8 +44,10 @@ Run `npm run migrate:timetable` to create timetable tables and import the existi
 Run `npm run migrate:academic-calendar` to create the annual calendar tables and import the existing 2026 holiday list exactly as currently published, including the five existing summary-card highlights. The importer is idempotent and preserves any existing calendar. New or edited calendars remain unpublished until their content is verified; an official PDF is optional, and is only exposed publicly after PDF verification. Configure `DATABASE_URL` and `DIRECT_URL` before running the migration; do not commit credentials.
 
 ## Gallery migration
-
 Run `npm run migrate:gallery` to add database-backed Drive folder, publication, archive, and ordering fields and import the existing two gallery albums without overwriting existing album details. Known broken cover links are cleared; cards use the first accessible event photo and show a non-broken placeholder when no photo is available. The Freshers Party folder ID currently configured in the project no longer exists in Drive, so Webmaster must replace it with the correct folder ID or upload a cover before publishing its gallery. Existing albums remain published by the migration. Configure `DATABASE_URL` and `DIRECT_URL` before running the migration; do not commit credentials.
+
+## Sports society migration
+Run `npm run migrate:sports-society` to create the database-managed sports society page and import the existing house profiles, championship history, sports disciplines, and varsity teams exactly once. The importer preserves all existing page content on reruns, so later Webmaster edits are not overwritten. Webmaster can manage the page at `/staff/webmaster/sports-society`; public house details open in a house-colored dialog and close from the close button, Escape, or the backdrop. Configure `DATABASE_URL` and `DIRECT_URL` before running the migration; do not commit credentials.
 
 ## Deploy on Vercel
 

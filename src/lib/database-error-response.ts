@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 
-type DatabaseResource = "academic calendar" | "timetable";
+type DatabaseResource = "academic calendar" | "timetable" | "sports society";
 
 const MIGRATIONS: Record<DatabaseResource, string> = {
   "academic calendar": "npm run migrate:academic-calendar",
   timetable: "npm run migrate:timetable",
+  "sports society": "npm run migrate:sports-society",
 };
 
 function getPrismaCode(error: unknown) {
