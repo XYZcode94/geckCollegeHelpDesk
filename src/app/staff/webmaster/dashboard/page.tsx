@@ -20,6 +20,7 @@ import {
   Activity,
   Layers,
   CheckCircle2,
+  Trophy,
 } from "lucide-react";
 
 interface WebmasterStats {
@@ -189,6 +190,14 @@ export default function WebmasterDashboard() {
       icon: Images,
       tag: "Campus Archive",
       highlights: ["Sports and Freshers albums", "Database-backed metadata", "Publish, archive, and cover controls"],
+    },
+    {
+      title: "Sports Society & Houses",
+      desc: "Manage house names, colors, mottos, roster links, championship history, sports disciplines, and varsity teams.",
+      href: "/staff/webmaster/sports-society",
+      icon: Trophy,
+      tag: "Sports CMS",
+      highlights: ["House-colored public cards and details", "Championship points and titles", "Varsity team roster and achievements"],
     },
     {
       title: "Clubs, Hostels & Campus Dining",

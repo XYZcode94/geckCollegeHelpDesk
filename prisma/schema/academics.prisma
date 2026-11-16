@@ -162,6 +162,78 @@ model CampusFeature {
   @@index([category])
 }
 
+model SportsSocietyPage {
+  id                    String               @id @default("default")
+  eyebrow               String
+  title                 String
+  description           String
+  championshipCupLabel  String
+  houseSectionTitle     String
+  houseCountLabel       String
+  historyTitle          String
+  sportsSectionTitle    String
+  varsitySectionTitle   String
+  varsityDescription    String
+  varsityRosterLabel    String
+  varsityTeamBadgeLabel String
+  houses                SportsSocietyHouse[]
+  sports                SportsSocietySport[]
+  varsityTeams          SportsSocietyTeam[]
+  updatedAt             DateTime             @updatedAt
+}
+
+model SportsSocietyHouse {
+  id                 String                       @id
+  pageId             String                       @default("default")
+  page               SportsSocietyPage            @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  name               String
+  colorName          String
+  motto              String
+  rosterPdfUrl       String?
+  galleryRedirectUrl String
+  sortOrder          Int                          @default(0)
+  championshipHistory SportsSocietyChampionship[]
+
+  @@index([pageId, sortOrder])
+}
+
+model SportsSocietyChampionship {
+  id      String             @id @default(cuid())
+  houseId String
+  house   SportsSocietyHouse @relation(fields: [houseId], references: [id], onDelete: Cascade)
+  year    String
+  titles  String[]           @default([])
+  points  Int
+  sortOrder Int              @default(0)
+
+  @@unique([houseId, year])
+  @@index([houseId, sortOrder])
+}
+
+model SportsSocietySport {
+  id       String            @id @default(cuid())
+  pageId   String            @default("default")
+  page     SportsSocietyPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  name     String
+  sortOrder Int              @default(0)
+
+  @@unique([pageId, name])
+  @@index([pageId, sortOrder])
+}
+
+model SportsSocietyTeam {
+  id           String            @id
+  pageId       String            @default("default")
+  page         SportsSocietyPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  sport        String
+  captain      String
+  coach        String
+  achievements String
+  sortOrder    Int               @default(0)
+
+  @@index([pageId, sortOrder])
+}
+
 model GalleryAlbum {
   id          String   @id @default(cuid())
   title       String

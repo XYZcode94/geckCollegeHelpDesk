@@ -24,6 +24,7 @@ export type Permission =
   | "academic-calendar.manage"
   | "gallery.view"
   | "gallery.manage"
+  | "sports-society.manage"
   | "classes.view"
 
   // Complaints & Help Desk
@@ -61,6 +62,7 @@ const ALL_PERMISSIONS: Permission[] = [
   "academic-calendar.manage",
   "gallery.view",
   "gallery.manage",
+  "sports-society.manage",
   "classes.view",
   "complaints.view",
   "complaints.manage",
@@ -90,6 +92,7 @@ export const ROLE_PERMISSIONS: Record<StaffRoleType, Permission[]> = {
     "academic-calendar.manage",
     "gallery.view",
     "gallery.manage",
+    "sports-society.manage",
     "hostel.view",
     "hostel.manage",
     "notices.publish",
