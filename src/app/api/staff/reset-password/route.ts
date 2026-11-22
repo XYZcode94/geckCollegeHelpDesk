@@ -33,6 +33,9 @@ export async function POST(request: Request) {
     const staff = await prisma.staff.findFirst({
       where: {
         resetToken: hashedToken,
+        role: {
+          notIn: ["ADMIN", "SUPER_ADMIN"],
+        },
         resetTokenExpiry: {
           gt: new Date(),
         },
@@ -67,8 +70,11 @@ export async function POST(request: Request) {
       success: true,
       message: "Password has been successfully reset. Please log in with your new password.",
     });
-  } catch (error: any) {
-    console.error("Staff Reset Password API Error:", error);
+  } catch (error) {
+    console.error(
+      "Staff Reset Password API Error:",
+      error instanceof Error ? error.message : "Unknown password reset error."
+    );
     return NextResponse.json(
       { success: false, message: "Internal server error. Could not reset password." },
       { status: 500 }

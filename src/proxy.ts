@@ -55,6 +55,9 @@ export async function proxy(request: NextRequest) {
   if (pathname.startsWith("/admin")) {
     const adminToken = request.cookies.get("admin_session")?.value;
     const isAdminLogin = pathname === "/admin/login";
+    const isAdminRecovery =
+      pathname === "/admin/forgot-password" ||
+      pathname === "/admin/reset-password";
 
     let isValidAdmin = false;
     if (adminToken) {
@@ -68,7 +71,7 @@ export async function proxy(request: NextRequest) {
       }
     }
 
-    if (!isValidAdmin && !isAdminLogin) {
+    if (!isValidAdmin && !isAdminLogin && !isAdminRecovery) {
       const loginUrl = new URL("/admin/login", request.url);
       const response = NextResponse.redirect(loginUrl);
       if (adminToken) {

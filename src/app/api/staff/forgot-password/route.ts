@@ -54,6 +54,7 @@ export async function POST(request: Request) {
         id: true,
         fullName: true,
         email: true,
+        role: true,
         status: true,
         employeeId: true,
       },
@@ -67,7 +68,12 @@ export async function POST(request: Request) {
     };
 
     // 3. Only ACTIVE staff members can reset password
-    if (!staff || staff.status !== "ACTIVE") {
+    if (
+      !staff ||
+      staff.status !== "ACTIVE" ||
+      staff.role === "ADMIN" ||
+      staff.role === "SUPER_ADMIN"
+    ) {
       return NextResponse.json(genericResponse, {
         status: 200,
       });
