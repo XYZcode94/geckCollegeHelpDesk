@@ -138,6 +138,14 @@ export default function AdminLoginPage() {
                 </>
               )}
             </button>
+            <div className="text-right">
+              <Link
+                href="/admin/forgot-password"
+                className="text-xs font-semibold text-primary hover:underline"
+              >
+                Forgot Password?
+              </Link>
+            </div>
           </form>
         </div>
 
