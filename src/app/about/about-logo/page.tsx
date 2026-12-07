@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Sparkles, BookOpen, Flame, Atom, Cog } from "lucide-react";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "About College Logo | GEC Kishanganj",
-  description: "Symbolism, history, and meaning behind the official emblem of GEC Kishanganj.",
-};
+export const metadata: Metadata = createPageMetadata({
+  path: "/about/about-logo",
+  title: "About the College Logo",
+  description: "History and symbolism of the official Government Engineering College Kishanganj emblem.",
+});
 
 export default function AboutLogoPage() {
   return (

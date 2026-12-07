@@ -5,8 +5,17 @@ import {
   DepartmentsClientView,
   DepartmentListItem,
 } from "@/components/departments/DepartmentsClientView";
+import { createPageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = createPageMetadata({
+  path: "/departments",
+  title: "Engineering Departments & B.Tech Programmes",
+  description:
+    "Explore engineering departments, programme information, laboratories, faculty listings, and curricula at Government Engineering College Kishanganj.",
+});
 
 export default async function DepartmentsIndexPage() {
   let departments: DepartmentListItem[] = [];

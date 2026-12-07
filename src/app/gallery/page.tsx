@@ -5,8 +5,17 @@ import {
   GalleryIndexClientView,
   AlbumItem,
 } from "@/components/gallery/GalleryIndexClientView";
+import { createPageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = createPageMetadata({
+  path: "/gallery",
+  title: "Campus Gallery",
+  description:
+    "Browse published campus photography and event albums from Government Engineering College Kishanganj.",
+});
 
 export default async function GalleryPage() {
   let albums: AlbumItem[] = [];

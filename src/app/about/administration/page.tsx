@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Mail, ShieldCheck } from "lucide-react";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "College Administration | GEC Kishanganj",
-  description: "Official administrative leadership and statutory authorities of GEC Kishanganj.",
-};
+export const metadata: Metadata = createPageMetadata({
+  path: "/about/administration",
+  title: "College Administration",
+  description: "Published administrative leadership and statutory authorities of Government Engineering College Kishanganj.",
+});
 
 interface AdminOfficer {
   name: string;

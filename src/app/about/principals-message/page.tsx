@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Quote, Mail, Phone, UserCheck } from "lucide-react";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Principal's Message | GEC Kishanganj",
-  description: "Official welcome address from the Principal of Government Engineering College Kishanganj.",
-};
+export const metadata: Metadata = createPageMetadata({
+  path: "/about/principals-message",
+  title: "Principal's Message",
+  description: "Welcome and academic perspective from the Principal of Government Engineering College Kishanganj.",
+});
 
 export default function PrincipalsMessagePage() {
   return (

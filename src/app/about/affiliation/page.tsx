@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { ShieldCheck } from "lucide-react";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Affiliation & Intake | GEC Kishanganj",
-  description: "AICTE approval and Bihar Engineering University affiliation details for GEC Kishanganj.",
-};
+export const metadata: Metadata = createPageMetadata({
+  path: "/about/affiliation",
+  title: "Affiliation & Approved Intake",
+  description: "Published AICTE approval, Bihar Engineering University affiliation, and programme intake information for GEC Kishanganj.",
+});
 
 const INTAKE_DATA = [
   { sl: 1, branch: "Civil Engineering", year: 2019, intake: 60 },

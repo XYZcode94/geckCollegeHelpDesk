@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
+import { createPageMetadata, normalizeRouteSlug } from "@/lib/seo";
 import {
   ArrowLeft,
   Download,
@@ -42,7 +43,13 @@ interface AttachmentItemPayload {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const normalizedSlug = slug.toLowerCase().trim();
+  const normalizedSlug = normalizeRouteSlug(slug);
+  if (!normalizedSlug) {
+    return {
+      title: "Resource Not Found",
+      robots: { index: false, follow: false },
+    };
+  }
 
   try {
     const item = await prisma.campusResource.findFirst({
@@ -50,17 +57,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       select: { title: true, description: true },
     });
     if (item) {
-      return {
-        title: `${item.title} | GEC Kishanganj`,
+      return createPageMetadata({
+        path: `/resources/${normalizedSlug}`,
+        title: item.title,
         description: item.description,
-      };
+      });
     }
-  } catch {
-    // fallback
+  } catch (error) {
+    console.warn("Resource metadata lookup failed:", error);
   }
 
   return {
-    title: "Campus Resource Desk | GEC Kishanganj",
+    title: "Resource Not Found",
+    robots: { index: false, follow: false },
   };
 }
 
@@ -78,7 +87,8 @@ export async function generateStaticParams() {
 
 export default async function DedicatedResourcePage({ params }: Props) {
   const { slug } = await params;
-  const normalizedSlug = slug.toLowerCase().trim();
+  const normalizedSlug = normalizeRouteSlug(slug);
+  if (!normalizedSlug) notFound();
 
   // Redirect notices slug directly to circulars feed
   if (normalizedSlug === "notices") {

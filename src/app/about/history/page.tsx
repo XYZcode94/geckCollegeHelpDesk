@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Building2, MapPin } from "lucide-react";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "History & Genesis | GEC Kishanganj",
-  description: "Genesis and background of Government Engineering College Kishanganj under Saat Nishchaya Scheme.",
-};
+export const metadata: Metadata = createPageMetadata({
+  path: "/about/history",
+  title: "College History & Institutional Genesis",
+  description: "History of Government Engineering College Kishanganj, its establishment under the Saat Nishchaya Scheme, and its Bihar Engineering University affiliation.",
+});
 
 export default function HistoryPage() {
   return (

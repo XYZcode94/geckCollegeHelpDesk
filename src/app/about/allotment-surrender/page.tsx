@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { Loader2, FileSpreadsheet } from "lucide-react";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Allotment & Surrender Report | GEC Kishanganj",
-  description: "BCECEB counseling allotment data and surrender seat report.",
-};
+export const metadata: Metadata = createPageMetadata({
+  path: "/about/allotment-surrender",
+  title: "Allotment & Surrender Report",
+  description: "BCECEB counselling allotment and surrendered-seat information published by GEC Kishanganj.",
+  robots: { index: false, follow: true },
+});
 
 export default function AllotmentSurrenderPage() {
   return (
