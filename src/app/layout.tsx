@@ -1,15 +1,22 @@
+
 import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
+import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import SiteShell from "@/components/SiteShell";
 import ScrollTransitions from "@/components/ScrollTransitions";
 import prisma from "@/lib/prisma";
 
-const manrope = Manrope({ subsets: ["latin"], display: "swap" });
+const manrope = Manrope({
+  subsets: ["latin"],
+  display: "swap",
+});
 
-const siteUrl = process.env.SITE_URL || "https://geckcollegehelpdesk.vercel.app/";
+const siteUrl =
+  process.env.SITE_URL ||
+  "https://geckcollegehelpdesk.vercel.app/";
 
 export const viewport: Viewport = {
   themeColor: [
@@ -22,16 +29,27 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+
   title: {
     default: "Government Engineering College Kishanganj | Official Portal",
     template: "%s | GEC Kishanganj",
   },
+
   description:
     "Official portal of Government Engineering College Kishanganj, Bihar. Access circular notices, semester exam results, departmental admissions, and campus operations.",
+
   applicationName: "GEC Kishanganj Portal",
-  authors: [{ name: "Government Engineering College Kishanganj", url: siteUrl }],
+
+  authors: [
+    {
+      name: "Government Engineering College Kishanganj",
+      url: siteUrl,
+    },
+  ],
+
   creator: "GEC Kishanganj Technical Team",
   publisher: "Government Engineering College Kishanganj",
+
   keywords: [
     "GEC Kishanganj",
     "Government Engineering College Kishanganj",
@@ -44,7 +62,11 @@ export const metadata: Metadata = {
     "AI ML Engineering Bihar",
     "Semester Results Kishanganj",
   ],
-  alternates: { canonical: "./" },
+
+  alternates: {
+    canonical: "./",
+  },
+
   openGraph: {
     type: "website",
     locale: "en_IN",
@@ -53,6 +75,7 @@ export const metadata: Metadata = {
     title: "Government Engineering College Kishanganj | Official Portal",
     description:
       "Access student notifications, academic circulars, campus helplines, and department desks at GEC Kishanganj.",
+
     images: [
       {
         url: "/og-image.jpg",
@@ -62,6 +85,7 @@ export const metadata: Metadata = {
       },
     ],
   },
+
   twitter: {
     card: "summary_large_image",
     title: "Government Engineering College Kishanganj",
@@ -69,9 +93,12 @@ export const metadata: Metadata = {
       "Official academic portal: Notices, examination results, admissions, and campus utilities.",
     images: ["/og-image.jpg"],
   },
+
+  // Google Search Console Verification
   verification: {
     google: "JPfAuH80VuolNoFCXmsbA0KReQKQXd_mRkoPyncCgY4",
   },
+
   robots: {
     index: true,
     follow: true,
@@ -83,6 +110,7 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon-16x16.png",
@@ -92,12 +120,22 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({
   children,
-}: Readonly<{ children: React.ReactNode }>) {
-  let departments: { name: string; code: string; href: string }[] = [];
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  let departments: {
+    name: string;
+    code: string;
+    href: string;
+  }[] = [];
 
   try {
     const dbDepts = await prisma.department.findMany({
-      select: { name: true, code: true, slug: true },
+      select: {
+        name: true,
+        code: true,
+        slug: true,
+      },
       orderBy: { code: "asc" },
     });
 
@@ -107,7 +145,11 @@ export default async function RootLayout({
       href: `/departments/${(d.slug || d.code).toLowerCase()}`,
     }));
   } catch (error) {
-    console.error("Failed to prefetch departments in RootLayout:", error);
+    console.error(
+      "Failed to prefetch departments in RootLayout:",
+      error
+    );
+
     departments = [];
   }
 
@@ -117,9 +159,38 @@ export default async function RootLayout({
         suppressHydrationWarning
         className={`${manrope.className} min-h-svh flex flex-col bg-background text-foreground antialiased transition-colors duration-300`}
       >
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <SiteShell initialDepartments={departments}>{children}</SiteShell>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <SiteShell initialDepartments={departments}>
+            {children}
+          </SiteShell>
+
           <ScrollTransitions />
+
+          {/* Google Analytics 4 */}
+          <Script
+            src="https://www.googletagmanager.com/gtag/js?id=G-NCTGYPBFRY"
+            strategy="afterInteractive"
+          />
+
+          <Script
+            id="google-analytics"
+            strategy="afterInteractive"
+          >
+            {`
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){window.dataLayer.push(arguments);}
+              window.gtag = gtag;
+              gtag('js', new Date());
+              gtag('config', 'G-NCTGYPBFRY');
+            `}
+          </Script>
+
+          {/* Vercel Analytics */}
           <Analytics />
         </ThemeProvider>
       </body>
