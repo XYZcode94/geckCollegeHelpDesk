@@ -1,4 +1,3 @@
-
 import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
@@ -159,6 +158,16 @@ export default async function RootLayout({
         suppressHydrationWarning
         className={`${manrope.className} min-h-svh flex flex-col bg-background text-foreground antialiased transition-colors duration-300`}
       >
+        {/* Google Tag Manager (noscript) */}
+        <noscript>
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-W5NPGDWM"
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
+
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -171,22 +180,17 @@ export default async function RootLayout({
 
           <ScrollTransitions />
 
-          {/* Google Analytics 4 */}
+          {/* Google Tag Manager */}
           <Script
-            src="https://www.googletagmanager.com/gtag/js?id=G-NCTGYPBFRY"
-            strategy="afterInteractive"
-          />
-
-          <Script
-            id="google-analytics"
+            id="google-tag-manager"
             strategy="afterInteractive"
           >
             {`
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){window.dataLayer.push(arguments);}
-              window.gtag = gtag;
-              gtag('js', new Date());
-              gtag('config', 'G-NCTGYPBFRY');
+              (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+              new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+              j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+              'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+              })(window,document,'script','dataLayer','GTM-W5NPGDWM');
             `}
           </Script>
 
