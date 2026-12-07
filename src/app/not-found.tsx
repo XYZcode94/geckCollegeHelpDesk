@@ -43,18 +43,18 @@ export default function NotFound() {
             <span>Route Severed // 404</span>
           </div>
 
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight text-foreground">
+          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-foreground">
             Page Not Found
           </h1>
 
           <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-lg">
-            The requested path <span className="font-semibold text-foreground font-mono">{pathname || "/unknown"}</span> could not be resolved or has moved permanently.
+            The requested path <span className="font-semibold text-foreground font-mono break-all">{pathname || "/unknown"}</span> could not be resolved or has moved permanently.
           </p>
 
-          <div className="pt-4">
+          <div className="pt-2">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline group"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline group"
             >
               <Home className="h-4 w-4 transition-transform group-hover:-translate-y-0.5" />
               <span>Return to Home</span>
@@ -73,8 +73,7 @@ export default function NotFound() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search active pages..."
-              className="w-full bg-transparent pl-7 pr-2 py-1 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
-              autoFocus
+              className="w-full min-h-11 bg-transparent pl-7 pr-2 py-2 text-base sm:text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
             />
           </div>
 
@@ -111,7 +110,7 @@ export default function NotFound() {
       </div>
 
       {/* Technical Footer */}
-      <div className="w-full max-w-7xl mx-auto border-t border-border/50 pt-6 mt-12 flex items-center justify-between text-xs text-muted-foreground">
+      <div className="w-full max-w-7xl mx-auto border-t border-border/50 pt-6 mt-12 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
         <span className="font-mono">Status: 404_UNRESOLVED</span>
         <Link href="/contact" className="hover:text-foreground transition-colors">
           Contact Web Desk

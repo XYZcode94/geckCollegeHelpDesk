@@ -404,7 +404,8 @@ export const Footer = () => {
                       <a
                         href="mailto:geckishanganj@gmail.com"
                         className="
-                          break-words
+                          break-all
+                          sm:break-words
                           font-medium
                           text-foreground
                           transition-colors
@@ -422,7 +423,8 @@ export const Footer = () => {
                       <a
                         href="mailto:geck.tpo@gmail.com"
                         className="
-                          break-words
+                          break-all
+                          sm:break-words
                           font-medium
                           text-foreground
                           transition-colors
@@ -475,8 +477,10 @@ export const Footer = () => {
                     aria-label="Twitter / X"
                     className="
                       flex
-                      h-8
-                      w-8
+                      h-11
+                      w-11
+                      sm:h-9
+                      sm:w-9
                       shrink-0
                       items-center
                       justify-center
@@ -510,8 +514,10 @@ export const Footer = () => {
                     aria-label="Facebook"
                     className="
                       flex
-                      h-8
-                      w-8
+                      h-11
+                      w-11
+                      sm:h-9
+                      sm:w-9
                       shrink-0
                       items-center
                       justify-center
@@ -545,8 +551,10 @@ export const Footer = () => {
                     aria-label="Instagram"
                     className="
                       flex
-                      h-8
-                      w-8
+                      h-11
+                      w-11
+                      sm:h-9
+                      sm:w-9
                       shrink-0
                       items-center
                       justify-center
@@ -578,8 +586,10 @@ export const Footer = () => {
                     aria-label="YouTube"
                     className="
                       flex
-                      h-8
-                      w-8
+                      h-11
+                      w-11
+                      sm:h-9
+                      sm:w-9
                       shrink-0
                       items-center
                       justify-center
@@ -732,8 +742,10 @@ function FooterLinks({
     >
       <summary
         className="
-          mb-3
+          mb-2
           flex
+          min-h-11
+          md:min-h-0
           cursor-pointer
           list-none
           items-center
@@ -744,6 +756,7 @@ function FooterLinks({
           uppercase
           tracking-wider
           text-foreground
+          md:mb-3
           md:cursor-default
           md:pointer-events-none
           [&::-webkit-details-marker]:hidden
@@ -770,7 +783,8 @@ function FooterLinks({
           z-20
           flex
           flex-col
-          gap-2.5
+          gap-1
+          md:gap-2.5
         "
       >
         {links.map(([label, href]) => (
@@ -782,10 +796,14 @@ function FooterLinks({
               relative
               z-20
               flex
+              min-h-11
+              md:min-h-0
               min-w-0
               items-center
               justify-between
               gap-3
+              py-1.5
+              md:py-0
               text-xs
               text-muted-foreground
               transition-colors

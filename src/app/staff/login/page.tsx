@@ -132,13 +132,13 @@ const handleLogin = async (e: React.FormEvent) => {
   };
 
   return (
-    <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xl">
+    <div className="rounded-3xl border border-border bg-card p-5 sm:p-8 shadow-xl">
       <div className="flex items-center gap-3.5 border-b border-border pb-6 mb-6">
-        <div className="h-12 w-12 rounded-2xl bg-accent border border-primary/20 flex items-center justify-center text-primary shadow-xs">
-          <Briefcase className="h-6 w-6" />
+        <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-2xl bg-accent border border-primary/20 flex items-center justify-center text-primary shadow-xs shrink-0">
+          <Briefcase className="h-5 w-5 sm:h-6 sm:w-6" />
         </div>
-        <div>
-          <h1 className="text-xl font-extrabold tracking-tight text-foreground">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-foreground">
             Staff Operations Console
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5 font-medium">
@@ -170,19 +170,19 @@ const handleLogin = async (e: React.FormEvent) => {
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               placeholder="e.g. hod.cse@geckishanganj.ac.in or EMP-1001"
-              className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition font-medium disabled:opacity-60"
+              className="w-full min-h-11 pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-base sm:text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition font-medium disabled:opacity-60"
             />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               Password *
             </label>
             <Link
               href="/staff/forgot-password"
-              className="text-xs font-semibold text-primary hover:underline transition"
+              className="text-xs font-semibold text-primary hover:underline transition py-1"
             >
               Trouble logging in?
             </Link>
@@ -197,13 +197,14 @@ const handleLogin = async (e: React.FormEvent) => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••"
-              className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition disabled:opacity-60"
+              className="w-full min-h-11 pl-10 pr-12 py-2.5 rounded-xl border border-border bg-background text-base sm:text-sm text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition disabled:opacity-60"
             />
             <button
               type="button"
               tabIndex={-1}
+              aria-label={showPassword ? "Hide password" : "Show password"}
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 h-10 w-10 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground cursor-pointer"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" />
@@ -218,7 +219,7 @@ const handleLogin = async (e: React.FormEvent) => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-primary text-primary-foreground hover:opacity-90 active:scale-[0.99] disabled:opacity-50 font-bold text-xs uppercase tracking-wider transition shadow-sm cursor-pointer"
+            className="w-full min-h-11 flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-primary text-primary-foreground hover:opacity-90 active:scale-[0.99] disabled:opacity-50 font-bold text-xs uppercase tracking-wider transition shadow-sm cursor-pointer"
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -242,7 +243,7 @@ export default function StaffLoginPage() {
       <div className="mx-auto w-full max-w-md space-y-4">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors mb-2"
+          className="inline-flex items-center gap-1.5 min-h-10 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors mb-2"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back to College Main Portal</span>
@@ -259,16 +260,16 @@ export default function StaffLoginPage() {
           <StaffLoginForm />
         </Suspense>
 
-        <div className="flex items-center justify-between text-xs font-medium text-muted-foreground px-2 pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-muted-foreground px-2 pt-2">
           <Link
             href="/student/login"
-            className="hover:text-primary underline transition"
+            className="hover:text-primary underline transition py-1"
           >
             Student Portal
           </Link>
           <Link
             href="/admin/login"
-            className="hover:text-primary underline transition"
+            className="hover:text-primary underline transition py-1"
           >
             Super Admin Console
           </Link>

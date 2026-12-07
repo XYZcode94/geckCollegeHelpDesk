@@ -11,26 +11,28 @@ interface Props {
 
 export function ResidentDetailsModal({ resident, onClose }: Props) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div className="bg-white border border-slate-200 w-full max-w-md rounded-2xl shadow-xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-          <div className="flex items-center gap-2">
-            <User className="h-5 w-5 text-indigo-600" />
-            <h3 className="text-sm font-extrabold text-slate-900">Resident Dossier</h3>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-200">
+      <div className="bg-white border border-slate-200 w-full max-w-md max-h-[90dvh] flex flex-col rounded-2xl shadow-xl overflow-hidden">
+        <div className="px-4 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <User className="h-5 w-5 text-indigo-600 shrink-0" />
+            <h3 className="text-sm font-extrabold text-slate-900 truncate">Resident Dossier</h3>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 transition cursor-pointer"
+            aria-label="Close modal"
+            className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition cursor-pointer shrink-0"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="p-6 space-y-4 text-xs">
+        <div className="p-4 sm:p-6 space-y-4 text-xs overflow-y-auto overscroll-contain">
           {/* Student Header */}
           <div className="p-4 bg-indigo-50/60 border border-indigo-100 rounded-xl">
-            <h4 className="text-base font-bold text-indigo-950">{resident.fullName}</h4>
-            <div className="flex items-center gap-2 text-indigo-700 font-mono mt-0.5">
+            <h4 className="text-base font-bold text-indigo-950 break-words">{resident.fullName}</h4>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-indigo-700 font-mono mt-0.5">
               <span>{resident.rollNo}</span>
               <span>·</span>
               <span>{resident.department} (Sem {resident.currentSemester})</span>
@@ -38,7 +40,7 @@ export function ResidentDetailsModal({ resident, onClose }: Props) {
           </div>
 
           {/* Allocation Details */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
             <div className="p-3 border border-slate-200 rounded-xl bg-slate-50">
               <span className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1">
                 <Building className="h-3 w-3" /> Hostel Block

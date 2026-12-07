@@ -150,20 +150,20 @@ export function StaffDirectory({ refreshKey }: { refreshKey?: number }) {
   }, [staffList, search, roleFilter, statusFilter]);
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-5">
+    <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-xs space-y-5">
       {/* Top Controls Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2 border-b border-border/60">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary shrink-0">
             <Users className="h-5 w-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h2 className="text-base font-bold text-foreground">Personnel Directory</h2>
             <p className="text-xs text-muted-foreground">Manage active accounts, role delegation, and access status</p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
           <div className="relative w-full sm:w-60">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
             <input
@@ -171,16 +171,16 @@ export function StaffDirectory({ refreshKey }: { refreshKey?: number }) {
               placeholder="Search personnel, ID, email..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 border border-input rounded-xl bg-background text-xs text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-xs transition"
+              className="w-full h-11 sm:h-9 pl-9 pr-3 py-1.5 border border-input rounded-xl bg-background text-base sm:text-xs text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-xs transition"
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <Filter className="h-3.5 w-3.5 text-muted-foreground shrink-0 hidden sm:block" />
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="py-1.5 px-2.5 text-xs rounded-xl border border-input bg-background text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer shadow-xs"
+              className="flex-1 sm:flex-initial h-11 sm:h-9 py-1.5 px-2.5 text-base sm:text-xs rounded-xl border border-input bg-background text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer shadow-xs"
             >
               <option value="ALL">All Roles</option>
               <option value="SUPER_ADMIN">SUPER_ADMIN</option>
@@ -201,7 +201,7 @@ export function StaffDirectory({ refreshKey }: { refreshKey?: number }) {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="py-1.5 px-2.5 text-xs rounded-xl border border-input bg-background text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer shadow-xs"
+              className="flex-1 sm:flex-initial h-11 sm:h-9 py-1.5 px-2.5 text-base sm:text-xs rounded-xl border border-input bg-background text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer shadow-xs"
             >
               <option value="ALL">All Status</option>
               <option value="ACTIVE">Active</option>
@@ -211,7 +211,8 @@ export function StaffDirectory({ refreshKey }: { refreshKey?: number }) {
             <button
               onClick={fetchStaff}
               disabled={loading}
-              className="p-1.5 rounded-xl border border-border bg-background hover:bg-muted text-muted-foreground transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
+              aria-label="Refresh Directory"
+              className="h-11 w-11 sm:h-9 sm:w-9 flex items-center justify-center rounded-xl border border-border bg-background hover:bg-muted text-muted-foreground transition-colors disabled:opacity-50 cursor-pointer shadow-xs shrink-0"
               title="Refresh Directory"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
@@ -228,7 +229,7 @@ export function StaffDirectory({ refreshKey }: { refreshKey?: number }) {
         </div>
       )}
 
-      {/* Directory Table */}
+      {/* Directory Listing */}
       {loading ? (
         <div className="py-16 text-center text-xs text-muted-foreground flex flex-col items-center justify-center gap-2">
           <Loader2 className="h-5 w-5 animate-spin text-primary" />
@@ -239,8 +240,128 @@ export function StaffDirectory({ refreshKey }: { refreshKey?: number }) {
           No personnel match your search criteria.
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
+        <>
+          {/* Mobile Personnel Cards */}
+          <div className="md:hidden space-y-3">
+            {filtered.map((member) => {
+              const isRootAdmin = member.email.toLowerCase() === "admin@gec.ac.in";
+
+              return (
+                <div
+                  key={member.id}
+                  className="rounded-2xl border border-border bg-background/60 p-4 space-y-3 text-xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-foreground break-words">{member.fullName}</div>
+                      <div className="text-[11px] text-muted-foreground flex items-center gap-1.5 mt-0.5">
+                        <Mail className="h-3 w-3 shrink-0" />
+                        <span className="break-all">{member.email}</span>
+                      </div>
+                      {member.phone && (
+                        <div className="text-[10px] text-muted-foreground/80 flex items-center gap-1 mt-0.5 font-mono">
+                          <Phone className="h-2.5 w-2.5 shrink-0" />
+                          <span>{member.phone}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <span
+                      className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold text-[10px] ${
+                        member.status === "ACTIVE"
+                          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+                          : "bg-destructive/10 text-destructive border border-destructive/20"
+                      }`}
+                    >
+                      {member.status === "ACTIVE" ? (
+                        <CheckCircle2 className="h-3 w-3" />
+                      ) : (
+                        <XCircle className="h-3 w-3" />
+                      )}
+                      {member.status}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/60">
+                    <span className="font-mono font-bold text-foreground px-2 py-0.5 rounded-md bg-muted/60 border border-border/60">
+                      {member.employeeId}
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold text-[10px] bg-primary/10 border border-primary/20 text-primary">
+                      <Shield className="h-2.5 w-2.5" />
+                      {member.role}
+                    </span>
+                    {member.mustChangePassword ? (
+                      <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 text-[11px] font-medium">
+                        <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
+                        <span>Temporary Key</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 text-[11px] font-medium">
+                        <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                        <span>Initialized</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <div className="inline-flex items-center gap-1 text-[11px] font-medium text-foreground">
+                      <Building2 className="h-3 w-3 text-muted-foreground shrink-0" />
+                      <span>{member.department}</span>
+                    </div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5">{member.designation}</div>
+                  </div>
+
+                  <div className="pt-2 border-t border-border/60">
+                    {isRootAdmin ? (
+                      <span className="inline-block text-[10px] font-mono text-muted-foreground font-semibold px-2.5 py-1 rounded bg-muted/40 border border-border/40">
+                        ROOT PROTECTED
+                      </span>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => toggleStatus(member.id, member.status, member.email)}
+                          disabled={actionId === member.id}
+                          className={`flex-1 min-h-10 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-50 ${
+                            member.status === "ACTIVE"
+                              ? "border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10"
+                              : "border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10"
+                          }`}
+                        >
+                          {actionId === member.id ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin mx-auto" />
+                          ) : member.status === "ACTIVE" ? (
+                            "Suspend"
+                          ) : (
+                            "Activate"
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => deleteStaff(member.id, member.fullName, member.email)}
+                          disabled={actionId === member.id}
+                          aria-label="Delete staff record"
+                          className="h-10 w-10 flex items-center justify-center rounded-xl border border-border text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                          title="Delete staff record"
+                        >
+                          {actionId === member.id ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin text-destructive" />
+                          ) : (
+                            <Trash2 className="h-4 w-4" />
+                          )}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop Directory Table */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full min-w-[780px] text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-border/80 text-muted-foreground font-semibold">
                 <th className="pb-3 px-3">Personnel</th>
@@ -378,7 +499,8 @@ export function StaffDirectory({ refreshKey }: { refreshKey?: number }) {
               })}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       )}
     </div>
   );

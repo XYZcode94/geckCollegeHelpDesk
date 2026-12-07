@@ -32,15 +32,15 @@ export function TicketHistoryTimeline({ history }: { history: GrievanceHistoryEn
                     {event.actorRole.slice(0, 2).toUpperCase()}
                   </span>
                 </div>
-                <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
-                  <div>
-                    <p className="text-sm text-slate-800">
-                      <span className="font-semibold text-slate-900">{event.actorName}</span>{" "}
+                <div className="min-w-0 flex-1 pt-1 flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4">
+                  <div className="min-w-0">
+                    <p className="text-sm text-slate-800 flex flex-wrap items-center gap-1.5">
+                      <span className="font-semibold text-slate-900">{event.actorName}</span>
                       <span className="text-xs font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">
                         {event.actorRole}
                       </span>
                     </p>
-                    <div className="mt-1 flex items-center space-x-2 text-xs">
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
                       <span className={`px-2 py-0.5 rounded-full border ${STATUS_BADGES[event.fromStatus]}`}>
                         {event.fromStatus}
                       </span>
@@ -50,12 +50,12 @@ export function TicketHistoryTimeline({ history }: { history: GrievanceHistoryEn
                       </span>
                     </div>
                     {event.remarks && (
-                      <p className="mt-2 text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded p-2.5">
+                      <p className="mt-2 text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded p-2.5 break-words">
                         {event.remarks}
                       </p>
                     )}
                   </div>
-                  <div className="text-right text-xs whitespace-nowrap text-slate-400">
+                  <div className="text-left sm:text-right text-xs whitespace-nowrap text-slate-400 shrink-0">
                     {new Date(event.createdAt).toLocaleDateString(undefined, {
                       month: "short",
                       day: "numeric",

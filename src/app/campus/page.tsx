@@ -254,7 +254,7 @@ export default async function CampusPage() {
                       <div className="pt-3.5 border-t border-border">
                         <Link
                           href={`/campus/${item.slug}`}
-                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-bold text-foreground transition-all group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground shadow-xs cursor-pointer"
+                          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-bold text-foreground transition-all group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground shadow-xs cursor-pointer"
                         >
                           <span>Explore Facility Details</span>
                           <ArrowRight className="h-3.5 w-3.5" />
@@ -342,7 +342,7 @@ export default async function CampusPage() {
                       <div className="pt-3.5 border-t border-border">
                         <Link
                           href={`/campus/${item.slug}`}
-                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-bold text-foreground transition-all group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground shadow-xs cursor-pointer"
+                          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-bold text-foreground transition-all group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground shadow-xs cursor-pointer"
                         >
                           <span>View Club Activities &amp; Leadership</span>
                           <ArrowRight className="h-3.5 w-3.5" />

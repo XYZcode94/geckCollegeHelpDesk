@@ -216,7 +216,7 @@ export function NoticesClientView({ initialNotices }: Props) {
               placeholder="Search circulars by order no., keyword, topic..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-xl border border-border bg-background pl-10 pr-4 py-2 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-muted-foreground/60 text-foreground"
+              className="w-full min-h-11 sm:min-h-10 rounded-xl border border-border bg-background pl-10 pr-4 py-2 text-base sm:text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-muted-foreground/60 text-foreground"
             />
           </div>
 
@@ -228,7 +228,7 @@ export function NoticesClientView({ initialNotices }: Props) {
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+                  className={`min-h-11 sm:min-h-9 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer ${
                     active
                       ? "bg-primary text-primary-foreground shadow-xs"
                       : "bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground border border-transparent"
@@ -332,7 +332,7 @@ export function NoticesClientView({ initialNotices }: Props) {
                         type="button"
                         onClick={() => handleShare(notice)}
                         aria-label="Copy direct link"
-                        className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md hover:bg-muted"
+                        className="flex min-h-10 min-w-10 sm:min-h-8 sm:min-w-8 items-center justify-center text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded-lg hover:bg-muted cursor-pointer"
                       >
                         {copiedId === notice.id ? (
                           <span className="inline-flex items-center gap-1 text-[10px] text-emerald-600 font-mono">
@@ -368,12 +368,12 @@ export function NoticesClientView({ initialNotices }: Props) {
                         <span>Authorized Digital Attachment Available</span>
                       </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
                         {/* Quick preview button */}
                         <button
                           type="button"
                           onClick={() => setPreviewNotice(notice)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-border bg-background hover:bg-muted text-foreground transition-colors"
+                          className="inline-flex min-h-11 sm:min-h-9 flex-1 sm:flex-initial items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
                         >
                           <Eye className="h-3.5 w-3.5 text-primary" />
                           <span>Preview</span>
@@ -385,7 +385,7 @@ export function NoticesClientView({ initialNotices }: Props) {
                           target="_blank"
                           rel="noopener noreferrer"
                           download
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border border-primary bg-primary text-primary-foreground hover:opacity-90 transition-all shadow-xs shrink-0 cursor-pointer"
+                          className="inline-flex min-h-11 sm:min-h-9 flex-1 sm:flex-initial items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border border-primary bg-primary text-primary-foreground hover:opacity-90 transition-all shadow-xs shrink-0 cursor-pointer"
                         >
                           {isPdf ? (
                             <>
@@ -412,11 +412,11 @@ export function NoticesClientView({ initialNotices }: Props) {
 
       {/* ── 3. In-App Document Preview Modal ── */}
       {previewNotice && previewNotice.fileUrl && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="relative w-full max-w-4xl h-[85vh] rounded-2xl border border-border bg-card shadow-2xl flex flex-col overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-background/80 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="relative w-full max-w-4xl h-[90dvh] sm:h-[85vh] rounded-2xl border border-border bg-card shadow-2xl flex flex-col overflow-hidden">
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-5 py-3 border-b border-border bg-muted/40">
-              <div className="min-w-0 pr-4">
+            <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3 border-b border-border bg-muted/40">
+              <div className="min-w-0 pr-2">
                 <h3 className="font-bold text-sm text-foreground truncate">
                   {previewNotice.title}
                 </h3>
@@ -425,12 +425,12 @@ export function NoticesClientView({ initialNotices }: Props) {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <a
                   href={previewNotice.fileUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-1.5 rounded-lg border border-border bg-background hover:text-primary transition-colors text-xs font-semibold inline-flex items-center gap-1"
+                  className="min-h-10 sm:min-h-8 px-2.5 py-1.5 rounded-lg border border-border bg-background hover:text-primary transition-colors text-xs font-semibold inline-flex items-center gap-1"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Open Original</span>
@@ -438,7 +438,8 @@ export function NoticesClientView({ initialNotices }: Props) {
                 <button
                   type="button"
                   onClick={() => setPreviewNotice(null)}
-                  className="p-1.5 rounded-lg border border-border bg-background hover:bg-muted text-foreground transition-colors"
+                  aria-label="Close preview"
+                  className="flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-lg border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -446,7 +447,7 @@ export function NoticesClientView({ initialNotices }: Props) {
             </div>
 
             {/* Modal Viewport */}
-            <div className="flex-1 bg-muted/10 overflow-auto p-4 flex items-center justify-center">
+            <div className="flex-1 bg-muted/10 overflow-auto p-3 sm:p-4 flex flex-col items-center justify-center gap-3">
               {isImageFile(previewNotice.fileUrl, previewNotice.fileType) ? (
                 <div className="relative w-full h-full max-h-[75vh]">
                   <Image
@@ -457,11 +458,22 @@ export function NoticesClientView({ initialNotices }: Props) {
                   />
                 </div>
               ) : (
-                <iframe
-                  src={previewNotice.fileUrl}
-                  title={previewNotice.title}
-                  className="w-full h-full rounded-xl border border-border bg-background"
-                />
+                <>
+                  <iframe
+                    src={previewNotice.fileUrl}
+                    title={previewNotice.title}
+                    className="w-full flex-1 rounded-xl border border-border bg-background"
+                  />
+                  <a
+                    href={previewNotice.fileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="sm:hidden inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    <span>Open Full PDF in Browser</span>
+                  </a>
+                </>
               )}
             </div>
           </div>

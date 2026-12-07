@@ -271,11 +271,11 @@ export default async function DepartmentDetailPage({ params }: Props) {
       <header className="border-b border-border bg-linear-to-b from-muted/40 via-background to-background pt-6 pb-10 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumb" className="page-breadcrumb mb-5">
-            <ol className="flex items-center gap-2 text-xs text-muted-foreground">
+            <ol className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <li>
                 <Link
                   href="/departments"
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#d8c89e] bg-[#fffdf7] px-3.5 font-bold text-[#18263b] shadow-[0_4px_12px_rgba(9,22,42,.06)] transition hover:border-[#c99023] hover:bg-[#f8efd7]"
+                  className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-full border border-[#d8c89e] bg-[#fffdf7] px-3.5 font-bold text-[#18263b] shadow-[0_4px_12px_rgba(9,22,42,.06)] transition hover:border-[#c99023] hover:bg-[#f8efd7]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>All Departments</span>
@@ -324,8 +324,8 @@ export default async function DepartmentDetailPage({ params }: Props) {
       {/* ── 2. Content Sections ── */}
       <main className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8 space-y-10">
         {/* Overview & In-Charge Contact */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-8 rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs space-y-4">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+          <div className="lg:col-span-8 rounded-2xl border border-border bg-card p-4 sm:p-8 shadow-xs space-y-4 min-w-0">
             <div className="flex items-center gap-2 pb-3 border-b border-border">
               <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
                 <Building2 className="h-4 w-4" />
@@ -353,7 +353,7 @@ export default async function DepartmentDetailPage({ params }: Props) {
               </div>
             )}
 
-            <div className="pt-4 border-t border-border grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
+            <div className="pt-4 border-t border-border grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
               <div>
                 <span className="text-[10px] font-bold text-muted-foreground uppercase">Department Head</span>
                 <p className="text-xs font-bold text-foreground mt-0.5 truncate">{hodName}</p>
@@ -525,11 +525,11 @@ export default async function DepartmentDetailPage({ params }: Props) {
                       )}
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-border flex items-center justify-between gap-2">
+                    <div className="mt-4 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2">
                       {member.email && (
                         <a
                           href={`mailto:${member.email}`}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline truncate max-w-[65%]"
+                          className="inline-flex min-h-10 sm:min-h-8 items-center gap-1.5 text-xs font-semibold text-primary hover:underline min-w-0 max-w-full sm:max-w-[60%]"
                         >
                           <Mail className="h-3.5 w-3.5 shrink-0" />
                           <span className="truncate">{member.email}</span>
@@ -538,7 +538,7 @@ export default async function DepartmentDetailPage({ params }: Props) {
 
                       <Link
                         href={`/faculty/${profileSlug}`}
-                        className="inline-flex items-center gap-1 rounded-lg bg-primary/10 border border-primary/20 px-2.5 py-1 text-[11px] font-bold text-primary hover:bg-primary hover:text-primary-foreground transition-all shrink-0 cursor-pointer"
+                        className="inline-flex min-h-11 sm:min-h-8 items-center gap-1 rounded-lg bg-primary/10 border border-primary/20 px-3 py-1.5 text-[11px] font-bold text-primary hover:bg-primary hover:text-primary-foreground transition-all shrink-0 cursor-pointer"
                       >
                         <span>View Profile</span>
                       </Link>

@@ -139,12 +139,12 @@ export const TimetableCalendar = () => {
     <>
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="rounded-xl border border-border bg-card p-5 shadow-xs sm:p-6">
-          <div className="flex items-center justify-between border-b border-border pb-4">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <Clock className="h-4 w-4" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <h3 className="font-serif text-base font-bold text-foreground">
                   Semester Class Timetables
                 </h3>
@@ -165,7 +165,7 @@ export const TimetableCalendar = () => {
                   setError(null);
                   setAcademicYear(event.target.value);
                 }}
-                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
+                className="w-full min-h-11 sm:min-h-10 rounded-lg border border-border bg-background px-3 py-2 text-base sm:text-sm text-foreground"
               >
                 {filters.academicYears.map((year) => (
                   <option key={year} value={year}>{year.replace("-", "–")}</option>
@@ -181,7 +181,7 @@ export const TimetableCalendar = () => {
                   setError(null);
                   setAdmissionBatch(event.target.value);
                 }}
-                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
+                className="w-full min-h-11 sm:min-h-10 rounded-lg border border-border bg-background px-3 py-2 text-base sm:text-sm text-foreground"
               >
                 <option value="ALL">All batches</option>
                 {filters.admissionBatches.map((batch) => (
@@ -215,7 +215,7 @@ export const TimetableCalendar = () => {
                         key={timetable.id}
                         type="button"
                         onClick={() => openTimetable(timetable.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-bold text-foreground shadow-2xs transition-all hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                        className="inline-flex min-h-11 sm:min-h-9 items-center gap-1 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-bold text-foreground shadow-2xs transition-all hover:border-primary hover:bg-primary hover:text-primary-foreground cursor-pointer"
                       >
                         Sem {timetable.semester} · Batch {timetable.admissionBatch}
                         <ArrowUpRight className="h-3 w-3" />
@@ -229,20 +229,20 @@ export const TimetableCalendar = () => {
         </div>
 
         <div className="rounded-xl border border-border bg-card p-5 shadow-xs sm:p-6">
-          <div className="flex items-center justify-between border-b border-border pb-4">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-primary/20 bg-accent text-primary">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-accent text-primary">
                 <Calendar className="h-4 w-4" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <h3 className="font-serif text-base font-bold text-foreground">Academic Calendar &amp; Holidays</h3>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted-foreground truncate">
                   {calendar?.sourceLabel || `Published holiday calendar · ${calendarYear}`}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 shrink-0">
               <label className="sr-only" htmlFor="holiday-calendar-year">Calendar year</label>
               <select
                 id="holiday-calendar-year"
@@ -252,7 +252,7 @@ export const TimetableCalendar = () => {
                   setCalendarError(null);
                   setCalendarYear(event.target.value);
                 }}
-                className="rounded-lg border border-border bg-background px-2 py-1.5 text-xs text-foreground"
+                className="min-h-10 sm:min-h-8 rounded-lg border border-border bg-background px-2.5 py-1.5 text-base sm:text-xs text-foreground"
               >
                 {calendarYears.length === 0 ? (
                   <option value={calendarYear}>{calendarYear}</option>
@@ -263,7 +263,7 @@ export const TimetableCalendar = () => {
               <button
                 type="button"
                 onClick={() => setIsHolidayModalOpen(true)}
-                className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                className="inline-flex min-h-10 sm:min-h-8 cursor-pointer items-center gap-1 px-2 text-xs font-semibold text-primary hover:underline"
               >
                 <span>Full Sheet</span>
                 <ArrowUpRight className="h-3 w-3" />
@@ -282,14 +282,14 @@ export const TimetableCalendar = () => {
               </p>
             ) : (
               featuredEvents.map((holiday) => (
-                <div key={holiday.id} className="flex items-center justify-between py-3">
-                  <div>
+                <div key={holiday.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                  <div className="min-w-0">
                     <p className="text-xs font-semibold text-foreground sm:text-sm">{holiday.nameHindi}</p>
                     <span className="mt-0.5 inline-block rounded-sm bg-muted px-1.5 py-0.2 font-mono text-[10px] text-muted-foreground">
                       {holiday.category || (holiday.isVacation ? "Vacation" : "Holiday")}
                     </span>
                   </div>
-                  <span className="font-mono text-xs font-medium text-muted-foreground">
+                  <span className="font-mono text-xs font-medium text-muted-foreground shrink-0">
                     {holiday.dateLabel} {calendar.calendarYear}
                   </span>
                 </div>

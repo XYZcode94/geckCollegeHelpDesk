@@ -248,12 +248,12 @@ export default function RegistrarNoticesPage() {
       )}
 
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xs">
+      <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-5 sm:p-8 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <Link
               href="/staff/registrar/dashboard"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground mb-2 transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-10 sm:min-h-0 text-xs font-semibold text-muted-foreground hover:text-foreground mb-2 transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back to Registrar Console</span>
@@ -263,7 +263,7 @@ export default function RegistrarNoticesPage() {
                 Registrar Directorate
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground mt-1">
+            <h1 className="text-xl sm:text-3xl font-black tracking-tight text-foreground mt-1">
               Gazette & Circular Management
             </h1>
             <p className="text-xs text-muted-foreground mt-0.5 font-medium">
@@ -275,7 +275,7 @@ export default function RegistrarNoticesPage() {
             type="button"
             onClick={fetchNotices}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-bold text-foreground hover:bg-muted transition-colors disabled:opacity-50 cursor-pointer shadow-xs self-start sm:self-center"
+            className="w-full sm:w-auto min-h-11 sm:min-h-0 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-bold text-foreground hover:bg-muted transition-colors disabled:opacity-50 cursor-pointer shadow-xs shrink-0"
             title="Refresh Records"
           >
             <RefreshCw className={`h-3.5 w-3.5 text-primary ${loading ? "animate-spin" : ""}`} />
@@ -285,9 +285,9 @@ export default function RegistrarNoticesPage() {
       </div>
 
       {/* Dual Panel Operations: Quick Publish & Active Bulletin */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
         {/* Left Column (5 cols): Draft & Publish Panel */}
-        <div className="lg:col-span-5 rounded-3xl border border-border bg-card p-6 shadow-xs space-y-4">
+        <div className="lg:col-span-5 rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
           <div className="flex items-center gap-2.5 border-b border-border pb-3">
             <div className="p-2 rounded-xl bg-primary/10 text-primary">
               <PlusCircle className="h-4 w-4" />
@@ -307,7 +307,7 @@ export default function RegistrarNoticesPage() {
                 value={formTitle}
                 onChange={(e) => setFormTitle(e.target.value)}
                 placeholder="e.g. Schedule for Odd Semester Mid-Term Examinations 2026"
-                className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground font-medium outline-none focus:ring-2 focus:ring-primary"
+                className="w-full h-11 sm:h-10 px-3 rounded-xl border border-border bg-background text-base sm:text-xs text-foreground font-medium outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
 
@@ -317,7 +317,7 @@ export default function RegistrarNoticesPage() {
                 <select
                   value={formCategory}
                   onChange={(e) => setFormCategory(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground font-medium outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+                  className="w-full h-11 sm:h-10 px-3 rounded-xl border border-border bg-background text-base sm:text-xs text-foreground font-medium outline-none focus:ring-2 focus:ring-primary cursor-pointer"
                 >
                   {CATEGORIES.filter((c) => c !== "ALL").map((cat) => (
                     <option key={cat} value={cat}>
@@ -332,7 +332,7 @@ export default function RegistrarNoticesPage() {
                 <select
                   value={formFileType}
                   onChange={(e) => setFormFileType(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground font-mono outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+                  className="w-full h-11 sm:h-10 px-3 rounded-xl border border-border bg-background text-base sm:text-xs text-foreground font-mono outline-none focus:ring-2 focus:ring-primary cursor-pointer"
                 >
                   <option value="PDF">PDF (Gazette)</option>
                   <option value="IMAGE">Poster (PNG/JPG)</option>
@@ -349,7 +349,7 @@ export default function RegistrarNoticesPage() {
                 value={formDescription}
                 onChange={(e) => setFormDescription(e.target.value)}
                 placeholder="Full regulatory text, datesheet details, or administrative requirements..."
-                className="w-full p-3 rounded-xl border border-border bg-background text-foreground leading-relaxed outline-none focus:ring-2 focus:ring-primary resize-none"
+                className="w-full p-3 rounded-xl border border-border bg-background text-base sm:text-xs text-foreground leading-relaxed outline-none focus:ring-2 focus:ring-primary resize-none"
               />
             </div>
 
@@ -360,16 +360,16 @@ export default function RegistrarNoticesPage() {
                 value={formFileUrl}
                 onChange={(e) => setFormFileUrl(e.target.value)}
                 placeholder="https://storage.college.edu/documents/circular-2026.pdf"
-                className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground font-mono text-xs outline-none focus:ring-2 focus:ring-primary"
+                className="w-full h-11 sm:h-10 px-3 rounded-xl border border-border bg-background text-base sm:text-xs text-foreground font-mono outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
 
-            <label className="flex items-center gap-2 p-2.5 rounded-xl border border-border bg-muted/20 cursor-pointer">
+            <label className="flex items-center gap-2.5 min-h-11 p-2.5 rounded-xl border border-border bg-muted/20 cursor-pointer">
               <input
                 type="checkbox"
                 checked={formIsImportant}
                 onChange={(e) => setFormIsImportant(e.target.checked)}
-                className="rounded border-border text-primary focus:ring-primary h-4 w-4"
+                className="rounded border-border text-primary focus:ring-primary h-4 w-4 shrink-0"
               />
               <span className="text-xs font-semibold text-foreground">
                 Flag as Urgent Advisory (Pinned to top)
@@ -379,7 +379,7 @@ export default function RegistrarNoticesPage() {
             <button
               type="submit"
               disabled={publishing}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary text-primary-foreground font-bold text-xs shadow-xs hover:opacity-90 disabled:opacity-50 transition cursor-pointer"
+              className="w-full min-h-11 sm:min-h-0 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary text-primary-foreground font-bold text-xs shadow-xs hover:opacity-90 disabled:opacity-50 transition cursor-pointer"
             >
               {publishing ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -394,7 +394,7 @@ export default function RegistrarNoticesPage() {
         {/* Right Column (7 cols): Active Notices Management */}
         <div className="lg:col-span-7 space-y-4">
           {/* Search and Category Filter Strip */}
-          <div className="rounded-2xl border border-border bg-card p-3.5 shadow-xs flex flex-col sm:flex-row gap-3 items-center justify-between">
+          <div className="rounded-2xl border border-border bg-card p-3.5 shadow-xs flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
             <div className="relative w-full sm:w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <input
@@ -402,17 +402,17 @@ export default function RegistrarNoticesPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search circulars..."
-                className="w-full h-9 pl-9 pr-3 rounded-lg border border-border bg-background text-xs font-medium text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary"
+                className="w-full h-10 sm:h-9 pl-9 pr-3 rounded-lg border border-border bg-background text-base sm:text-xs font-medium text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
 
-            <div className="flex items-center gap-1 overflow-x-auto w-full sm:w-auto text-xs pb-1 sm:pb-0">
+            <div className="flex items-center gap-1 overflow-x-auto w-full sm:w-auto text-xs pb-1 sm:pb-0 no-scrollbar">
               {CATEGORIES.map((cat) => (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-2.5 py-1 rounded-lg font-bold whitespace-nowrap transition cursor-pointer text-[11px] ${
+                  className={`min-h-9 sm:min-h-0 px-2.5 py-1 rounded-lg font-bold whitespace-nowrap transition cursor-pointer text-[11px] shrink-0 ${
                     selectedCategory === cat
                       ? "bg-primary text-primary-foreground shadow-xs"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
@@ -492,7 +492,8 @@ export default function RegistrarNoticesPage() {
                       <button
                         type="button"
                         onClick={() => handleOpenEditModal(notice)}
-                        className="p-1.5 rounded-lg border border-border bg-background hover:bg-muted text-foreground transition cursor-pointer"
+                        aria-label="Edit Notice"
+                        className="h-9 w-9 sm:h-auto sm:w-auto sm:p-1.5 inline-flex items-center justify-center rounded-lg border border-border bg-background hover:bg-muted text-foreground transition cursor-pointer"
                         title="Edit Notice"
                       >
                         <Edit2 className="h-3.5 w-3.5" />
@@ -501,7 +502,8 @@ export default function RegistrarNoticesPage() {
                         type="button"
                         onClick={() => handleDelete(notice.id)}
                         disabled={deletingId === notice.id}
-                        className="p-1.5 rounded-lg border border-destructive/20 bg-destructive/10 text-destructive hover:bg-destructive/20 transition cursor-pointer disabled:opacity-50"
+                        aria-label="Retract Notice"
+                        className="h-9 w-9 sm:h-auto sm:w-auto sm:p-1.5 inline-flex items-center justify-center rounded-lg border border-destructive/20 bg-destructive/10 text-destructive hover:bg-destructive/20 transition cursor-pointer disabled:opacity-50"
                         title="Retract Notice"
                       >
                         {deletingId === notice.id ? (
@@ -521,22 +523,23 @@ export default function RegistrarNoticesPage() {
 
       {/* Edit Notice Modal */}
       {isEditModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-xl rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-primary/10 text-primary">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-xl rounded-3xl border border-border bg-card p-5 sm:p-8 shadow-2xl space-y-5 max-h-[90dvh] overflow-y-auto overscroll-contain">
+            <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="p-2 rounded-xl bg-primary/10 text-primary shrink-0">
                   <Edit2 className="h-4 w-4" />
                 </div>
-                <div>
-                  <h3 className="text-base font-bold text-foreground">Edit Circular Details</h3>
+                <div className="min-w-0">
+                  <h3 className="text-base font-bold text-foreground truncate">Edit Circular Details</h3>
                   <p className="text-[11px] text-muted-foreground">Changes reflect on public & student bulletin boards</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsEditModalOpen(false)}
-                className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer"
+                aria-label="Close modal"
+                className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer shrink-0"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -550,7 +553,7 @@ export default function RegistrarNoticesPage() {
                   required
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground font-medium outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full h-11 sm:h-10 px-3 rounded-xl border border-border bg-background text-base sm:text-xs text-foreground font-medium outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
@@ -560,7 +563,7 @@ export default function RegistrarNoticesPage() {
                   <select
                     value={editCategory}
                     onChange={(e) => setEditCategory(e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground font-medium outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+                    className="w-full h-11 sm:h-10 px-3 rounded-xl border border-border bg-background text-base sm:text-xs text-foreground font-medium outline-none focus:ring-2 focus:ring-primary cursor-pointer"
                   >
                     {CATEGORIES.filter((c) => c !== "ALL").map((cat) => (
                       <option key={cat} value={cat}>
@@ -575,7 +578,7 @@ export default function RegistrarNoticesPage() {
                   <select
                     value={editFileType}
                     onChange={(e) => setEditFileType(e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground font-mono outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+                    className="w-full h-11 sm:h-10 px-3 rounded-xl border border-border bg-background text-base sm:text-xs text-foreground font-mono outline-none focus:ring-2 focus:ring-primary cursor-pointer"
                   >
                     <option value="PDF">PDF (Gazette)</option>
                     <option value="IMAGE">Poster (PNG/JPG)</option>
@@ -591,7 +594,7 @@ export default function RegistrarNoticesPage() {
                   required
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
-                  className="w-full p-3 rounded-xl border border-border bg-background text-foreground leading-relaxed outline-none focus:ring-2 focus:ring-primary resize-none"
+                  className="w-full p-3 rounded-xl border border-border bg-background text-base sm:text-xs text-foreground leading-relaxed outline-none focus:ring-2 focus:ring-primary resize-none"
                 />
               </div>
 
@@ -601,34 +604,34 @@ export default function RegistrarNoticesPage() {
                   type="url"
                   value={editFileUrl}
                   onChange={(e) => setEditFileUrl(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground font-mono text-xs outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full h-11 sm:h-10 px-3 rounded-xl border border-border bg-background text-base sm:text-xs text-foreground font-mono outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
-              <label className="flex items-center gap-2 p-2.5 rounded-xl border border-border bg-muted/20 cursor-pointer">
+              <label className="flex items-center gap-2.5 min-h-11 p-2.5 rounded-xl border border-border bg-muted/20 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={editIsImportant}
                   onChange={(e) => setEditIsImportant(e.target.checked)}
-                  className="rounded border-border text-primary focus:ring-primary h-4 w-4"
+                  className="rounded border-border text-primary focus:ring-primary h-4 w-4 shrink-0"
                 />
                 <span className="text-xs font-semibold text-foreground">
                   Flag as Urgent Advisory (Pinned to top)
                 </span>
               </label>
 
-              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border">
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-3 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setIsEditModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-border text-muted-foreground hover:bg-muted text-xs font-semibold transition cursor-pointer"
+                  className="w-full sm:w-auto min-h-11 sm:min-h-0 px-4 py-2 rounded-xl border border-border text-muted-foreground hover:bg-muted text-xs font-semibold transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={updating}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-xs hover:opacity-90 disabled:opacity-50 transition cursor-pointer"
+                  className="w-full sm:w-auto min-h-11 sm:min-h-0 inline-flex items-center justify-center gap-2 px-5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-xs hover:opacity-90 disabled:opacity-50 transition cursor-pointer"
                 >
                   {updating ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

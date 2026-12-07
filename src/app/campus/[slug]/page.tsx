@@ -295,18 +295,18 @@ export default async function DedicatedCampusPage({ params }: Props) {
       <header className="border-b border-border bg-gradient-to-b from-muted/50 via-background to-background pt-6 pb-10 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumbs" className="mb-4">
-            <ol className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
               <li>
                 <Link
                   href="/campus"
-                  className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
+                  className="inline-flex min-h-9 items-center gap-1 hover:text-foreground transition-colors"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>Campus Hub</span>
                 </Link>
               </li>
               <li>•</li>
-              <li className="font-semibold text-foreground truncate max-w-[220px] sm:max-w-none capitalize">
+              <li className="font-semibold text-foreground break-words capitalize">
                 {name}
               </li>
             </ol>
@@ -524,23 +524,25 @@ export default async function DedicatedCampusPage({ params }: Props) {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                <div className="flex items-center gap-2 shrink-0 ml-2">
                   {coordinator.email && (
                     <a
                       href={`mailto:${coordinator.email}`}
+                      aria-label={`Email ${coordinator.name}`}
                       title={coordinator.email}
-                      className="p-2 rounded-lg border border-border bg-muted/30 text-muted-foreground hover:text-primary transition-colors cursor-pointer"
+                      className="flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-xl sm:rounded-lg border border-border bg-muted/30 text-muted-foreground hover:text-primary transition-colors cursor-pointer"
                     >
-                      <Mail className="h-3.5 w-3.5" />
+                      <Mail className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                     </a>
                   )}
                   {coordinator.phone && (
                     <a
                       href={`tel:${coordinator.phone}`}
+                      aria-label={`Call ${coordinator.name}`}
                       title={coordinator.phone}
-                      className="p-2 rounded-lg border border-border bg-muted/30 text-muted-foreground hover:text-primary transition-colors cursor-pointer"
+                      className="flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-xl sm:rounded-lg border border-border bg-muted/30 text-muted-foreground hover:text-primary transition-colors cursor-pointer"
                     >
-                      <Phone className="h-3.5 w-3.5" />
+                      <Phone className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                     </a>
                   )}
                 </div>

@@ -62,29 +62,29 @@ export default function ForgotPasswordPage() {
       <div className="mx-auto w-full max-w-md space-y-6">
         
         {/* Top Eyebrow & Institutional Identity */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <Link
             href="/student/login"
-            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors group"
+            className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 py-2 text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors group"
           >
             <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
             <span>Back to Login</span>
           </Link>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-primary/20 bg-primary/10 text-primary text-[11px] font-bold tracking-wide uppercase">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-primary/20 bg-primary/10 text-primary text-[11px] font-bold tracking-wide uppercase shrink-0">
             <Sparkles className="h-3 w-3" />
             Account Recovery
           </div>
         </div>
 
         {/* Form Container */}
-        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xl">
+        <div className="rounded-3xl border border-border bg-card p-5 sm:p-8 shadow-xl">
           <div className="flex items-center gap-3.5 border-b border-border pb-6 mb-6">
             <div className="h-11 w-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
               <KeyRound className="h-6 w-6" />
             </div>
-            <div>
-              <h1 className="font-serif text-2xl font-bold tracking-tight text-foreground">
+            <div className="min-w-0">
+              <h1 className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                 Reset Password
               </h1>
               <p className="text-xs text-muted-foreground mt-0.5">
@@ -127,7 +127,7 @@ export default function ForgotPasswordPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="student@geckishanganj.ac.in"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full min-h-11 pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-base sm:text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
                 />
               </div>
               <p className="text-[11px] text-muted-foreground">
@@ -139,7 +139,7 @@ export default function ForgotPasswordPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed text-primary-foreground font-bold text-xs uppercase tracking-wider transition shadow-xs cursor-pointer"
+                className="w-full min-h-11 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed text-primary-foreground font-bold text-xs uppercase tracking-wider transition shadow-xs cursor-pointer"
               >
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -152,7 +152,7 @@ export default function ForgotPasswordPage() {
 
           <div className="mt-6 pt-5 border-t border-border text-center text-xs text-muted-foreground">
             Remembered your credentials?{" "}
-            <Link href="/student/login" className="font-bold text-primary hover:underline">
+            <Link href="/student/login" className="inline-flex min-h-10 items-center px-1 font-bold text-primary hover:underline">
               Sign In
             </Link>
           </div>

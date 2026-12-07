@@ -127,24 +127,25 @@ export function ChangeEmailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div className="bg-card border border-border rounded-2xl p-6 sm:p-7 w-full max-w-md shadow-2xl space-y-5 text-foreground">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-200">
+      <div className="bg-card border border-border rounded-2xl p-4 sm:p-7 w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain shadow-2xl space-y-5 text-foreground">
 
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-border pb-3.5">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+        <div className="flex items-start justify-between gap-3 border-b border-border pb-3.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shrink-0">
               <Mail className="h-4 w-4" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h3 className="text-sm font-bold text-foreground">Update Registered Email</h3>
               <p className="text-[11px] text-muted-foreground">Requires 6-digit OTP confirmation</p>
             </div>
           </div>
           <button
             type="button"
+            aria-label="Close modal"
             onClick={handleClose}
-            className="p-1.5 hover:bg-muted rounded-xl transition-colors text-muted-foreground hover:text-foreground"
+            className="shrink-0 h-10 w-10 sm:h-8 sm:w-8 flex items-center justify-center hover:bg-muted rounded-xl transition-colors text-muted-foreground hover:text-foreground cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -176,7 +177,7 @@ export function ChangeEmailModal({
                 type="text"
                 disabled
                 value={currentEmail}
-                className="w-full p-2.5 border border-border rounded-xl bg-muted/40 text-xs font-mono text-muted-foreground cursor-not-allowed"
+                className="w-full min-h-11 sm:min-h-10 p-2.5 border border-border rounded-xl bg-muted/40 text-base sm:text-xs font-mono text-muted-foreground cursor-not-allowed"
               />
             </div>
 
@@ -190,14 +191,14 @@ export function ChangeEmailModal({
                 placeholder="student@example.com"
                 value={newEmail}
                 onChange={(e) => setNewEmail(e.target.value)}
-                className="w-full p-2.5 border border-border rounded-xl bg-background text-xs text-foreground focus:border-indigo-600 focus:outline-none"
+                className="w-full min-h-11 sm:min-h-10 p-2.5 border border-border rounded-xl bg-background text-base sm:text-xs text-foreground focus:border-indigo-600 focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-indigo-600 text-xs font-bold text-white hover:bg-indigo-700 transition-colors disabled:opacity-50 shadow-sm"
+              className="w-full min-h-11 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-indigo-600 text-xs font-bold text-white hover:bg-indigo-700 transition-colors disabled:opacity-50 shadow-sm cursor-pointer"
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -222,31 +223,33 @@ export function ChangeEmailModal({
                 <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <input
                   type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
                   maxLength={6}
                   required
                   placeholder="123456"
                   value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                  className="w-full pl-9 pr-3 py-2.5 border border-border rounded-xl bg-background text-sm font-mono tracking-widest text-center focus:border-indigo-600 focus:outline-none"
+                  className="w-full min-h-11 pl-9 pr-3 py-2.5 border border-border rounded-xl bg-background text-base sm:text-sm font-mono tracking-widest text-center focus:border-indigo-600 focus:outline-none"
                 />
               </div>
-              <p className="text-[11px] text-muted-foreground mt-1.5">
-                Check your inbox for the code sent to <strong className="text-foreground">{newEmail}</strong>.
+              <p className="text-[11px] text-muted-foreground mt-1.5 break-words">
+                Check your inbox for the code sent to <strong className="text-foreground break-all">{newEmail}</strong>.
               </p>
             </div>
 
-            <div className="flex gap-2.5 pt-1">
+            <div className="flex flex-col-reverse min-[360px]:flex-row gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => setStep("ENTER_EMAIL")}
-                className="flex-1 py-2.5 rounded-xl border border-border bg-card text-xs font-semibold text-muted-foreground hover:bg-muted transition-colors"
+                className="flex-1 min-h-11 py-2.5 rounded-xl border border-border bg-card text-xs font-semibold text-muted-foreground hover:bg-muted transition-colors cursor-pointer"
               >
                 Change Email
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-indigo-600 text-xs font-bold text-white hover:bg-indigo-700 transition-colors disabled:opacity-50 shadow-sm"
+                className="flex-1 min-h-11 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-indigo-600 text-xs font-bold text-white hover:bg-indigo-700 transition-colors disabled:opacity-50 shadow-sm cursor-pointer"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <span>Verify & Save</span>}
               </button>

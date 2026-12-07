@@ -57,13 +57,13 @@ export default function AdminForgotPasswordPage() {
       <div className="mx-auto w-full max-w-md space-y-6">
         <Link
           href="/admin/login"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors"
+          className="inline-flex min-h-11 items-center gap-1.5 py-2 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Admin Login
         </Link>
 
-        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xl space-y-6">
+        <div className="rounded-3xl border border-border bg-card p-5 sm:p-8 shadow-xl space-y-6">
           <div className="flex items-center gap-3.5 border-b border-border pb-5">
             <div className="h-11 w-11 rounded-2xl bg-accent border border-primary/20 flex items-center justify-center text-primary shrink-0">
               <KeyRound className="h-6 w-6" />
@@ -112,7 +112,7 @@ export default function AdminForgotPasswordPage() {
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder="admin@gec.ac.in"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors"
+                  className="w-full min-h-11 pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-foreground text-base sm:text-sm placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors"
                 />
               </div>
             </div>
@@ -120,7 +120,7 @@ export default function AdminForgotPasswordPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-primary text-primary-foreground text-xs font-bold uppercase tracking-wider hover:opacity-90 disabled:opacity-50 transition-all shadow-sm"
+              className="w-full min-h-11 flex items-center justify-center gap-2 py-3 rounded-xl bg-primary text-primary-foreground text-xs font-bold uppercase tracking-wider hover:opacity-90 disabled:opacity-50 transition-all shadow-sm cursor-pointer"
             >
               {loading ? (
                 <>

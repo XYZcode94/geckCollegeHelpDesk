@@ -72,12 +72,12 @@ export default function StudentNoticesPage() {
   return (
     <div className="min-h-screen bg-background text-foreground py-8 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-6 pb-20">
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xs">
+      <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-4 sm:p-6 lg:p-8 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground mb-2 transition"
+              className="inline-flex items-center gap-1.5 min-h-10 text-xs font-semibold text-muted-foreground hover:text-foreground mb-2 transition"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back to Dashboard</span>
@@ -99,7 +99,7 @@ export default function StudentNoticesPage() {
             type="button"
             onClick={fetchNotices}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-muted/60 text-xs font-bold text-foreground hover:bg-muted transition cursor-pointer shadow-xs disabled:opacity-50 self-start sm:self-center"
+            className="min-h-11 sm:min-h-9 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-border bg-muted/60 text-xs font-bold text-foreground hover:bg-muted transition cursor-pointer shadow-xs disabled:opacity-50 self-start sm:self-center shrink-0"
           >
             <RefreshCw className={`h-3.5 w-3.5 text-primary ${loading ? "animate-spin" : ""}`} />
             <span>Refresh</span>
@@ -108,7 +108,7 @@ export default function StudentNoticesPage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
+      <div className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center justify-between">
         <div className="relative w-full sm:w-80">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <input
@@ -116,7 +116,7 @@ export default function StudentNoticesPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search circulars by keyword..."
-            className="w-full h-11 pl-10 pr-4 rounded-xl border border-border bg-card text-xs font-medium text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary shadow-inner"
+            className="w-full h-11 pl-10 pr-4 rounded-xl border border-border bg-card text-base sm:text-xs font-medium text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary shadow-inner"
           />
         </div>
 
@@ -126,7 +126,7 @@ export default function StudentNoticesPage() {
               key={cat}
               type="button"
               onClick={() => setCategoryFilter(cat)}
-              className={`px-3 py-1.5 rounded-xl font-bold whitespace-nowrap transition cursor-pointer ${
+              className={`min-h-10 sm:min-h-8 px-3 py-1.5 rounded-xl font-bold whitespace-nowrap transition cursor-pointer ${
                 categoryFilter === cat
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
@@ -212,10 +212,10 @@ export default function StudentNoticesPage() {
 
       {/* Detail Modal */}
       {selectedNotice && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-2xl rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-2xl space-y-5 max-h-[85vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4">
+          <div className="w-full max-w-2xl rounded-3xl border border-border bg-card p-5 sm:p-8 shadow-2xl space-y-5 max-h-[90dvh] overflow-y-auto overscroll-contain">
             <div className="space-y-2 border-b border-border pb-4">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-primary/10 text-primary border border-primary/20">
                   {selectedNotice.category}
                 </span>
@@ -250,16 +250,16 @@ export default function StudentNoticesPage() {
             </div>
 
             {selectedNotice.attachmentUrl && (
-              <div className="p-3.5 rounded-2xl border border-border bg-muted/30 flex items-center justify-between gap-3 text-xs">
+              <div className="p-3.5 rounded-2xl border border-border bg-muted/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-2 text-foreground font-semibold">
-                  <Paperclip className="h-4 w-4 text-primary" />
+                  <Paperclip className="h-4 w-4 text-primary shrink-0" />
                   <span>Official Attached Gazette Document</span>
                 </div>
                 <a
                   href={selectedNotice.attachmentUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition"
+                  className="min-h-10 sm:min-h-8 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition shrink-0"
                 >
                   <span>Download</span>
                   <ExternalLink className="h-3 w-3" />
@@ -271,7 +271,7 @@ export default function StudentNoticesPage() {
               <button
                 type="button"
                 onClick={() => setSelectedNotice(null)}
-                className="px-4 py-2 rounded-xl border border-border bg-muted hover:bg-muted/80 text-xs font-bold text-foreground transition cursor-pointer"
+                className="w-full sm:w-auto min-h-11 sm:min-h-9 px-4 py-2 rounded-xl border border-border bg-muted hover:bg-muted/80 text-xs font-bold text-foreground transition cursor-pointer"
               >
                 Close Circular
               </button>

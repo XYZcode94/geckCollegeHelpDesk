@@ -59,7 +59,7 @@ function Field({
   hint?: string;
 }) {
   const classes =
-    "mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/60 focus:border-primary focus:ring-2 focus:ring-primary/15";
+    "mt-1.5 w-full min-h-11 rounded-xl border border-border bg-background px-3.5 py-2.5 text-base sm:text-sm text-foreground outline-none transition placeholder:text-muted-foreground/60 focus:border-primary focus:ring-2 focus:ring-primary/15";
   const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     onChange(event.target.value);
 
@@ -294,7 +294,7 @@ export default function SportsSocietyManager() {
           </p>
         )}
 
-        <nav aria-label="Sports Society editor sections" className="mb-6 grid grid-cols-3 gap-1 rounded-2xl border border-border bg-muted/40 p-1.5">
+        <nav aria-label="Sports Society editor sections" className="mb-6 flex overflow-x-auto sm:grid sm:grid-cols-3 gap-1 rounded-2xl border border-border bg-muted/40 p-1.5 no-scrollbar">
           {TABS.map(({ id, label, icon: Icon }) => {
             const active = activeTab === id;
             const suffix = id === "houses"
@@ -309,7 +309,7 @@ export default function SportsSocietyManager() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveTab(id)}
-                className={`flex min-h-12 items-center justify-center gap-2 rounded-xl px-2 py-2 text-xs font-semibold transition sm:text-sm ${
+                className={`flex min-h-11 sm:min-h-12 shrink-0 sm:shrink items-center justify-center gap-2 rounded-xl px-3 sm:px-2 py-2 text-xs font-semibold transition sm:text-sm ${
                   active ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:bg-background/70 hover:text-foreground"
                 }`}
               >
@@ -413,14 +413,14 @@ export default function SportsSocietyManager() {
                   <Field label="House name" value={selectedHouse.name} onChange={(value) => updateHouse(selectedHouse.id, (house) => ({ ...house, name: value }))} />
                   <label className="block text-xs font-semibold">
                     House color
-                    <span className="mt-1.5 grid grid-cols-4 gap-2">
+                    <span className="mt-1.5 grid grid-cols-2 min-[380px]:grid-cols-4 gap-2">
                       {COLORS.map((color) => (
                         <button
                           key={color.value}
                           type="button"
                           aria-pressed={selectedHouse.color === color.value}
                           onClick={() => updateHouse(selectedHouse.id, (house) => ({ ...house, color: color.value }))}
-                          className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-[11px] transition ${
+                          className={`min-h-11 inline-flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs sm:text-[11px] transition ${
                             selectedHouse.color === color.value ? "border-primary bg-primary/5 text-foreground" : "border-border text-muted-foreground hover:bg-muted"
                           }`}
                         >
@@ -565,18 +565,18 @@ export default function SportsSocietyManager() {
           </div>
         )}
 
-        <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 px-4 py-3 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] backdrop-blur-md sm:px-6">
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+        <footer className="fixed inset-x-0 md:left-56 lg:left-64 bottom-0 z-30 border-t border-border bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.06)] backdrop-blur-md sm:px-6">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
             <p className={`min-w-0 truncate text-xs ${isDirty ? "font-semibold text-amber-700 dark:text-amber-300" : "text-muted-foreground"}`}>
               {isDirty ? "Unsaved changes" : "All changes saved"}
             </p>
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2 ml-auto">
               {isDirty && (
-                <button type="button" onClick={discardChanges} disabled={saving} className="rounded-xl border border-border bg-card px-3 py-2.5 text-xs font-semibold hover:bg-muted disabled:opacity-50">
+                <button type="button" onClick={discardChanges} disabled={saving} className="min-h-11 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-semibold hover:bg-muted disabled:opacity-50">
                   Discard
                 </button>
               )}
-              <button type="submit" disabled={saving || !isDirty} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+              <button type="submit" disabled={saving || !isDirty} className="min-h-11 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                 {saving ? "Saving…" : "Save changes"}
               </button>

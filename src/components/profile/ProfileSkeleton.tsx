@@ -10,14 +10,14 @@ export function ProfileSkeleton() {
           <Skeleton className="h-4 w-24 mb-5" />
 
           <div className="flex flex-col md:flex-row justify-between gap-6 md:items-center">
-            <div className="flex items-center gap-5">
+            <div className="flex items-center gap-4 sm:gap-5 min-w-0">
               <Skeleton className="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl shrink-0" />
-              <div className="space-y-2.5">
-                <div className="flex items-center gap-2">
-                  <Skeleton className="h-7 w-48" />
+              <div className="space-y-2.5 min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Skeleton className="h-7 w-36 sm:w-48" />
                   <Skeleton className="h-5 w-20 rounded-full" />
                 </div>
-                <Skeleton className="h-4 w-64" />
+                <Skeleton className="h-4 w-44 sm:w-64" />
                 <div className="flex gap-2 pt-1">
                   <Skeleton className="h-5 w-24 rounded-md" />
                   <Skeleton className="h-5 w-24 rounded-md" />

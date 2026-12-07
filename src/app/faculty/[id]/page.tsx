@@ -318,19 +318,19 @@ export default async function FacultyProfilePage({ params }: Props) {
       <header className="border-b border-border bg-linear-to-b from-muted/40 via-background to-background pt-6 pb-10 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumbs" className="mb-4">
-            <ol className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
               <li>
                 <GoBackLink departmentName={departmentName} />
               </li>
               <li>•</li>
-              <li className="font-semibold text-foreground truncate max-w-55 sm:max-w-none">
+              <li className="font-semibold text-foreground break-words">
                 {fullName}
               </li>
             </ol>
           </nav>
 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="flex items-center gap-5">
+            <div className="flex flex-col min-[420px]:flex-row items-start min-[420px]:items-center gap-4 sm:gap-5 min-w-0">
               {/* Isolated Client Avatar: Falls back cleanly to initials if the file fails or 404s */}
               <FacultyGridAvatar avatarUrl={avatarUrl} name={fullName} />
 
@@ -352,12 +352,12 @@ export default async function FacultyProfilePage({ params }: Props) {
                   )}
                 </div>
 
-                <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground truncate">
+                <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground break-words">
                   {fullName}
                 </h1>
 
-                <p className="text-xs sm:text-sm text-muted-foreground font-medium flex items-center gap-2">
-                  <Building2 className="h-3.5 w-3.5 text-primary shrink-0" />
+                <p className="text-xs sm:text-sm text-muted-foreground font-medium flex items-start sm:items-center gap-2">
+                  <Building2 className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5 sm:mt-0" />
                   <span>
                     {departmentName} {departmentCode && `(${departmentCode})`}
                   </span>
@@ -369,7 +369,7 @@ export default async function FacultyProfilePage({ params }: Props) {
               {email && (
                 <a
                   href={`mailto:${email}`}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition-all cursor-pointer"
+                  className="inline-flex min-h-11 sm:min-h-10 items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition-all cursor-pointer"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   <span>Send Email</span>
@@ -461,13 +461,13 @@ export default async function FacultyProfilePage({ params }: Props) {
                     <div className="p-2 rounded-lg bg-primary/10 text-primary shrink-0 mt-0.5">
                       <Mail className="h-4 w-4" />
                     </div>
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
                         Email
                       </span>
                       <a
                         href={`mailto:${email}`}
-                        className="font-mono font-semibold text-primary hover:underline"
+                        className="inline-flex min-h-9 items-center font-mono font-semibold text-primary hover:underline break-all"
                       >
                         {email}
                       </a>
@@ -480,13 +480,13 @@ export default async function FacultyProfilePage({ params }: Props) {
                     <div className="p-2 rounded-lg bg-primary/10 text-primary shrink-0 mt-0.5">
                       <Phone className="h-4 w-4" />
                     </div>
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
                         Contact Number
                       </span>
                       <a
                         href={`tel:${phone}`}
-                        className="font-mono font-semibold text-foreground hover:underline"
+                        className="inline-flex min-h-9 items-center font-mono font-semibold text-foreground hover:underline"
                       >
                         {phone}
                       </a>

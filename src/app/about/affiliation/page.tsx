@@ -53,8 +53,31 @@ export default function AffiliationPage() {
         </p>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-border bg-card">
-        <table className="w-full text-left text-xs sm:text-sm">
+      {/* Mobile Branch Intake Cards */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:hidden">
+        {INTAKE_DATA.map((item) => (
+          <article
+            key={item.sl}
+            className="rounded-xl border border-border bg-card p-4 space-y-2.5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-xs font-bold text-primary">
+                #{item.sl} · Est. {item.year}
+              </span>
+              <span className="rounded-md bg-primary/10 px-2.5 py-0.5 font-mono text-xs font-bold text-primary">
+                {item.intake} seats
+              </span>
+            </div>
+            <h3 className="text-sm font-semibold text-foreground leading-snug">
+              {item.branch}
+            </h3>
+          </article>
+        ))}
+      </div>
+
+      {/* Desktop Intake Table */}
+      <div className="hidden md:block overflow-x-auto rounded-xl border border-border bg-card">
+        <table className="w-full min-w-[560px] text-left text-xs sm:text-sm">
           <thead className="border-b border-border bg-muted/40 font-serif text-[11px] uppercase tracking-wider text-muted-foreground">
             <tr>
               <th className="py-3 px-4 sm:px-6">Sl. No.</th>

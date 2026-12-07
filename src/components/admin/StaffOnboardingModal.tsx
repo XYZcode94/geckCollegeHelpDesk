@@ -97,14 +97,14 @@ export function StaffOnboardingModal({ onSuccess, onClose }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div className="bg-white border border-slate-200 w-full max-w-xl rounded-2xl shadow-xl overflow-hidden max-h-[90vh] overflow-y-auto">
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-900 text-white">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-indigo-500/20 text-indigo-400">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-200">
+      <div className="bg-white border border-slate-200 w-full max-w-xl rounded-2xl shadow-xl overflow-hidden max-h-[90dvh] flex flex-col">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-900 text-white shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="p-2 rounded-xl bg-indigo-500/20 text-indigo-400 shrink-0">
               <UserPlus className="h-5 w-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h3 className="text-base font-extrabold tracking-tight">
                 Provision Staff Member
               </h3>
@@ -114,14 +114,16 @@ export function StaffOnboardingModal({ onSuccess, onClose }: Props) {
             </div>
           </div>
           <button
+            type="button"
+            aria-label="Close modal"
             onClick={onClose}
-            className="text-slate-400 hover:text-white transition cursor-pointer"
+            className="h-10 w-10 sm:h-8 sm:w-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer shrink-0"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 text-xs overflow-y-auto overscroll-contain">
           {error && (
             <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl flex items-center gap-2">
               <AlertCircle className="h-4 w-4 shrink-0" />
@@ -140,7 +142,7 @@ export function StaffOnboardingModal({ onSuccess, onClose }: Props) {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Dr. S. K. Roy"
-                className="w-full h-10 px-3 rounded-xl border border-slate-300 text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full h-11 sm:h-10 px-3 rounded-xl border border-slate-300 text-base sm:text-xs text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 
@@ -154,7 +156,7 @@ export function StaffOnboardingModal({ onSuccess, onClose }: Props) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="s.roy@gec.ac.in"
-                className="w-full h-10 px-3 rounded-xl border border-slate-300 text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full h-11 sm:h-10 px-3 rounded-xl border border-slate-300 text-base sm:text-xs text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
           </div>
@@ -169,7 +171,7 @@ export function StaffOnboardingModal({ onSuccess, onClose }: Props) {
                 value={employeeId}
                 onChange={(e) => setEmployeeId(e.target.value.toUpperCase())}
                 placeholder="Auto-generated if blank (EMP2026-XXX)"
-                className="w-full h-10 px-3 rounded-xl border border-slate-300 text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full h-11 sm:h-10 px-3 rounded-xl border border-slate-300 text-base sm:text-xs text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 
@@ -179,10 +181,11 @@ export function StaffOnboardingModal({ onSuccess, onClose }: Props) {
               </label>
               <input
                 type="tel"
+                inputMode="numeric"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="10-digit mobile"
-                className="w-full h-10 px-3 rounded-xl border border-slate-300 text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full h-11 sm:h-10 px-3 rounded-xl border border-slate-300 text-base sm:text-xs text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
           </div>
@@ -195,7 +198,7 @@ export function StaffOnboardingModal({ onSuccess, onClose }: Props) {
             <select
               value={role}
               onChange={(e) => handleRoleChange(e.target.value as InstitutionalRole)}
-              className="w-full h-10 px-3 rounded-xl border border-slate-300 bg-white font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full h-11 sm:h-10 px-3 rounded-xl border border-slate-300 bg-white text-base sm:text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               {ROLES.map((r) => (
                 <option key={r} value={r}>
@@ -214,7 +217,7 @@ export function StaffOnboardingModal({ onSuccess, onClose }: Props) {
               <select
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full h-11 sm:h-10 px-3 rounded-xl border border-slate-300 bg-white text-base sm:text-xs text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 {STAFF_HIERARCHY_MAP[role].allowedDepartments.map((d) => (
                   <option key={d} value={d}>
@@ -231,7 +234,7 @@ export function StaffOnboardingModal({ onSuccess, onClose }: Props) {
               <select
                 value={designation}
                 onChange={(e) => setDesignation(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full h-11 sm:h-10 px-3 rounded-xl border border-slate-300 bg-white text-base sm:text-xs text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 {STAFF_HIERARCHY_MAP[role].allowedDesignations.map((des) => (
                   <option key={des} value={des}>
@@ -253,7 +256,7 @@ export function StaffOnboardingModal({ onSuccess, onClose }: Props) {
                 value={hostelScope}
                 onChange={(e) => setHostelScope(e.target.value.toUpperCase())}
                 placeholder="e.g. BH-1 or GH-1 (Optional filter boundary)"
-                className="w-full h-9 px-3 rounded-lg border border-amber-300 bg-white font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full h-11 sm:h-9 px-3 rounded-lg border border-amber-300 bg-white text-base sm:text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
               />
             </div>
           )}
@@ -268,22 +271,22 @@ export function StaffOnboardingModal({ onSuccess, onClose }: Props) {
               value={customPassword}
               onChange={(e) => setCustomPassword(e.target.value)}
               placeholder="Minimum 8 characters (or autogenerated)"
-              className="w-full h-10 px-3 rounded-xl border border-slate-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
+              className="w-full h-11 sm:h-10 px-3 rounded-xl border border-slate-300 text-base sm:text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
             />
           </div>
 
-          <div className="pt-3 flex justify-end gap-2 border-t border-slate-100">
+          <div className="pt-3 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 border-t border-slate-100">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer"
+              className="h-11 sm:h-10 px-4 py-2 rounded-xl border border-slate-200 sm:border-transparent text-xs font-bold text-slate-600 hover:text-slate-800 hover:bg-slate-50 transition cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center gap-1.5 h-10 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-1.5 h-11 sm:h-10 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
             >
               {loading ? (
                 "Provisioning Account..."

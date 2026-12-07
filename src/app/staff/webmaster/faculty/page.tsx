@@ -89,13 +89,13 @@ export default function WebmasterFacultyPage() {
   });
 
   return (
-    <div className="p-6 sm:p-10 max-w-7xl mx-auto space-y-8">
+    <div className="p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto space-y-6 sm:space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-6">
-        <div>
+        <div className="min-w-0">
           <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary font-mono">
             <Shield className="h-3 w-3" /> Webmaster Control Center
           </span>
-          <h1 className="text-2xl sm:text-3xl font-black mt-1">College Directory &amp; Staff Roster</h1>
+          <h1 className="text-xl sm:text-3xl font-black mt-1">College Directory &amp; Staff Roster</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
             Manage all institutional members across all 7 college departments, labs, and facilities.
           </p>
@@ -115,7 +115,7 @@ export default function WebmasterFacultyPage() {
             });
             setIsModalOpen(true);
           }}
-          className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 cursor-pointer self-start md:self-auto"
+          className="w-full sm:w-auto min-h-11 sm:min-h-0 justify-center inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 cursor-pointer self-start md:self-auto shrink-0"
         >
           <Plus className="h-4 w-4" />
           <span>Add Member Profile</span>
@@ -123,25 +123,25 @@ export default function WebmasterFacultyPage() {
       </div>
 
       {/* ── Dynamic Search & Multi-Filter Bar ── */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-card border border-border p-4 rounded-2xl shadow-xs">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 bg-card border border-border p-3.5 sm:p-4 rounded-2xl shadow-xs">
         <div className="relative w-full">
-          <Search className="absolute left-3.5 top-3 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <input
             type="text"
             placeholder="Search by name, email, role..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-xl border border-border bg-background pl-10 pr-4 py-2.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+            className="w-full min-h-11 sm:min-h-0 rounded-xl border border-border bg-background pl-10 pr-4 py-2.5 text-base sm:text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
 
         {/* Complete Database Departments Dropdown */}
         <div className="flex items-center gap-2 w-full">
-          <Building className="h-4 w-4 text-muted-foreground shrink-0" />
+          <Building className="h-4 w-4 text-muted-foreground shrink-0 hidden sm:block" />
           <select
             value={selectedDept}
             onChange={(e) => setSelectedDept(e.target.value)}
-            className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+            className="w-full min-h-11 sm:min-h-0 rounded-xl border border-border bg-background px-3 py-2.5 text-base sm:text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
           >
             <option value="ALL">All Departments ({departments.length})</option>
             {departments.map((dept) => (
@@ -154,11 +154,11 @@ export default function WebmasterFacultyPage() {
 
         {/* Dynamic Role / Category Filter Dropdown */}
         <div className="flex items-center gap-2 w-full">
-          <Filter className="h-4 w-4 text-muted-foreground shrink-0" />
+          <Filter className="h-4 w-4 text-muted-foreground shrink-0 hidden sm:block" />
           <select
             value={selectedRole}
             onChange={(e) => setSelectedRole(e.target.value)}
-            className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer uppercase font-mono"
+            className="w-full min-h-11 sm:min-h-0 rounded-xl border border-border bg-background px-3 py-2.5 text-base sm:text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer uppercase font-mono"
           >
             <option value="ALL">All Roles / Categories</option>
             {roles.map((r) => (
@@ -234,8 +234,8 @@ export default function WebmasterFacultyPage() {
 
       {/* ── Edit/Create Modal ── */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-card border border-border p-6 sm:p-8 shadow-2xl space-y-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4">
+          <div className="w-full max-w-xl max-h-[90dvh] overflow-y-auto overscroll-contain rounded-3xl bg-card border border-border p-5 sm:p-8 shadow-2xl space-y-6">
             <h2 className="text-lg font-bold">
               {formData.id ? "Edit Member Profile" : "Register New College Personnel"}
             </h2>
@@ -248,7 +248,7 @@ export default function WebmasterFacultyPage() {
                   required
                   value={formData.fullName}
                   onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                  className="w-full rounded-xl border border-border bg-background p-3 text-xs"
+                  className="w-full min-h-11 sm:min-h-0 rounded-xl border border-border bg-background p-3 text-base sm:text-xs"
                   placeholder="Dr. John Doe / Warden Name"
                 />
               </div>
@@ -261,7 +261,7 @@ export default function WebmasterFacultyPage() {
                     required
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full rounded-xl border border-border bg-background p-3 text-xs"
+                    className="w-full min-h-11 sm:min-h-0 rounded-xl border border-border bg-background p-3 text-base sm:text-xs"
                     placeholder="official.email@geckishanganj.ac.in"
                   />
                 </div>
@@ -271,7 +271,7 @@ export default function WebmasterFacultyPage() {
                     type="text"
                     value={formData.designation}
                     onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
-                    className="w-full rounded-xl border border-border bg-background p-3 text-xs"
+                    className="w-full min-h-11 sm:min-h-0 rounded-xl border border-border bg-background p-3 text-base sm:text-xs"
                     placeholder="Assistant Professor / Hostel Warden"
                   />
                 </div>
@@ -283,7 +283,7 @@ export default function WebmasterFacultyPage() {
                   <select
                     value={formData.departmentId}
                     onChange={(e) => setFormData({ ...formData, departmentId: e.target.value })}
-                    className="w-full rounded-xl border border-border bg-background p-3 text-xs cursor-pointer"
+                    className="w-full min-h-11 sm:min-h-0 rounded-xl border border-border bg-background p-3 text-base sm:text-xs cursor-pointer"
                     required
                   >
                     <option value="">Select Department...</option>
@@ -297,7 +297,7 @@ export default function WebmasterFacultyPage() {
                   <select
                     value={formData.role}
                     onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                    className="w-full rounded-xl border border-border bg-background p-3 text-xs uppercase font-mono cursor-pointer"
+                    className="w-full min-h-11 sm:min-h-0 rounded-xl border border-border bg-background p-3 text-base sm:text-xs uppercase font-mono cursor-pointer"
                   >
                     <option value="FACULTY">Faculty</option>
                     <option value="HOD">HOD</option>
@@ -310,17 +310,17 @@ export default function WebmasterFacultyPage() {
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-border">
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-4 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="rounded-xl px-4 py-2 bg-muted text-muted-foreground hover:text-foreground font-bold cursor-pointer"
+                  className="w-full sm:w-auto min-h-11 sm:min-h-0 rounded-xl px-4 py-2 bg-muted text-muted-foreground hover:text-foreground font-bold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl px-5 py-2 bg-primary text-primary-foreground font-bold shadow-xs hover:opacity-90 cursor-pointer"
+                  className="w-full sm:w-auto min-h-11 sm:min-h-0 rounded-xl px-5 py-2 bg-primary text-primary-foreground font-bold shadow-xs hover:opacity-90 cursor-pointer"
                 >
                   Save Member Profile
                 </button>

@@ -146,18 +146,18 @@ export default async function DedicatedResourcePage({ params }: Props) {
       <header className="border-b border-border bg-gradient-to-b from-muted/50 via-background to-background pt-6 pb-10 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumbs" className="mb-4">
-            <ol className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
               <li>
                 <Link
                   href="/resources"
-                  className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
+                  className="inline-flex min-h-9 items-center gap-1 hover:text-foreground transition-colors"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>All Resources</span>
                 </Link>
               </li>
               <li>•</li>
-              <li className="font-semibold text-foreground truncate max-w-[220px] sm:max-w-none">
+              <li className="font-semibold text-foreground break-words">
                 {title}
               </li>
             </ol>
@@ -187,13 +187,13 @@ export default async function DedicatedResourcePage({ params }: Props) {
               </p>
             </div>
 
-            <div className="flex items-center gap-3 shrink-0 self-start md:self-auto">
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0 self-start md:self-auto">
               {dbResource.externalUrl && (
                 <a
                   href={dbResource.externalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-bold text-foreground hover:bg-muted transition-all shadow-xs cursor-pointer"
+                  className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-bold text-foreground hover:bg-muted transition-all shadow-xs cursor-pointer"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
                   <span>External Portal</span>
@@ -202,7 +202,7 @@ export default async function DedicatedResourcePage({ params }: Props) {
               {contactPerson.email && (
                 <a
                   href={`mailto:${contactPerson.email}`}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition-all cursor-pointer"
+                  className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition-all cursor-pointer"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   <span>Contact In-Charge</span>
@@ -338,18 +338,18 @@ export default async function DedicatedResourcePage({ params }: Props) {
                   </div>
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   {downloads.map((doc, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between rounded-xl border border-border/80 bg-muted/20 p-3 hover:border-primary/40 transition-colors gap-3"
+                      className="flex flex-col sm:flex-row sm:items-center justify-between rounded-xl border border-border/80 bg-muted/20 p-3.5 hover:border-primary/40 transition-colors gap-3"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary font-bold text-[10px] shrink-0 uppercase font-mono">
                           {doc.type || "PDF"}
                         </div>
                         <div className="min-w-0">
-                          <h3 className="text-xs font-semibold text-foreground truncate">
+                          <h3 className="text-xs font-semibold text-foreground break-words sm:truncate">
                             {doc.name}
                           </h3>
                           {doc.size && (
@@ -366,7 +366,7 @@ export default async function DedicatedResourcePage({ params }: Props) {
                           target="_blank"
                           rel="noopener noreferrer"
                           download
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-bold text-foreground shadow-xs hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all shrink-0 cursor-pointer"
+                          className="inline-flex min-h-11 sm:min-h-9 w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold text-foreground shadow-xs hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all shrink-0 cursor-pointer"
                           title="Download Document"
                         >
                           <Download className="h-3.5 w-3.5" />

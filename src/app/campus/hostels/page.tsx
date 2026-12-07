@@ -201,7 +201,7 @@ export default function HostelsDetailPage() {
                     <button
                       key={h.code}
                       onClick={() => setSelectedCode(h.code)}
-                      className={`w-full flex items-center justify-between p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                      className={`w-full min-h-11 flex items-center justify-between p-3 rounded-xl border text-left transition-all cursor-pointer ${
                         isSelected
                           ? "bg-primary text-primary-foreground border-primary font-bold shadow-xs"
                           : "bg-background border-border/80 hover:bg-muted/50 text-muted-foreground hover:text-foreground"
@@ -237,7 +237,7 @@ export default function HostelsDetailPage() {
                     <button
                       key={h.code}
                       onClick={() => setSelectedCode(h.code)}
-                      className={`w-full flex items-center justify-between p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                      className={`w-full min-h-11 flex items-center justify-between p-3 rounded-xl border text-left transition-all cursor-pointer ${
                         isSelected
                           ? "bg-primary text-primary-foreground border-primary font-bold shadow-xs"
                           : "bg-background border-border/80 hover:bg-muted/50 text-muted-foreground hover:text-foreground"
@@ -265,11 +265,11 @@ export default function HostelsDetailPage() {
           </aside>
 
           {/* Right Panel: Selected Hostel Detailed View */}
-          <section className="lg:col-span-8 space-y-6">
-            <div className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
+          <section className="lg:col-span-8 space-y-6 min-w-0">
+            <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-xs space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/80 pb-4">
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="px-2.5 py-0.5 rounded-lg bg-primary/10 border border-primary/20 font-mono font-bold text-primary text-xs">
                       {activeHostel.code}
                     </span>
@@ -287,7 +287,7 @@ export default function HostelsDetailPage() {
                     href={activeHostel.ruleBookUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 self-start sm:self-auto px-3.5 py-2 rounded-xl bg-accent border border-primary/30 text-primary text-xs font-bold hover:opacity-90 transition cursor-pointer"
+                    className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 self-start sm:self-auto px-3.5 py-2 rounded-xl bg-accent border border-primary/30 text-primary text-xs font-bold hover:opacity-90 transition cursor-pointer"
                   >
                     <FileText className="h-3.5 w-3.5" />
                     <span>Hostel Rulebook (PDF)</span>
@@ -316,20 +316,20 @@ export default function HostelsDetailPage() {
                   </span>
                 </div>
 
-                <div className="rounded-xl border border-border bg-muted/20 p-3">
+                <div className="rounded-xl border border-border bg-muted/20 p-3 min-w-0">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
                     <BedDouble className="h-3.5 w-3.5 text-primary" /> Room Layouts
                   </span>
-                  <span className="text-xs font-bold text-foreground mt-1 block truncate" title={activeHostel.roomTypes}>
+                  <span className="text-xs font-bold text-foreground mt-1 block break-words" title={activeHostel.roomTypes}>
                     {activeHostel.roomTypes}
                   </span>
                 </div>
 
-                <div className="rounded-xl border border-border bg-muted/20 p-3">
+                <div className="rounded-xl border border-border bg-muted/20 p-3 min-w-0">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
                     <CreditCard className="h-3.5 w-3.5 text-primary" /> Fee Schedule
                   </span>
-                  <span className="text-xs font-bold text-foreground mt-1 block truncate" title={activeHostel.feeStructure}>
+                  <span className="text-xs font-bold text-foreground mt-1 block break-words" title={activeHostel.feeStructure}>
                     {activeHostel.feeStructure}
                   </span>
                 </div>
@@ -337,7 +337,7 @@ export default function HostelsDetailPage() {
             </div>
 
             {/* Amenities Checklist */}
-            <div className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
+            <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-xs space-y-4">
               <div className="flex items-center justify-between border-b border-border/80 pb-3">
                 <div className="flex items-center gap-2">
                   <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
@@ -424,11 +424,12 @@ export default function HostelsDetailPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 {activeHostel.wardenEmail && (
                   <a
                     href={`mailto:${activeHostel.wardenEmail}`}
-                    className="p-2 rounded-xl border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
+                    aria-label="Email Warden"
+                    className="flex h-11 w-11 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
                     title={activeHostel.wardenEmail}
                   >
                     <Mail className="h-4 w-4 text-primary" />
@@ -437,7 +438,8 @@ export default function HostelsDetailPage() {
                 {activeHostel.wardenPhone && (
                   <a
                     href={`tel:${activeHostel.wardenPhone}`}
-                    className="p-2 rounded-xl border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
+                    aria-label="Call Warden"
+                    className="flex h-11 w-11 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-border bg-background hover:bg-muted text-foreground transition-colors cursor-pointer"
                     title={activeHostel.wardenPhone}
                   >
                     <Phone className="h-4 w-4 text-primary" />

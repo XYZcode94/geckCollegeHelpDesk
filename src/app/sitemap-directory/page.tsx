@@ -123,9 +123,9 @@ export default function SitemapTreePage() {
       {/* Header */}
       <header className="border-b border-border bg-card/60 backdrop-blur-md py-6">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between">
-            <BackToHome currentPage="Site Map" className="mb-4" />
-            <div className="flex items-center gap-2 text-[11px] font-mono font-semibold text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <BackToHome currentPage="Site Map" className="mb-2" />
+            <div className="flex items-center gap-2 text-[11px] font-mono font-semibold text-muted-foreground shrink-0">
               <Compass className="h-3.5 w-3.5 text-primary" />
               <span>PUBLIC_INDEX</span>
             </div>
@@ -154,7 +154,7 @@ export default function SitemapTreePage() {
             return (
               <div
                 key={idx}
-                className="rounded-2xl border border-border bg-card p-6 shadow-2xs space-y-4"
+                className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-2xs space-y-4 min-w-0"
               >
                 {/* Category Header */}
                 <div className="flex items-center gap-2.5 pb-3 border-b border-border">
@@ -182,11 +182,11 @@ export default function SitemapTreePage() {
                         href={node.href}
                         className="block rounded-xl border border-border/80 bg-muted/20 p-3 hover:border-primary/40 hover:bg-muted/40 transition-all"
                       >
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2 min-w-0">
                           <span className="text-xs font-bold text-foreground group-hover:text-primary transition-colors">
                             {node.title}
                           </span>
-                          <span className="text-[11px] font-mono text-muted-foreground group-hover:text-primary">
+                          <span className="text-[11px] font-mono text-muted-foreground group-hover:text-primary break-all sm:shrink-0">
                             {node.href}
                           </span>
                         </div>
@@ -205,10 +205,10 @@ export default function SitemapTreePage() {
         </div>
 
         {/* Tree Footer Guarantee */}
-        <div className="mt-12 rounded-2xl border border-border bg-card/60 p-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <div className="flex items-center gap-2 font-mono text-[11px]">
-            <Network className="h-4 w-4 text-primary" />
-            <span>PROTECTED_ROUTES: EXCLUDED (/staff, /student, /api)</span>
+        <div className="mt-12 rounded-2xl border border-border bg-card/60 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 font-mono text-[11px] min-w-0">
+            <Network className="h-4 w-4 text-primary shrink-0" />
+            <span className="break-words">PROTECTED_ROUTES: EXCLUDED (/staff, /student, /api)</span>
           </div>
           <Link
             href="/contact"

@@ -44,14 +44,14 @@ export default function GrievanceTrackingPage() {
       <div className="max-w-4xl mx-auto space-y-6">
         
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
-          <div>
-            <Link href="/student/profile" className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-indigo-600 mb-3">
+          <div className="min-w-0">
+            <Link href="/student/profile" className="inline-flex items-center gap-1.5 min-h-10 text-xs font-semibold text-muted-foreground hover:text-indigo-600 mb-2">
               <ArrowLeft className="h-4 w-4" /> Back to Dashboard
             </Link>
             <h1 className="text-2xl font-bold text-foreground">Grievance Tracking</h1>
             <p className="text-sm text-muted-foreground">Monitor the status of your submitted tickets.</p>
           </div>
-          <Link href="/student/grievances/new" className="bg-indigo-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:bg-indigo-700 text-center">
+          <Link href="/student/grievances/new" className="min-h-11 inline-flex items-center justify-center bg-indigo-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:bg-indigo-700 text-center shrink-0">
             + File New Grievance
           </Link>
         </div>
@@ -69,17 +69,17 @@ export default function GrievanceTrackingPage() {
             {tickets.map((ticket) => (
               <div key={ticket.id} className="bg-card border border-border rounded-2xl p-5 shadow-sm space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border pb-3">
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono text-sm font-bold bg-muted px-2.5 py-1 rounded-lg border border-border">{ticket.ticketNumber}</span>
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <span className="font-mono text-sm font-bold bg-muted px-2.5 py-1 rounded-lg border border-border break-all">{ticket.ticketNumber}</span>
                     <span className="text-xs font-semibold text-muted-foreground">{new Date(ticket.createdAt).toLocaleDateString()}</span>
                   </div>
-                  <div className="text-xs font-bold">
+                  <div className="text-xs font-bold self-start sm:self-center">
                     {getStatusBadge(ticket.status)}
                   </div>
                 </div>
                 
                 <div>
-                  <div className="flex gap-2 mb-2">
+                  <div className="flex flex-wrap gap-2 mb-2">
                     <span className="text-[10px] font-bold uppercase bg-indigo-600/10 text-indigo-600 px-2 py-0.5 rounded">{ticket.context}</span>
                     <span className="text-[10px] font-bold uppercase bg-muted text-muted-foreground px-2 py-0.5 rounded">{ticket.category}</span>
                   </div>

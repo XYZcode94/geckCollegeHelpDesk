@@ -127,7 +127,7 @@ export function ResourcesClientView({ initialResources, categories }: Props) {
               placeholder="Search resource, desk, service, or keyword..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-xl border border-border bg-background pl-10 pr-4 py-2 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-muted-foreground/60 text-foreground"
+              className="w-full min-h-11 sm:min-h-10 rounded-xl border border-border bg-background pl-10 pr-4 py-2 text-base sm:text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-muted-foreground/60 text-foreground"
             />
           </div>
 
@@ -139,7 +139,7 @@ export function ResourcesClientView({ initialResources, categories }: Props) {
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+                  className={`min-h-11 sm:min-h-9 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer ${
                     active
                       ? "bg-primary text-primary-foreground shadow-xs"
                       : "bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground border border-transparent"
@@ -223,7 +223,7 @@ export function ResourcesClientView({ initialResources, categories }: Props) {
                         href={targetHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-bold text-foreground transition-all group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground shadow-xs cursor-pointer"
+                        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-bold text-foreground transition-all group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground shadow-xs cursor-pointer"
                       >
                         <span>{resource.actionText}</span>
                         <ExternalLink className="h-3.5 w-3.5" />
@@ -231,7 +231,7 @@ export function ResourcesClientView({ initialResources, categories }: Props) {
                     ) : (
                       <Link
                         href={targetHref}
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-bold text-foreground transition-all group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground shadow-xs cursor-pointer"
+                        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-bold text-foreground transition-all group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground shadow-xs cursor-pointer"
                       >
                         <span>{resource.actionText}</span>
                         <ArrowRight className="h-3.5 w-3.5" />

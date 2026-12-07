@@ -66,9 +66,9 @@ export default function AdminFacultyManager() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-6 sm:p-10 max-w-7xl mx-auto space-y-8">
-      <div className="flex items-center justify-between border-b border-border pb-6">
-        <div>
+    <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto space-y-6 sm:space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
+        <div className="min-w-0">
           <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary font-mono">
             <Shield className="h-3 w-3" /> Webmaster Control Center
           </span>
@@ -95,7 +95,7 @@ export default function AdminFacultyManager() {
             });
             setIsModalOpen(true);
           }}
-          className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 cursor-pointer"
+          className="w-full sm:w-auto min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 cursor-pointer shrink-0"
         >
           <Plus className="h-4 w-4" />
           <span>Add New Faculty</span>
@@ -104,8 +104,8 @@ export default function AdminFacultyManager() {
 
       {/* Faculty Form Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-card border border-border p-6 sm:p-8 shadow-2xl space-y-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4">
+          <div className="w-full max-w-xl max-h-[90dvh] overflow-y-auto overscroll-contain rounded-3xl bg-card border border-border p-5 sm:p-8 shadow-2xl space-y-6">
             <h2 className="text-lg font-bold">
               {formData.id ? "Edit Faculty Profile" : "Register New Faculty Member"}
             </h2>
@@ -118,7 +118,7 @@ export default function AdminFacultyManager() {
                   required
                   value={formData.fullName}
                   onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                  className="w-full rounded-xl border border-border bg-background p-3 text-xs"
+                  className="w-full min-h-11 rounded-xl border border-border bg-background p-3 text-base sm:text-xs"
                   placeholder="Dr. John Doe"
                 />
               </div>
@@ -131,7 +131,7 @@ export default function AdminFacultyManager() {
                     required
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full rounded-xl border border-border bg-background p-3 text-xs"
+                    className="w-full min-h-11 rounded-xl border border-border bg-background p-3 text-base sm:text-xs"
                     placeholder="john.doe@geckishanganj.ac.in"
                   />
                 </div>
@@ -141,7 +141,7 @@ export default function AdminFacultyManager() {
                     type="text"
                     value={formData.designation}
                     onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
-                    className="w-full rounded-xl border border-border bg-background p-3 text-xs"
+                    className="w-full min-h-11 rounded-xl border border-border bg-background p-3 text-base sm:text-xs"
                     placeholder="Assistant Professor"
                   />
                 </div>
@@ -154,7 +154,7 @@ export default function AdminFacultyManager() {
                   required
                   value={formData.departmentId}
                   onChange={(e) => setFormData({ ...formData, departmentId: e.target.value })}
-                  className="w-full rounded-xl border border-border bg-background p-3 text-xs font-mono"
+                  className="w-full min-h-11 rounded-xl border border-border bg-background p-3 text-base sm:text-xs font-mono"
                   placeholder="Paste Department UUID or Code"
                 />
               </div>
@@ -165,22 +165,22 @@ export default function AdminFacultyManager() {
                   rows={3}
                   value={formData.bio}
                   onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                  className="w-full rounded-xl border border-border bg-background p-3 text-xs"
+                  className="w-full rounded-xl border border-border bg-background p-3 text-base sm:text-xs"
                   placeholder="Write professional biography..."
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-border">
+              <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-4 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="rounded-xl px-4 py-2 bg-muted text-muted-foreground hover:text-foreground font-bold"
+                  className="min-h-11 sm:min-h-9 rounded-xl px-4 py-2 bg-muted text-muted-foreground hover:text-foreground font-bold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl px-5 py-2 bg-primary text-primary-foreground font-bold shadow-xs hover:opacity-90"
+                  className="min-h-11 sm:min-h-9 rounded-xl px-5 py-2 bg-primary text-primary-foreground font-bold shadow-xs hover:opacity-90 cursor-pointer"
                 >
                   Save Profile
                 </button>

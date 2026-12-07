@@ -139,7 +139,7 @@ export const ResourceMatrix = ({ searchQuery }: Props) => {
             <button
               type="button"
               onClick={() => setIsFullSheetOpen(true)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-primary/20 bg-accent px-3 py-1.5 text-xs font-bold text-primary shadow-2xs transition-colors hover:bg-accent/80"
+              className="inline-flex min-h-11 sm:min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-primary/20 bg-accent px-3.5 py-2 text-xs font-bold text-primary shadow-2xs transition-colors hover:bg-accent/80"
             >
               <span>Open Full Sheet</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -161,7 +161,7 @@ export const ResourceMatrix = ({ searchQuery }: Props) => {
                     setSelectedBranch(branch);
                     setSelectedYear("ALL");
                   }}
-                  className={`cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all ${
+                  className={`min-h-11 sm:min-h-9 cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all ${
                     selectedBranch === branch
                       ? "bg-primary text-primary-foreground shadow-2xs"
                       : "border border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -186,7 +186,7 @@ export const ResourceMatrix = ({ searchQuery }: Props) => {
                     setSelectedSem(semester);
                     setSelectedYear("ALL");
                   }}
-                  className={`flex h-8 w-10 cursor-pointer items-center justify-center rounded-xl text-xs font-bold transition-all ${
+                  className={`flex h-11 w-11 sm:h-9 sm:w-10 cursor-pointer items-center justify-center rounded-xl text-xs font-bold transition-all ${
                     selectedSem === semester
                       ? "bg-primary text-primary-foreground shadow-2xs"
                       : "border border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -199,7 +199,7 @@ export const ResourceMatrix = ({ searchQuery }: Props) => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 border-t border-border/70 pt-3">
-            <Filter className="h-3.5 w-3.5 text-muted-foreground" />
+            <Filter className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
             <span className="text-xs font-semibold text-muted-foreground">Category:</span>
             {(["all", "syllabus", "pyq", "midsem"] as const).map((type) => (
               <button
@@ -209,7 +209,7 @@ export const ResourceMatrix = ({ searchQuery }: Props) => {
                   setSelectedType(type);
                   setSelectedYear("ALL");
                 }}
-                className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs capitalize transition-colors ${
+                className={`min-h-10 sm:min-h-8 cursor-pointer rounded-lg px-3 py-1 text-xs capitalize transition-colors ${
                   selectedType === type
                     ? "bg-secondary font-bold text-secondary-foreground shadow-2xs"
                     : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
@@ -219,16 +219,18 @@ export const ResourceMatrix = ({ searchQuery }: Props) => {
               </button>
             ))}
             {selectedType !== "all" && (
-              <label className="ml-auto flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-                {selectedType === "syllabus"
-                  ? "Admission batch:"
-                  : selectedType === "pyq"
-                    ? "Exam year:"
-                    : "Academic year:"}
+              <label className="w-full sm:w-auto sm:ml-auto flex items-center justify-between sm:justify-start gap-2 text-xs font-semibold text-muted-foreground pt-1 sm:pt-0">
+                <span>
+                  {selectedType === "syllabus"
+                    ? "Admission batch:"
+                    : selectedType === "pyq"
+                      ? "Exam year:"
+                      : "Academic year:"}
+                </span>
                 <select
                   value={selectedYear}
                   onChange={(event) => setSelectedYear(event.target.value)}
-                  className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-primary"
+                  className="min-h-10 sm:min-h-8 rounded-lg border border-border bg-background px-2.5 py-1.5 text-base sm:text-xs text-foreground outline-none focus:border-primary"
                 >
                   <option value="ALL">All years</option>
                   {availableYears.map((year) => <option key={year} value={year}>{year}</option>)}
@@ -250,8 +252,82 @@ export const ResourceMatrix = ({ searchQuery }: Props) => {
           </div>
         )}
 
-        <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-xs">
-          <table className="w-full text-left text-xs sm:text-sm">
+        {/* Mobile Card View */}
+        <div className="space-y-3 md:hidden">
+          {loading ? (
+            <div className="rounded-xl border border-border bg-card py-12 text-center text-muted-foreground">
+              <Loader2 className="mx-auto mb-2 h-6 w-6 animate-spin" />
+              Loading published documents
+            </div>
+          ) : loadError ? (
+            <div className="rounded-xl border border-border bg-card p-6 text-center text-destructive">
+              <p className="font-semibold">Unable to load academic documents</p>
+              <p className="mt-1 text-xs">{loadError}</p>
+              <button
+                type="button"
+                onClick={() => void loadDocuments()}
+                className="mt-3 min-h-11 rounded-lg border border-border px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted cursor-pointer"
+              >
+                Try again
+              </button>
+            </div>
+          ) : filteredItems.length > 0 ? (
+            filteredItems.map((document) => (
+              <article
+                key={document.id}
+                className="rounded-xl border border-border bg-card p-4 shadow-xs space-y-3"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span className="font-mono text-xs font-bold text-primary">
+                    {document.courseCode || "—"}
+                  </span>
+                  <span className="inline-flex rounded-md border border-primary/20 bg-accent px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary shrink-0">
+                    {CATEGORY_LABELS[document.category]}
+                  </span>
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold text-foreground leading-snug">
+                    {document.title}
+                  </h3>
+                  {document.examType && (
+                    <p className="mt-0.5 text-xs text-muted-foreground">{document.examType}</p>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-xs text-muted-foreground font-mono">
+                  <span>
+                    <strong className="text-foreground">{document.branch}</strong> ·{" "}
+                    {document.semesters.map((s) => `S${s}`).join(", ")} · {getYearLabel(document)}
+                  </span>
+                  {document.fileUrl ? (
+                    <a
+                      href={document.fileUrl}
+                      download
+                      className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold text-foreground shadow-2xs transition-all hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      <span>Download PDF</span>
+                    </a>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">Unavailable</span>
+                  )}
+                </div>
+              </article>
+            ))
+          ) : (
+            <div className="rounded-xl border border-border bg-card py-12 px-4 text-center text-muted-foreground">
+              <BookOpen className="mx-auto mb-2 h-8 w-8 opacity-30" />
+              <p className="text-sm font-semibold text-foreground">No Academic Documents Found</p>
+              <p className="mt-0.5 text-xs">
+                No published files match Semester {selectedSem} for {selectedBranch} in{" "}
+                {selectedType === "all" ? "all categories" : CATEGORY_LABELS[CATEGORY_BY_FILTER[selectedType]]}.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto rounded-xl border border-border bg-card shadow-xs">
+          <table className="w-full min-w-[680px] text-left text-xs sm:text-sm">
             <thead className="border-b border-border bg-muted/40 font-serif text-[11px] uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-4 py-3 sm:px-6">Course Code</th>

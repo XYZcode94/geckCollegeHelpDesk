@@ -54,13 +54,13 @@ export function RegistrarVerificationConsole({ initialTickets }: Props) {
   return (
     <div className="space-y-6 text-foreground pb-12">
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm">
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-8 shadow-sm">
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <span className="text-[10px] font-mono uppercase tracking-widest text-primary font-bold mb-1 block">
               Registrar Academic Credentials
             </span>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+            <h1 className="text-xl sm:text-3xl font-black tracking-tight text-foreground">
               Bonafide & Verification Requests
             </h1>
             <p className="text-xs text-muted-foreground mt-1 font-medium">
@@ -68,11 +68,11 @@ export function RegistrarVerificationConsole({ initialTickets }: Props) {
             </p>
           </div>
 
-          <div className="flex bg-muted p-1 rounded-xl border border-border text-xs font-bold">
+          <div className="flex overflow-x-auto max-w-full bg-muted p-1 rounded-xl border border-border text-xs font-bold gap-1 no-scrollbar shrink-0">
             <button
               type="button"
               onClick={() => setActiveTab("PENDING")}
-              className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
+              className={`min-h-10 sm:min-h-0 px-3 py-1.5 rounded-lg transition cursor-pointer shrink-0 ${
                 activeTab === "PENDING"
                   ? "bg-primary text-primary-foreground shadow-xs font-extrabold"
                   : "text-muted-foreground hover:text-foreground"
@@ -83,7 +83,7 @@ export function RegistrarVerificationConsole({ initialTickets }: Props) {
             <button
               type="button"
               onClick={() => setActiveTab("RESOLVED")}
-              className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
+              className={`min-h-10 sm:min-h-0 px-3 py-1.5 rounded-lg transition cursor-pointer shrink-0 ${
                 activeTab === "RESOLVED"
                   ? "bg-primary text-primary-foreground shadow-xs font-extrabold"
                   : "text-muted-foreground hover:text-foreground"
@@ -94,7 +94,7 @@ export function RegistrarVerificationConsole({ initialTickets }: Props) {
             <button
               type="button"
               onClick={() => setActiveTab("ALL")}
-              className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
+              className={`min-h-10 sm:min-h-0 px-3 py-1.5 rounded-lg transition cursor-pointer shrink-0 ${
                 activeTab === "ALL"
                   ? "bg-primary text-primary-foreground shadow-xs font-extrabold"
                   : "text-muted-foreground hover:text-foreground"
@@ -114,7 +114,7 @@ export function RegistrarVerificationConsole({ initialTickets }: Props) {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search by student name, roll, or request ID..."
-          className="w-full h-11 pl-10 pr-4 rounded-xl border border-border bg-card text-xs font-medium text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition"
+          className="w-full h-11 pl-10 pr-4 rounded-xl border border-border bg-card text-base sm:text-xs font-medium text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition"
         />
       </div>
 

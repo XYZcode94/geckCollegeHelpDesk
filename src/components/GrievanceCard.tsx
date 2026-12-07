@@ -217,7 +217,7 @@ export default function GrievanceCard({
           <div className="flex flex-col sm:flex-row gap-2 pt-1">
             <Link
               href={loginRedirectUrl}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground shadow-xs hover:opacity-90 active:scale-[0.98] transition-all"
+              className="inline-flex min-h-11 sm:min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground shadow-xs hover:opacity-90 active:scale-[0.98] transition-all"
             >
               <LogIn className="h-3.5 w-3.5" />
               <span>Student Login</span>
@@ -225,7 +225,7 @@ export default function GrievanceCard({
 
             <Link
               href="/contact"
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-muted active:scale-[0.98] transition-all"
+              className="inline-flex min-h-11 sm:min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-muted active:scale-[0.98] transition-all"
             >
               <HelpCircle className="h-3.5 w-3.5 text-muted-foreground" />
               <span>General Inquiry</span>
@@ -279,7 +279,7 @@ export default function GrievanceCard({
           </div>
 
           {/* Category & Urgency */}
-          <div className="grid grid-cols-2 gap-2 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
             <div className="space-y-1">
               <label className="text-[11px] font-semibold text-muted-foreground">Category</label>
               <select
@@ -288,7 +288,7 @@ export default function GrievanceCard({
                   setCategory(e.target.value);
                   setSubcategory("");
                 }}
-                className="w-full rounded-xl border border-border bg-background px-2.5 py-2 text-xs text-foreground focus:border-primary focus:outline-none transition-colors cursor-pointer"
+                className="w-full min-h-11 sm:min-h-9 rounded-xl border border-border bg-background px-2.5 py-2 text-base sm:text-xs text-foreground focus:border-primary focus:outline-none transition-colors cursor-pointer"
               >
                 <option value="FACILITY">Facility</option>
                 <option value="MESS">Mess / Food</option>
@@ -304,7 +304,7 @@ export default function GrievanceCard({
               <select
                 value={urgency}
                 onChange={(e) => setUrgency(e.target.value)}
-                className="w-full rounded-xl border border-border bg-background px-2.5 py-2 text-xs text-foreground focus:border-primary focus:outline-none transition-colors cursor-pointer"
+                className="w-full min-h-11 sm:min-h-9 rounded-xl border border-border bg-background px-2.5 py-2 text-base sm:text-xs text-foreground focus:border-primary focus:outline-none transition-colors cursor-pointer"
               >
                 <option value="Low">Low</option>
                 <option value="Medium">Medium</option>
@@ -320,7 +320,7 @@ export default function GrievanceCard({
               <select
                 value={clubName}
                 onChange={(e) => setClubName(e.target.value)}
-                className="w-full rounded-xl border border-border bg-background px-2.5 py-2 text-xs text-foreground focus:border-primary focus:outline-none transition-colors cursor-pointer"
+                className="w-full min-h-11 sm:min-h-9 rounded-xl border border-border bg-background px-2.5 py-2 text-base sm:text-xs text-foreground focus:border-primary focus:outline-none transition-colors cursor-pointer"
               >
                 <option value="e-Yantra">e-Yantra (Robotics)</option>
                 <option value="Codex">Codex (Dev Society)</option>
@@ -336,7 +336,7 @@ export default function GrievanceCard({
                 placeholder="e.g. Lab, Washroom, Timetable"
                 value={subcategory}
                 onChange={(e) => setSubcategory(e.target.value)}
-                className="w-full rounded-xl border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none transition-colors"
+                className="w-full min-h-11 sm:min-h-9 rounded-xl border border-border bg-background px-2.5 py-2 text-base sm:text-xs text-foreground focus:border-primary focus:outline-none transition-colors"
               />
             </div>
           )}
@@ -350,17 +350,17 @@ export default function GrievanceCard({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="State location, equipment numbers, or observations..."
-              className="w-full rounded-xl border border-border bg-background p-2.5 text-xs text-foreground focus:border-primary focus:outline-none resize-none transition-colors"
+              className="w-full rounded-xl border border-border bg-background p-2.5 text-base sm:text-xs text-foreground focus:border-primary focus:outline-none resize-none transition-colors"
             />
           </div>
 
           {/* Routing Preview */}
           <div className="rounded-xl border border-border/70 bg-muted/20 p-2.5 text-xs space-y-1">
-            <div className="flex items-center justify-between text-[10px] pb-1 border-b border-border/50">
+            <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] pb-1 border-b border-border/50">
               <span className="font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
                 <Lock className="h-3 w-3 text-primary" /> Authority
               </span>
-              <span className="text-primary font-mono font-bold text-[9px]">
+              <span className="text-primary font-mono font-bold text-[9px] break-all">
                 {routing?.routingTag || "RESOLVING ROUTE"}
               </span>
             </div>
@@ -400,7 +400,7 @@ export default function GrievanceCard({
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 disabled:opacity-50 transition-all cursor-pointer"
+              className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 disabled:opacity-50 transition-all cursor-pointer"
             >
               {loading ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />

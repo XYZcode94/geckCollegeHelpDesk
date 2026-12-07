@@ -227,15 +227,16 @@ export default function ImageUploader({
               className="h-full w-full object-cover object-center pointer-events-none"
             />
 
-            {/* Hover Action Strip */}
-            <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-2 transition-opacity duration-150 z-10">
+            {/* Action Strip: always accessible on touch devices, hover-reveal on desktop */}
+            <div className="absolute inset-x-0 bottom-0 sm:inset-0 bg-gradient-to-t from-black/75 via-black/40 to-transparent sm:bg-black/50 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 flex items-center justify-center gap-2 py-1.5 sm:py-0 transition-opacity duration-150 z-10">
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   fileInputRef.current?.click();
                 }}
-                className="p-2 rounded-full bg-white/20 hover:bg-white/40 text-white transition-colors cursor-pointer"
+                aria-label="Change Photo"
+                className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/25 hover:bg-white/40 text-white transition-colors cursor-pointer backdrop-blur-xs"
                 title="Change Photo"
               >
                 <Camera className="h-4 w-4" />
@@ -243,7 +244,8 @@ export default function ImageUploader({
               <button
                 type="button"
                 onClick={handleRemove}
-                className="p-2 rounded-full bg-destructive/80 hover:bg-destructive text-white transition-colors cursor-pointer"
+                aria-label="Remove Photo"
+                className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-destructive/85 hover:bg-destructive text-white transition-colors cursor-pointer backdrop-blur-xs"
                 title="Remove Photo"
               >
                 <Trash2 className="h-4 w-4" />

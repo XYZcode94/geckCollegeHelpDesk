@@ -234,7 +234,7 @@ export default function AntiRaggingManager() {
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs shadow-sm hover:opacity-90 transition disabled:opacity-50 cursor-pointer shrink-0"
+          className="w-full sm:w-auto min-h-11 sm:min-h-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs shadow-sm hover:opacity-90 transition disabled:opacity-50 cursor-pointer shrink-0"
         >
           {saving ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -365,12 +365,12 @@ export default function AntiRaggingManager() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {availableFaculty.length > 0 && (
               <button
                 type="button"
                 onClick={addExistingFaculty}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-muted/40 hover:bg-muted text-foreground text-xs font-semibold transition cursor-pointer"
+                className="min-h-10 sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-muted/40 hover:bg-muted text-foreground text-xs font-semibold transition cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5 text-primary" />
                 <span>Link Faculty</span>
@@ -380,7 +380,7 @@ export default function AntiRaggingManager() {
             <button
               type="button"
               onClick={addNewCustomMember}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-foreground text-background hover:opacity-90 text-xs font-bold transition cursor-pointer shadow-xs"
+              className="min-h-10 sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-foreground text-background hover:opacity-90 text-xs font-bold transition cursor-pointer shadow-xs"
             >
               <UserPlus className="h-3.5 w-3.5" />
               <span>+ Custom Member</span>
@@ -406,8 +406,8 @@ export default function AntiRaggingManager() {
               >
                 <div className="space-y-4">
                   {/* Member Top Bar: Mode, Head Status, and Delete */}
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
                       {/* Avatar preview */}
                       <div className="relative h-10 w-10 rounded-xl overflow-hidden border border-border bg-muted flex items-center justify-center shrink-0">
                         {member.photoUrl ? (
@@ -424,9 +424,9 @@ export default function AntiRaggingManager() {
                         )}
                       </div>
 
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-xs text-foreground">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-bold text-xs text-foreground break-words">
                             {member.name || `Member #${idx + 1}`}
                           </span>
                           {member.isHead && (
@@ -443,20 +443,21 @@ export default function AntiRaggingManager() {
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <label className="flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-foreground select-none">
+                      <label className="flex items-center gap-2 min-h-11 sm:min-h-0 cursor-pointer text-xs font-semibold text-foreground select-none">
                         <input
                           type="checkbox"
                           checked={member.isHead}
                           onChange={(e) => updateMember(idx, "isHead", e.target.checked)}
-                          className="rounded border-border text-primary focus:ring-primary h-4 w-4"
+                          className="rounded border-border text-primary focus:ring-primary h-4 w-4 shrink-0"
                         />
-                        <span className="hidden sm:inline">Presiding Officer</span>
+                        <span>Presiding Officer</span>
                       </label>
 
                       <button
                         type="button"
                         onClick={() => removeMember(idx)}
-                        className="text-muted-foreground hover:text-destructive transition p-1.5 rounded-lg hover:bg-destructive/10 cursor-pointer"
+                        aria-label="Remove member"
+                        className="h-10 w-10 sm:h-auto sm:w-auto sm:p-1.5 inline-flex items-center justify-center text-muted-foreground hover:text-destructive transition rounded-lg hover:bg-destructive/10 cursor-pointer"
                         title="Remove member"
                       >
                         <Trash2 className="h-4 w-4" />

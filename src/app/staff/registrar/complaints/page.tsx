@@ -114,14 +114,14 @@ export default function RegistrarNoticesPage() {
   return (
     <div className="w-full min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 pb-16">
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs">
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-8 shadow-xs">
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 text-primary text-[10px] font-mono uppercase tracking-widest font-extrabold mb-1">
               <FileText className="h-3.5 w-3.5" />
               <span>Office of the Registrar</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+            <h1 className="text-xl sm:text-3xl font-black tracking-tight text-foreground">
               Official Circulars & Notice Broadcast
             </h1>
             <p className="text-xs text-muted-foreground mt-1 font-medium">
@@ -133,7 +133,7 @@ export default function RegistrarNoticesPage() {
             type="button"
             onClick={fetchNotices}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-muted/60 text-xs font-bold text-foreground hover:bg-muted transition cursor-pointer shadow-xs disabled:opacity-50"
+            className="w-full sm:w-auto min-h-11 sm:min-h-0 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-muted/60 text-xs font-bold text-foreground hover:bg-muted transition cursor-pointer shadow-xs disabled:opacity-50 shrink-0"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-primary" : ""}`} />
             <span>Refresh Feed</span>
@@ -160,7 +160,7 @@ export default function RegistrarNoticesPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Publish Form */}
-        <div className="lg:col-span-5 rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
+        <div className="lg:col-span-5 rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-xs space-y-4">
           <div>
             <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
               <PlusCircle className="h-4 w-4 text-primary" />
@@ -180,7 +180,7 @@ export default function RegistrarNoticesPage() {
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 placeholder="e.g. End Semester Examination Circular"
-                className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full h-11 sm:h-10 px-3 rounded-xl border border-border bg-background text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
 
@@ -189,7 +189,7 @@ export default function RegistrarNoticesPage() {
               <select
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+                className="w-full h-11 sm:h-10 px-3 rounded-xl border border-border bg-background text-base sm:text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
               >
                 <option value="Administrative">Administrative</option>
                 <option value="Academics">Academics</option>
@@ -207,16 +207,16 @@ export default function RegistrarNoticesPage() {
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                 placeholder="Full details, deadlines, and authority instructions..."
-                className="w-full p-3 rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+                className="w-full p-3 rounded-xl border border-border bg-background text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary resize-none"
               />
             </div>
 
-            <label className="flex items-center gap-2 p-2.5 rounded-xl border border-border bg-muted/20 cursor-pointer">
+            <label className="flex items-center gap-2.5 min-h-11 p-2.5 rounded-xl border border-border bg-muted/20 cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.isImportant}
                 onChange={(e) => setForm({ ...form, isImportant: e.target.checked })}
-                className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                className="h-4 w-4 rounded border-border text-primary focus:ring-primary shrink-0"
               />
               <span className="font-medium text-foreground">Mark as Urgent Advisory</span>
             </label>
@@ -224,7 +224,7 @@ export default function RegistrarNoticesPage() {
             <button
               type="submit"
               disabled={publishing}
-              className="w-full h-10 rounded-xl bg-primary text-primary-foreground font-bold text-xs flex items-center justify-center gap-2 hover:opacity-90 transition disabled:opacity-50 cursor-pointer shadow-xs"
+              className="w-full h-11 sm:h-10 rounded-xl bg-primary text-primary-foreground font-bold text-xs flex items-center justify-center gap-2 hover:opacity-90 transition disabled:opacity-50 cursor-pointer shadow-xs"
             >
               {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <BellRing className="h-4 w-4" />}
               <span>{publishing ? "Broadcasting..." : "Broadcast Notice"}</span>
@@ -233,8 +233,8 @@ export default function RegistrarNoticesPage() {
         </div>
 
         {/* Live Notices List */}
-        <div className="lg:col-span-7 rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="lg:col-span-7 rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
               <BellRing className="h-4 w-4 text-primary" />
               Active Notice Board ({notices.length})
@@ -256,7 +256,7 @@ export default function RegistrarNoticesPage() {
               {notices.map((n) => (
                 <div
                   key={n.id}
-                  className="p-4 rounded-xl border border-border bg-background flex items-start justify-between gap-4 hover:border-primary/40 transition shadow-2xs"
+                  className="p-4 rounded-xl border border-border bg-background flex items-start justify-between gap-3 sm:gap-4 hover:border-primary/40 transition shadow-2xs"
                 >
                   <div className="space-y-1.5 flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -277,7 +277,7 @@ export default function RegistrarNoticesPage() {
                       </span>
                     </div>
 
-                    <h3 className="text-xs font-bold text-foreground truncate">{n.title}</h3>
+                    <h3 className="text-xs font-bold text-foreground break-words sm:truncate">{n.title}</h3>
                     <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{n.description}</p>
 
                     {n.fileUrl && (
@@ -299,7 +299,8 @@ export default function RegistrarNoticesPage() {
                     type="button"
                     onClick={() => handleDelete(n.id)}
                     disabled={deletingId === n.id}
-                    className="p-2 rounded-xl border border-border hover:bg-destructive/10 hover:border-destructive/30 hover:text-destructive text-muted-foreground transition cursor-pointer shrink-0"
+                    aria-label="Delete notice"
+                    className="h-10 w-10 sm:h-auto sm:w-auto sm:p-2 inline-flex items-center justify-center rounded-xl border border-border hover:bg-destructive/10 hover:border-destructive/30 hover:text-destructive text-muted-foreground transition cursor-pointer shrink-0"
                     title="Delete notice"
                   >
                     {deletingId === n.id ? (

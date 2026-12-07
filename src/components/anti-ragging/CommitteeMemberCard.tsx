@@ -55,15 +55,15 @@ export function CommitteeMemberCard({ member }: MemberProps) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-2 border-t border-border/70">
         <a
           href={`tel:${member.phone}`}
-          className="flex items-center justify-center gap-2 rounded-xl border border-border bg-muted/20 py-2 px-3 font-mono text-xs font-semibold hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors cursor-pointer"
+          className="flex min-h-11 sm:min-h-9 items-center justify-center gap-2 rounded-xl border border-border bg-muted/20 py-2 px-3 font-mono text-xs font-semibold hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors min-w-0 cursor-pointer"
         >
-          <Phone className="h-3.5 w-3.5" />
-          <span>+91 {member.phone}</span>
+          <Phone className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">+91 {member.phone}</span>
         </a>
 
         <a
           href={`mailto:${member.email}`}
-          className="flex items-center justify-center gap-2 rounded-xl border border-border bg-muted/20 py-2 px-3 font-mono text-xs font-semibold hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors truncate cursor-pointer"
+          className="flex min-h-11 sm:min-h-9 items-center justify-center gap-2 rounded-xl border border-border bg-muted/20 py-2 px-3 font-mono text-xs font-semibold hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors min-w-0 cursor-pointer"
         >
           <Mail className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">{member.email}</span>

@@ -131,10 +131,10 @@ export default function LibrarianBooksPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 pb-16">
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs">
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-8 shadow-xs">
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+            <h1 className="text-xl sm:text-3xl font-black tracking-tight text-foreground">
               Library Book Inventory & Accessions
             </h1>
             <p className="text-xs text-muted-foreground mt-1 font-medium">
@@ -142,11 +142,11 @@ export default function LibrarianBooksPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setShowAddModal(true)}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-xs hover:opacity-90 transition cursor-pointer"
+              className="flex-1 sm:flex-initial min-h-11 sm:min-h-0 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-xs hover:opacity-90 transition cursor-pointer"
             >
               <PlusCircle className="h-4 w-4" />
               <span>Add New Title</span>
@@ -154,7 +154,7 @@ export default function LibrarianBooksPage() {
             <button
               type="button"
               onClick={fetchBooks}
-              className="p-2 rounded-xl border border-border bg-muted/60 hover:bg-muted text-foreground transition cursor-pointer"
+              className="h-11 w-11 sm:h-auto sm:w-auto sm:p-2 inline-flex items-center justify-center rounded-xl border border-border bg-muted/60 hover:bg-muted text-foreground transition cursor-pointer shrink-0"
               title="Refresh Catalog"
             >
               <RefreshCw className="h-4 w-4 text-primary" />
@@ -188,7 +188,7 @@ export default function LibrarianBooksPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search by title, author, or ISBN barcode..."
-          className="w-full h-11 pl-10 pr-4 rounded-xl border border-border bg-card text-xs font-medium text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary shadow-inner"
+          className="w-full h-11 pl-10 pr-4 rounded-xl border border-border bg-card text-base sm:text-xs font-medium text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary shadow-inner"
         />
       </div>
 
@@ -203,9 +203,43 @@ export default function LibrarianBooksPage() {
           No books found matching the search criteria.
         </div>
       ) : (
-        <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+        <>
+          {/* Mobile Book Cards */}
+          <div className="md:hidden space-y-3">
+            {books.map((b) => (
+              <div key={b.id} className="rounded-2xl border border-border bg-card p-4 shadow-xs space-y-3 text-xs">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <span className="font-mono font-bold text-primary">{b.isbn}</span>
+                  <span
+                    className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
+                      b.availableCopies > 0
+                        ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+                        : "bg-rose-500/10 text-rose-500 border border-rose-500/20"
+                    }`}
+                  >
+                    {b.availableCopies} / {b.totalCopies} Available
+                  </span>
+                </div>
+                <div>
+                  <h3 className="font-semibold text-foreground text-sm break-words">{b.title}</h3>
+                  <p className="text-muted-foreground mt-0.5">{b.author} · {b.edition || "Standard"}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIssueBookTarget(b)}
+                  disabled={b.availableCopies <= 0}
+                  className="w-full min-h-11 px-3.5 py-2 rounded-xl border border-border bg-background hover:bg-muted disabled:opacity-40 text-xs font-bold text-foreground transition cursor-pointer"
+                >
+                  Issue Copy
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Catalog Table */}
+          <div className="hidden md:block rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[720px] text-left text-xs border-collapse">
               <thead className="bg-muted/50 border-b border-border text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground">
                 <tr>
                   <th className="py-4 px-5">ISBN</th>
@@ -247,15 +281,16 @@ export default function LibrarianBooksPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+              </table>
+            </div>
           </div>
-        </div>
+        </>
       )}
 
       {/* Add Book Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="rounded-2xl border border-border bg-card p-6 shadow-xl max-w-md w-full space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+          <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-xl max-w-md w-full max-h-[90dvh] overflow-y-auto overscroll-contain space-y-4">
             <div>
               <span className="text-[10px] font-mono text-primary font-bold uppercase tracking-wider">Catalog Accession</span>
               <h3 className="text-sm font-bold text-foreground mt-0.5">Register New Volume</h3>
@@ -269,7 +304,7 @@ export default function LibrarianBooksPage() {
                   placeholder="e.g. 978-0131103627"
                   value={bookForm.isbn}
                   onChange={(e) => setBookForm({ ...bookForm, isbn: e.target.value })}
-                  className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground uppercase font-mono outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full h-11 sm:h-10 px-3 rounded-xl border border-border bg-background text-base sm:text-xs text-foreground uppercase font-mono outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
@@ -281,7 +316,7 @@ export default function LibrarianBooksPage() {
                   placeholder="e.g. The C Programming Language"
                   value={bookForm.title}
                   onChange={(e) => setBookForm({ ...bookForm, title: e.target.value })}
-                  className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full h-11 sm:h-10 px-3 rounded-xl border border-border bg-background text-base sm:text-xs text-foreground outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
@@ -293,11 +328,11 @@ export default function LibrarianBooksPage() {
                   placeholder="e.g. Brian W. Kernighan, Dennis M. Ritchie"
                   value={bookForm.author}
                   onChange={(e) => setBookForm({ ...bookForm, author: e.target.value })}
-                  className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full h-11 sm:h-10 px-3 rounded-xl border border-border bg-background text-base sm:text-xs text-foreground outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-muted-foreground block mb-1">Publisher</label>
                   <input
@@ -305,34 +340,35 @@ export default function LibrarianBooksPage() {
                     placeholder="Prentice Hall"
                     value={bookForm.publisher}
                     onChange={(e) => setBookForm({ ...bookForm, publisher: e.target.value })}
-                    className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full h-11 sm:h-10 px-3 rounded-xl border border-border bg-background text-base sm:text-xs text-foreground outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
                 <div>
                   <label className="font-semibold text-muted-foreground block mb-1">Total Copies *</label>
                   <input
                     type="number"
+                    inputMode="numeric"
                     min={1}
                     required
                     value={bookForm.totalCopies}
                     onChange={(e) => setBookForm({ ...bookForm, totalCopies: Number(e.target.value) })}
-                    className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full h-11 sm:h-10 px-3 rounded-xl border border-border bg-background text-base sm:text-xs text-foreground outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-3 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-3.5 py-2 rounded-xl border border-border bg-muted hover:bg-muted/80 text-xs font-semibold text-foreground cursor-pointer"
+                  className="w-full sm:w-auto min-h-11 sm:min-h-0 px-3.5 py-2 rounded-xl border border-border bg-muted hover:bg-muted/80 text-xs font-semibold text-foreground cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={adding}
-                  className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition disabled:opacity-50 cursor-pointer shadow-xs"
+                  className="w-full sm:w-auto min-h-11 sm:min-h-0 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition disabled:opacity-50 cursor-pointer shadow-xs"
                 >
                   {adding ? "Saving..." : "Save Title"}
                 </button>
@@ -344,12 +380,12 @@ export default function LibrarianBooksPage() {
 
       {/* Issue Book Modal */}
       {issueBookTarget && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="rounded-2xl border border-border bg-card p-6 shadow-xl max-w-md w-full space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+          <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-xl max-w-md w-full max-h-[90dvh] overflow-y-auto overscroll-contain space-y-4">
             <div>
               <span className="text-[10px] font-mono text-primary font-bold uppercase tracking-wider">Circulation Desk</span>
               <h3 className="text-sm font-bold text-foreground mt-0.5">Issue Volume to Student</h3>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted-foreground break-words">
                 {issueBookTarget.title} ({issueBookTarget.isbn})
               </p>
             </div>
@@ -363,7 +399,7 @@ export default function LibrarianBooksPage() {
                   placeholder="e.g. 23CSE041"
                   value={issueRollNo}
                   onChange={(e) => setIssueRollNo(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground uppercase font-mono outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full h-11 sm:h-10 px-3 rounded-xl border border-border bg-background text-base sm:text-xs text-foreground uppercase font-mono outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
@@ -371,26 +407,27 @@ export default function LibrarianBooksPage() {
                 <label className="font-semibold text-muted-foreground block mb-1">Loan Period (Days)</label>
                 <input
                   type="number"
+                  inputMode="numeric"
                   min={1}
                   max={60}
                   value={issueDays}
                   onChange={(e) => setIssueDays(Number(e.target.value))}
-                  className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full h-11 sm:h-10 px-3 rounded-xl border border-border bg-background text-base sm:text-xs text-foreground outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-3 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setIssueBookTarget(null)}
-                  className="px-3.5 py-2 rounded-xl border border-border bg-muted hover:bg-muted/80 text-xs font-semibold text-foreground cursor-pointer"
+                  className="w-full sm:w-auto min-h-11 sm:min-h-0 px-3.5 py-2 rounded-xl border border-border bg-muted hover:bg-muted/80 text-xs font-semibold text-foreground cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={issuing}
-                  className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition disabled:opacity-50 cursor-pointer shadow-xs"
+                  className="w-full sm:w-auto min-h-11 sm:min-h-0 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition disabled:opacity-50 cursor-pointer shadow-xs"
                 >
                   {issuing ? "Issuing..." : "Confirm Checkout"}
                 </button>

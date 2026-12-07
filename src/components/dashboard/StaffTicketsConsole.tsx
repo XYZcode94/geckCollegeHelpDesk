@@ -35,12 +35,12 @@ export function StaffTicketsConsole({ initialTickets, patchEndpoint, roleTitle }
           <p className="text-sm text-slate-500">Live ticket management and scoped state audit trail</p>
         </div>
 
-        <div className="flex bg-slate-100 p-1 rounded-lg border border-slate-200 text-xs font-semibold">
+        <div className="flex bg-slate-100 p-1 rounded-lg border border-slate-200 text-xs font-semibold overflow-x-auto max-w-full w-full sm:w-auto gap-1">
           {(["ALL", "PENDING", "IN_PROGRESS", "RESOLVED"] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-3 py-1.5 rounded-md transition ${
+              className={`min-h-10 sm:min-h-8 px-3 py-1.5 rounded-md whitespace-nowrap transition shrink-0 cursor-pointer ${
                 activeTab === tab ? "bg-white text-indigo-600 shadow-sm" : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -50,9 +50,83 @@ export function StaffTicketsConsole({ initialTickets, patchEndpoint, roleTitle }
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+      {/* Mobile Ticket Cards */}
+      <div className="md:hidden space-y-3">
+        {filteredTickets.length === 0 ? (
+          <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-sm text-slate-400 shadow-sm">
+            No tickets found matching current view.
+          </div>
+        ) : (
+          filteredTickets.map((ticket) => (
+            <div
+              key={ticket.id}
+              className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-3 text-xs"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="font-mono font-semibold text-indigo-600 block">
+                    {ticket.ticketNumber}
+                  </span>
+                  <div className="font-semibold text-slate-900 mt-0.5 break-words">{ticket.studentName}</div>
+                  <div className="text-[11px] text-slate-400 font-mono">{ticket.rollNumber}</div>
+                </div>
+                <div className="flex flex-col items-end gap-1 shrink-0">
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border bg-slate-50 text-slate-700 border-slate-300">
+                    {ticket.status}
+                  </span>
+                  <span className={`text-[10px] px-2 py-0.5 rounded font-semibold ${
+                    ticket.urgency === "CRITICAL" ? "bg-rose-100 text-rose-800" :
+                    ticket.urgency === "HIGH" ? "bg-amber-100 text-amber-800" :
+                    "bg-slate-100 text-slate-700"
+                  }`}>
+                    {ticket.urgency}
+                  </span>
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-slate-100">
+                <span className="font-medium text-slate-700">{ticket.category}</span>
+                {ticket.subcategory && (
+                  <span className="text-[11px] text-slate-400 block">{ticket.subcategory}</span>
+                )}
+              </div>
+
+              <div className="pt-2 border-t border-slate-100 flex items-center gap-2">
+                <button
+                  onClick={() => setExpandedId(expandedId === ticket.id ? null : ticket.id)}
+                  className="flex-1 min-h-10 text-xs font-semibold text-slate-600 hover:text-slate-900 border border-slate-200 px-3 py-2 rounded-lg cursor-pointer"
+                >
+                  {expandedId === ticket.id ? "Hide History" : "History"}
+                </button>
+                <button
+                  onClick={() => setSelectedTicket(ticket)}
+                  className="flex-1 min-h-10 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 px-3 py-2 rounded-lg cursor-pointer"
+                >
+                  Resolve
+                </button>
+              </div>
+
+              {expandedId === ticket.id && (
+                <div className="pt-3 border-t border-slate-200 space-y-3 bg-slate-50/70 -mx-4 -mb-4 p-4 rounded-b-xl">
+                  <div>
+                    <h4 className="text-[11px] font-semibold text-slate-400 uppercase mb-1">Issue Description</h4>
+                    <p className="text-slate-700 text-xs bg-white p-3 rounded-lg border border-slate-200 break-words">
+                      {ticket.description}
+                    </p>
+                  </div>
+                  <h4 className="text-[11px] font-semibold text-slate-400 uppercase">Audit Transition Trail</h4>
+                  <TicketHistoryTimeline history={ticket.history || []} />
+                </div>
+              )}
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-sm">
+          <table className="w-full min-w-[680px] text-left border-collapse text-sm">
             <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
               <tr>
                 <th className="py-3 px-4">Ticket</th>

@@ -61,9 +61,9 @@ export default function HodFacultyPage() {
   );
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
-        <div>
+    <div className="p-3 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5 sm:pb-6">
+        <div className="min-w-0">
           <h1 className="text-xl font-bold tracking-tight text-foreground">Department Faculty Directory</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
             Overview of department staff, shared faculty cross-appointments, and teaching assignments
@@ -72,7 +72,7 @@ export default function HodFacultyPage() {
 
         <button
           onClick={fetchFaculty}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold hover:bg-muted transition-colors"
+          className="w-full sm:w-auto min-h-11 sm:min-h-9 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold hover:bg-muted transition-colors cursor-pointer shrink-0"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           <span>Refresh</span>
@@ -86,7 +86,7 @@ export default function HodFacultyPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search by faculty name, EMP ID, or email..."
-          className="w-full pl-10 pr-3 py-2 rounded-xl border border-border bg-background text-xs outline-none focus:border-indigo-600"
+          className="w-full min-h-11 sm:min-h-9 pl-10 pr-3 py-2 rounded-xl border border-border bg-background text-base sm:text-xs outline-none focus:border-indigo-600"
         />
       </div>
 

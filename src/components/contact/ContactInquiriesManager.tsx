@@ -214,11 +214,11 @@ export default function ContactInquiriesManager() {
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-card border border-border self-start sm:self-auto">
+        <div className="flex overflow-x-auto max-w-full items-center gap-1.5 p-1 rounded-xl bg-card border border-border self-start sm:self-auto no-scrollbar">
           <button
             type="button"
             onClick={() => setActiveTab("inquiries")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`min-h-10 sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 ${
               activeTab === "inquiries"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
@@ -229,7 +229,7 @@ export default function ContactInquiriesManager() {
           <button
             type="button"
             onClick={() => setActiveTab("settings")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
+            className={`min-h-10 sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 shrink-0 ${
               activeTab === "settings"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
@@ -259,23 +259,23 @@ export default function ContactInquiriesManager() {
       {activeTab === "inquiries" && (
         <div className="space-y-4">
           <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-card border border-border p-3 rounded-2xl shadow-xs">
-            <div className="relative flex-1 min-w-[200px]">
+            <div className="relative flex-1 min-w-0 sm:min-w-[200px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground shrink-0" />
               <input
                 type="text"
                 placeholder="Search inquiries by name, email, subject, keyword..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 border border-input rounded-xl bg-background text-xs outline-none focus:border-primary"
+                className="w-full min-h-11 sm:min-h-0 pl-9 pr-3 py-2 sm:py-1.5 border border-input rounded-xl bg-background text-base sm:text-xs outline-none focus:border-primary"
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 self-end md:self-auto shrink-0">
+            <div className="flex flex-wrap items-center gap-2 self-stretch md:self-auto shrink-0">
               <Filter className="h-3.5 w-3.5 text-muted-foreground hidden sm:block shrink-0" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="py-1.5 px-2.5 text-xs rounded-xl border border-input bg-background text-foreground outline-none cursor-pointer"
+                className="flex-1 sm:flex-initial min-h-11 sm:min-h-0 py-2 sm:py-1.5 px-2.5 text-base sm:text-xs rounded-xl border border-input bg-background text-foreground outline-none cursor-pointer"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="PENDING">Pending Action</option>
@@ -285,7 +285,8 @@ export default function ContactInquiriesManager() {
               <button
                 onClick={fetchData}
                 disabled={loading}
-                className="p-2 rounded-xl border border-border hover:bg-muted text-muted-foreground transition cursor-pointer"
+                aria-label="Sync inquiries"
+                className="h-11 w-11 sm:h-auto sm:w-auto sm:p-2 inline-flex items-center justify-center rounded-xl border border-border hover:bg-muted text-muted-foreground transition cursor-pointer shrink-0"
                 title="Sync"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
@@ -293,7 +294,90 @@ export default function ContactInquiriesManager() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
+          {/* Mobile Inquiry Cards */}
+          <div className="md:hidden space-y-3">
+            {loading ? (
+              <div className="rounded-2xl border border-border bg-card py-16 text-center text-xs text-muted-foreground flex flex-col items-center justify-center gap-2 shadow-xs">
+                <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                <span>Loading inquiries...</span>
+              </div>
+            ) : filteredInquiries.length === 0 ? (
+              <div className="rounded-2xl border border-border bg-card p-12 text-center text-xs text-muted-foreground space-y-2 shadow-xs">
+                <MessageSquare className="h-8 w-8 mx-auto text-muted-foreground/60" />
+                <p>No contact inquiries match your filters.</p>
+              </div>
+            ) : (
+              filteredInquiries.map((item) => (
+                <div
+                  key={item.id}
+                  onClick={() => {
+                    setSelectedInquiry(item);
+                    setNoteText(item.adminNote || "");
+                  }}
+                  className="rounded-2xl border border-border bg-card p-4 shadow-xs space-y-3 text-xs cursor-pointer"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-bold text-foreground flex items-center gap-1.5">
+                        <User className="h-3.5 w-3.5 text-primary shrink-0" />
+                        <span className="break-words">{item.fullName}</span>
+                      </div>
+                      <div className="text-[11px] text-muted-foreground font-mono break-all">{item.email}</div>
+                    </div>
+                    <span
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${
+                        item.status === "RESOLVED"
+                          ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
+                          : item.status === "ARCHIVED"
+                          ? "bg-muted text-muted-foreground border-border"
+                          : "bg-amber-500/10 text-amber-600 border-amber-500/20"
+                      }`}
+                    >
+                      {item.status === "RESOLVED" && <CheckCircle2 className="h-3 w-3" />}
+                      {item.status === "PENDING" && <Clock className="h-3 w-3" />}
+                      <span>{item.status}</span>
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-primary/10 border border-primary/20 text-primary font-bold text-[10px]">
+                      <Building2 className="h-3 w-3 shrink-0" />
+                      <span>{item.department}</span>
+                    </span>
+                    <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                      <Calendar className="h-3 w-3 shrink-0" />
+                      <span>{new Date(item.createdAt).toLocaleString()}</span>
+                    </span>
+                  </div>
+                  <div>
+                    <div className="font-semibold text-foreground">{item.subject}</div>
+                    <p className="text-[11px] text-muted-foreground line-clamp-2 mt-0.5">{item.message}</p>
+                  </div>
+                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-border" onClick={(e) => e.stopPropagation()}>
+                    {item.status === "PENDING" && (
+                      <button
+                        type="button"
+                        onClick={() => handleUpdateStatus(item.id, "RESOLVED")}
+                        className="h-10 px-3 rounded-xl border border-border text-emerald-600 hover:bg-emerald-500/10 transition inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                        <span>Resolve</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(item.id)}
+                      aria-label="Delete Ticket"
+                      className="h-10 w-10 inline-flex items-center justify-center rounded-xl border border-border text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition cursor-pointer"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="hidden md:block rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
             {loading ? (
               <div className="py-16 text-center text-xs text-muted-foreground flex flex-col items-center justify-center gap-2">
                 <Loader2 className="h-5 w-5 animate-spin text-primary" />
@@ -522,37 +606,38 @@ export default function ContactInquiriesManager() {
 
       {/* Ticket Details Inspection Modal */}
       {selectedInquiry && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4 text-foreground max-h-[90vh] flex flex-col">
-            <div className="flex items-center justify-between border-b border-border/80 pb-3 shrink-0">
-              <div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4">
+          <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-2xl space-y-4 text-foreground max-h-[90dvh] flex flex-col overflow-hidden">
+            <div className="flex items-start justify-between gap-3 border-b border-border/80 pb-3 shrink-0">
+              <div className="min-w-0">
                 <span className="text-[10px] font-mono text-muted-foreground block">
                   TICKET #{selectedInquiry.id.slice(-6).toUpperCase()}
                 </span>
-                <h2 className="text-base font-bold truncate pr-2">{selectedInquiry.subject}</h2>
+                <h2 className="text-base font-bold break-words pr-2">{selectedInquiry.subject}</h2>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedInquiry(null)}
-                className="p-1 rounded-lg text-muted-foreground hover:bg-muted shrink-0 cursor-pointer"
+                aria-label="Close modal"
+                className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-muted shrink-0 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="space-y-4 text-xs overflow-y-auto pr-1 flex-1">
-              <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-muted/20 border border-border/70">
+            <div className="space-y-4 text-xs overflow-y-auto overscroll-contain pr-1 flex-1">
+              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 p-3 rounded-xl bg-muted/20 border border-border/70">
                 <div>
                   <span className="text-[10px] uppercase font-bold text-muted-foreground block">Sender</span>
-                  <span className="font-semibold text-foreground">{selectedInquiry.fullName}</span>
+                  <span className="font-semibold text-foreground break-words">{selectedInquiry.fullName}</span>
                 </div>
                 <div>
                   <span className="text-[10px] uppercase font-bold text-muted-foreground block">Target Division</span>
                   <span className="font-semibold text-primary">{selectedInquiry.department}</span>
                 </div>
-                <div className="col-span-2">
+                <div className="min-[360px]:col-span-2">
                   <span className="text-[10px] uppercase font-bold text-muted-foreground block">Reply Email</span>
-                  <a href={`mailto:${selectedInquiry.email}`} className="text-primary hover:underline font-mono">
+                  <a href={`mailto:${selectedInquiry.email}`} className="text-primary hover:underline font-mono break-all">
                     {selectedInquiry.email}
                   </a>
                 </div>
@@ -560,7 +645,7 @@ export default function ContactInquiriesManager() {
 
               <div className="space-y-1">
                 <span className="text-[10px] uppercase font-bold text-muted-foreground block">Message Query</span>
-                <p className="p-3 rounded-xl border border-border bg-background leading-relaxed whitespace-pre-wrap">
+                <p className="p-3 rounded-xl border border-border bg-background leading-relaxed whitespace-pre-wrap break-words">
                   {selectedInquiry.message}
                 </p>
               </div>
@@ -572,27 +657,27 @@ export default function ContactInquiriesManager() {
                   placeholder="Record internal resolution details or dispatch remarks..."
                   value={noteText}
                   onChange={(e) => setNoteText(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-input bg-background outline-none resize-none focus:border-primary text-xs"
+                  className="w-full p-2.5 rounded-xl border border-input bg-background outline-none resize-none focus:border-primary text-base sm:text-xs"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-3 border-t border-border shrink-0">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2 pt-3 border-t border-border shrink-0">
               <button
                 type="button"
                 onClick={() => handleDelete(selectedInquiry.id)}
-                className="px-3 py-1.5 rounded-xl border border-destructive/30 text-destructive hover:bg-destructive/10 text-xs font-semibold cursor-pointer"
+                className="w-full sm:w-auto min-h-11 sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-xl border border-destructive/30 text-destructive hover:bg-destructive/10 text-xs font-semibold cursor-pointer"
               >
                 Delete
               </button>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-2">
                 {selectedInquiry.status !== "RESOLVED" ? (
                   <button
                     type="button"
                     disabled={updating}
                     onClick={() => handleUpdateStatus(selectedInquiry.id, "RESOLVED", noteText)}
-                    className="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-bold transition cursor-pointer"
+                    className="flex-1 sm:flex-initial min-h-11 sm:min-h-0 px-3.5 py-2 sm:py-1.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-bold transition cursor-pointer"
                   >
                     Mark as Resolved
                   </button>
@@ -601,7 +686,7 @@ export default function ContactInquiriesManager() {
                     type="button"
                     disabled={updating}
                     onClick={() => handleUpdateStatus(selectedInquiry.id, "PENDING", noteText)}
-                    className="px-3.5 py-1.5 rounded-xl border border-border hover:bg-muted text-xs font-semibold cursor-pointer"
+                    className="flex-1 sm:flex-initial min-h-11 sm:min-h-0 px-3.5 py-2 sm:py-1.5 rounded-xl border border-border hover:bg-muted text-xs font-semibold cursor-pointer"
                   >
                     Reopen Ticket
                   </button>
@@ -611,7 +696,7 @@ export default function ContactInquiriesManager() {
                   type="button"
                   disabled={updating}
                   onClick={() => handleUpdateStatus(selectedInquiry.id, selectedInquiry.status, noteText)}
-                  className="px-3.5 py-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition cursor-pointer"
+                  className="flex-1 sm:flex-initial min-h-11 sm:min-h-0 px-3.5 py-2 sm:py-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition cursor-pointer"
                 >
                   Save Note
                 </button>

@@ -44,7 +44,7 @@ export default async function RegistrarVerificationPage() {
   });
 
   return (
-    <main className="w-full min-h-screen bg-background text-foreground p-6 lg:p-8">
+    <main className="w-full min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto">
         <RegistrarVerificationConsole
           initialTickets={verificationTickets.map((t) => ({

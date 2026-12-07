@@ -77,7 +77,7 @@ function HouseDetails({ house, historyTitle, close }: {
           type="button"
           onClick={close}
           aria-label="Close house details"
-          className="absolute right-4 top-4 rounded-full border border-current/15 bg-background/70 p-2 text-foreground transition hover:bg-background"
+          className="absolute right-3 top-3 sm:right-4 sm:top-4 flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-current/15 bg-background/70 text-foreground transition hover:bg-background cursor-pointer"
         >
           <X className="h-5 w-5" />
         </button>
@@ -169,12 +169,12 @@ export default function SportsSocietyClient({ content }: { content: SportsSociet
     <>
       <main className="mx-auto max-w-7xl space-y-10 px-4 pt-8 sm:px-6 lg:px-8">
         <section className="space-y-4">
-          <div className="flex items-center justify-between gap-3 border-b border-border pb-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
             <h2 className="flex items-center gap-2 font-serif text-sm font-bold sm:text-base">
-              <Users className="h-4 w-4 text-primary" />
-              {content.houseSectionTitle}
+              <Users className="h-4 w-4 text-primary shrink-0" />
+              <span>{content.houseSectionTitle}</span>
             </h2>
-            <span className="text-right font-mono text-[11px] text-muted-foreground">{content.houseCountLabel}</span>
+            <span className="font-mono text-[11px] text-muted-foreground">{content.houseCountLabel}</span>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {content.houses.map((house) => {
@@ -207,11 +207,11 @@ export default function SportsSocietyClient({ content }: { content: SportsSociet
           </div>
         </section>
 
-        <section className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6">
-          <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
+        <section className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-xs sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <h2 className="flex items-center gap-2 font-serif text-sm font-bold sm:text-base">
-              <Sparkles className="h-4 w-4 text-primary" />
-              {content.sportsSectionTitle}
+              <Sparkles className="h-4 w-4 text-primary shrink-0" />
+              <span>{content.sportsSectionTitle}</span>
             </h2>
             <span className="font-mono text-[11px] text-muted-foreground">{content.availableSports.length} Disciplines</span>
           </div>
@@ -245,9 +245,9 @@ export default function SportsSocietyClient({ content }: { content: SportsSociet
                     <h3 className="text-sm font-bold">{team.sport}</h3>
                     <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">{content.varsityTeamBadgeLabel}</span>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 pt-1 text-xs text-muted-foreground">
-                    <p><span className="block text-[10px] font-bold uppercase text-foreground">Captain</span>{team.captain}</p>
-                    <p><span className="block text-[10px] font-bold uppercase text-foreground">Coach / Advisor</span>{team.coach}</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-xs text-muted-foreground">
+                    <p className="min-w-0 break-words"><span className="block text-[10px] font-bold uppercase text-foreground">Captain</span>{team.captain}</p>
+                    <p className="min-w-0 break-words"><span className="block text-[10px] font-bold uppercase text-foreground">Coach / Advisor</span>{team.coach}</p>
                   </div>
                   <p className="pt-2 text-[11px] font-semibold text-primary">★ {team.achievements}</p>
                 </article>

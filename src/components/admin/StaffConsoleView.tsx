@@ -194,23 +194,23 @@ export function StaffConsoleView({ initialStaff }: Props) {
       )}
 
       {/* Action Header & Search Matrix */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 pb-4">
-        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-          <div className="relative flex-1 sm:w-72">
+      <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 sm:gap-4 border-b border-slate-200 pb-4">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+          <div className="relative w-full sm:flex-1 sm:w-72">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by name, email, employee ID..."
-              className="w-full h-10 pl-10 pr-4 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full h-11 sm:h-10 pl-10 pr-4 rounded-xl border border-slate-300 bg-white text-base sm:text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
 
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="h-10 px-3 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="flex-1 sm:flex-initial h-11 sm:h-10 px-3 rounded-xl border border-slate-300 bg-white text-base sm:text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             <option value="ALL">All Roles</option>
             {Object.keys(STAFF_HIERARCHY_MAP).map((r) => (
@@ -223,7 +223,7 @@ export function StaffConsoleView({ initialStaff }: Props) {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-10 px-3 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="flex-1 sm:flex-initial h-11 sm:h-10 px-3 rounded-xl border border-slate-300 bg-white text-base sm:text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             <option value="ALL">All Statuses</option>
             <option value="ACTIVE">ACTIVE</option>
@@ -235,17 +235,101 @@ export function StaffConsoleView({ initialStaff }: Props) {
         <button
           type="button"
           onClick={() => setOnboardingOpen(true)}
-          className="h-10 px-4 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs cursor-pointer shrink-0"
+          className="w-full sm:w-auto h-11 sm:h-10 px-4 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer shrink-0"
         >
           <Plus className="h-4 w-4 stroke-[3]" />
           <span>Onboard New Staff</span>
         </button>
       </div>
 
-      {/* Directory Table */}
-      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+      {/* Mobile Staff Cards */}
+      <div className="md:hidden space-y-3">
+        {filteredStaff.length === 0 ? (
+          <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-xs text-slate-400 shadow-xs">
+            No staff members match the selected criteria.
+          </div>
+        ) : (
+          filteredStaff.map((member) => (
+            <div
+              key={member.id}
+              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3 text-xs"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-bold text-slate-900 break-words">{member.fullName}</div>
+                  <div className="font-mono text-slate-500 text-[11px] break-all mt-0.5">
+                    {member.email}
+                  </div>
+                </div>
+                <span
+                  className={`shrink-0 inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider border ${
+                    member.status === "ACTIVE"
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                      : member.status === "SUSPENDED"
+                      ? "bg-rose-50 text-rose-700 border-rose-200"
+                      : "bg-slate-100 text-slate-600 border-slate-300"
+                  }`}
+                >
+                  {member.status}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase text-slate-400 block">ID & Role</span>
+                  <span className="font-mono font-bold text-indigo-600">{member.employeeId}</span>{" "}
+                  <span className="text-[10px] uppercase font-bold text-slate-500">({member.role})</span>
+                </div>
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase text-slate-400 block">Phone</span>
+                  <span className="font-mono text-slate-700">{member.phone || "—"}</span>
+                </div>
+                <div className="col-span-2 min-w-0">
+                  <span className="text-[10px] font-bold uppercase text-slate-400 block">Department</span>
+                  <span className="font-semibold text-slate-800">{member.department}</span>{" "}
+                  <span className="text-[11px] text-slate-500">
+                    · {member.designation}
+                    {member.hostelScope && ` · [${member.hostelScope}]`}
+                  </span>
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-slate-100 flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={mutatingId === member.id}
+                  onClick={() => handleToggleStatus(member.id, member.status)}
+                  className={`flex-1 min-h-10 px-3 py-2 rounded-xl border text-xs font-bold transition cursor-pointer disabled:opacity-50 ${
+                    member.status === "ACTIVE"
+                      ? "border-rose-200 text-rose-700 hover:bg-rose-50"
+                      : "border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                  }`}
+                >
+                  {member.status === "ACTIVE" ? "Suspend" : "Activate"}
+                </button>
+
+                {member.email !== "admin@gec.ac.in" && (
+                  <button
+                    type="button"
+                    disabled={mutatingId === member.id}
+                    onClick={() => handleDeleteStaff(member.id, member.email)}
+                    className="h-10 w-10 flex items-center justify-center rounded-xl border border-slate-200 text-slate-400 hover:text-rose-600 hover:border-rose-200 transition cursor-pointer disabled:opacity-50 shrink-0"
+                    title="Delete staff record"
+                    aria-label="Delete staff record"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Directory Table */}
+      <div className="hidden md:block rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full min-w-[740px] text-left border-collapse text-xs">
             <thead className="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
               <tr>
                 <th className="py-3.5 px-4">Staff Member</th>

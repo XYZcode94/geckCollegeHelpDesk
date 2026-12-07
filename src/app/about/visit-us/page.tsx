@@ -30,7 +30,7 @@ export default function VisitUsPage() {
         </div>
       </div>
 
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted/10 p-10 text-center">
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted/10 p-6 sm:p-10 text-center">
         <Loader2 className="h-7 w-7 animate-spin text-primary" />
         <h3 className="mt-3 font-serif text-sm font-bold text-foreground">
           Transit Route Map & Schedule

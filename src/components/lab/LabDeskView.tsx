@@ -86,15 +86,15 @@ export function LabDeskView({
   });
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Technician Identification Banner */}
-      <div className="p-6 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
+      <div className="p-5 sm:p-6 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div className="min-w-0">
           <span className="text-[10px] font-mono tracking-widest text-indigo-400 uppercase font-bold">
             Technical Staff Desk
           </span>
-          <h2 className="text-xl font-black tracking-tight">{staff.fullName}</h2>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-300 font-mono">
+          <h2 className="text-xl font-black tracking-tight break-words">{staff.fullName}</h2>
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-300 font-mono">
             <span>ID: {staff.employeeId}</span>
             <span>·</span>
             <span>{staff.department}</span>
@@ -106,9 +106,9 @@ export function LabDeskView({
         <button
           type="button"
           onClick={() => setShowFaultModal(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-xs cursor-pointer"
+          className="w-full sm:w-auto min-h-11 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-xs cursor-pointer shrink-0"
         >
-          <ShieldAlert className="h-4 w-4" />
+          <ShieldAlert className="h-4 w-4 shrink-0" />
           <span>Report Equipment Breakdown</span>
         </button>
       </div>
@@ -116,7 +116,7 @@ export function LabDeskView({
       {/* KPI Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-5 rounded-2xl border border-slate-200 bg-white shadow-xs flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-indigo-50 text-indigo-600">
+          <div className="p-2.5 rounded-xl bg-indigo-50 text-indigo-600 shrink-0">
             <Cpu className="h-5 w-5" />
           </div>
           <div>
@@ -128,7 +128,7 @@ export function LabDeskView({
         </div>
 
         <div className="p-5 rounded-2xl border border-slate-200 bg-white shadow-xs flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-amber-50 text-amber-600">
+          <div className="p-2.5 rounded-xl bg-amber-50 text-amber-600 shrink-0">
             <AlertTriangle className="h-5 w-5" />
           </div>
           <div>
@@ -140,7 +140,7 @@ export function LabDeskView({
         </div>
 
         <div className="p-5 rounded-2xl border border-slate-200 bg-white shadow-xs flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600">
+          <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 shrink-0">
             <CheckCircle2 className="h-5 w-5" />
           </div>
           <div>
@@ -154,11 +154,11 @@ export function LabDeskView({
 
       {/* Navigation Switcher */}
       <div className="flex border-b border-slate-200 pb-3">
-        <div className="flex bg-slate-100 p-1 rounded-xl text-xs font-bold">
+        <div className="flex overflow-x-auto max-w-full bg-slate-100 p-1 rounded-xl text-xs font-bold gap-1 no-scrollbar">
           <button
             type="button"
             onClick={() => setActiveTab("facilities")}
-            className={`px-4 py-2 rounded-lg transition cursor-pointer ${
+            className={`min-h-10 sm:min-h-0 px-3.5 sm:px-4 py-2 rounded-lg transition cursor-pointer shrink-0 ${
               activeTab === "facilities"
                 ? "bg-white text-slate-900 shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
@@ -169,7 +169,7 @@ export function LabDeskView({
           <button
             type="button"
             onClick={() => setActiveTab("tickets")}
-            className={`px-4 py-2 rounded-lg transition cursor-pointer ${
+            className={`min-h-10 sm:min-h-0 px-3.5 sm:px-4 py-2 rounded-lg transition cursor-pointer shrink-0 ${
               activeTab === "tickets"
                 ? "bg-white text-slate-900 shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
@@ -190,7 +190,7 @@ export function LabDeskView({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by facility name, lab ID, or service note..."
-              className="w-full h-10 pl-10 pr-4 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full h-11 sm:h-10 pl-10 pr-4 rounded-xl border border-slate-300 bg-white text-base sm:text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
 
@@ -262,9 +262,60 @@ export function LabDeskView({
 
       {/* Fault Tickets Tab */}
       {activeTab === "tickets" && (
-        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+        <>
+          {/* Mobile Fault Tickets */}
+          <div className="md:hidden space-y-3">
+            {tickets.length === 0 ? (
+              <div className="rounded-2xl border border-slate-200 bg-white py-12 px-4 text-center text-slate-400 text-xs shadow-xs">
+                No facility breakdown tickets logged.
+              </div>
+            ) : (
+              tickets.map((t) => (
+                <div key={t.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-2.5 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono font-bold text-indigo-600">{t.ticketNumber}</span>
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                          t.urgency === "CRITICAL"
+                            ? "bg-rose-100 text-rose-800"
+                            : t.urgency === "HIGH"
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-slate-100 text-slate-700"
+                        }`}
+                      >
+                        {t.urgency}
+                      </span>
+                      <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border border-slate-300 bg-slate-50 text-slate-700">
+                        {t.status}
+                      </span>
+                    </div>
+                  </div>
+                  <div>
+                    <div className="font-bold text-slate-900">{t.context || t.subcategory}</div>
+                    <p className="text-[11px] text-slate-500 mt-0.5">{t.description}</p>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <span className="font-mono text-slate-500 text-[11px]">
+                      {new Date(t.createdAt).toLocaleDateString()}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedTicketForResolution(t)}
+                      className="min-h-10 px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition shadow-xs cursor-pointer"
+                    >
+                      Resolve
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Fault Tickets Table */}
+          <div className="hidden md:block rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[700px] text-left border-collapse text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="py-3.5 px-4">Ticket</th>
@@ -326,9 +377,10 @@ export function LabDeskView({
                   ))
                 )}
               </tbody>
-            </table>
+              </table>
+            </div>
           </div>
-        </div>
+        </>
       )}
 
       {/* Status Modal */}
