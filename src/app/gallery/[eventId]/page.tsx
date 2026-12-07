@@ -197,24 +197,24 @@ export default function DedicatedEventGalleryPage({
   return (
     <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
       {/* ── 1. Clean Responsive Header ── */}
-      <section className="relative border-b border-border bg-card/60 backdrop-blur-md py-12 sm:py-16">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12 relative z-10">
+      <section className="relative border-b border-border bg-card/60 backdrop-blur-md py-10 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 relative z-10">
           <Link
             href="/gallery"
-            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary hover:underline transition-colors mb-6 group"
+            className="inline-flex min-h-11 sm:min-h-9 items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary hover:underline transition-colors mb-4 sm:mb-6 group"
           >
             <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
             <span>Return to All Collections</span>
           </Link>
 
           <div className="flex items-center gap-2 mb-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-3 py-0.5 text-xs font-bold text-primary tracking-wide uppercase">
-              <Sparkles className="h-3 w-3" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-3 py-0.5 text-[11px] sm:text-xs font-bold text-primary tracking-wide uppercase">
+              <Sparkles className="h-3 w-3 shrink-0" />
               <span>COLLEGIATE ARCHIVE &amp; VISUAL RECORD</span>
             </span>
           </div>
 
-          <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground leading-tight">
+          <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground leading-tight break-words">
             {heading}
           </h1>
 
@@ -239,7 +239,7 @@ export default function DedicatedEventGalleryPage({
       </section>
 
       {/* ── 2. Gallery Masonry Grid ── */}
-      <main className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12 pt-10">
+      <main className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 pt-8 sm:pt-10">
         {error && (
           <div className="mx-auto my-12 max-w-md rounded-2xl border border-destructive/30 bg-destructive/5 p-6 text-center text-destructive">
             <AlertCircle className="h-8 w-8 mx-auto mb-3" />
@@ -249,12 +249,11 @@ export default function DedicatedEventGalleryPage({
         )}
 
         {photos.length === 0 && loading ? (
-          <div className="flex gap-5">
-            {Array.from({ length: getColumnCount() }).map((_, col) => (
-              <div key={col} className="flex-1 flex flex-col gap-5">
-                {[240, 320, 260].map((h, i) => (
-                  <SkeletonCard key={i} height={h} />
-                ))}
+          <div className="grid grid-cols-1 min-[540px]:grid-cols-2 min-[840px]:grid-cols-3 xl:grid-cols-4 gap-5">
+            {[240, 320, 260, 280].map((h, i) => (
+              <div key={i} className="flex flex-col gap-5">
+                <SkeletonCard height={h} />
+                <SkeletonCard height={h === 320 ? 240 : 300} />
               </div>
             ))}
           </div>
@@ -326,8 +325,8 @@ export default function DedicatedEventGalleryPage({
           }}
         >
           {/* Top Controls */}
-          <div className="absolute top-5 inset-x-5 flex items-center justify-between z-50 pointer-events-none">
-            <div className="pointer-events-auto px-4 py-1.5 rounded-full bg-white/10 text-white text-xs font-mono font-bold backdrop-blur-md border border-white/15">
+          <div className="absolute top-4 inset-x-4 sm:top-5 sm:inset-x-5 flex items-center justify-between z-50 pointer-events-none">
+            <div className="pointer-events-auto px-3.5 py-2 rounded-full bg-white/10 text-white text-xs font-mono font-bold backdrop-blur-md border border-white/15">
               FRAME {selectedIndex + 1} / {photos.length}
             </div>
 
@@ -339,7 +338,8 @@ export default function DedicatedEventGalleryPage({
                     e.stopPropagation();
                     setIsZoomed(!isZoomed);
                   }}
-                  className="p-2.5 rounded-full bg-white/10 text-white hover:bg-white/20 transition backdrop-blur-md border border-white/15 cursor-pointer"
+                  aria-label={isZoomed ? "Zoom Out" : "Zoom In"}
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition backdrop-blur-md border border-white/15 cursor-pointer"
                   title={isZoomed ? "Zoom Out" : "Zoom In"}
                 >
                   {isZoomed ? <ZoomOut className="h-4 w-4" /> : <ZoomIn className="h-4 w-4" />}
@@ -353,7 +353,8 @@ export default function DedicatedEventGalleryPage({
                   setIsZoomed(false);
                   setHasImageError(false);
                 }}
-                className="p-2.5 rounded-full bg-white/10 text-white hover:bg-white/20 transition backdrop-blur-md border border-white/15 cursor-pointer"
+                aria-label="Close Lightbox"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition backdrop-blur-md border border-white/15 cursor-pointer"
                 title="Close Lightbox (Esc)"
               >
                 <X className="h-4 w-4" />
@@ -366,7 +367,7 @@ export default function DedicatedEventGalleryPage({
             <button
               type="button"
               onClick={goPrev}
-              className="absolute left-4 sm:left-8 p-3 rounded-full bg-white/10 text-white hover:bg-white/20 hover:scale-105 transition backdrop-blur-md border border-white/15 z-50 cursor-pointer"
+              className="absolute bottom-16 left-4 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:left-8 flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-white/15 sm:bg-white/10 text-white hover:bg-white/20 hover:scale-105 transition backdrop-blur-md border border-white/15 z-50 cursor-pointer"
               aria-label="Previous image"
             >
               <ChevronLeft className="h-6 w-6" />
@@ -377,7 +378,7 @@ export default function DedicatedEventGalleryPage({
             <button
               type="button"
               onClick={goNext}
-              className="absolute right-4 sm:right-8 p-3 rounded-full bg-white/10 text-white hover:bg-white/20 hover:scale-105 transition backdrop-blur-md border border-white/15 z-50 cursor-pointer"
+              className="absolute bottom-16 right-4 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:right-8 flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-white/15 sm:bg-white/10 text-white hover:bg-white/20 hover:scale-105 transition backdrop-blur-md border border-white/15 z-50 cursor-pointer"
               aria-label="Next image"
             >
               <ChevronRight className="h-6 w-6" />

@@ -489,7 +489,7 @@ export default function StudentResourcesManager() {
 
         <button
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground hover:opacity-90 shadow-xs cursor-pointer self-start sm:self-auto shrink-0"
+          className="w-full sm:w-auto min-h-11 sm:min-h-0 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground hover:opacity-90 shadow-xs cursor-pointer shrink-0"
         >
           <Plus className="h-4 w-4 shrink-0" />
           <span>Add New Resource</span>
@@ -505,23 +505,23 @@ export default function StudentResourcesManager() {
 
       {/* Filter Bar */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-card border border-border p-3 rounded-2xl shadow-xs">
-        <div className="relative flex-1 min-w-[200px]">
+        <div className="relative flex-1 min-w-0 sm:min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground shrink-0" />
           <input
             type="text"
             placeholder="Search resource titles, contacts, slugs..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 border border-input rounded-xl bg-background text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-xs"
+            className="w-full min-h-11 sm:min-h-0 pl-9 pr-3 py-2 sm:py-1.5 border border-input rounded-xl bg-background text-base sm:text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-xs"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-end md:self-auto shrink-0">
+        <div className="flex flex-wrap items-center gap-2 self-stretch md:self-auto shrink-0">
           <Filter className="h-3.5 w-3.5 text-muted-foreground hidden sm:block shrink-0" />
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="py-1.5 px-2.5 text-xs rounded-xl border border-input bg-background text-foreground outline-none cursor-pointer"
+            className="flex-1 sm:flex-initial min-h-11 sm:min-h-0 py-2 sm:py-1.5 px-2.5 text-base sm:text-xs rounded-xl border border-input bg-background text-foreground outline-none cursor-pointer"
           >
             <option value="ALL">All Categories</option>
             {RESOURCE_CATEGORIES.map((cat) => (
@@ -534,7 +534,7 @@ export default function StudentResourcesManager() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="py-1.5 px-2.5 text-xs rounded-xl border border-input bg-background text-foreground outline-none cursor-pointer"
+            className="flex-1 sm:flex-initial min-h-11 sm:min-h-0 py-2 sm:py-1.5 px-2.5 text-base sm:text-xs rounded-xl border border-input bg-background text-foreground outline-none cursor-pointer"
           >
             <option value="ALL">All Visibility</option>
             <option value="ACTIVE">Published</option>
@@ -544,7 +544,8 @@ export default function StudentResourcesManager() {
           <button
             onClick={fetchResources}
             disabled={loading}
-            className="p-2 rounded-xl border border-border hover:bg-muted text-muted-foreground transition cursor-pointer disabled:opacity-50 shrink-0"
+            aria-label="Refresh resources"
+            className="h-11 w-11 sm:h-auto sm:w-auto sm:p-2 inline-flex items-center justify-center rounded-xl border border-border hover:bg-muted text-muted-foreground transition cursor-pointer disabled:opacity-50 shrink-0"
             title="Refresh list"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
@@ -552,7 +553,7 @@ export default function StudentResourcesManager() {
         </div>
       </div>
 
-      {/* Main Table */}
+      {/* Main List / Table */}
       <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
         {loading ? (
           <div className="py-16 text-center text-xs text-muted-foreground flex flex-col items-center justify-center gap-2">
@@ -565,7 +566,101 @@ export default function StudentResourcesManager() {
             <p>No student resources found. Click &quot;Add New Resource&quot; to publish an entry.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            {/* Mobile Resource Cards */}
+            <div className="md:hidden divide-y divide-border">
+              {filtered.map((item) => {
+                const docCount = Array.isArray(item.downloads)
+                  ? item.downloads.length
+                  : Array.isArray(item.attachments)
+                  ? item.attachments.length
+                  : 0;
+                const hasTable = Boolean(
+                  item.tables?.columns?.length || item.dataMatrix?.columns?.length
+                );
+                const contact = item.contactPerson || {
+                  name: item.inchargeName,
+                  email: item.contactEmail,
+                  phone: item.contactPhone,
+                };
+                return (
+                  <div key={item.id} className="p-4 space-y-3 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-bold text-foreground break-words">{item.title}</div>
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary/10 text-primary font-medium text-[10px]">
+                            {item.category}
+                          </span>
+                          <code className="text-[10px] text-muted-foreground font-mono break-all">
+                            /{item.slug}
+                          </code>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => toggleStatus(item)}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold cursor-pointer border transition shrink-0 ${
+                          item.isActive
+                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                            : "bg-muted text-muted-foreground border-border"
+                        }`}
+                      >
+                        {item.isActive ? (
+                          <>
+                            <CheckCircle2 className="h-3 w-3" />
+                            <span>Published</span>
+                          </>
+                        ) : (
+                          <>
+                            <XCircle className="h-3 w-3" />
+                            <span>Draft</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    {item.description && (
+                      <p className="text-[11px] text-muted-foreground line-clamp-2 break-words">
+                        {item.description}
+                      </p>
+                    )}
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                      <span className="inline-flex items-center gap-1 font-medium text-foreground">
+                        <FileText className="h-3.5 w-3.5 text-primary shrink-0" />
+                        <span>{docCount} Document{docCount !== 1 ? "s" : ""}</span>
+                      </span>
+                      {hasTable && (
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-muted text-muted-foreground text-[10px] font-mono">
+                          <TableIcon className="h-3 w-3" /> Matrix
+                        </span>
+                      )}
+                      {contact.name && <span>· Lead: {contact.name}</span>}
+                    </div>
+                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/60">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(item)}
+                        className="h-10 px-3 rounded-xl border border-border text-foreground hover:bg-muted transition inline-flex items-center gap-1.5 font-semibold cursor-pointer"
+                      >
+                        <Edit2 className="h-3.5 w-3.5" />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(item.id, item.title)}
+                        aria-label="Delete Resource"
+                        className="h-10 w-10 inline-flex items-center justify-center rounded-xl border border-border text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition cursor-pointer"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
             <table className="w-full min-w-[700px] text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-border bg-muted/20 text-muted-foreground font-semibold">
@@ -716,32 +811,34 @@ export default function StudentResourcesManager() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 
       {/* Editor Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
-          <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4 text-foreground max-h-[92vh] flex flex-col">
-            <div className="flex items-center justify-between border-b border-border/80 pb-3 shrink-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4">
+          <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-2xl space-y-4 text-foreground max-h-[92dvh] flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between gap-3 border-b border-border/80 pb-3 shrink-0">
               <h2 className="text-base font-bold truncate pr-2">
                 {editingResource ? "Update Resource Details" : "Create New Resource"}
               </h2>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted cursor-pointer shrink-0"
+                aria-label="Close modal"
+                className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-muted cursor-pointer shrink-0"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Navigation Tabs */}
-            <div className="flex items-center gap-1 border-b border-border pb-2 shrink-0">
+            <div className="flex overflow-x-auto max-w-full items-center gap-1 border-b border-border pb-2 shrink-0 no-scrollbar">
               <button
                 type="button"
                 onClick={() => setActiveTab("general")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${
+                className={`min-h-10 sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition shrink-0 ${
                   activeTab === "general"
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:bg-muted"
@@ -752,7 +849,7 @@ export default function StudentResourcesManager() {
               <button
                 type="button"
                 onClick={() => setActiveTab("downloads")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${
+                className={`min-h-10 sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition shrink-0 ${
                   activeTab === "downloads"
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:bg-muted"
@@ -763,7 +860,7 @@ export default function StudentResourcesManager() {
               <button
                 type="button"
                 onClick={() => setActiveTab("table")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${
+                className={`min-h-10 sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition shrink-0 ${
                   activeTab === "table"
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:bg-muted"
@@ -773,7 +870,7 @@ export default function StudentResourcesManager() {
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="space-y-4 text-xs overflow-y-auto pr-1 flex-1">
+            <form onSubmit={handleSave} className="space-y-4 text-xs overflow-y-auto overscroll-contain pr-1 flex-1">
               {/* TAB 1: General Info */}
               {activeTab === "general" && (
                 <div className="space-y-3.5">
@@ -1040,11 +1137,11 @@ export default function StudentResourcesManager() {
                   </div>
 
                   <div className="overflow-x-auto border border-border rounded-xl">
-                    <table className="w-full text-xs">
+                    <table className="w-full min-w-[420px] text-xs">
                       <thead>
                         <tr className="bg-muted/40 border-b border-border">
                           {matrixColumns.map((col, cIdx) => (
-                            <th key={cIdx} className="p-2">
+                            <th key={cIdx} className="p-2 min-w-[120px]">
                               <div className="flex items-center gap-1">
                                 <input
                                   type="text"
@@ -1054,15 +1151,15 @@ export default function StudentResourcesManager() {
                                     next[cIdx] = e.target.value;
                                     setMatrixColumns(next);
                                   }}
-                                  className="w-full bg-transparent font-bold border-b border-border/80 outline-none pb-0.5 text-foreground"
+                                  className="w-full bg-transparent font-bold border-b border-border/80 outline-none pb-0.5 text-base sm:text-xs text-foreground"
                                 />
                                 {matrixColumns.length > 1 && (
                                   <button
                                     type="button"
                                     onClick={() => removeMatrixColumn(cIdx)}
-                                    className="text-muted-foreground hover:text-destructive"
+                                    className="p-1 text-muted-foreground hover:text-destructive shrink-0"
                                   >
-                                    <X className="h-3 w-3" />
+                                    <X className="h-3.5 w-3.5" />
                                   </button>
                                 )}
                               </div>
@@ -1080,7 +1177,7 @@ export default function StudentResourcesManager() {
                                   type="text"
                                   value={cell}
                                   onChange={(e) => updateMatrixCell(rIdx, cIdx, e.target.value)}
-                                  className="w-full bg-transparent outline-none border border-input rounded-md px-2 py-1 text-foreground"
+                                  className="w-full min-h-9 sm:min-h-0 bg-transparent outline-none border border-input rounded-md px-2 py-1 text-base sm:text-xs text-foreground"
                                 />
                               </td>
                             ))}
@@ -1089,7 +1186,7 @@ export default function StudentResourcesManager() {
                                 <button
                                   type="button"
                                   onClick={() => removeMatrixRow(rIdx)}
-                                  className="text-muted-foreground hover:text-destructive"
+                                  className="p-1 text-muted-foreground hover:text-destructive"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
@@ -1104,12 +1201,12 @@ export default function StudentResourcesManager() {
               )}
 
               {/* Publish Checkbox */}
-              <label className="flex items-center gap-2 p-2.5 rounded-xl border border-border bg-muted/20 cursor-pointer mt-4">
+              <label className="flex items-center gap-2.5 min-h-11 sm:min-h-0 p-2.5 rounded-xl border border-border bg-muted/20 cursor-pointer mt-4">
                 <input
                   type="checkbox"
                   checked={formData.isActive}
                   onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                  className="rounded border-border text-primary focus:ring-primary"
+                  className="rounded border-border text-primary focus:ring-primary h-4 w-4 shrink-0"
                 />
                 <span className="font-medium text-foreground">
                   Publish immediately on public student resources portal
@@ -1117,18 +1214,18 @@ export default function StudentResourcesManager() {
               </label>
 
               {/* Action Buttons */}
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-border shrink-0">
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-3 border-t border-border shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="h-8 px-3.5 rounded-xl border border-border text-muted-foreground hover:text-foreground cursor-pointer"
+                  className="w-full sm:w-auto h-11 sm:h-8 px-3.5 rounded-xl border border-border text-muted-foreground hover:text-foreground cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="h-8 px-4 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer shadow-xs"
+                  className="w-full sm:w-auto h-11 sm:h-8 px-4 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer shadow-xs"
                 >
                   {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>{editingResource ? "Save Changes" : "Publish"}</span>

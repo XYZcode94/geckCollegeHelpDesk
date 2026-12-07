@@ -131,12 +131,13 @@ function ResetPasswordForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            className="w-full p-2.5 pr-10 border border-border rounded-xl bg-background text-sm focus:border-indigo-600 focus:outline-none"
+            className="w-full min-h-11 p-2.5 pr-12 border border-border rounded-xl bg-background text-base sm:text-sm focus:border-indigo-600 focus:outline-none"
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            className="absolute right-0.5 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground hover:text-foreground cursor-pointer"
           >
             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
@@ -153,7 +154,7 @@ function ResetPasswordForm() {
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
           placeholder="••••••••"
-          className="w-full p-2.5 border border-border rounded-xl bg-background text-sm focus:border-indigo-600 focus:outline-none"
+          className="w-full min-h-11 p-2.5 border border-border rounded-xl bg-background text-base sm:text-sm focus:border-indigo-600 focus:outline-none"
         />
       </div>
 
@@ -162,7 +163,7 @@ function ResetPasswordForm() {
         <span className="font-bold text-muted-foreground block mb-1">
           Password requirements:
         </span>
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-1.5">
           <span className={`flex items-center gap-1 ${rules.minLength ? "text-emerald-500 font-bold" : "text-muted-foreground"}`}>
             {rules.minLength ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />} 8+ characters
           </span>
@@ -175,7 +176,7 @@ function ResetPasswordForm() {
           <span className={`flex items-center gap-1 ${rules.hasNumber ? "text-emerald-500 font-bold" : "text-muted-foreground"}`}>
             {rules.hasNumber ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />} 1 number (0-9)
           </span>
-          <span className={`flex items-center gap-1 col-span-2 ${rules.hasSpecialChar ? "text-emerald-500 font-bold" : "text-muted-foreground"}`}>
+          <span className={`flex items-center gap-1 min-[380px]:col-span-2 ${rules.hasSpecialChar ? "text-emerald-500 font-bold" : "text-muted-foreground"}`}>
             {rules.hasSpecialChar ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />} 1 special symbol (@$!%*?&#)
           </span>
         </div>
@@ -184,7 +185,7 @@ function ResetPasswordForm() {
       <button
         type="submit"
         disabled={loading || !isStrong || password !== confirmPassword}
-        className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-indigo-600 text-xs font-bold text-white hover:bg-indigo-700 transition-colors disabled:opacity-50 shadow-sm"
+        className="w-full min-h-11 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-indigo-600 text-xs font-bold text-white hover:bg-indigo-700 transition-colors disabled:opacity-50 shadow-sm cursor-pointer"
       >
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <span>Update Password</span>}
       </button>
@@ -213,7 +214,7 @@ export default function ResetPasswordPage() {
         <div className="text-center pt-2 border-t border-border">
           <Link
             href="/student/login"
-            className="text-xs font-bold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 hover:underline"
+            className="inline-flex min-h-11 items-center px-2 text-xs font-bold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 hover:underline"
           >
             Back to Student Login
           </Link>

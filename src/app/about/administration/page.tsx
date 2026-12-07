@@ -44,8 +44,42 @@ export default function AdministrationPage() {
         Government Engineering College, Kishanganj is led by a group of senior and experienced administrators headed by the Principal of the college. The administration is stewarded by the following key authorities:
       </p>
 
-      <div className="overflow-x-auto rounded-xl border border-border bg-card">
-        <table className="w-full text-left text-xs sm:text-sm">
+      {/* Mobile Card Directory */}
+      <div className="space-y-3 md:hidden">
+        {AUTHORITIES.map((admin, idx) => (
+          <article
+            key={idx}
+            className="rounded-xl border border-border bg-card p-4 space-y-2.5"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <h2 className="text-sm font-bold text-foreground leading-snug">
+                  {admin.name}
+                </h2>
+                <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
+                  {admin.designation}
+                </p>
+              </div>
+              <span className="shrink-0 rounded-md bg-muted px-2 py-0.5 font-mono text-[11px] font-bold text-muted-foreground">
+                #{idx + 1}
+              </span>
+            </div>
+            {admin.email && (
+              <a
+                href={`mailto:${admin.email}`}
+                className="flex min-h-11 items-center gap-2 rounded-lg border border-border/80 bg-muted/20 px-3 py-2 font-mono text-xs text-primary hover:bg-muted/50 transition-colors break-all"
+              >
+                <Mail className="h-3.5 w-3.5 shrink-0" />
+                <span className="min-w-0 break-all">{admin.email}</span>
+              </a>
+            )}
+          </article>
+        ))}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block overflow-x-auto overscroll-y-auto rounded-xl border border-border bg-card">
+        <table className="w-full min-w-[600px] text-left text-xs sm:text-sm">
           <thead className="border-b border-border bg-muted/40 font-serif text-[11px] uppercase tracking-wider text-muted-foreground">
             <tr>
               <th className="py-3 px-4 sm:px-6">Sl.</th>

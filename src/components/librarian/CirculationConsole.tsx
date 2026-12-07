@@ -113,9 +113,9 @@ export function CirculationConsole({
   const activeTransactions = transactions.filter((t) => t.status === "ISSUED");
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Metrics Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="p-5 rounded-2xl border border-border bg-card">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
@@ -174,12 +174,12 @@ export function CirculationConsole({
       </div>
 
       {/* Main Action Bar & Navigation */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex bg-secondary p-1 rounded-xl border border-border">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="flex overflow-x-auto max-w-full bg-secondary p-1 rounded-xl border border-border gap-1 no-scrollbar">
           <button
             type="button"
             onClick={() => setActiveTab("circulation")}
-            className={`px-4 py-2 text-xs font-extrabold uppercase tracking-wider rounded-lg transition cursor-pointer ${
+            className={`min-h-10 sm:min-h-0 px-3.5 sm:px-4 py-2 text-xs font-extrabold uppercase tracking-wider rounded-lg transition cursor-pointer shrink-0 ${
               activeTab === "circulation"
                 ? "bg-card text-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
@@ -190,7 +190,7 @@ export function CirculationConsole({
           <button
             type="button"
             onClick={() => setActiveTab("catalog")}
-            className={`px-4 py-2 text-xs font-extrabold uppercase tracking-wider rounded-lg transition cursor-pointer ${
+            className={`min-h-10 sm:min-h-0 px-3.5 sm:px-4 py-2 text-xs font-extrabold uppercase tracking-wider rounded-lg transition cursor-pointer shrink-0 ${
               activeTab === "catalog"
                 ? "bg-card text-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
@@ -207,16 +207,77 @@ export function CirculationConsole({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by title, author, or ISBN..."
-            className="w-full h-10 pl-10 pr-4 rounded-xl border border-input bg-card text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+            className="w-full h-11 sm:h-10 pl-10 pr-4 rounded-xl border border-input bg-card text-base sm:text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
           />
         </div>
       </div>
 
       {/* Circulation Tab */}
       {activeTab === "circulation" && (
-        <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+        <>
+          {/* Mobile Circulation Cards */}
+          <div className="md:hidden space-y-3">
+            {activeTransactions.length === 0 ? (
+              <div className="rounded-2xl border border-border bg-card py-12 px-4 text-center text-muted-foreground text-xs shadow-xs">
+                No active book checkouts found.
+              </div>
+            ) : (
+              activeTransactions.map((tx) => {
+                const fineInfo = computeOverdueFine(tx.dueDate);
+                return (
+                  <div key={tx.id} className="rounded-2xl border border-border bg-card p-4 shadow-xs space-y-3 text-xs">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-bold text-foreground break-words">{tx.student.fullName}</div>
+                        <div className="font-mono text-muted-foreground text-[11px]">{tx.student.rollNo}</div>
+                      </div>
+                      {fineInfo.isOverdue ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-destructive/30 bg-destructive/10 text-destructive text-[10px] font-bold uppercase shrink-0">
+                          <AlertTriangle className="h-3 w-3" /> Overdue (₹{fineInfo.calculatedFine.toFixed(2)})
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold uppercase shrink-0">
+                          <CheckCircle2 className="h-3 w-3" /> Normal
+                        </span>
+                      )}
+                    </div>
+                    <div>
+                      <div className="font-semibold text-foreground break-words">{tx.book.title}</div>
+                      <div className="font-mono text-primary text-[11px]">{tx.book.isbn}</div>
+                    </div>
+                    <div className="flex flex-wrap justify-between gap-2 text-[11px] font-mono text-muted-foreground">
+                      <span>
+                        Issued:{" "}
+                        {new Date(tx.issuedDate).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                        })}
+                      </span>
+                      <span className={fineInfo.isOverdue ? "text-destructive font-bold" : "text-foreground"}>
+                        Due:{" "}
+                        {new Date(tx.dueDate).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                        })}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedTxForReturn(tx)}
+                      className="w-full editorial-button min-h-11 justify-center text-xs cursor-pointer"
+                    >
+                      Return Book
+                    </button>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Desktop Circulation Table */}
+          <div className="hidden md:block rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[720px] text-left border-collapse text-xs">
               <thead className="bg-secondary/60 border-b border-border text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
                 <tr>
                   <th className="py-3.5 px-4">Borrower Details</th>
@@ -292,16 +353,63 @@ export function CirculationConsole({
                   })
                 )}
               </tbody>
-            </table>
+              </table>
+            </div>
           </div>
-        </div>
+        </>
       )}
 
       {/* Catalog & Instant Checkout Tab */}
       {activeTab === "catalog" && (
-        <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+        <>
+          {/* Mobile Catalog Cards */}
+          <div className="md:hidden space-y-3">
+            {filteredBooks.length === 0 ? (
+              <div className="rounded-2xl border border-border bg-card py-12 px-4 text-center text-muted-foreground text-xs shadow-xs">
+                No matching books found in repository.
+              </div>
+            ) : (
+              filteredBooks.map((book) => (
+                <div key={book.id} className="rounded-2xl border border-border bg-card p-4 shadow-xs space-y-3 text-xs">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <span className="font-mono font-bold text-primary">{book.isbn}</span>
+                    <span
+                      className={`inline-block text-[10px] font-extrabold uppercase px-2 py-0.5 rounded border shrink-0 ${
+                        book.availableCopies > 0
+                          ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/25 dark:text-emerald-400"
+                          : "bg-destructive/10 text-destructive border-destructive/25"
+                      }`}
+                    >
+                      {book.availableCopies > 0 ? "IN STOCK" : "OUT OF STOCK"}
+                    </span>
+                  </div>
+                  <div>
+                    <div className="font-bold text-foreground break-words">{book.title}</div>
+                    <div className="text-muted-foreground text-[11px] mt-0.5">
+                      By {book.author} {book.edition && `· ${book.edition} Ed.`}
+                    </div>
+                  </div>
+                  <div className="text-xs font-semibold text-foreground">
+                    {book.availableCopies} / {book.totalCopies} copies available
+                  </div>
+                  <button
+                    type="button"
+                    disabled={book.availableCopies <= 0}
+                    onClick={() => setSelectedBookForCheckout(book)}
+                    className="w-full editorial-button min-h-11 justify-center text-xs cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
+                  >
+                    <Plus className="h-3.5 w-3.5 stroke-[3]" />
+                    <span>Issue to Student</span>
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Catalog Table */}
+          <div className="hidden md:block rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[680px] text-left border-collapse text-xs">
               <thead className="bg-secondary/60 border-b border-border text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
                 <tr>
                   <th className="py-3.5 px-4">ISBN</th>
@@ -361,9 +469,10 @@ export function CirculationConsole({
                   ))
                 )}
               </tbody>
-            </table>
+              </table>
+            </div>
           </div>
-        </div>
+        </>
       )}
 
       {/* Modal Portals */}

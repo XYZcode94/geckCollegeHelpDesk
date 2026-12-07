@@ -171,26 +171,26 @@ export function GrievanceSubmissionForm({ studentProfile }: Props) {
               </span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-              <div>
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+              <div className="min-w-0">
                 <span className="text-[10px] text-muted-foreground block">Name</span>
                 <span className="font-semibold text-foreground truncate block">
                   {studentProfile.fullName}
                 </span>
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="text-[10px] text-muted-foreground block">Roll / ID</span>
-                <span className="font-mono font-semibold text-foreground">
+                <span className="font-mono font-semibold text-foreground break-all">
                   {studentProfile.rollNo}
                 </span>
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="text-[10px] text-muted-foreground block">Department</span>
                 <span className="font-medium text-foreground truncate block">
                   {studentProfile.department}
                 </span>
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="text-[10px] text-muted-foreground block">Residence</span>
                 <span className="font-medium text-foreground truncate block">
                   {studentProfile.residenceType === "HOSTELLER" || studentProfile.hostelName
@@ -213,7 +213,7 @@ export function GrievanceSubmissionForm({ studentProfile }: Props) {
                   setCategory(e.target.value);
                   setSubcategory("");
                 }}
-                className="w-full h-10 rounded-xl border border-border bg-background px-3 font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+                className="w-full h-11 sm:h-10 rounded-xl border border-border bg-background px-3 text-base sm:text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
               >
                 <option
                   value="HOSTEL"
@@ -238,7 +238,7 @@ export function GrievanceSubmissionForm({ studentProfile }: Props) {
                 <select
                   value={clubName}
                   onChange={(e) => setClubName(e.target.value)}
-                  className="w-full h-10 rounded-xl border border-border bg-background px-3 font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+                  className="w-full h-11 sm:h-10 rounded-xl border border-border bg-background px-3 text-base sm:text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
                 >
                   <option value="Eyntra">Eyntra (Robotics & Tech)</option>
                   <option value="Codex">Codex (Coding Society)</option>
@@ -254,7 +254,7 @@ export function GrievanceSubmissionForm({ studentProfile }: Props) {
                   placeholder="e.g. Water Supply, Lab Terminal, Exam Schedule"
                   value={subcategory}
                   onChange={(e) => setSubcategory(e.target.value)}
-                  className="w-full h-10 rounded-xl border border-border bg-background px-3 font-medium text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full h-11 sm:h-10 rounded-xl border border-border bg-background px-3 text-base sm:text-xs font-medium text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
             )}
@@ -275,7 +275,7 @@ export function GrievanceSubmissionForm({ studentProfile }: Props) {
                   key={level.id}
                   type="button"
                   onClick={() => setUrgency(level.id as any)}
-                  className={`flex-1 py-2 rounded-xl border text-xs font-bold transition cursor-pointer ${
+                  className={`flex-1 min-h-11 sm:min-h-9 py-2 rounded-xl border text-xs font-bold transition cursor-pointer ${
                     urgency === level.id
                       ? level.id === "HIGH"
                         ? "bg-rose-500/10 text-rose-500 border-rose-500/30"
@@ -300,15 +300,15 @@ export function GrievanceSubmissionForm({ studentProfile }: Props) {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe your issue clearly with specific context (minimum 10 characters)..."
-              className="w-full rounded-2xl border border-border bg-background p-3.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary resize-none leading-relaxed"
+              className="w-full rounded-2xl border border-border bg-background p-3.5 text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary resize-none leading-relaxed"
             />
           </div>
 
           {/* Read-Only Routing Information */}
           <div className="rounded-2xl border border-border bg-muted/30 p-4 space-y-2.5">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <Lock className="h-3.5 w-3.5 text-primary" /> Automatic Routing Preview
+                <Lock className="h-3.5 w-3.5 text-primary shrink-0" /> Automatic Routing Preview
               </span>
               <span className="text-[10px] font-mono font-bold text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-md uppercase tracking-wider">
                 Read-Only
@@ -355,7 +355,7 @@ export function GrievanceSubmissionForm({ studentProfile }: Props) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 disabled:opacity-50 transition cursor-pointer"
+            className="w-full min-h-11 flex items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 disabled:opacity-50 transition cursor-pointer"
           >
             {loading ? (
               <>

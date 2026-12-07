@@ -115,11 +115,11 @@ export default async function AntiRaggingPage() {
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pt-2">
             <div className="space-y-3 max-w-3xl">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="text-xs font-mono font-bold tracking-widest text-primary uppercase">
                   Government Engineering College, Kishanganj
                 </span>
-                <span className="text-muted-foreground">•</span>
+                <span className="text-muted-foreground hidden sm:inline">•</span>
                 <span className="text-xs font-mono text-muted-foreground">Est. 2019</span>
               </div>
 
@@ -171,20 +171,20 @@ export default async function AntiRaggingPage() {
                     <span className="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-muted text-foreground border border-border">
                       {headMember.role}
                     </span>
-                    <h2 className="text-xl sm:text-2xl font-black text-foreground truncate">
+                    <h2 className="text-xl sm:text-2xl font-black text-foreground break-words">
                       {headMember.name}
                     </h2>
-                    <p className="text-xs text-muted-foreground font-medium truncate">
+                    <p className="text-xs text-muted-foreground font-medium break-words">
                       {headMember.department}
                     </p>
                   </div>
                 </div>
 
                 {/* Theme-Adaptive Action Buttons */}
-                <div className="flex flex-wrap items-center justify-center gap-2.5 shrink-0 w-full sm:w-auto">
+                <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-2.5 shrink-0 w-full lg:w-auto">
                   <a
                     href={`tel:${headMember.phone}`}
-                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-border bg-muted/50 hover:bg-foreground hover:text-background text-xs font-mono font-bold transition cursor-pointer text-foreground shadow-xs"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-border bg-muted/50 hover:bg-foreground hover:text-background text-xs font-mono font-bold transition cursor-pointer text-foreground shadow-xs"
                   >
                     <Phone className="h-3.5 w-3.5 text-primary shrink-0" />
                     <span>+91 {headMember.phone}</span>
@@ -192,10 +192,10 @@ export default async function AntiRaggingPage() {
 
                   <a
                     href={`mailto:${headMember.email}`}
-                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-border bg-muted/50 hover:bg-foreground hover:text-background text-xs font-mono font-bold transition cursor-pointer text-foreground shadow-xs"
+                    className="inline-flex min-h-11 min-w-0 items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-border bg-muted/50 hover:bg-foreground hover:text-background text-xs font-mono font-bold transition cursor-pointer text-foreground shadow-xs"
                   >
                     <Mail className="h-3.5 w-3.5 text-primary shrink-0" />
-                    <span>{headMember.email}</span>
+                    <span className="break-all sm:break-normal">{headMember.email}</span>
                   </a>
                 </div>
               </div>
@@ -251,7 +251,7 @@ export default async function AntiRaggingPage() {
                 <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-border font-mono">
                   <a
                     href={`tel:${member.phone}`}
-                    className="flex items-center justify-center gap-1.5 rounded-lg border border-border bg-muted/40 hover:bg-foreground hover:text-background py-2 px-2 text-[11px] font-bold transition-colors truncate text-foreground"
+                    className="flex min-h-11 sm:min-h-9 items-center justify-center gap-1.5 rounded-lg border border-border bg-muted/40 hover:bg-foreground hover:text-background py-2 px-2 text-[11px] font-bold transition-colors truncate text-foreground"
                   >
                     <Phone className="h-3 w-3 shrink-0" />
                     <span className="truncate">Call</span>
@@ -259,7 +259,7 @@ export default async function AntiRaggingPage() {
 
                   <a
                     href={`mailto:${member.email}`}
-                    className="flex items-center justify-center gap-1.5 rounded-lg border border-border bg-muted/40 hover:bg-foreground hover:text-background py-2 px-2 text-[11px] font-bold transition-colors truncate text-foreground"
+                    className="flex min-h-11 sm:min-h-9 items-center justify-center gap-1.5 rounded-lg border border-border bg-muted/40 hover:bg-foreground hover:text-background py-2 px-2 text-[11px] font-bold transition-colors truncate text-foreground"
                   >
                     <Mail className="h-3 w-3 shrink-0" />
                     <span className="truncate">Email</span>

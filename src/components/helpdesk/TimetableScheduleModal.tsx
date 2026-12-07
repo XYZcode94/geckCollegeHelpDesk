@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Clock,
   X,
@@ -44,6 +44,15 @@ export const TimetableScheduleModal: React.FC<Props> = ({
     [activeRoutine, activeDay]
   );
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen || !activeRoutine) return null;
 
   const selectRoutine = (routine: TimetableRecord) => {
@@ -52,15 +61,15 @@ export const TimetableScheduleModal: React.FC<Props> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-3 backdrop-blur-md animate-in fade-in duration-200 sm:p-6">
-      <div className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
-        <div className="flex flex-col justify-between gap-3 border-b border-border bg-muted/30 px-6 py-4 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-2 backdrop-blur-md animate-in fade-in duration-200 sm:p-6">
+      <div className="relative flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+        <div className="flex flex-wrap justify-between gap-2 border-b border-border bg-muted/30 px-4 py-3.5 sm:px-6 sm:py-4 sm:items-center">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Clock className="h-5 w-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded border border-primary/20 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
                   {activeRoutine.academicYear.replace("-", "–")} · Batch {activeRoutine.admissionBatch}
                 </span>
@@ -68,17 +77,17 @@ export const TimetableScheduleModal: React.FC<Props> = ({
                   Semester {activeRoutine.semester} Routine
                 </span>
               </div>
-              <h2 className="mt-0.5 font-serif text-base font-bold text-foreground sm:text-lg">
+              <h2 className="mt-0.5 font-serif text-base font-bold text-foreground sm:text-lg truncate">
                 {activeRoutine.department.name} Timetable
               </h2>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-end sm:self-auto">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
+              className="inline-flex min-h-10 sm:min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
             >
               <Printer className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Print</span>
@@ -89,16 +98,16 @@ export const TimetableScheduleModal: React.FC<Props> = ({
                 download={activeRoutine.pdfName || true}
                 target={activeRoutine.pdfUrl.startsWith("http") ? "_blank" : undefined}
                 rel={activeRoutine.pdfUrl.startsWith("http") ? "noopener noreferrer" : undefined}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-2xs transition-all hover:opacity-90"
+                className="inline-flex min-h-10 sm:min-h-8 items-center gap-1.5 rounded-lg bg-primary px-2.5 sm:px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-2xs transition-all hover:opacity-90"
               >
                 <Download className="h-3.5 w-3.5" />
-                <span>Download PDF</span>
+                <span className="hidden min-[380px]:inline">Download PDF</span>
               </a>
             )}
             <button
               type="button"
               onClick={onClose}
-              className="cursor-pointer rounded-lg border border-border bg-background p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="flex h-10 w-10 sm:h-8 sm:w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               aria-label="Close timetable"
             >
               <X className="h-4 w-4" />
@@ -106,7 +115,7 @@ export const TimetableScheduleModal: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="flex flex-col items-start justify-between gap-3 border-b border-border bg-card p-4 md:flex-row md:items-center">
+        <div className="flex flex-col items-start justify-between gap-3 border-b border-border bg-card p-3 sm:p-4 md:flex-row md:items-center">
           <div className="flex w-full items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none md:w-auto md:pb-0">
             {timetables.map((routine) => {
               const active = routine.id === activeRoutine.id;
@@ -115,7 +124,7 @@ export const TimetableScheduleModal: React.FC<Props> = ({
                   key={routine.id}
                   type="button"
                   onClick={() => selectRoutine(routine)}
-                  className={`shrink-0 cursor-pointer rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
+                  className={`shrink-0 min-h-10 sm:min-h-8 cursor-pointer rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
                     active
                       ? "bg-primary text-primary-foreground shadow-2xs"
                       : "border border-transparent bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -141,7 +150,7 @@ export const TimetableScheduleModal: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto border-b border-border bg-muted/20 px-6 pt-3 pb-0 scrollbar-none">
+        <div className="flex items-center gap-2 overflow-x-auto border-b border-border bg-muted/20 px-4 sm:px-6 pt-2 pb-0 scrollbar-none">
           {TIMETABLE_DAYS.map((day) => {
             const active = activeDay === day;
             const hasSchedule = activeRoutine.periods.some((period) => period.day === day);
@@ -151,7 +160,7 @@ export const TimetableScheduleModal: React.FC<Props> = ({
                 type="button"
                 onClick={() => setSelectedDay(day)}
                 disabled={!hasSchedule}
-                className={`cursor-pointer whitespace-nowrap border-b-2 px-3 pb-2.5 text-xs font-bold transition-all ${
+                className={`min-h-11 sm:min-h-9 cursor-pointer whitespace-nowrap border-b-2 px-3 py-2 text-xs font-bold transition-all ${
                   active
                     ? "border-primary font-black text-primary"
                     : hasSchedule

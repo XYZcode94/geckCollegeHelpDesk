@@ -96,7 +96,7 @@ export function DepartmentsClientView({ initialDepartments }: Props) {
               placeholder="Search by branch name, code (CSE, AIML...), or HOD..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-xl border border-border bg-background pl-10 pr-4 py-2 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all placeholder:text-muted-foreground/60"
+              className="w-full min-h-11 sm:min-h-10 rounded-xl border border-border bg-background pl-10 pr-4 py-2 text-base sm:text-sm outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all placeholder:text-muted-foreground/60"
             />
           </div>
 
@@ -118,7 +118,7 @@ export function DepartmentsClientView({ initialDepartments }: Props) {
               >
                 <div className="space-y-4">
                   {/* Header Strip: Code Badge & Intake */}
-                  <div className="flex items-center justify-between border-b border-border pb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                     <span className="font-mono text-xs font-bold text-foreground px-2.5 py-0.5 rounded bg-muted border border-border">
                       {dept.code}
                     </span>
@@ -171,11 +171,11 @@ export function DepartmentsClientView({ initialDepartments }: Props) {
                 </div>
 
                 {/* Action Footer */}
-                <div className="mt-6 pt-3.5 border-t border-border flex items-center justify-between text-xs font-bold text-primary">
-                  <span className="text-[11px] font-medium text-muted-foreground truncate max-w-[170px]">
+                <div className="mt-6 pt-3.5 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-primary">
+                  <span className="text-[11px] font-medium text-muted-foreground truncate max-w-full sm:max-w-[180px]">
                     Department Head: {dept.hodName}
                   </span>
-                  <span className="inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                  <span className="inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform shrink-0">
                     <span>Explore Department</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </span>

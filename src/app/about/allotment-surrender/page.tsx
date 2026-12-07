@@ -18,7 +18,7 @@ export default function AllotmentSurrenderPage() {
         </p>
       </div>
 
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted/10 p-12 text-center">
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted/10 p-6 sm:p-12 text-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
         <h3 className="mt-4 font-serif text-base font-bold text-foreground">
           Synchronizing Admission Records

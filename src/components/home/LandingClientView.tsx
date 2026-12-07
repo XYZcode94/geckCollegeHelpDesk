@@ -164,34 +164,34 @@ export function LandingClientView({ departments, notices }: Props) {
   return (
     <div className="home-editorial overflow-x-hidden">
       {/* ── 1. Hero Section ── */}
-      <section ref={heroRef} className="hero-editorial relative isolate min-h-[760px] overflow-hidden bg-[#09162a] text-white">
+      <section ref={heroRef} className="hero-editorial relative isolate min-h-[560px] sm:min-h-[680px] lg:min-h-[760px] overflow-hidden bg-[#09162a] text-white">
         <div className="hero-photo absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/campus/1000007610.jpg')" }} />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,16,34,.94)_0%,rgba(5,16,34,.64)_49%,rgba(5,16,34,.18)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,16,34,.82)_0%,rgba(5,16,34,.72)_55%,rgba(5,16,34,.94)_100%)] sm:bg-[linear-gradient(90deg,rgba(5,16,34,.94)_0%,rgba(5,16,34,.64)_49%,rgba(5,16,34,.18)_100%)]" />
         <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#09162a] to-transparent" />
 
-        <div className="relative mx-auto flex min-h-[760px] max-w-7xl flex-col justify-end px-5 pb-10 pt-32 sm:px-8 lg:px-12">
+        <div className="relative mx-auto flex min-h-[560px] sm:min-h-[680px] lg:min-h-[760px] max-w-7xl flex-col justify-end px-4 pb-8 pt-20 sm:px-8 sm:pb-10 sm:pt-28 lg:px-12 lg:pt-32">
           <div className="max-w-3xl">
-            <p className="hero-reveal eyebrow text-[#e7b64b]">
+            <p className="hero-reveal eyebrow text-[11px] sm:text-xs text-[#e7b64b]">
               <span className="mr-2 inline-block h-2 w-2 rounded-full bg-current" />
               GOVERNMENT ENGINEERING COLLEGE KISHANGANJ · EST. 2019
             </p>
-            <h1 className="hero-reveal mt-5 font-serif text-6xl font-semibold leading-[.92] tracking-tight sm:text-7xl lg:text-8xl">
+            <h1 className="hero-reveal mt-4 sm:mt-5 font-serif text-4xl min-[380px]:text-5xl font-semibold leading-[.96] tracking-tight sm:text-7xl lg:text-8xl">
               Engineering<br />with <em className="not-italic text-[#dba637]">purpose.</em>
             </h1>
-            <p className="hero-reveal mt-7 max-w-xl text-lg leading-relaxed text-slate-200 sm:text-xl">
+            <p className="hero-reveal mt-5 sm:mt-7 max-w-xl text-base leading-relaxed text-slate-200 sm:text-xl">
               Government Engineering College Kishanganj is where curiosity becomes capability — and ambitious students build a better Bihar.
             </p>
-            <div className="hero-reveal mt-8 flex flex-wrap gap-3">
-              <Link href="/admission-help" className="editorial-button">
+            <div className="hero-reveal mt-7 sm:mt-8 flex flex-col sm:flex-row flex-wrap gap-3">
+              <Link href="/admission-help" className="editorial-button w-full sm:w-auto">
                 Admissions 2026 <ArrowRight size={17} />
               </Link>
-              <Link href="/departments" className="editorial-button editorial-button-ghost">
+              <Link href="/departments" className="editorial-button editorial-button-ghost w-full sm:w-auto">
                 Explore academics <ArrowUpRight size={17} />
               </Link>
             </div>
           </div>
 
-          <div className="hero-reveal mt-14 grid max-w-4xl grid-cols-2 gap-4 border-t border-white/25 pt-5 sm:grid-cols-4">
+          <div className="hero-reveal mt-10 sm:mt-14 grid max-w-4xl grid-cols-2 gap-4 border-t border-white/25 pt-5 sm:grid-cols-4">
             {[
               ["2019", "Established"],
               [String(departments.length), "B.Tech branches"],
@@ -199,8 +199,8 @@ export function LandingClientView({ departments, notices }: Props) {
               ["Bihar", "Built for progress"],
             ].map(([a, b]) => (
               <div key={b}>
-                <strong className="font-serif text-3xl text-[#e7b64b]">{a}</strong>
-                <span className="mt-1 block text-xs uppercase tracking-[.16em] text-slate-300">{b}</span>
+                <strong className="font-serif text-2xl sm:text-3xl text-[#e7b64b]">{a}</strong>
+                <span className="mt-1 block text-[10px] sm:text-xs uppercase tracking-[.14em] sm:tracking-[.16em] text-slate-300">{b}</span>
               </div>
             ))}
           </div>
@@ -208,24 +208,24 @@ export function LandingClientView({ departments, notices }: Props) {
       </section>
 
       {/* ── 2. Official Notice Board (Fold 2) ── */}
-      <section className="border-b border-border bg-card py-12 sm:py-16">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <div className="grid gap-8 lg:grid-cols-[.85fr_1.15fr] items-start">
+      <section className="border-b border-border bg-card py-10 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12">
+          <div className="grid gap-6 sm:gap-8 lg:grid-cols-[.85fr_1.15fr] items-start">
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-3 py-0.5 text-xs font-bold text-primary">
-                <Bell className="h-3.5 w-3.5" />
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-[11px] sm:text-xs font-bold text-primary">
+                <Bell className="h-3.5 w-3.5 shrink-0" />
                 <span>OFFICIAL BULLETIN &amp; CIRCULARS</span>
               </div>
-              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-foreground tracking-tight">
+              <h2 className="font-serif text-2xl sm:text-4xl font-bold text-foreground tracking-tight">
                 Announcements &amp; Directives
               </h2>
               <p className="text-sm leading-relaxed text-muted-foreground max-w-md">
                 Timely university updates, semester examination datesheets, and counseling guidelines released by the Registrar&apos;s Office.
               </p>
-              <div className="pt-2">
+              <div className="pt-1 sm:pt-2">
                 <Link
                   href="/notices"
-                  className="editorial-button inline-flex items-center gap-2"
+                  className="editorial-button inline-flex items-center gap-2 w-full sm:w-auto"
                 >
                   <span>View All Circulars</span>
                   <ArrowRight size={16} />
@@ -233,7 +233,7 @@ export function LandingClientView({ departments, notices }: Props) {
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-xs">
+            <div className="overflow-hidden rounded-2xl sm:rounded-3xl border border-border bg-card shadow-xs">
               {noticeList.map((notice, index) => {
                 const isOpen = openNoticeId === "__first__" ? index === 0 : openNoticeId === notice.id;
                 return (
@@ -242,9 +242,9 @@ export function LandingClientView({ departments, notices }: Props) {
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => setOpenNoticeId(isOpen ? null : notice.id)}
-                      className="flex w-full items-start gap-4 px-6 py-4 sm:py-5 text-left transition-colors hover:bg-muted/40 cursor-pointer"
+                      className="flex min-h-14 w-full items-start gap-3 sm:gap-4 px-4 sm:px-6 py-4 sm:py-5 text-left transition-colors hover:bg-muted/40 cursor-pointer"
                     >
-                      <span className="font-serif text-lg font-bold text-primary">0{index + 1}</span>
+                      <span className="font-serif text-base sm:text-lg font-bold text-primary shrink-0">0{index + 1}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                           {notice.category || "NOTICE"}
@@ -266,13 +266,13 @@ export function LandingClientView({ departments, notices }: Props) {
                       }`}
                     >
                       <div className="overflow-hidden">
-                        <div className="mx-6 border-t border-border pb-4 pt-3">
+                        <div className="mx-4 sm:mx-6 border-t border-border pb-4 pt-3">
                           <p className="text-xs leading-relaxed text-muted-foreground">
                             View official regulatory orders, verified schedules, and documentation requirements.
                           </p>
                           <Link
                             href="/notices"
-                            className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+                            className="mt-2.5 inline-flex min-h-9 items-center gap-1.5 text-xs font-bold text-primary hover:underline"
                           >
                             <span>Download circular document</span>
                             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -294,18 +294,18 @@ export function LandingClientView({ departments, notices }: Props) {
           <div>
             <p className="eyebrow text-primary">A PUBLIC INSTITUTION, FORWARD-LOOKING</p>
             <h2 className="display-title mt-4">Rooted in Bihar.<br /><span>Built for the world.</span></h2>
-            <p className="copy mt-6">
+            <p className="copy mt-5 sm:mt-6">
               Government Engineering College Kishanganj operates under the Department of Science, Technology and Technical Education, Government of Bihar, and is affiliated with Bihar Engineering University, Patna. Established under the Saat Nishchaya Scheme, the college expands access to higher technical education in the state. Its permanent campus is located in Mahesh Bathana, Kishanganj, near the Mahananda River. The institute is approved by AICTE, New Delhi.
             </p>
           </div>
-          <div className="relative pt-8 lg:pt-0">
+          <div className="relative pt-2 sm:pt-6 lg:pt-0">
             <div
               data-scroll-drop
-              className="aspect-[1.28] rounded-[2rem] bg-cover bg-center shadow-2xl"
+              className="aspect-[1.28] rounded-2xl sm:rounded-[2rem] bg-cover bg-center shadow-2xl"
               style={{ backgroundImage: "url('/campus/background.png')" }}
             />
-            <div className="absolute -bottom-5 -left-4 rounded-2xl border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground shadow-xl sm:-left-8">
-              <Landmark className="mr-2 inline h-5 w-5 text-primary" />
+            <div className="mt-3 sm:mt-0 sm:absolute sm:-bottom-5 sm:-left-4 lg:-left-8 inline-flex items-center rounded-2xl border border-border bg-card px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-foreground shadow-lg sm:shadow-xl">
+              <Landmark className="mr-2 inline h-4 w-4 sm:h-5 sm:w-5 text-primary shrink-0" />
               Kishanganj, Bihar
             </div>
           </div>
@@ -313,17 +313,17 @@ export function LandingClientView({ departments, notices }: Props) {
       </section>
 
       {/* ── 4. Vision, Mission & About Logo ── */}
-      <section className="border-t border-border bg-background py-20 text-foreground transition-colors duration-300 sm:py-28">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+      <section className="border-t border-border bg-background py-14 text-foreground transition-colors duration-300 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12">
           <p className="eyebrow text-primary">OUR COMPASS</p>
-          <h2 className="mt-4 max-w-2xl font-serif text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+          <h2 className="mt-3 sm:mt-4 max-w-2xl font-serif text-3xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
             Knowledge in service of society.
           </h2>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+          <p className="mt-4 sm:mt-5 max-w-xl text-sm sm:text-lg leading-relaxed text-muted-foreground">
             We cultivate technically capable, ethical engineers ready to contribute to their communities and the wider world.
           </p>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
+          <div className="mt-8 sm:mt-12 grid gap-5 sm:gap-6 md:grid-cols-3">
             {[
               [
                 "01",
@@ -343,15 +343,15 @@ export function LandingClientView({ departments, notices }: Props) {
             ].map(([n, t, c], i) => (
               <article
                 key={t}
-                className={`group flex flex-col justify-between rounded-3xl border p-7 sm:p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg ${
+                className={`group flex flex-col justify-between rounded-2xl sm:rounded-3xl border p-5 sm:p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg ${
                   i === 1
                     ? "border-primary/40 bg-gradient-to-br from-primary/15 via-primary/5 to-transparent shadow-xs"
                     : "border-border bg-card shadow-xs"
                 }`}
               >
                 <div>
-                  <div className="flex items-center justify-between border-b border-border/60 pb-4">
-                    <span className="font-serif text-2xl font-black text-primary">{n}</span>
+                  <div className="flex items-center justify-between border-b border-border/60 pb-3.5 sm:pb-4">
+                    <span className="font-serif text-xl sm:text-2xl font-black text-primary">{n}</span>
                     <span
                       className={`font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${
                         i === 1
@@ -363,11 +363,11 @@ export function LandingClientView({ departments, notices }: Props) {
                     </span>
                   </div>
 
-                  <h3 className="mt-5 font-serif text-2xl font-bold tracking-tight text-foreground transition-colors group-hover:text-primary">
+                  <h3 className="mt-4 sm:mt-5 font-serif text-xl sm:text-2xl font-bold tracking-tight text-foreground transition-colors group-hover:text-primary">
                     {t}
                   </h3>
 
-                  <p className="mt-4 text-xs sm:text-sm leading-relaxed text-muted-foreground">
+                  <p className="mt-3 sm:mt-4 text-xs sm:text-sm leading-relaxed text-muted-foreground">
                     {c}
                   </p>
                 </div>
@@ -379,23 +379,23 @@ export function LandingClientView({ departments, notices }: Props) {
 
       {/* ── 5. Campus Ecosystem & Core Infrastructure Pillars ── */}
       <section className="section-paper">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12">
           <p className="eyebrow text-primary">CAMPUS ECOSYSTEM &amp; CAPABILITY</p>
-          <h2 className="display-title mt-4 max-w-3xl">Engineered for practical mastery.</h2>
-          <p className="copy mt-5 max-w-2xl">
+          <h2 className="display-title mt-3 sm:mt-4 max-w-3xl">Engineered for practical mastery.</h2>
+          <p className="copy mt-4 sm:mt-5 max-w-2xl">
             Beyond theoretical coursework, our infrastructure empowers undergraduates through hands-on fabrication, embedded experimentation, and computational research.
           </p>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 sm:mt-12 grid gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
             {academicPillars.map((pillar) => {
               const Icon = pillar.icon;
               return (
                 <div
                   key={pillar.title}
-                  className="group flex min-h-[21rem] flex-col justify-between rounded-3xl border border-border bg-card p-7 shadow-xs transition hover:-translate-y-1 hover:border-primary hover:shadow-lg"
+                  className="group flex min-h-0 sm:min-h-[21rem] flex-col justify-between rounded-2xl sm:rounded-3xl border border-border bg-card p-5 sm:p-7 shadow-xs transition hover:-translate-y-1 hover:border-primary hover:shadow-lg"
                 >
                   <div>
-                    <div className="flex items-center justify-between border-b border-border pb-4">
+                    <div className="flex items-center justify-between border-b border-border pb-3.5 sm:pb-4">
                       <span className="icon-tile">
                         <Icon size={22} className="text-primary" />
                       </span>
@@ -403,17 +403,17 @@ export function LandingClientView({ departments, notices }: Props) {
                         {pillar.tag}
                       </span>
                     </div>
-                    <h3 className="mt-5 font-serif text-2xl font-bold text-foreground group-hover:text-primary transition-colors">
+                    <h3 className="mt-4 sm:mt-5 font-serif text-xl sm:text-2xl font-bold text-foreground group-hover:text-primary transition-colors">
                       {pillar.title}
                     </h3>
-                    <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
+                    <p className="mt-2 sm:mt-2.5 text-xs sm:text-sm leading-relaxed text-muted-foreground">
                       {pillar.desc}
                     </p>
                   </div>
 
                   <Link
                     href={pillar.href}
-                    className="mt-6 flex items-center justify-between pt-4 border-t border-border text-primary"
+                    className="mt-5 sm:mt-6 flex min-h-11 items-center justify-between pt-3.5 sm:pt-4 border-t border-border text-primary"
                   >
                     <span className="text-xs font-bold uppercase tracking-wider">{pillar.linkText}</span>
                     <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -427,39 +427,39 @@ export function LandingClientView({ departments, notices }: Props) {
 
       {/* ── 6. All Undergraduate Programs (Dynamically Renders All DB Departments) ── */}
       <section className="section-paper pt-0">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[.9fr_1.1fr] lg:px-12">
+        <div className="mx-auto grid max-w-7xl gap-8 sm:gap-10 px-4 sm:px-8 lg:grid-cols-[.9fr_1.1fr] lg:px-12">
           <div
             data-scroll-drop
-            className="min-h-[430px] rounded-[2rem] bg-cover bg-center overflow-hidden relative shadow-md"
+            className="min-h-[260px] sm:min-h-[380px] lg:min-h-[430px] rounded-2xl sm:rounded-[2rem] bg-cover bg-center overflow-hidden relative shadow-md"
             style={{ backgroundImage: "linear-gradient(0deg, rgba(9,22,42,.75), transparent 55%), url('/campus/1000146704.jpg')" }}
           >
-            <div className="flex h-full items-end p-7">
-              <div className="rounded-xl bg-[#09162a]/90 border border-white/10 px-5 py-4 text-white backdrop-blur-md">
+            <div className="flex h-full min-h-[260px] sm:min-h-[380px] lg:min-h-[430px] items-end p-5 sm:p-7">
+              <div className="rounded-xl bg-[#09162a]/90 border border-white/10 px-4 sm:px-5 py-3.5 sm:py-4 text-white backdrop-blur-md">
                 <GraduationCap className="mb-2 text-[#e7b64b]" />
-                <strong className="block text-lg">Undergraduate education</strong>
-                <span className="text-sm text-slate-300">B.Tech · 4 years</span>
+                <strong className="block text-base sm:text-lg">Undergraduate education</strong>
+                <span className="text-xs sm:text-sm text-slate-300">B.Tech · 4 years</span>
               </div>
             </div>
           </div>
-          <div className="py-4">
+          <div className="py-2 sm:py-4">
             <p className="eyebrow text-primary">PROGRAMMES</p>
-            <h2 className="display-title mt-4">Begin with a strong foundation.</h2>
-            <p className="copy mt-5">
+            <h2 className="display-title mt-3 sm:mt-4">Begin with a strong foundation.</h2>
+            <p className="copy mt-4 sm:mt-5">
               The B.Tech programs combine engineering fundamentals with current technical coursework and practical learning.
             </p>
-            <div className="mt-7 space-y-1">
+            <div className="mt-6 sm:mt-7 space-y-1">
               {departments.map((d, i) => (
                 <Link
                   href={d.href}
                   key={d.id || d.code}
-                  className="program-row flex items-center p-3 rounded-xl hover:bg-muted/50 transition-colors"
+                  className="program-row flex min-h-12 items-center p-3 rounded-xl hover:bg-muted/50 transition-colors"
                 >
-                  <span className="font-serif text-lg font-bold text-primary w-8">
+                  <span className="font-serif text-base sm:text-lg font-bold text-primary w-8 shrink-0">
                     {i + 1 < 10 ? `0${i + 1}` : i + 1}
                   </span>
-                  <strong className="text-sm text-foreground flex-1 font-semibold">{d.name}</strong>
-                  <span className="text-xs text-muted-foreground font-mono">4 years</span>
-                  <ChevronRight className="ml-2 h-4 w-4 text-primary" />
+                  <strong className="text-sm text-foreground flex-1 min-w-0 font-semibold pr-2">{d.name}</strong>
+                  <span className="text-xs text-muted-foreground font-mono shrink-0">4 yrs</span>
+                  <ChevronRight className="ml-2 h-4 w-4 text-primary shrink-0" />
                 </Link>
               ))}
             </div>
@@ -468,11 +468,11 @@ export function LandingClientView({ departments, notices }: Props) {
       </section>
 
       {/* ── 7. Beyond the Classroom ── */}
-      <section className="bg-muted/40 border-y border-border py-24">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+      <section className="bg-muted/40 border-y border-border py-14 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12">
           <p className="eyebrow text-primary">BEYOND THE CLASSROOM</p>
-          <h2 className="display-title mt-4 max-w-2xl">Inquiry is where learning comes alive.</h2>
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
+          <h2 className="display-title mt-3 sm:mt-4 max-w-2xl">Inquiry is where learning comes alive.</h2>
+          <div className="mt-8 sm:mt-12 grid gap-5 sm:gap-6 md:grid-cols-2">
             <Story
               href="/campus"
               style="image-story-first"
@@ -495,7 +495,7 @@ export function LandingClientView({ departments, notices }: Props) {
 
       {/* ── 8. Visual Gallery Marquee ── */}
       <div className="gallery-marquee">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12">
           <div className="gallery-marquee-heading">
             <div>
               <p className="eyebrow text-primary">CAMPUS VISUAL SHOWCASE</p>
@@ -505,7 +505,7 @@ export function LandingClientView({ departments, notices }: Props) {
             </div>
             <Link
               href="/gallery"
-              className="editorial-button shrink-0 inline-flex items-center gap-2"
+              className="editorial-button shrink-0 inline-flex items-center gap-2 w-full sm:w-auto"
             >
               <span>Explore Gallery</span>
               <ArrowRight size={16} />
@@ -519,7 +519,7 @@ export function LandingClientView({ departments, notices }: Props) {
               <Link
                 key={`${item.title}-${index}`}
                 href="/gallery"
-                className="group relative h-72 sm:h-80 w-80 sm:w-[26rem] shrink-0 overflow-hidden rounded-3xl bg-slate-900 border border-border/80 shadow-md transition-all duration-300 hover:shadow-xl hover:-translate-y-1 block"
+                className="group relative h-64 sm:h-80 w-[17rem] sm:w-[22rem] lg:w-[26rem] shrink-0 overflow-hidden rounded-2xl sm:rounded-3xl bg-slate-900 border border-border/80 shadow-md transition-all duration-300 hover:shadow-xl hover:-translate-y-1 block"
               >
                 <div
                   className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-105"
@@ -528,7 +528,7 @@ export function LandingClientView({ departments, notices }: Props) {
 
                 <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/50 to-black/25" />
 
-                <div className="relative z-10 p-5 flex items-center justify-between">
+                <div className="relative z-10 p-4 sm:p-5 flex items-center justify-between">
                   <span className="inline-block text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/15 text-white backdrop-blur-md border border-white/20">
                     {item.tag}
                   </span>
@@ -537,14 +537,14 @@ export function LandingClientView({ departments, notices }: Props) {
                   </div>
                 </div>
 
-                <div className="absolute inset-x-0 bottom-0 z-10 p-6">
+                <div className="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-6">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400 block mb-1">
                     {item.category}
                   </span>
-                  <h3 className="text-lg sm:text-xl font-bold font-serif !text-white leading-snug drop-shadow-sm">
+                  <h3 className="text-base sm:text-xl font-bold font-serif !text-white leading-snug drop-shadow-sm">
                     {item.title}
                   </h3>
-                  <p className="text-xs text-slate-300 mt-2 flex items-center gap-1 font-medium group-hover:text-white transition-colors">
+                  <p className="text-xs text-slate-300 mt-1.5 sm:mt-2 flex items-center gap-1 font-medium group-hover:text-white transition-colors">
                     <span>View campus photography</span>
                     <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                   </p>
@@ -556,15 +556,15 @@ export function LandingClientView({ departments, notices }: Props) {
       </div>
 
       {/* ── 9. Training & Placement ── */}
-      <section className="bg-background py-20 text-foreground transition-colors duration-300 sm:py-28">
-        <div className="mx-auto max-w-7xl rounded-[2.5rem] bg-muted/40 px-7 py-12 text-foreground transition-colors duration-300 sm:px-12 sm:py-16 lg:px-16">
-          <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
+      <section className="bg-background py-14 text-foreground transition-colors duration-300 sm:py-24 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl rounded-2xl sm:rounded-[2.5rem] bg-muted/40 px-5 py-8 text-foreground transition-colors duration-300 sm:px-12 sm:py-16 lg:px-16">
+          <div className="grid gap-8 sm:gap-12 lg:grid-cols-2 lg:items-center">
             <div>
               <p className="eyebrow text-primary">TRAINING &amp; PLACEMENT</p>
-              <h2 className="mt-4 font-serif text-4xl font-semibold leading-tight text-foreground sm:text-5xl">
+              <h2 className="mt-3 sm:mt-4 font-serif text-3xl font-semibold leading-tight text-foreground sm:text-5xl">
                 Prepared to make an impact.
               </h2>
-              <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
+              <p className="mt-4 sm:mt-5 max-w-md text-sm sm:text-lg leading-relaxed text-muted-foreground">
                 From aptitude training and interviews to recruiter connections, we help students enter their careers with confidence.
               </p>
             </div>
@@ -574,9 +574,9 @@ export function LandingClientView({ departments, notices }: Props) {
                 ["10+", "Recruiting partners"],
                 ["6.2 LPA", "Highest package"],
               ].map(([n, l]) => (
-                <div key={l} className="flex items-center justify-between py-5 first:pt-0 last:pb-0">
-                  <strong className="font-serif text-4xl text-primary">{n}</strong>
-                  <span className="text-sm font-medium text-muted-foreground">{l}</span>
+                <div key={l} className="flex items-center justify-between gap-3 py-4 sm:py-5 first:pt-0 last:pb-0">
+                  <strong className="font-serif text-3xl sm:text-4xl text-primary shrink-0">{n}</strong>
+                  <span className="text-xs sm:text-sm font-medium text-muted-foreground text-right">{l}</span>
                 </div>
               ))}
             </div>

@@ -241,7 +241,7 @@ function TicketCard({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-2 rounded-lg border border-border bg-secondary px-3 py-1.5">
+              <div className="inline-flex items-center gap-2 rounded-lg border border-border bg-secondary px-3 py-1">
                 <span className="font-mono text-xs font-extrabold tracking-tight text-foreground sm:text-sm">
                   {ticket.ticketNumber}
                 </span>
@@ -251,7 +251,7 @@ function TicketCard({
                   onClick={() => onCopy(ticket.ticketNumber)}
                   aria-label="Copy ticket ID"
                   title="Copy ticket ID"
-                  className="text-muted-foreground transition-colors hover:text-primary cursor-pointer"
+                  className="flex h-9 w-9 sm:h-7 sm:w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-primary cursor-pointer"
                 >
                   {copied ? (
                     <Check className="h-3.5 w-3.5 text-emerald-500" />
@@ -329,11 +329,11 @@ function TicketCard({
         )}
 
         {ticket.history && ticket.history.length > 0 && (
-          <div className="mt-6 border-t border-border pt-4">
+          <div className="mt-6 border-t border-border pt-3">
             <button
               type="button"
               onClick={() => setShowHistory((prev) => !prev)}
-              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-primary transition-colors hover:text-primary/80 cursor-pointer"
+              className="inline-flex min-h-11 sm:min-h-9 items-center gap-2 py-2 text-xs font-bold uppercase tracking-[0.06em] text-primary transition-colors hover:text-primary/80 cursor-pointer"
             >
               {showHistory ? (
                 <>
@@ -520,11 +520,11 @@ function TrackContent() {
             </p>
           </div>
 
-          <div className="mb-4 inline-flex rounded-xl border border-border bg-secondary p-1">
+          <div className="mb-4 inline-flex w-full sm:w-auto rounded-xl border border-border bg-secondary p-1">
             <button
               type="button"
               onClick={() => changeQueryType("roll")}
-              className={`rounded-lg px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] transition-all cursor-pointer ${
+              className={`flex-1 sm:flex-initial min-h-11 sm:min-h-9 rounded-lg px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] transition-all cursor-pointer ${
                 queryType === "roll"
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -536,7 +536,7 @@ function TrackContent() {
             <button
               type="button"
               onClick={() => changeQueryType("ticket")}
-              className={`rounded-lg px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] transition-all cursor-pointer ${
+              className={`flex-1 sm:flex-initial min-h-11 sm:min-h-9 rounded-lg px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] transition-all cursor-pointer ${
                 queryType === "ticket"
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -564,7 +564,7 @@ function TrackContent() {
                     ? "Enter ticket ID · GRV-2026-F8A3D2"
                     : "Enter student roll number · 23CSE012"
                 }
-                className="h-12 w-full rounded-xl border border-input bg-background pl-11 pr-4 font-mono text-xs text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/10 sm:text-sm"
+                className="h-12 w-full rounded-xl border border-input bg-background pl-11 pr-4 font-mono text-base sm:text-sm text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/10"
               />
             </div>
 
@@ -650,7 +650,7 @@ export default function GrievanceTrackingPage() {
       <div className="mx-auto max-w-5xl px-4 pt-7 sm:px-6 sm:pt-10 lg:px-8">
         <Link
           href="/student/profile"
-          className="text-link border-b-0 pb-0 text-xs text-muted-foreground transition-colors hover:text-foreground inline-flex items-center gap-1.5"
+          className="text-link border-b-0 pb-0 text-xs text-muted-foreground transition-colors hover:text-foreground inline-flex min-h-11 sm:min-h-9 items-center gap-1.5"
         >
           <ArrowLeft className="h-3.5 w-3.5 text-primary" />
           Back to Dashboard

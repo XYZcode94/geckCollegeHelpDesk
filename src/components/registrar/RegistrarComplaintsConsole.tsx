@@ -72,14 +72,14 @@ export function RegistrarComplaintsConsole({ initialTickets }: Props) {
   return (
     <div className="space-y-6 text-foreground pb-12">
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs">
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-8 shadow-xs">
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 text-primary text-[10px] font-mono uppercase tracking-widest font-extrabold mb-1">
               <LifeBuoy className="h-3.5 w-3.5" />
               <span>Administrative Redressal</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+            <h1 className="text-xl sm:text-3xl font-black tracking-tight text-foreground">
               Registrar Desk Petitions & Inquiries
             </h1>
             <p className="text-xs text-muted-foreground mt-1 font-medium">
@@ -87,7 +87,7 @@ export function RegistrarComplaintsConsole({ initialTickets }: Props) {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 text-xs font-mono bg-muted p-2 rounded-xl border border-border">
+          <div className="flex items-center gap-2 text-xs font-mono bg-muted p-2.5 rounded-xl border border-border self-start sm:self-auto shrink-0">
             <span>Open Tickets:</span>
             <strong className="text-foreground">
               {tickets.filter((t) => t.status !== "RESOLVED").length}
@@ -98,21 +98,21 @@ export function RegistrarComplaintsConsole({ initialTickets }: Props) {
 
       {/* Filter Row */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
+        <div className="relative flex-1 sm:max-w-md">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by ticket #, roll no, or description..."
-            className="w-full h-11 pl-10 pr-4 rounded-xl border border-border bg-card text-xs font-medium text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary shadow-inner"
+            className="w-full h-11 pl-10 pr-4 rounded-xl border border-border bg-card text-base sm:text-xs font-medium text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary shadow-inner"
           />
         </div>
 
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-11 px-4 rounded-xl border border-border bg-card text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+          className="h-11 px-4 rounded-xl border border-border bg-card text-base sm:text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
         >
           <option value="ALL">All Statuses</option>
           <option value="PENDING">Pending Triage</option>
@@ -121,10 +121,65 @@ export function RegistrarComplaintsConsole({ initialTickets }: Props) {
         </select>
       </div>
 
-      {/* Tickets Table */}
-      <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
+      {/* Mobile Petitions Cards */}
+      <div className="md:hidden space-y-3">
+        {filteredTickets.length === 0 ? (
+          <div className="rounded-2xl border border-border bg-card py-16 px-4 text-center text-muted-foreground text-xs shadow-xs">
+            No administrative tickets match the current criteria.
+          </div>
+        ) : (
+          filteredTickets.map((t) => (
+            <div key={t.id} className="rounded-2xl border border-border bg-card p-4 shadow-xs space-y-3 text-xs">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <span className="font-mono font-bold text-primary block">{t.ticketNumber}</span>
+                  <span className="font-mono text-[10px] text-muted-foreground" suppressHydrationWarning>
+                    {new Date(t.createdAt).toLocaleDateString()}
+                  </span>
+                </div>
+                <span
+                  className={`inline-block px-2.5 py-1 rounded text-[10px] font-mono font-extrabold uppercase ${
+                    t.urgency.toUpperCase() === "HIGH" || t.urgency.toUpperCase() === "CRITICAL"
+                      ? "bg-rose-500/10 text-rose-500 border border-rose-500/20"
+                      : "bg-muted text-muted-foreground border border-border"
+                  }`}
+                >
+                  {t.urgency}
+                </span>
+              </div>
+              <div>
+                <div className="font-bold text-foreground">{t.studentName}</div>
+                <div className="font-mono text-[11px] text-muted-foreground">{t.rollNumber}</div>
+                <div className="font-semibold text-foreground mt-1">{t.category}</div>
+                <div className="text-[10px] text-muted-foreground uppercase font-mono">
+                  {t.subcategory || "General Petition"}
+                </div>
+              </div>
+              <p className="text-foreground leading-relaxed">{t.description}</p>
+              {t.adminRemarks && (
+                <p className="text-[11px] text-primary italic font-mono">Note: {t.adminRemarks}</p>
+              )}
+              <div className="pt-2 border-t border-border">
+                <select
+                  value={t.status}
+                  disabled={updatingId === t.id}
+                  onChange={(e) => handleStatusChange(t.id, e.target.value)}
+                  className="w-full h-11 px-3 rounded-xl border border-border bg-background text-base sm:text-[11px] font-bold text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer disabled:opacity-50"
+                >
+                  <option value="PENDING">PENDING</option>
+                  <option value="IN_PROGRESS">IN PROGRESS</option>
+                  <option value="RESOLVED">RESOLVED</option>
+                </select>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Tickets Table */}
+      <div className="hidden md:block rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full min-w-[760px] text-left border-collapse text-xs">
             <thead className="bg-muted/50 border-b border-border text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground">
               <tr>
                 <th className="py-4 px-5">Ticket / Date</th>

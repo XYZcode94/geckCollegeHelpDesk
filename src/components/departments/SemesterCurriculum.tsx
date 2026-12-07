@@ -322,11 +322,11 @@ export function SemesterCurriculum({
                   />
                 }
               >
-                <span className="flex w-full items-start justify-between gap-2">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                <span className="flex w-full flex-wrap items-start justify-between gap-2">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                     <GraduationCap className="h-5 w-5" aria-hidden="true" />
                   </span>
-                  <span className="rounded-full bg-muted px-2 py-1 text-[10px] font-semibold text-muted-foreground">
+                  <span className="rounded-full bg-muted px-2 py-1 text-[10px] font-semibold text-muted-foreground shrink-0">
                     {hasSyllabus ? `${semester.courses.length} courses` : "Not listed"}
                   </span>
                 </span>
@@ -380,7 +380,7 @@ export function SemesterCurriculum({
             render={
               <button
                 type="button"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="flex h-11 w-11 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
               />
             }
           >

@@ -65,13 +65,13 @@ function DeveloperCard({ dev }: { dev: Developer }) {
   };
 
   return (
-    <div className="flex flex-col items-center">
+    <div className="flex flex-col items-center w-full max-w-[22rem]">
       {/* 3D Institutional Pass Card */}
       <div
         ref={cardRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className="relative w-80 sm:w-[22rem] rounded-3xl border border-border bg-card shadow-lg overflow-hidden flex flex-col items-center select-none pt-7 transition-colors"
+        className="relative w-full rounded-3xl border border-border bg-card shadow-lg overflow-hidden flex flex-col items-center select-none pt-7 transition-colors"
         style={{
           transformStyle: "preserve-3d",
           willChange: "transform",
@@ -124,7 +124,7 @@ function DeveloperCard({ dev }: { dev: Developer }) {
               href={dev.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-primary transition-all p-2 rounded-xl hover:bg-muted"
+              className="flex h-11 w-11 items-center justify-center text-muted-foreground hover:text-primary transition-all rounded-xl hover:bg-muted"
               title="LinkedIn"
               aria-label="LinkedIn"
             >
@@ -137,7 +137,7 @@ function DeveloperCard({ dev }: { dev: Developer }) {
               href={dev.GitHub}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-foreground transition-all p-2 rounded-xl hover:bg-muted"
+              className="flex h-11 w-11 items-center justify-center text-muted-foreground hover:text-foreground transition-all rounded-xl hover:bg-muted"
               title="GitHub"
               aria-label="GitHub"
             >
@@ -148,7 +148,7 @@ function DeveloperCard({ dev }: { dev: Developer }) {
 
             <a
               href={`mailto:${dev.Email}`}
-              className="text-muted-foreground hover:text-primary transition-all p-2 rounded-xl hover:bg-muted"
+              className="flex h-11 w-11 items-center justify-center text-muted-foreground hover:text-primary transition-all rounded-xl hover:bg-muted"
               title="Email Developer"
               aria-label="Email Developer"
             >
@@ -161,7 +161,7 @@ function DeveloperCard({ dev }: { dev: Developer }) {
               href={dev.insta}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-primary transition-all p-2 rounded-xl hover:bg-muted"
+              className="flex h-11 w-11 items-center justify-center text-muted-foreground hover:text-primary transition-all rounded-xl hover:bg-muted"
               title="Instagram"
               aria-label="Instagram"
             >
@@ -200,10 +200,10 @@ export default function DeveloperPage() {
     <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
       {/* ── 1. Editorial Header Banner ── */}
       <section className="relative border-b border-border bg-card/60 backdrop-blur-md py-12 sm:py-16">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12 relative z-10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 relative z-10">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary hover:underline transition-colors mb-6 group"
+            className="inline-flex min-h-11 items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary hover:underline transition-colors mb-4 group"
           >
             <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
             <span>Return to Homepage</span>
@@ -230,7 +230,7 @@ export default function DeveloperPage() {
       </section>
 
       {/* ── 2. Developer Card Showcase ── */}
-      <main className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12 pt-14">
+      <main className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 pt-10 sm:pt-14">
         <div className="flex flex-wrap items-center justify-center gap-12">
           {developerData.map((dev) => (
             <DeveloperCard key={dev.reg} dev={dev} />

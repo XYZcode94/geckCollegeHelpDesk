@@ -311,7 +311,7 @@ export default function TimetableManager() {
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90"
+            className="w-full sm:w-auto min-h-11 sm:min-h-0 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 shrink-0"
           >
             <Plus className="h-4 w-4" /> Add timetable
           </button>
@@ -338,7 +338,118 @@ export default function TimetableManager() {
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-border">
+            <>
+              {/* Mobile Timetable Cards */}
+              <div className="md:hidden space-y-3">
+                {timetables.map((timetable) => {
+                  const archived = Boolean(timetable.archivedAt);
+                  return (
+                    <div key={timetable.id} className="rounded-xl border border-border bg-background p-4 space-y-3 text-sm">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="font-semibold">{timetable.department.code} · Sem {timetable.semester}</div>
+                          <div className="mt-0.5 text-xs text-muted-foreground break-words">{timetable.department.name}</div>
+                        </div>
+                        <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold shrink-0 ${
+                          archived
+                            ? "bg-muted text-muted-foreground"
+                            : timetable.isPublished
+                              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                              : "bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                        }`}>
+                          {archived ? <Archive className="h-3.5 w-3.5" /> : timetable.isPublished ? <CheckCircle2 className="h-3.5 w-3.5" /> : <XCircle className="h-3.5 w-3.5" />}
+                          {archived ? "Archived" : timetable.isPublished ? "Published" : "Draft"}
+                        </span>
+                      </div>
+                      <div className="text-xs space-y-1">
+                        <div>
+                          {timetable.academicYear.replace("-", "–")} ·{" "}
+                          <span className="text-muted-foreground">
+                            {timetable.admissionBatch ? `Batch ${timetable.admissionBatch}` : "Unassigned legacy record"}
+                          </span>
+                        </div>
+                        <div>{timetable.periods.length} period{timetable.periods.length === 1 ? "" : "s"}</div>
+                        {timetable.pdfUrl ? (
+                          <a
+                            href={timetable.pdfUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                          >
+                            {timetable.pdfName || "Open PDF"} <ExternalLink className="h-3 w-3" />
+                          </a>
+                        ) : (
+                          <div className="text-muted-foreground">No PDF attached</div>
+                        )}
+                        {!timetable.isVerified && (
+                          <div className="text-amber-700 dark:text-amber-400">PDF unverified</div>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap justify-end gap-1.5 pt-2 border-t border-border">
+                        <button
+                          type="button"
+                          onClick={() => openEdit(timetable)}
+                          aria-label="Edit timetable"
+                          className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </button>
+                        {archived ? (
+                          <button
+                            type="button"
+                            onClick={() => void setState(timetable, "restore")}
+                            aria-label="Restore timetable"
+                            className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+                          >
+                            <RotateCcw className="h-4 w-4" />
+                          </button>
+                        ) : timetable.isPublished ? (
+                          <button
+                            type="button"
+                            onClick={() => void setState(timetable, "unpublish")}
+                            aria-label="Unpublish timetable"
+                            className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+                          >
+                            <XCircle className="h-4 w-4" />
+                          </button>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => void setState(timetable, "publish")}
+                              aria-label="Publish timetable"
+                              className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+                            >
+                              <CheckCircle2 className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void setState(timetable, "archive")}
+                              aria-label="Archive timetable"
+                              className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+                            >
+                              <Archive className="h-4 w-4" />
+                            </button>
+                          </>
+                        )}
+                        {!timetable.isPublished && (
+                          <button
+                            type="button"
+                            onClick={() => void deleteTimetable(timetable)}
+                            aria-label="Delete timetable"
+                            className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto rounded-xl border border-border">
               <table className="w-full min-w-[900px] text-left text-sm">
                 <thead className="bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
                   <tr>
@@ -460,6 +571,7 @@ export default function TimetableManager() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </section>
       </div>
@@ -470,22 +582,22 @@ export default function TimetableManager() {
             onSubmit={(event) => void saveTimetable(event)}
             className="flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl border border-border bg-card shadow-2xl sm:rounded-2xl"
           >
-            <div className="flex items-center justify-between border-b border-border px-5 py-4">
-              <div>
-                <h2 className="font-serif text-lg font-bold">{editing ? "Edit timetable" : "Add timetable"}</h2>
+            <div className="flex items-center justify-between gap-3 border-b border-border px-4 sm:px-5 py-4 shrink-0">
+              <div className="min-w-0">
+                <h2 className="font-serif text-lg font-bold truncate">{editing ? "Edit timetable" : "Add timetable"}</h2>
                 {editing?.sourceKey && <p className="mt-0.5 text-xs text-muted-foreground">Migrated legacy record · batch unassigned</p>}
               </div>
               <button
                 type="button"
                 onClick={() => setEditorOpen(false)}
                 aria-label="Close editor"
-                className="rounded-lg p-2 text-muted-foreground hover:bg-muted"
+                className="h-10 w-10 sm:h-auto sm:w-auto sm:p-2 inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-muted shrink-0"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="grid gap-4 overflow-y-auto p-5 sm:grid-cols-2">
+            <div className="grid gap-4 overflow-y-auto overscroll-contain p-4 sm:p-5 sm:grid-cols-2">
               <label className="space-y-1 text-sm font-medium">
                 Branch
                 <select required value={form.branch} onChange={(event) => updateForm("branch", event.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2">
@@ -636,11 +748,11 @@ export default function TimetableManager() {
               </section>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-border px-5 py-4">
-              <button type="button" onClick={() => setEditorOpen(false)} className="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:bg-muted">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 border-t border-border px-4 sm:px-5 py-4 shrink-0">
+              <button type="button" onClick={() => setEditorOpen(false)} className="w-full sm:w-auto min-h-11 sm:min-h-0 rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:bg-muted">
                 Cancel
               </button>
-              <button type="submit" disabled={saving || uploading} className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">
+              <button type="submit" disabled={saving || uploading} className="w-full sm:w-auto min-h-11 sm:min-h-0 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">
                 {saving ? "Saving…" : "Save timetable"}
               </button>
             </div>

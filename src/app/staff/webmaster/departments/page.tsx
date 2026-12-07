@@ -207,12 +207,12 @@ export default function WebmasterDepartmentsPage() {
         </div>
 
         {/* Header Action Buttons */}
-        <div className="flex items-center gap-3 self-start sm:self-auto shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto shrink-0">
           <button
             type="button"
             onClick={fetchDepartments}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-border bg-card hover:bg-muted text-xs font-semibold text-muted-foreground hover:text-foreground transition cursor-pointer"
+            className="flex-1 sm:flex-initial min-h-11 sm:min-h-0 inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-border bg-card hover:bg-muted text-xs font-semibold text-muted-foreground hover:text-foreground transition cursor-pointer"
             title="Refresh Profiles"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
@@ -222,7 +222,7 @@ export default function WebmasterDepartmentsPage() {
           <button
             type="button"
             onClick={() => setIsCreateOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold uppercase tracking-wider hover:opacity-90 active:scale-[0.98] transition shadow-xs cursor-pointer"
+            className="flex-1 sm:flex-initial min-h-11 sm:min-h-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold uppercase tracking-wider hover:opacity-90 active:scale-[0.98] transition shadow-xs cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Add Department</span>
@@ -392,11 +392,11 @@ export default function WebmasterDepartmentsPage() {
 
       {/* Edit Profile Modal */}
       {isModalOpen && selectedDept && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto animate-in fade-in">
-          <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4 text-foreground max-h-[90vh] flex flex-col">
-            <div className="flex items-center justify-between border-b border-border pb-3 shrink-0">
-              <div>
-                <h2 className="text-base font-bold">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-3 sm:p-4 animate-in fade-in">
+          <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-2xl space-y-4 text-foreground max-h-[90dvh] flex flex-col overflow-hidden">
+            <div className="flex items-start justify-between gap-3 border-b border-border pb-3 shrink-0">
+              <div className="min-w-0">
+                <h2 className="text-base font-bold break-words">
                   Edit Department Profile: {selectedDept.name} ({selectedDept.code})
                 </h2>
                 <p className="text-xs text-muted-foreground">
@@ -406,13 +406,14 @@ export default function WebmasterDepartmentsPage() {
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1 rounded-lg text-muted-foreground hover:bg-muted cursor-pointer"
+                aria-label="Close modal"
+                className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-muted cursor-pointer shrink-0"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="space-y-4 text-xs overflow-y-auto pr-1 flex-1">
+            <form onSubmit={handleSave} className="space-y-4 text-xs overflow-y-auto overscroll-contain pr-1 flex-1">
               <div className="p-3.5 rounded-xl border border-border bg-muted/20 space-y-3">
                 <span className="font-bold text-xs uppercase tracking-wider text-muted-foreground block">
                   1. Leadership &amp; Public Desk
@@ -426,7 +427,7 @@ export default function WebmasterDepartmentsPage() {
                       placeholder="Dr. K. R. Sharma"
                       value={formData.hodName}
                       onChange={(e) => setFormData({ ...formData, hodName: e.target.value })}
-                      className="w-full h-9 px-2.5 rounded-xl border border-input bg-background outline-none focus:border-primary"
+                      className="w-full h-11 sm:h-9 px-2.5 rounded-xl border border-input bg-background text-base sm:text-xs outline-none focus:border-primary"
                     />
                   </div>
 
@@ -437,7 +438,7 @@ export default function WebmasterDepartmentsPage() {
                       placeholder="hod.cse@college.edu.in"
                       value={formData.hodEmail}
                       onChange={(e) => setFormData({ ...formData, hodEmail: e.target.value })}
-                      className="w-full h-9 px-2.5 rounded-xl border border-input bg-background outline-none focus:border-primary"
+                      className="w-full h-11 sm:h-9 px-2.5 rounded-xl border border-input bg-background text-base sm:text-xs outline-none focus:border-primary"
                     />
                   </div>
 
@@ -448,7 +449,7 @@ export default function WebmasterDepartmentsPage() {
                       placeholder="9876543210"
                       value={formData.hodPhone}
                       onChange={(e) => setFormData({ ...formData, hodPhone: e.target.value })}
-                      className="w-full h-9 px-2.5 rounded-xl border border-input bg-background outline-none focus:border-primary"
+                      className="w-full h-11 sm:h-9 px-2.5 rounded-xl border border-input bg-background text-base sm:text-xs outline-none focus:border-primary"
                     />
                   </div>
                 </div>
@@ -552,18 +553,18 @@ export default function WebmasterDepartmentsPage() {
                 </label>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-border shrink-0">
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-3 border-t border-border shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="h-9 px-4 rounded-xl border border-border text-muted-foreground hover:text-foreground cursor-pointer"
+                  className="w-full sm:w-auto h-11 sm:h-9 px-4 rounded-xl border border-border text-muted-foreground hover:text-foreground cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="h-9 px-5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer shadow-xs"
+                  className="w-full sm:w-auto h-11 sm:h-9 px-5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer shadow-xs"
                 >
                   {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>Save Profile</span>

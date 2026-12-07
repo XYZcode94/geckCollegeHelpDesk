@@ -58,13 +58,13 @@ export function RegistrarStudentsConsole({ initialStudents }: Props) {
   return (
     <div className="space-y-6 text-foreground pb-12">
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm">
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-8 shadow-sm">
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <span className="text-[10px] font-mono uppercase tracking-widest text-primary font-bold mb-1 block">
               Registrar Academic Registry
             </span>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+            <h1 className="text-xl sm:text-3xl font-black tracking-tight text-foreground">
               Institutional Student Master Roll
             </h1>
             <p className="text-xs text-muted-foreground mt-1 font-medium">
@@ -72,7 +72,7 @@ export function RegistrarStudentsConsole({ initialStudents }: Props) {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 self-start sm:self-auto shrink-0">
             <div className="px-3.5 py-2 rounded-xl bg-muted border border-border text-xs font-mono text-muted-foreground">
               Total Enrolled: <strong className="text-foreground">{students.length}</strong>
             </div>
@@ -82,22 +82,22 @@ export function RegistrarStudentsConsole({ initialStudents }: Props) {
 
       {/* Filters Strip */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
+        <div className="relative flex-1 sm:max-w-md">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by student name, roll, or reg no..."
-            className="w-full h-11 pl-10 pr-4 rounded-xl border border-border bg-card text-xs font-medium text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition"
+            className="w-full h-11 pl-10 pr-4 rounded-xl border border-border bg-card text-base sm:text-xs font-medium text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition"
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <select
             value={deptFilter}
             onChange={(e) => setDeptFilter(e.target.value)}
-            className="h-11 px-3 rounded-xl border border-border bg-card text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-ring transition cursor-pointer"
+            className="flex-1 sm:flex-initial h-11 px-3 rounded-xl border border-border bg-card text-base sm:text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-ring transition cursor-pointer"
           >
             <option value="ALL">All Departments</option>
             {departments.map((d) => (
@@ -110,7 +110,7 @@ export function RegistrarStudentsConsole({ initialStudents }: Props) {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-11 px-3 rounded-xl border border-border bg-card text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-ring transition cursor-pointer"
+            className="flex-1 sm:flex-initial h-11 px-3 rounded-xl border border-border bg-card text-base sm:text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-ring transition cursor-pointer"
           >
             <option value="ALL">All Statuses</option>
             <option value="ACTIVE">Active</option>
@@ -120,10 +120,52 @@ export function RegistrarStudentsConsole({ initialStudents }: Props) {
         </div>
       </div>
 
-      {/* Roster Table */}
-      <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-sm">
+      {/* Mobile Student Cards */}
+      <div className="md:hidden space-y-3">
+        {filteredStudents.length === 0 ? (
+          <div className="rounded-2xl border border-border bg-card py-16 px-4 text-center text-muted-foreground text-xs font-medium shadow-sm">
+            No student records match the specified filters.
+          </div>
+        ) : (
+          filteredStudents.map((st) => (
+            <div key={st.id} className="rounded-2xl border border-border bg-card p-4 shadow-sm space-y-2.5 text-xs">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-bold text-foreground break-words">{st.fullName}</div>
+                  <div className="font-mono text-[11px] text-muted-foreground">{st.rollNo}</div>
+                </div>
+                <span
+                  className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider shrink-0 ${
+                    st.status === "ACTIVE"
+                      ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+                      : "bg-muted text-muted-foreground border border-border"
+                  }`}
+                >
+                  {st.status}
+                </span>
+              </div>
+              <div className="font-mono text-[11px] text-muted-foreground">
+                Reg: {st.regNo} · {st.admissionType} ({st.admissionYear})
+              </div>
+              <div>
+                <div className="font-semibold text-foreground">{st.department}</div>
+                <div className="text-muted-foreground text-[11px]">
+                  Semester {st.currentSemester} · {st.residenceType}
+                </div>
+              </div>
+              <div className="pt-2 border-t border-border font-mono text-[11px] text-muted-foreground break-all space-y-0.5">
+                <div>{st.email}</div>
+                <div>{st.phone || "—"}</div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Roster Table */}
+      <div className="hidden md:block rounded-2xl border border-border bg-card overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full min-w-[780px] text-left border-collapse text-xs">
             <thead className="bg-muted/50 border-b border-border text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground">
               <tr>
                 <th className="py-4 px-5">Student / Roll</th>

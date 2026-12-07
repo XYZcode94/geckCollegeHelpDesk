@@ -44,10 +44,10 @@ export default function StaffForgotPasswordPage() {
       <div className="mx-auto w-full max-w-md space-y-6">
         
         {/* Top Navigation & Role Tag */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <Link
             href="/staff/login"
-            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors group"
+            className="inline-flex items-center gap-1.5 min-h-10 text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors group"
           >
             <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
             <span>Staff Portal Login</span>
@@ -60,7 +60,7 @@ export default function StaffForgotPasswordPage() {
         </div>
 
         {/* Card Container */}
-        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xl">
+        <div className="rounded-3xl border border-border bg-card p-5 sm:p-8 shadow-xl">
           <div className="flex items-center gap-3.5 border-b border-border pb-6 mb-6">
             <div className="h-11 w-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
               <KeyRound className="h-6 w-6" />
@@ -105,7 +105,7 @@ export default function StaffForgotPasswordPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="faculty@geckishanganj.ac.in"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition shadow-xs font-mono"
+                  className="w-full min-h-11 pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-base sm:text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition shadow-xs font-mono"
                 />
               </div>
               <p className="text-[11px] text-muted-foreground">
@@ -117,7 +117,7 @@ export default function StaffForgotPasswordPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed text-primary-foreground font-bold text-xs uppercase tracking-wider transition shadow-xs cursor-pointer"
+                className="w-full min-h-11 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed text-primary-foreground font-bold text-xs uppercase tracking-wider transition shadow-xs cursor-pointer"
               >
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

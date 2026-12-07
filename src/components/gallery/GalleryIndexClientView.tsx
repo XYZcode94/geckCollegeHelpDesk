@@ -98,7 +98,7 @@ export function GalleryIndexClientView({ initialAlbums, categories }: Props) {
       </section>
 
       {/* ── 2. Albums Grid ── */}
-      <main className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12 pt-10 space-y-8">
+      <main className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 pt-8 sm:pt-10 space-y-8">
         {/* Category Filter Toolbar */}
         <div className="flex items-center gap-2 border-b border-border pb-4 overflow-x-auto no-scrollbar">
           <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground mr-2 shrink-0">
@@ -109,7 +109,7 @@ export function GalleryIndexClientView({ initialAlbums, categories }: Props) {
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`px-4 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shrink-0 cursor-pointer ${
+              className={`min-h-11 sm:min-h-9 px-4 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shrink-0 cursor-pointer ${
                 selectedCategory.toUpperCase() === cat.toUpperCase()
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -121,7 +121,7 @@ export function GalleryIndexClientView({ initialAlbums, categories }: Props) {
         </div>
 
         {/* Albums Masonry / Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-7">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
           {filteredAlbums.map((album) => {
             const coverImage = driveCovers[album.id] ||
               getOptimizedDriveUrl(album.coverUrl, { width: 800, height: 600, crop: true });

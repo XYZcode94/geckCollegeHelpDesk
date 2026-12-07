@@ -32,25 +32,25 @@ export function MessScheduleViewer({ menus, hostelCodes }: Props) {
   return (
     <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
       {/* Header & Hostel Block Switcher */}
-      <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-slate-50/70">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-amber-50 text-amber-600">
+      <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-slate-50/70">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="p-2 rounded-xl bg-amber-50 text-amber-600 shrink-0">
             <Utensils className="h-5 w-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="text-sm font-extrabold text-slate-900">Weekly Mess Timetable</h3>
             <p className="text-xs text-slate-500">Dietary roster, daily provisions & special meal notes</p>
           </div>
         </div>
 
         {hostelCodes.length > 1 && (
-          <div className="flex bg-slate-200/70 p-1 rounded-xl text-xs font-bold">
+          <div className="flex overflow-x-auto max-w-full bg-slate-200/70 p-1 rounded-xl text-xs font-bold gap-1 no-scrollbar">
             {hostelCodes.map((code) => (
               <button
                 key={code}
                 type="button"
                 onClick={() => setSelectedHostel(code)}
-                className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
+                className={`min-h-10 sm:min-h-0 px-3 py-1.5 rounded-lg transition cursor-pointer shrink-0 ${
                   selectedHostel === code
                     ? "bg-white text-slate-900 shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
@@ -70,7 +70,7 @@ export function MessScheduleViewer({ menus, hostelCodes }: Props) {
             key={day}
             type="button"
             onClick={() => setSelectedDay(day)}
-            className={`px-3.5 py-2 text-xs font-extrabold tracking-wider uppercase rounded-xl transition cursor-pointer shrink-0 ${
+            className={`min-h-10 sm:min-h-0 px-3.5 py-2 text-xs font-extrabold tracking-wider uppercase rounded-xl transition cursor-pointer shrink-0 ${
               selectedDay === day
                 ? "bg-slate-900 text-white shadow-xs"
                 : "text-slate-600 hover:bg-slate-100"

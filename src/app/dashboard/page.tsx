@@ -113,17 +113,17 @@ export default function StudentDashboardPage() {
   return (
     <div className="min-h-screen bg-background text-foreground py-8 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-8 pb-20">
       {/* Top Banner & Profile Header */}
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xs">
+      <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-4 sm:p-6 lg:p-8 shadow-xs">
         <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
 
-        <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
-            <div className="h-16 w-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-              <User className="h-8 w-8" />
+        <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-6">
+          <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
+            <div className="h-12 w-12 sm:h-16 sm:w-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+              <User className="h-6 w-6 sm:h-8 sm:w-8" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-black tracking-tight text-foreground">{student.fullName}</h1>
+                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground break-words">{student.fullName}</h1>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
                   {student.status}
                 </span>
@@ -131,16 +131,16 @@ export default function StudentDashboardPage() {
                   SEM {student.currentSemester}
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground mt-1 font-medium">
+              <p className="text-xs text-muted-foreground mt-1 font-medium break-words">
                 {student.department} • <strong className="font-mono text-foreground">{student.rollNo}</strong>
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href="/student/profile"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-border bg-muted/40 hover:bg-muted text-xs font-semibold text-foreground transition cursor-pointer"
+              className="flex-1 sm:flex-initial min-h-11 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-border bg-muted/40 hover:bg-muted text-xs font-semibold text-foreground transition cursor-pointer"
             >
               <span>Full Profile</span>
               <ExternalLink className="h-3 w-3" />
@@ -148,7 +148,7 @@ export default function StudentDashboardPage() {
 
             <Link
               href="/student/grievances/new"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-xs hover:opacity-90 transition cursor-pointer"
+              className="flex-1 sm:flex-initial min-h-11 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-xs hover:opacity-90 transition cursor-pointer"
             >
               <PlusCircle className="h-4 w-4" />
               <span>File Petition</span>
@@ -157,8 +157,9 @@ export default function StudentDashboardPage() {
             <button
               type="button"
               onClick={fetchOverview}
-              className="p-2.5 rounded-xl border border-border bg-muted/60 hover:bg-muted text-foreground transition cursor-pointer"
+              className="h-11 w-11 flex items-center justify-center rounded-xl border border-border bg-muted/60 hover:bg-muted text-foreground transition cursor-pointer shrink-0"
               title="Refresh Dashboard"
+              aria-label="Refresh Dashboard"
             >
               <RefreshCw className="h-4 w-4 text-primary" />
             </button>
@@ -228,18 +229,18 @@ export default function StudentDashboardPage() {
       {/* Dual Column Operations: Grievance Status & Library Transactions */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column (7 cols): Recent Grievance Submissions */}
-        <div className="lg:col-span-7 rounded-3xl border border-border bg-card p-6 shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-border pb-3">
-            <div>
+        <div className="lg:col-span-7 rounded-3xl border border-border bg-card p-4 sm:p-6 shadow-xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+            <div className="min-w-0">
               <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
-                <LifeBuoy className="h-4 w-4 text-primary" />
+                <LifeBuoy className="h-4 w-4 text-primary shrink-0" />
                 <span>Recent Redressal Petitions</span>
               </h2>
               <p className="text-xs text-muted-foreground mt-0.5">Status updates from your designated faculty and wardens</p>
             </div>
             <Link
               href="/student/grievances"
-              className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
+              className="shrink-0 min-h-9 text-xs font-bold text-primary hover:underline flex items-center gap-1"
             >
               <span>View All</span>
               <ChevronRight className="h-3.5 w-3.5" />
@@ -247,7 +248,7 @@ export default function StudentDashboardPage() {
           </div>
 
           {recentTickets.length === 0 ? (
-            <div className="p-8 border border-dashed border-border rounded-2xl text-center text-xs text-muted-foreground">
+            <div className="p-6 sm:p-8 border border-dashed border-border rounded-2xl text-center text-xs text-muted-foreground">
               No active or previous grievances lodged.
             </div>
           ) : (
@@ -255,10 +256,10 @@ export default function StudentDashboardPage() {
               {recentTickets.map((t) => (
                 <div
                   key={t.id}
-                  className="p-4 rounded-2xl border border-border bg-background space-y-2.5 hover:border-primary/40 transition shadow-2xs"
+                  className="p-3.5 sm:p-4 rounded-2xl border border-border bg-background space-y-2.5 hover:border-primary/40 transition shadow-2xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-xs font-bold text-primary">{t.ticketNumber}</span>
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
@@ -295,7 +296,7 @@ export default function StudentDashboardPage() {
                     </div>
                   )}
 
-                  <div className="pt-2 border-t border-border/60 flex items-center justify-between text-[11px] text-muted-foreground">
+                  <div className="pt-2 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
                     <span>
                       Routed To: <strong className="text-foreground">{t.assignedStaff?.fullName || "Administrative Desk"}</strong>
                     </span>
@@ -308,11 +309,11 @@ export default function StudentDashboardPage() {
         </div>
 
         {/* Right Column (5 cols): Central Library Book Circulation */}
-        <div className="lg:col-span-5 rounded-3xl border border-border bg-card p-6 shadow-xs space-y-4">
+        <div className="lg:col-span-5 rounded-3xl border border-border bg-card p-4 sm:p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between border-b border-border pb-3">
             <div>
               <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
-                <BookOpen className="h-4 w-4 text-primary" />
+                <BookOpen className="h-4 w-4 text-primary shrink-0" />
                 <span>Library Book Circulation</span>
               </h2>
               <p className="text-xs text-muted-foreground mt-0.5">Active loans and scheduled return deadlines</p>
@@ -320,7 +321,7 @@ export default function StudentDashboardPage() {
           </div>
 
           {recentTransactions.length === 0 ? (
-            <div className="p-8 border border-dashed border-border rounded-2xl text-center text-xs text-muted-foreground">
+            <div className="p-6 sm:p-8 border border-dashed border-border rounded-2xl text-center text-xs text-muted-foreground">
               No books currently on loan.
             </div>
           ) : (
@@ -330,15 +331,15 @@ export default function StudentDashboardPage() {
                 return (
                   <div
                     key={tx.id}
-                    className="p-4 rounded-2xl border border-border bg-background space-y-2 hover:border-primary/40 transition shadow-2xs"
+                    className="p-3.5 sm:p-4 rounded-2xl border border-border bg-background space-y-2 hover:border-primary/40 transition shadow-2xs"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h4 className="text-xs font-bold text-foreground">{tx.bookTitle}</h4>
-                        <span className="text-[10px] font-mono text-muted-foreground">ISBN: {tx.isbn}</span>
+                      <div className="min-w-0">
+                        <h4 className="text-xs font-bold text-foreground break-words">{tx.bookTitle}</h4>
+                        <span className="text-[10px] font-mono text-muted-foreground break-all">ISBN: {tx.isbn}</span>
                       </div>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase font-mono ${
+                        className={`shrink-0 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase font-mono ${
                           tx.status === "RETURNED"
                             ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
                             : isOverdue

@@ -70,13 +70,13 @@ export function EstateWorkordersConsole({ initialWorkorders }: Props) {
 
   return (
     <div className="space-y-6 text-foreground pb-12">
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm">
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-4 sm:p-6 lg:p-8 shadow-sm">
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <span className="text-[10px] font-mono uppercase tracking-widest text-primary font-bold mb-1 block">
               Physical Asset Management
             </span>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+            <h1 className="text-xl sm:text-3xl font-black tracking-tight text-foreground">
               Estate & Maintenance Workorders
             </h1>
             <p className="text-xs text-muted-foreground mt-1 font-medium">
@@ -84,8 +84,8 @@ export function EstateWorkordersConsole({ initialWorkorders }: Props) {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 text-xs font-mono bg-muted p-2 rounded-xl border border-border">
-            <Wrench className="h-4 w-4 text-primary" />
+          <div className="flex items-center gap-2 text-xs font-mono bg-muted p-2.5 rounded-xl border border-border self-start sm:self-center shrink-0">
+            <Wrench className="h-4 w-4 text-primary shrink-0" />
             <span>Active Tickets: {workorders.length}</span>
           </div>
         </div>
@@ -99,14 +99,14 @@ export function EstateWorkordersConsole({ initialWorkorders }: Props) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by ticket #, reporter, or issue description..."
-            className="w-full h-11 pl-10 pr-4 rounded-xl border border-border bg-card text-xs font-medium text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition shadow-inner"
+            className="w-full h-11 pl-10 pr-4 rounded-xl border border-border bg-card text-base sm:text-xs font-medium text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition shadow-inner"
           />
         </div>
 
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-11 px-4 rounded-xl border border-border bg-card text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition cursor-pointer"
+          className="h-11 px-4 rounded-xl border border-border bg-card text-base sm:text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition cursor-pointer"
         >
           <option value="ALL">All Statuses</option>
           <option value="PENDING">Pending Triage</option>
@@ -115,9 +115,81 @@ export function EstateWorkordersConsole({ initialWorkorders }: Props) {
         </select>
       </div>
 
-      <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-sm">
+      {/* Mobile Workorder Cards */}
+      <div className="md:hidden space-y-3">
+        {filteredWorkorders.length === 0 ? (
+          <div className="rounded-2xl border border-border bg-card p-12 text-center text-muted-foreground text-xs shadow-sm">
+            No maintenance workorders match the selected filters.
+          </div>
+        ) : (
+          filteredWorkorders.map((w) => (
+            <div
+              key={w.id}
+              className="rounded-2xl border border-border bg-card p-4 shadow-sm space-y-3 text-xs"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="font-mono font-bold text-primary block">{w.ticketNumber}</span>
+                  <span
+                    className="font-mono text-[10px] text-muted-foreground"
+                    suppressHydrationWarning
+                  >
+                    {new Date(w.createdAt).toLocaleDateString()}
+                  </span>
+                </div>
+                <span
+                  className={`shrink-0 inline-block px-2.5 py-1 rounded text-[10px] font-mono font-extrabold uppercase ${
+                    w.urgency.toUpperCase() === "HIGH" || w.urgency.toUpperCase() === "CRITICAL"
+                      ? "bg-rose-500/10 text-rose-500 border border-rose-500/20"
+                      : "bg-muted text-muted-foreground border border-border"
+                  }`}
+                >
+                  {w.urgency}
+                </span>
+              </div>
+
+              <div className="space-y-1 pt-2 border-t border-border/60">
+                <div className="font-semibold text-foreground flex items-center gap-1">
+                  <MapPin className="h-3 w-3 text-primary shrink-0" />
+                  <span className="break-words">{w.context || "Campus General"}</span>
+                </div>
+                <div className="text-[10px] text-muted-foreground uppercase font-mono">
+                  {w.subcategory || w.category}
+                </div>
+                <div className="pt-1">
+                  <span className="font-bold text-foreground">{w.studentName}</span>{" "}
+                  <span className="font-mono text-[11px] text-muted-foreground">({w.rollNumber})</span>
+                </div>
+              </div>
+
+              <p className="text-foreground leading-relaxed break-words">{w.description}</p>
+              {w.adminRemarks && (
+                <p className="text-[10px] text-primary italic font-mono break-words">
+                  Action: {w.adminRemarks}
+                </p>
+              )}
+
+              <div className="pt-2 border-t border-border/60">
+                <select
+                  value={w.status}
+                  disabled={updatingId === w.id}
+                  onChange={(e) => handleUpdateStatus(w.id, e.target.value)}
+                  className="w-full h-11 px-3 rounded-xl border border-border bg-background text-base sm:text-xs font-bold text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer disabled:opacity-50"
+                >
+                  <option value="PENDING">PENDING</option>
+                  <option value="IN_PROGRESS">IN PROGRESS</option>
+                  <option value="RESOLVED">RESOLVED</option>
+                </select>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block rounded-2xl border border-border bg-card overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full min-w-[760px] text-left border-collapse text-xs">
             <thead className="bg-muted/50 border-b border-border text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground">
               <tr>
                 <th className="py-4 px-5">Ticket / Date</th>

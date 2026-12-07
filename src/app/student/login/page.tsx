@@ -91,33 +91,33 @@ function LoginContent() {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 transition-colors duration-300">
       <div className="mx-auto w-full max-w-md">
-        <div className="flex items-center justify-between mb-6">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-            <Building2 className="h-3.5 w-3.5 text-primary" />
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground min-w-0">
+            <Building2 className="h-3.5 w-3.5 text-primary shrink-0" />
 
-            <span>Government Engineering College</span>
+            <span className="truncate">Government Engineering College</span>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-primary/20 bg-primary/10 text-primary text-[11px] font-bold tracking-wide uppercase">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-primary/20 bg-primary/10 text-primary text-[11px] font-bold tracking-wide uppercase shrink-0">
             <Sparkles className="h-3 w-3" />
 
             Portal Access
           </div>
         </div>
 
-        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xl">
+        <div className="rounded-3xl border border-border bg-card p-5 sm:p-8 shadow-xl">
           <div className="flex items-center gap-3.5 border-b border-border pb-6 mb-6">
             <div className="h-11 w-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
               <GraduationCap className="h-6 w-6" />
             </div>
 
-            <div>
-              <h1 className="font-serif text-2xl font-bold tracking-tight text-foreground">
+            <div className="min-w-0">
+              <h1 className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                 Student Sign In
               </h1>
 
               <p className="text-xs text-muted-foreground mt-0.5">
-                Access your academic records, schedules & services
+                Access your academic records, schedules &amp; services
               </p>
             </div>
           </div>
@@ -147,7 +147,7 @@ function LoginContent() {
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="Roll No / Reg No / Email"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition shadow-xs"
+                  className="w-full min-h-11 pl-10 pr-3.5 py-2.5 rounded-xl border border-border bg-background text-base sm:text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition shadow-xs"
                 />
               </div>
 
@@ -158,14 +158,14 @@ function LoginContent() {
             </div>
 
             <div className="space-y-1.5">
-              <div className="flex justify-between items-center">
+              <div className="flex flex-wrap justify-between items-center gap-2">
                 <label className="text-xs font-bold text-foreground uppercase tracking-wider">
                   Password *
                 </label>
 
                 <Link
                   href="/student/forgot-password"
-                  className="text-[11px] font-bold text-primary hover:underline"
+                  className="inline-flex min-h-9 items-center px-1 text-[11px] font-bold text-primary hover:underline"
                 >
                   Forgot Password?
                 </Link>
@@ -181,13 +181,13 @@ function LoginContent() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition shadow-xs"
+                  className="w-full min-h-11 pl-10 pr-12 py-2.5 rounded-xl border border-border bg-background text-base sm:text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition shadow-xs"
                 />
 
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                   aria-label={
                     showPassword ? "Hide password" : "Show password"
                   }
@@ -205,7 +205,7 @@ function LoginContent() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed text-primary-foreground font-bold text-xs uppercase tracking-wider transition shadow-xs cursor-pointer"
+                className="w-full min-h-11 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed text-primary-foreground font-bold text-xs uppercase tracking-wider transition shadow-xs cursor-pointer"
               >
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -229,7 +229,7 @@ function LoginContent() {
               href={`/student/signup?from=${encodeURIComponent(
                 safeRedirectUrl
               )}`}
-              className="font-bold text-primary hover:underline inline-flex items-center gap-1"
+              className="font-bold text-primary hover:underline inline-flex min-h-10 items-center gap-1 px-1"
             >
               Enroll here
             </Link>

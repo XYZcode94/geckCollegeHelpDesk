@@ -195,23 +195,24 @@ export function ManageCurriculumModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto animate-in fade-in">
-      <div className="relative w-full max-w-3xl rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4 text-foreground max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-3 sm:p-4 animate-in fade-in">
+      <div className="relative w-full max-w-3xl rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-2xl space-y-4 text-foreground max-h-[90dvh] flex flex-col overflow-hidden">
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-border pb-3 shrink-0">
-          <div>
+        <div className="flex items-start justify-between gap-3 border-b border-border pb-3 shrink-0">
+          <div className="min-w-0">
             <div className="flex items-center gap-2 text-primary font-bold text-[11px] uppercase tracking-wider mb-0.5">
-              <BookOpen className="h-3.5 w-3.5" />
+              <BookOpen className="h-3.5 w-3.5 shrink-0" />
               <span>BEU Curriculum &amp; Semester Scheme Management</span>
             </div>
-            <h2 className="text-base font-bold text-foreground">
+            <h2 className="text-base font-bold text-foreground break-words">
               {departmentName} ({departmentCode})
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-muted-foreground hover:bg-muted cursor-pointer"
+            aria-label="Close modal"
+            className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-muted cursor-pointer shrink-0"
           >
             <X className="h-4 w-4" />
           </button>
@@ -225,7 +226,7 @@ export function ManageCurriculumModal({
         )}
 
         {/* Scrollable Container */}
-        <div className="flex-1 overflow-y-auto pr-1 space-y-5 text-xs">
+        <div className="flex-1 overflow-y-auto overscroll-contain pr-1 space-y-5 text-xs">
           {/* Add New Semester Form */}
           <form
             onSubmit={handleCreateSemester}
@@ -241,12 +242,12 @@ export function ManageCurriculumModal({
               placeholder="e.g. Semester V or Year 3"
               value={newSemesterTitle}
               onChange={(e) => setNewSemesterTitle(e.target.value)}
-              className="flex-1 h-9 px-3 rounded-xl border border-input bg-background outline-none focus:border-primary text-xs"
+              className="flex-1 min-h-11 sm:min-h-0 h-11 sm:h-9 px-3 rounded-xl border border-input bg-background outline-none focus:border-primary text-base sm:text-xs"
             />
             <button
               type="submit"
               disabled={addingSemester || !newSemesterTitle.trim()}
-              className="h-9 px-4 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 disabled:opacity-50 inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer shadow-xs"
+              className="h-11 sm:h-9 px-4 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 disabled:opacity-50 inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer shadow-xs"
             >
               {addingSemester ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -280,8 +281,8 @@ export function ManageCurriculumModal({
                     className="rounded-xl border border-border bg-card shadow-xs overflow-hidden"
                   >
                     {/* Semester Header */}
-                    <div className="p-3 bg-muted/40 border-b border-border flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
+                    <div className="p-3 bg-muted/40 border-b border-border flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="font-bold text-foreground text-sm">{sem.semester}</span>
                         {sem.specialization && sem.specialization !== "All Specializations" && (
                           <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-semibold">
@@ -303,7 +304,7 @@ export function ManageCurriculumModal({
                             setActiveAddCourseSemId(isAddingCourseThisSem ? null : sem.id);
                             setCourseForm({ code: "", title: "", credits: 3, type: "Theory" });
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-[11px] font-semibold text-primary transition cursor-pointer"
+                          className="min-h-9 sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-[11px] font-semibold text-primary transition cursor-pointer"
                         >
                           <Plus className="h-3 w-3" />
                           <span>Add Subject</span>
@@ -312,7 +313,8 @@ export function ManageCurriculumModal({
                         <button
                           type="button"
                           onClick={() => handleDeleteSemester(sem.id, sem.semester)}
-                          className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition cursor-pointer"
+                          aria-label="Delete Semester"
+                          className="h-9 w-9 sm:h-auto sm:w-auto sm:p-1.5 inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition cursor-pointer"
                           title="Delete Semester"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -334,18 +336,19 @@ export function ManageCurriculumModal({
                             placeholder="Code (e.g. CS501)"
                             value={courseForm.code}
                             onChange={(e) => setCourseForm({ ...courseForm, code: e.target.value })}
-                            className="h-8 px-2.5 rounded-lg border border-input bg-background font-mono text-xs outline-none focus:border-primary"
+                            className="h-10 sm:h-8 px-2.5 rounded-lg border border-input bg-background font-mono text-base sm:text-xs outline-none focus:border-primary"
                           />
                           <input
                             type="text"
                             placeholder="Course Title"
                             value={courseForm.title}
                             onChange={(e) => setCourseForm({ ...courseForm, title: e.target.value })}
-                            className="sm:col-span-2 h-8 px-2.5 rounded-lg border border-input bg-background text-xs outline-none focus:border-primary"
+                            className="sm:col-span-2 h-10 sm:h-8 px-2.5 rounded-lg border border-input bg-background text-base sm:text-xs outline-none focus:border-primary"
                           />
                           <div className="flex items-center gap-2">
                             <input
                               type="number"
+                              inputMode="numeric"
                               min={1}
                               max={10}
                               placeholder="Credits"
@@ -353,13 +356,13 @@ export function ManageCurriculumModal({
                               onChange={(e) =>
                                 setCourseForm({ ...courseForm, credits: Number(e.target.value) })
                               }
-                              className="w-16 h-8 px-2 rounded-lg border border-input bg-background font-mono text-xs outline-none focus:border-primary"
+                              className="w-20 sm:w-16 h-10 sm:h-8 px-2 rounded-lg border border-input bg-background font-mono text-base sm:text-xs outline-none focus:border-primary"
                               title="Credits"
                             />
                             <select
                               value={courseForm.type}
                               onChange={(e) => setCourseForm({ ...courseForm, type: e.target.value })}
-                              className="flex-1 h-8 px-2 rounded-lg border border-input bg-background text-xs outline-none focus:border-primary"
+                              className="flex-1 h-10 sm:h-8 px-2 rounded-lg border border-input bg-background text-base sm:text-xs outline-none focus:border-primary"
                             >
                               <option value="Theory">Theory</option>
                               <option value="Practical">Practical</option>
@@ -372,7 +375,7 @@ export function ManageCurriculumModal({
                           <button
                             type="button"
                             onClick={() => setActiveAddCourseSemId(null)}
-                            className="px-3 py-1 rounded-lg border border-border text-[11px] text-muted-foreground hover:bg-muted cursor-pointer"
+                            className="min-h-9 sm:min-h-0 px-3 py-1 rounded-lg border border-border text-[11px] text-muted-foreground hover:bg-muted cursor-pointer"
                           >
                             Cancel
                           </button>
@@ -380,7 +383,7 @@ export function ManageCurriculumModal({
                             type="button"
                             disabled={addingCourse}
                             onClick={() => handleCreateCourse(sem.id)}
-                            className="px-3 py-1 rounded-lg bg-primary text-primary-foreground text-[11px] font-bold hover:opacity-90 inline-flex items-center gap-1 cursor-pointer"
+                            className="min-h-9 sm:min-h-0 px-3 py-1 rounded-lg bg-primary text-primary-foreground text-[11px] font-bold hover:opacity-90 inline-flex items-center gap-1 cursor-pointer"
                           >
                             {addingCourse && <Loader2 className="h-3 w-3 animate-spin" />}
                             <span>Save Subject</span>

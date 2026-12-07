@@ -238,7 +238,7 @@ export default function GalleryManager() {
               Manage event details, Drive photo folders, cover images, publication, and archival. Existing album identifiers and photo folders are preserved.
             </p>
           </div>
-          <button type="button" onClick={openCreate} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-xs hover:bg-primary/90">
+          <button type="button" onClick={openCreate} className="w-full sm:w-auto min-h-11 sm:min-h-0 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-xs hover:bg-primary/90 shrink-0">
             <Plus className="h-4 w-4" /> Add album
           </button>
         </header>
@@ -255,7 +255,53 @@ export default function GalleryManager() {
               <p className="mt-1 text-sm text-muted-foreground">Add an album and connect its Google Drive photo folder.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-border">
+            <>
+              {/* Mobile Gallery Album Cards */}
+              <div className="md:hidden space-y-3">
+                {albums.map((album) => {
+                  const archived = Boolean(album.archivedAt);
+                  return (
+                    <div key={album.id} className="rounded-xl border border-border bg-background p-4 space-y-3 text-sm">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="font-semibold break-words">{album.title}</div>
+                          <div className="mt-0.5 text-xs text-muted-foreground">{album.category} · {album.date}</div>
+                        </div>
+                        <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold shrink-0 ${archived ? "bg-muted text-muted-foreground" : album.isPublished ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-amber-500/10 text-amber-700 dark:text-amber-400"}`}>
+                          {archived ? <Archive className="h-3.5 w-3.5" /> : album.isPublished ? <CheckCircle2 className="h-3.5 w-3.5" /> : <XCircle className="h-3.5 w-3.5" />}
+                          {archived ? "Archived" : album.isPublished ? "Published" : "Draft"}
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted-foreground line-clamp-2">{album.description}</p>
+                      <div className="text-xs space-y-1">
+                        <div className="font-mono break-all text-muted-foreground">{album.folderId || "No Drive folder"}</div>
+                        {album.coverUrl && <a href={album.coverUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">Open cover <ExternalLink className="h-3 w-3" /></a>}
+                        {!album.folderId && <div className="text-xs text-amber-700 dark:text-amber-400">Add the correct Drive folder to enable photos and publishing.</div>}
+                      </div>
+                      <div className="flex flex-wrap justify-end gap-1.5 pt-2 border-t border-border">
+                        <button type="button" onClick={() => openEdit(album)} aria-label="Edit album" className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted hover:text-foreground"><Edit2 className="h-4 w-4" /></button>
+                        {archived ? (
+                          <button type="button" onClick={() => void setState(album, "restore")} aria-label="Restore album" className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted hover:text-foreground"><RotateCcw className="h-4 w-4" /></button>
+                        ) : album.isPublished ? (
+                          <>
+                            <button type="button" onClick={() => void setState(album, "unpublish")} aria-label="Unpublish album" className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted hover:text-foreground"><XCircle className="h-4 w-4" /></button>
+                            <button type="button" onClick={() => void setState(album, "archive")} aria-label="Archive album" className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted hover:text-foreground"><Archive className="h-4 w-4" /></button>
+                          </>
+                        ) : (
+                          <>
+                            <button type="button" onClick={() => void setState(album, "publish")} aria-label="Publish album" className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted hover:text-foreground"><CheckCircle2 className="h-4 w-4" /></button>
+                            <button type="button" onClick={() => void setState(album, "archive")} aria-label="Archive album" className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted hover:text-foreground"><Archive className="h-4 w-4" /></button>
+                          </>
+                        )}
+                        {!album.isPublished && <button type="button" onClick={() => void deleteAlbum(album)} aria-label="Delete album" className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-destructive/10 hover:text-destructive"><Trash2 className="h-4 w-4" /></button>}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Gallery Table */}
+              <div className="hidden md:block overflow-x-auto rounded-xl border border-border">
               <table className="w-full min-w-[840px] text-left text-sm">
                 <thead className="bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
                   <tr>
@@ -311,6 +357,7 @@ export default function GalleryManager() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </section>
       </div>
@@ -318,29 +365,29 @@ export default function GalleryManager() {
       {editorOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4">
           <form onSubmit={(event) => void saveAlbum(event)} className="flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-border bg-card shadow-2xl sm:rounded-2xl">
-            <div className="flex items-center justify-between border-b border-border px-5 py-4">
-              <div>
-                <h2 className="font-serif text-lg font-bold">{editing ? "Edit gallery album" : "Add gallery album"}</h2>
+            <div className="flex items-center justify-between gap-3 border-b border-border px-4 sm:px-5 py-4 shrink-0">
+              <div className="min-w-0">
+                <h2 className="font-serif text-lg font-bold truncate">{editing ? "Edit gallery album" : "Add gallery album"}</h2>
                 <p className="mt-0.5 text-xs text-muted-foreground">Editing an album unpublishes it until reviewed and republished.</p>
               </div>
-              <button type="button" onClick={() => setEditorOpen(false)} aria-label="Close editor" className="rounded-lg p-2 text-muted-foreground hover:bg-muted"><X className="h-4 w-4" /></button>
+              <button type="button" onClick={() => setEditorOpen(false)} aria-label="Close editor" className="h-10 w-10 sm:h-auto sm:w-auto sm:p-2 inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-muted shrink-0"><X className="h-4 w-4" /></button>
             </div>
-            <div className="grid gap-4 overflow-y-auto p-5 sm:grid-cols-2">
-              <label className="space-y-1 text-sm font-medium">Title<input required maxLength={180} value={form.title} onChange={(event) => updateForm("title", event.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2" /></label>
-              <label className="space-y-1 text-sm font-medium">Category<input required maxLength={80} value={form.category} onChange={(event) => updateForm("category", event.target.value)} placeholder="e.g. Freshers or Sports Meet" className="w-full rounded-lg border border-border bg-background px-3 py-2" /></label>
-              <label className="space-y-1 text-sm font-medium">Date label<input required maxLength={80} value={form.date} onChange={(event) => updateForm("date", event.target.value)} placeholder="e.g. March 2025" className="w-full rounded-lg border border-border bg-background px-3 py-2" /></label>
-              <label className="space-y-1 text-sm font-medium">Google Drive folder ID or URL<input value={form.folderId} onChange={(event) => updateForm("folderId", event.target.value)} placeholder="Required to publish an event photo album" className="w-full rounded-lg border border-border bg-background px-3 py-2" /></label>
-              <label className="space-y-1 text-sm font-medium sm:col-span-2">Description<textarea required maxLength={1000} rows={3} value={form.description} onChange={(event) => updateForm("description", event.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2" /></label>
+            <div className="grid gap-4 overflow-y-auto overscroll-contain p-4 sm:p-5 sm:grid-cols-2">
+              <label className="space-y-1 text-sm font-medium">Title<input required maxLength={180} value={form.title} onChange={(event) => updateForm("title", event.target.value)} className="w-full min-h-11 rounded-lg border border-border bg-background px-3 py-2 text-base sm:text-sm" /></label>
+              <label className="space-y-1 text-sm font-medium">Category<input required maxLength={80} value={form.category} onChange={(event) => updateForm("category", event.target.value)} placeholder="e.g. Freshers or Sports Meet" className="w-full min-h-11 rounded-lg border border-border bg-background px-3 py-2 text-base sm:text-sm" /></label>
+              <label className="space-y-1 text-sm font-medium">Date label<input required maxLength={80} value={form.date} onChange={(event) => updateForm("date", event.target.value)} placeholder="e.g. March 2025" className="w-full min-h-11 rounded-lg border border-border bg-background px-3 py-2 text-base sm:text-sm" /></label>
+              <label className="space-y-1 text-sm font-medium">Google Drive folder ID or URL<input value={form.folderId} onChange={(event) => updateForm("folderId", event.target.value)} placeholder="Required to publish an event photo album" className="w-full min-h-11 rounded-lg border border-border bg-background px-3 py-2 text-base sm:text-sm" /></label>
+              <label className="space-y-1 text-sm font-medium sm:col-span-2">Description<textarea required maxLength={1000} rows={3} value={form.description} onChange={(event) => updateForm("description", event.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-base sm:text-sm" /></label>
               <section className="space-y-3 sm:col-span-2">
                 <label className="block space-y-1 text-sm font-medium">Cover image file<input type="file" accept="image/*" onChange={(event) => void uploadCover(event)} disabled={uploading} className="block w-full rounded-lg border border-border bg-background px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5" /></label>
                 {uploading && <p className="text-xs text-muted-foreground">Uploading cover image…</p>}
-                <label className="block space-y-1 text-sm font-medium">Or cover image URL<input value={form.coverUrl} onChange={(event) => updateForm("coverUrl", event.target.value)} placeholder="https://... or /images/..." className="w-full rounded-lg border border-border bg-background px-3 py-2" /></label>
+                <label className="block space-y-1 text-sm font-medium">Or cover image URL<input value={form.coverUrl} onChange={(event) => updateForm("coverUrl", event.target.value)} placeholder="https://... or /images/..." className="w-full min-h-11 rounded-lg border border-border bg-background px-3 py-2 text-base sm:text-sm" /></label>
                 {form.coverUrl && <p className="text-xs text-muted-foreground">A working cover image will be shown when available. The first accessible photo in the Drive album is used as a fallback.</p>}
               </section>
             </div>
-            <div className="flex justify-end gap-2 border-t border-border px-5 py-4">
-              <button type="button" onClick={() => setEditorOpen(false)} className="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:bg-muted">Cancel</button>
-              <button type="submit" disabled={saving || uploading} className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">{saving ? "Saving…" : "Save album"}</button>
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 border-t border-border px-4 sm:px-5 py-4 shrink-0">
+              <button type="button" onClick={() => setEditorOpen(false)} className="w-full sm:w-auto min-h-11 sm:min-h-0 rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:bg-muted">Cancel</button>
+              <button type="submit" disabled={saving || uploading} className="w-full sm:w-auto min-h-11 sm:min-h-0 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">{saving ? "Saving…" : "Save album"}</button>
             </div>
           </form>
         </div>

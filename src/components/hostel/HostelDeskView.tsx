@@ -179,12 +179,12 @@ export function HostelDeskView({
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 pb-3">
-        <div className="flex bg-slate-100 p-1 rounded-xl text-xs font-bold">
+      <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 border-b border-slate-200 pb-3">
+        <div className="flex overflow-x-auto max-w-full bg-slate-100 p-1 rounded-xl text-xs font-bold gap-1 no-scrollbar">
           <button
             type="button"
             onClick={() => setActiveTab("residents")}
-            className={`px-4 py-2 rounded-lg transition cursor-pointer ${
+            className={`min-h-10 sm:min-h-0 px-3.5 sm:px-4 py-2 rounded-lg transition cursor-pointer shrink-0 ${
               activeTab === "residents"
                 ? "bg-white text-slate-900 shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
@@ -195,7 +195,7 @@ export function HostelDeskView({
           <button
             type="button"
             onClick={() => setActiveTab("mess")}
-            className={`px-4 py-2 rounded-lg transition cursor-pointer ${
+            className={`min-h-10 sm:min-h-0 px-3.5 sm:px-4 py-2 rounded-lg transition cursor-pointer shrink-0 ${
               activeTab === "mess"
                 ? "bg-white text-slate-900 shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
@@ -206,7 +206,7 @@ export function HostelDeskView({
           <button
             type="button"
             onClick={() => setActiveTab("complaints")}
-            className={`px-4 py-2 rounded-lg transition cursor-pointer ${
+            className={`min-h-10 sm:min-h-0 px-3.5 sm:px-4 py-2 rounded-lg transition cursor-pointer shrink-0 ${
               activeTab === "complaints"
                 ? "bg-white text-slate-900 shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
@@ -218,7 +218,7 @@ export function HostelDeskView({
 
         {staffScope && (
           <div className="text-xs text-slate-500 font-semibold flex items-center gap-1.5">
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
+            <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
             <span>Assigned Jurisdiction: <strong>{staffScope}</strong></span>
           </div>
         )}
@@ -235,14 +235,14 @@ export function HostelDeskView({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by student name, roll number, room..."
-                className="w-full h-10 pl-10 pr-4 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full h-11 sm:h-10 pl-10 pr-4 rounded-xl border border-slate-300 bg-white text-base sm:text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 
             <select
               value={selectedHostelFilter}
               onChange={(e) => setSelectedHostelFilter(e.target.value)}
-              className="h-10 px-3 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="h-11 sm:h-10 px-3 rounded-xl border border-slate-300 bg-white text-base sm:text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               <option value="ALL">All Monitored Blocks</option>
               {hostels.map((h) => (
@@ -253,9 +253,45 @@ export function HostelDeskView({
             </select>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+          {/* Mobile Resident Roster Cards */}
+          <div className="md:hidden space-y-3">
+            {filteredResidents.length === 0 ? (
+              <div className="rounded-2xl border border-slate-200 bg-white py-12 px-4 text-center text-slate-400 text-xs shadow-xs">
+                No residents found matching the search criteria.
+              </div>
+            ) : (
+              filteredResidents.map((student) => (
+                <div key={student.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-2.5 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-bold text-slate-900 break-words">{student.fullName}</p>
+                      <p className="font-mono text-slate-600">{student.rollNo}</p>
+                    </div>
+                    <span className="font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded shrink-0">
+                      {student.roomNumber ? `Room ${student.roomNumber}` : "—"}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-slate-600 space-y-0.5">
+                    <p className="font-semibold text-slate-700">{student.hostelName}</p>
+                    <p>{student.department} (Sem {student.currentSemester})</p>
+                    <p className="font-mono font-bold text-rose-600">SOS: {student.emergencyContact || "—"}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setInspectedResident(student)}
+                    className="w-full min-h-11 px-3 py-2 rounded-xl border border-slate-200 font-bold text-xs text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                  >
+                    View Dossier
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Resident Roster Table */}
+          <div className="hidden md:block rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full min-w-[760px] text-left border-collapse text-xs">
                 <thead className="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
                   <tr>
                     <th className="py-3.5 px-4">Resident Name</th>
@@ -321,9 +357,61 @@ export function HostelDeskView({
 
       {/* Hostel Complaints Tab */}
       {activeTab === "complaints" && (
-        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+        <>
+          {/* Mobile Hostel Complaints Cards */}
+          <div className="md:hidden space-y-3">
+            {tickets.length === 0 ? (
+              <div className="rounded-2xl border border-slate-200 bg-white py-12 px-4 text-center text-slate-400 text-xs shadow-xs">
+                No complaints currently logged for your residential scope.
+              </div>
+            ) : (
+              tickets.map((ticket) => (
+                <div key={ticket.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-2.5 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono font-bold text-indigo-600">{ticket.ticketNumber}</span>
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                          ticket.urgency === "CRITICAL"
+                            ? "bg-rose-100 text-rose-800"
+                            : ticket.urgency === "HIGH"
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-slate-100 text-slate-700"
+                        }`}
+                      >
+                        {ticket.urgency}
+                      </span>
+                      <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border border-slate-300 bg-slate-50 text-slate-700">
+                        {ticket.status}
+                      </span>
+                    </div>
+                  </div>
+                  <div>
+                    <div className="font-bold text-slate-900">{ticket.studentName}</div>
+                    <div className="text-[11px] font-mono text-slate-500">{ticket.rollNumber}</div>
+                  </div>
+                  <div>
+                    <span className="font-bold text-slate-800">{ticket.category}</span>
+                    {ticket.context && (
+                      <span className="text-[11px] text-slate-500 block">{ticket.context}</span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTicket(ticket)}
+                    className="w-full min-h-11 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition shadow-xs cursor-pointer"
+                  >
+                    Resolve
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Hostel Complaints Table */}
+          <div className="hidden md:block rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[720px] text-left border-collapse text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="py-3.5 px-4">Ticket</th>
@@ -388,9 +476,10 @@ export function HostelDeskView({
                   ))
                 )}
               </tbody>
-            </table>
+              </table>
+            </div>
           </div>
-        </div>
+        </>
       )}
 
       {/* Dossier Modal */}

@@ -40,36 +40,83 @@ export default async function DeanFacultyPage() {
   });
 
   return (
-    <main className="w-full min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-8 pb-16">
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs">
+    <main className="w-full min-h-screen bg-background text-foreground p-3 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 sm:space-y-8 pb-16">
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-4 sm:p-6 lg:p-8 shadow-xs">
         <div className="flex items-center gap-2 mb-2">
           <Link
             href="/staff/dean/dashboard"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground transition"
+            className="inline-flex items-center gap-1 min-h-9 text-xs font-semibold text-muted-foreground hover:text-foreground transition"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Return to Dean Dashboard</span>
           </Link>
         </div>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-3xl font-black tracking-tight text-foreground">
               Faculty & Academic Personnel Directory
             </h1>
             <p className="text-xs text-muted-foreground mt-1 font-medium">
               Institutional register of department chairs, professors, associate faculty, and laboratory educators
             </p>
           </div>
-          <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground bg-muted p-2 rounded-xl border border-border">
-            <Users className="h-4 w-4 text-primary" />
+          <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground bg-muted p-2.5 rounded-xl border border-border self-start sm:self-center shrink-0">
+            <Users className="h-4 w-4 text-primary shrink-0" />
             <span>Total Faculty: {facultyMembers.length}</span>
           </div>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
+      {/* Mobile Faculty Cards */}
+      <div className="md:hidden space-y-3">
+        {facultyMembers.map((f) => {
+          const crossAppts = crossAppointmentsMap.get(f.id) || [];
+
+          return (
+            <div
+              key={f.id}
+              className="rounded-2xl border border-border bg-card p-4 shadow-xs space-y-2.5 text-xs"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="font-mono font-bold text-primary text-[11px]">{f.employeeId}</span>
+                  <div className="font-bold text-foreground break-words mt-0.5">{f.fullName}</div>
+                  <div className="text-[11px] font-mono text-muted-foreground break-all">{f.email}</div>
+                </div>
+                <span className="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                  {f.status}
+                </span>
+              </div>
+
+              <div className="pt-2 border-t border-border/60 flex flex-wrap items-center justify-between gap-2">
+                <span className="text-muted-foreground font-medium">{f.designation}</span>
+                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-muted text-foreground border border-border">
+                  {f.department || "General"}
+                </span>
+              </div>
+
+              {crossAppts.length > 0 && (
+                <div className="flex items-center gap-1 flex-wrap pt-1">
+                  {crossAppts.map((ca) => (
+                    <span
+                      key={ca.code}
+                      title={ca.name}
+                      className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-primary/10 text-primary border border-primary/20"
+                    >
+                      {ca.code}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
+          <table className="w-full min-w-[720px] text-left text-xs border-collapse">
             <thead className="bg-muted/50 border-b border-border text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground">
               <tr>
                 <th className="py-4 px-5">Employee ID</th>

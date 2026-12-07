@@ -210,12 +210,12 @@ export function ContactClientView({
       <main className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8 space-y-10">
         {/* Priority Emergency Helplines */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between border-b border-border pb-2.5">
-            <h2 className="text-xs sm:text-sm font-bold tracking-tight text-foreground flex items-center gap-2">
-              <ShieldAlert className="h-4 w-4 text-destructive" />
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
+            <h2 className="text-xs sm:text-sm font-bold tracking-tight text-foreground flex items-center gap-2 min-w-0">
+              <ShieldAlert className="h-4 w-4 text-destructive shrink-0" />
               <span>Priority Campus Emergency Helplines (24/7 Active)</span>
             </h2>
-            <span className="text-[10px] font-mono text-muted-foreground uppercase">Campus_Dispatch</span>
+            <span className="text-[10px] font-mono text-muted-foreground uppercase shrink-0">Campus_Dispatch</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
@@ -238,7 +238,7 @@ export function ContactClientView({
 
                   <a
                     href={`tel:${line.number}`}
-                    className="inline-flex items-center justify-center rounded-xl border border-border bg-muted/20 py-2 text-xs font-mono font-bold text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors cursor-pointer"
+                    className="inline-flex min-h-11 sm:min-h-9 items-center justify-center rounded-xl border border-border bg-muted/20 py-2 text-xs font-mono font-bold text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors cursor-pointer"
                   >
                     {line.number}
                   </a>
@@ -249,9 +249,9 @@ export function ContactClientView({
         </section>
 
         {/* 7:5 Proportional Grid: Inquiry Form vs Contacts & Map */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
           {/* Inquiry Form (7 Columns) */}
-          <div className="lg:col-span-7 rounded-2xl border border-border bg-card p-5 sm:p-7 shadow-xs space-y-5">
+          <div className="lg:col-span-7 rounded-2xl border border-border bg-card p-4 sm:p-7 shadow-xs space-y-5">
             <div className="border-b border-border pb-3.5">
               <h2 className="text-base sm:text-lg font-bold text-foreground tracking-tight">
                 Submit an Official Inquiry
@@ -284,7 +284,7 @@ export function ContactClientView({
                   <input
                     {...register("fullName")}
                     placeholder="e.g., Rohit Kumar"
-                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none transition-colors"
+                    className="w-full min-h-11 sm:min-h-10 rounded-xl border border-border bg-background px-3.5 py-2.5 text-base sm:text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none transition-colors"
                   />
                   {errors.fullName && (
                     <p className="text-[11px] text-destructive">{errors.fullName.message}</p>
@@ -299,7 +299,7 @@ export function ContactClientView({
                     {...register("email")}
                     type="email"
                     placeholder="rohit@example.com"
-                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none transition-colors"
+                    className="w-full min-h-11 sm:min-h-10 rounded-xl border border-border bg-background px-3.5 py-2.5 text-base sm:text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none transition-colors"
                   />
                   {errors.email && (
                     <p className="text-[11px] text-destructive">{errors.email.message}</p>
@@ -315,7 +315,7 @@ export function ContactClientView({
                   <div className="relative">
                     <select
                       {...register("department")}
-                      className="w-full appearance-none rounded-xl border border-border bg-background px-3.5 py-2.5 pr-9 text-xs text-foreground focus:border-primary focus:outline-none transition-colors cursor-pointer"
+                      className="w-full min-h-11 sm:min-h-10 appearance-none rounded-xl border border-border bg-background px-3.5 py-2.5 pr-9 text-base sm:text-xs text-foreground focus:border-primary focus:outline-none transition-colors cursor-pointer"
                     >
                       <option value="" className="text-muted-foreground">
                         Select a department or office
@@ -360,7 +360,7 @@ export function ContactClientView({
                   <input
                     {...register("subject")}
                     placeholder="e.g., 1st Year Boys Hostel allotment status"
-                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none transition-colors"
+                    className="w-full min-h-11 sm:min-h-10 rounded-xl border border-border bg-background px-3.5 py-2.5 text-base sm:text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none transition-colors"
                   />
                   {errors.subject && (
                     <p className="text-[11px] text-destructive">{errors.subject.message}</p>
@@ -376,7 +376,7 @@ export function ContactClientView({
                   {...register("message")}
                   rows={4}
                   placeholder="State your query clearly. If asking about admission, hostel allotment, or fees, mention your application or roll number if available..."
-                  className="w-full rounded-xl border border-border bg-background p-3 text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none transition-colors resize-none"
+                  className="w-full rounded-xl border border-border bg-background p-3 text-base sm:text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none transition-colors resize-none"
                 />
                 {errors.message && (
                   <p className="text-[11px] text-destructive">{errors.message.message}</p>
@@ -387,7 +387,7 @@ export function ContactClientView({
                 <button
                   type="submit"
                   disabled={status === "loading"}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer"
+                  className="w-full sm:w-auto min-h-11 sm:min-h-10 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer"
                 >
                   {status === "loading" ? (
                     <>
@@ -442,12 +442,12 @@ export function ContactClientView({
                   </span>
                 </div>
 
-                <div className="rounded-xl border border-border/80 bg-muted/20 p-3 space-y-1">
+                <div className="rounded-xl border border-border/80 bg-muted/20 p-3 space-y-1 min-w-0">
                   <div className="flex items-center gap-2 text-foreground font-bold">
-                    <Mail className="h-3.5 w-3.5 text-primary" />
+                    <Mail className="h-3.5 w-3.5 text-primary shrink-0" />
                     <span>Official Inquiries</span>
                   </div>
-                  <span className="text-[11px] font-mono block text-foreground">
+                  <span className="text-[11px] font-mono block text-foreground break-all">
                     {officialEmail}
                   </span>
                 </div>
@@ -455,10 +455,10 @@ export function ContactClientView({
             </div>
 
             {/* Medium Location Map Card */}
-            <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-border">
+            <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border">
                 <div className="flex items-center gap-2 text-foreground text-xs font-bold">
-                  <Navigation className="h-4 w-4 text-primary" />
+                  <Navigation className="h-4 w-4 text-primary shrink-0" />
                   <span>Campus Geographic Location</span>
                 </div>
 
@@ -466,7 +466,7 @@ export function ContactClientView({
                   href={`https://maps.google.com/?q=${encodeURIComponent(campusAddress)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer"
+                  className="inline-flex min-h-9 items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer"
                 >
                   <span>Get Directions</span>
                   <ExternalLink className="h-3 w-3" />
@@ -487,10 +487,10 @@ export function ContactClientView({
                 />
               </div>
 
-              <div className="pt-1 flex items-center justify-between text-[10px] font-mono text-muted-foreground">
+              <div className="pt-1 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-muted-foreground">
                 <span>{coordinatesText}</span>
                 <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
                   {securityStatusText}
                 </span>
               </div>

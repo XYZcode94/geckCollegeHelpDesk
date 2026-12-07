@@ -312,23 +312,24 @@ export function CreateStaffModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto animate-in fade-in duration-150">
-      <div className="relative w-full max-w-xl rounded-2xl border border-border bg-card p-6 sm:p-7 shadow-2xl space-y-6 text-foreground">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 animate-in fade-in duration-150">
+      <div className="relative w-full max-w-xl max-h-[90dvh] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-4 sm:p-7 shadow-2xl space-y-5 sm:space-y-6 text-foreground">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-border/60 pb-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
+        <div className="flex items-start justify-between gap-3 border-b border-border/60 pb-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary shrink-0">
               <UserPlus className="h-5 w-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h2 className="text-base font-bold tracking-tight text-foreground">Provision Staff Account</h2>
               <p className="text-xs text-muted-foreground">Assign roles, departments, designations & initial access</p>
             </div>
           </div>
           <button
             type="button"
+            aria-label="Close modal"
             onClick={handleClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer"
+            className="flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer shrink-0"
           >
             <X className="h-4 w-4" />
           </button>
@@ -354,14 +355,14 @@ export function CreateStaffModal({
               <div>Employee ID: <span className="font-bold text-foreground">{createdInfo.employeeId}</span></div>
               <div>Login Email: <span className="text-foreground">{createdInfo.email}</span></div>
               {createdInfo.tempPassword && (
-                <div className="flex items-center justify-between pt-1.5 mt-1 border-t border-border/60">
-                  <span>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 mt-1 border-t border-border/60">
+                  <span className="break-all">
                     Temporary Password: <code className="font-bold text-primary px-1.5 py-0.5 rounded bg-accent border border-primary/20">{createdInfo.tempPassword}</code>
                   </span>
                   <button
                     type="button"
                     onClick={handleCopyPassword}
-                    className="inline-flex items-center gap-1 font-sans text-xs font-semibold text-primary hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 min-h-9 px-2 font-sans text-xs font-semibold text-primary hover:underline cursor-pointer shrink-0"
                   >
                     {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
                     <span>{copied ? "Copied" : "Copy"}</span>
@@ -388,13 +389,13 @@ export function CreateStaffModal({
                   placeholder="Prof. Rajesh Sharma"
                   value={form.fullName}
                   onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                  className="w-full h-10 pl-9 pr-3 rounded-lg border border-input bg-background text-foreground text-xs placeholder:text-muted-foreground/70 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-all shadow-xs"
+                  className="w-full h-11 sm:h-10 pl-9 pr-3 rounded-lg border border-input bg-background text-foreground text-base sm:text-xs placeholder:text-muted-foreground/70 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-all shadow-xs"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <label className="font-semibold text-foreground">
                   Employee ID <span className="text-destructive">*</span>
                 </label>
@@ -415,7 +416,7 @@ export function CreateStaffModal({
                   placeholder="EMP2026-104"
                   value={form.employeeId}
                   onChange={(e) => setForm({ ...form, employeeId: e.target.value.toUpperCase() })}
-                  className="w-full h-10 pl-9 pr-3 rounded-lg border border-input bg-background font-mono font-bold text-foreground text-xs focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-all shadow-xs"
+                  className="w-full h-11 sm:h-10 pl-9 pr-3 rounded-lg border border-input bg-background font-mono font-bold text-foreground text-base sm:text-xs focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-all shadow-xs"
                 />
               </div>
             </div>
@@ -435,7 +436,7 @@ export function CreateStaffModal({
                   placeholder="r.sharma@gec.ac.in"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="w-full h-10 pl-9 pr-3 rounded-lg border border-input bg-background text-foreground text-xs placeholder:text-muted-foreground/70 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-all shadow-xs"
+                  className="w-full h-11 sm:h-10 pl-9 pr-3 rounded-lg border border-input bg-background text-foreground text-base sm:text-xs placeholder:text-muted-foreground/70 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-all shadow-xs"
                 />
               </div>
             </div>
@@ -448,10 +449,11 @@ export function CreateStaffModal({
                 <Phone className="absolute left-3 h-4 w-4 text-muted-foreground pointer-events-none" />
                 <input
                   type="tel"
+                  inputMode="numeric"
                   placeholder="9876543210"
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, "") })}
-                  className="w-full h-10 pl-9 pr-3 rounded-lg border border-input bg-background font-mono text-foreground text-xs placeholder:text-muted-foreground/70 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-all shadow-xs"
+                  className="w-full h-11 sm:h-10 pl-9 pr-3 rounded-lg border border-input bg-background font-mono text-foreground text-base sm:text-xs placeholder:text-muted-foreground/70 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-all shadow-xs"
                 />
               </div>
             </div>
@@ -467,7 +469,7 @@ export function CreateStaffModal({
               <select
                 value={form.role}
                 onChange={(e) => handleRoleChange(e.target.value)}
-                className="w-full h-10 pl-9 pr-9 appearance-none rounded-lg border border-input bg-background text-foreground text-xs font-medium focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none cursor-pointer transition-all shadow-xs"
+                className="w-full h-11 sm:h-10 pl-9 pr-9 appearance-none rounded-lg border border-input bg-background text-foreground text-base sm:text-xs font-medium focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none cursor-pointer transition-all shadow-xs"
               >
                 {Object.entries(STAFF_HIERARCHY_MAP).map(([roleKey, roleVal]) => (
                   <option key={roleKey} value={roleKey} className="bg-popover text-popover-foreground py-1">
@@ -490,7 +492,7 @@ export function CreateStaffModal({
                 <select
                   value={form.department}
                   onChange={(e) => setForm({ ...form, department: e.target.value })}
-                  className="w-full h-10 pl-9 pr-9 appearance-none rounded-lg border border-input bg-background text-foreground text-xs font-medium truncate focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none cursor-pointer transition-all shadow-xs"
+                  className="w-full h-11 sm:h-10 pl-9 pr-9 appearance-none rounded-lg border border-input bg-background text-foreground text-base sm:text-xs font-medium truncate focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none cursor-pointer transition-all shadow-xs"
                 >
                   {currentRoleConfig.allowedDepartments.map((dept) => (
                     <option key={dept} value={dept} className="bg-popover text-popover-foreground py-1">
@@ -511,7 +513,7 @@ export function CreateStaffModal({
                 <select
                   value={form.designation}
                   onChange={(e) => setForm({ ...form, designation: e.target.value })}
-                  className="w-full h-10 pl-9 pr-9 appearance-none rounded-lg border border-input bg-background text-foreground text-xs font-medium truncate focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none cursor-pointer transition-all shadow-xs"
+                  className="w-full h-11 sm:h-10 pl-9 pr-9 appearance-none rounded-lg border border-input bg-background text-foreground text-base sm:text-xs font-medium truncate focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none cursor-pointer transition-all shadow-xs"
                 >
                   {currentRoleConfig.allowedDesignations.map((desig) => (
                     <option key={desig} value={desig} className="bg-popover text-popover-foreground py-1">
@@ -526,7 +528,7 @@ export function CreateStaffModal({
 
           {/* Row 5: Custom Password Override */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
               <label className="font-semibold text-foreground">
                 Account Password
               </label>
@@ -539,24 +541,24 @@ export function CreateStaffModal({
                 placeholder="Leave blank to generate secure temporary password"
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
-                className="w-full h-10 pl-9 pr-3 rounded-lg border border-input bg-background text-foreground text-xs placeholder:text-muted-foreground/70 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-all shadow-xs"
+                className="w-full h-11 sm:h-10 pl-9 pr-3 rounded-lg border border-input bg-background text-foreground text-base sm:text-xs placeholder:text-muted-foreground/70 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-all shadow-xs"
               />
             </div>
           </div>
 
           {/* Form Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-border/60">
+          <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-3 border-t border-border/60">
             <button
               type="button"
               onClick={handleClose}
-              className="h-9 px-4 rounded-lg border border-border text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer"
+              className="h-11 sm:h-9 px-4 rounded-lg border border-border text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="h-9 inline-flex items-center justify-center gap-2 px-4 rounded-lg bg-primary text-xs font-bold text-primary-foreground hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer shadow-xs"
+              className="h-11 sm:h-9 inline-flex items-center justify-center gap-2 px-4 rounded-lg bg-primary text-xs font-bold text-primary-foreground hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer shadow-xs"
             >
               {loading ? (
                 <>

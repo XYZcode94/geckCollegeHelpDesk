@@ -123,24 +123,24 @@ export default function LabDashboardPage() {
   }
 
   return (
-    <div className="w-full min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-8 pb-16">
+    <div className="w-full min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 sm:space-y-8 pb-16">
       {/* Top Header Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs">
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-8 shadow-xs">
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-1">
               <div className="flex items-center gap-1.5 text-primary text-[10px] font-mono uppercase tracking-widest font-extrabold">
-                <Cpu className="h-3.5 w-3.5" />
+                <Cpu className="h-3.5 w-3.5 shrink-0" />
                 <span>Laboratory Infrastructure Desk</span>
               </div>
               <span className="px-2 py-0.5 rounded-md text-[9px] font-mono font-extrabold uppercase tracking-wider bg-accent text-accent-foreground border border-primary/25">
                 LAB ASSISTANT
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+            <h1 className="text-xl sm:text-3xl font-black tracking-tight text-foreground">
               Laboratory & Workshop Operations
             </h1>
-            <p className="text-xs text-muted-foreground mt-1 font-medium">
+            <p className="text-xs text-muted-foreground mt-1 font-medium break-words">
               {data.staff.fullName} ({data.staff.employeeId}) • {data.staff.department} Laboratories
             </p>
           </div>
@@ -148,7 +148,7 @@ export default function LabDashboardPage() {
           <button
             type="button"
             onClick={fetchOverview}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-muted/60 text-xs font-bold text-foreground hover:bg-muted transition cursor-pointer shadow-xs"
+            className="w-full sm:w-auto min-h-11 sm:min-h-0 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-muted/60 text-xs font-bold text-foreground hover:bg-muted transition cursor-pointer shadow-xs shrink-0"
           >
             <RefreshCw className="h-3.5 w-3.5 text-primary" />
             <span>Refresh</span>
@@ -200,7 +200,7 @@ export default function LabDashboardPage() {
       </div>
 
       {/* Live Facility Status Controls */}
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-5">
+      <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-xs space-y-5">
         <div>
           <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
             <Activity className="h-4 w-4 text-primary" />
@@ -222,9 +222,9 @@ export default function LabDashboardPage() {
                 key={facility.id || facility.facilityId}
                 className="rounded-xl border border-border bg-background p-4 flex flex-col justify-between gap-3 shadow-2xs hover:border-primary/40 transition"
               >
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold text-foreground">{facility.facilityName}</span>
-                  <span className="text-[10px] text-muted-foreground font-mono uppercase bg-muted px-2 py-0.5 rounded border border-border">
+                  <span className="text-[10px] text-muted-foreground font-mono uppercase bg-muted px-2 py-0.5 rounded border border-border shrink-0">
                     {facility.facilityId}
                   </span>
                 </div>
@@ -240,7 +240,7 @@ export default function LabDashboardPage() {
                         )
                       )
                     }
-                    className="sm:col-span-2 rounded-xl border border-border bg-card px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary"
+                    className="sm:col-span-2 min-h-11 sm:min-h-0 rounded-xl border border-border bg-card px-3 py-2 sm:py-1.5 text-base sm:text-xs text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary"
                     placeholder="e.g., Systems 1-12 operational, maintenance scheduled..."
                   />
 
@@ -253,7 +253,7 @@ export default function LabDashboardPage() {
                         )
                       )
                     }
-                    className="rounded-xl border border-border bg-card px-2 py-1.5 text-xs text-foreground outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+                    className="min-h-11 sm:min-h-0 rounded-xl border border-border bg-card px-2.5 py-2 sm:py-1.5 text-base sm:text-xs text-foreground outline-none focus:ring-2 focus:ring-primary cursor-pointer"
                   >
                     <option value="Operational">Operational</option>
                     <option value="Active">Active</option>
@@ -268,9 +268,9 @@ export default function LabDashboardPage() {
                     type="button"
                     onClick={() => handleUpdateFacility(facility.facilityId)}
                     disabled={savingFacilityId === facility.facilityId}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition shadow-xs cursor-pointer"
+                    className="w-full sm:w-auto min-h-11 sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 transition shadow-xs cursor-pointer"
                   >
-                    <Save className="h-3 w-3" />
+                    <Save className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                     <span>
                       {savingFacilityId === facility.facilityId ? "Broadcasting..." : "Save Feed"}
                     </span>
@@ -283,15 +283,15 @@ export default function LabDashboardPage() {
       </div>
 
       {/* Recent Lab Grievances Table */}
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
-        <div className="flex items-center justify-between">
+      <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-bold text-foreground">Recent Lab & Equipment Complaints</h2>
             <p className="text-xs text-muted-foreground">Broken hardware, network drops, or workstation issues</p>
           </div>
           <Link
             href="/staff/lab/complaints"
-            className="text-xs font-bold text-primary hover:underline"
+            className="text-xs font-bold text-primary hover:underline self-start sm:self-auto py-1"
           >
             Manage All Tickets →
           </Link>
@@ -302,27 +302,14 @@ export default function LabDashboardPage() {
             No lab equipment issues currently reported.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead className="border-b border-border text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground bg-muted/30">
-                <tr>
-                  <th className="p-3">Ticket No</th>
-                  <th className="p-3">Student</th>
-                  <th className="p-3">Urgency</th>
-                  <th className="p-3">Status</th>
-                  <th className="p-3">Description</th>
-                  <th className="p-3">Date</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {data.recentTickets.map((t) => (
-                  <tr key={t.id} className="hover:bg-muted/30 transition">
-                    <td className="p-3 font-mono font-bold text-primary">{t.ticketNumber}</td>
-                    <td className="p-3 font-medium text-foreground">
-                      {t.studentName}{" "}
-                      <span className="text-muted-foreground font-mono text-[10px]">({t.rollNumber})</span>
-                    </td>
-                    <td className="p-3">
+          <>
+            {/* Mobile Recent Lab Grievances */}
+            <div className="md:hidden space-y-3">
+              {data.recentTickets.map((t) => (
+                <div key={t.id} className="rounded-xl border border-border bg-background p-4 space-y-2.5 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono font-bold text-primary">{t.ticketNumber}</span>
+                    <div className="flex items-center gap-1.5">
                       <span
                         className={`inline-block px-2 py-0.5 rounded text-[10px] font-mono font-extrabold uppercase ${
                           t.urgency.toUpperCase() === "HIGH" || t.urgency.toUpperCase() === "CRITICAL"
@@ -332,8 +319,6 @@ export default function LabDashboardPage() {
                       >
                         {t.urgency}
                       </span>
-                    </td>
-                    <td className="p-3">
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
                           t.status === "RESOLVED"
@@ -344,19 +329,77 @@ export default function LabDashboardPage() {
                         {t.status === "RESOLVED" ? <CheckCircle2 className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
                         <span>{t.status}</span>
                       </span>
-                    </td>
-                    <td className="p-3 max-w-xs truncate text-muted-foreground">{t.description}</td>
-                    <td
-                      className="p-3 text-muted-foreground whitespace-nowrap font-mono text-[11px]"
-                      suppressHydrationWarning
-                    >
-                      {new Date(t.createdAt).toLocaleDateString()}
-                    </td>
+                    </div>
+                  </div>
+                  <div className="font-medium text-foreground">
+                    {t.studentName}{" "}
+                    <span className="text-muted-foreground font-mono text-[10px]">({t.rollNumber})</span>
+                  </div>
+                  <p className="text-muted-foreground leading-relaxed">{t.description}</p>
+                  <p className="text-muted-foreground font-mono text-[11px]" suppressHydrationWarning>
+                    {new Date(t.createdAt).toLocaleDateString()}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full min-w-[680px] text-left text-xs border-collapse">
+                <thead className="border-b border-border text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground bg-muted/30">
+                  <tr>
+                    <th className="p-3">Ticket No</th>
+                    <th className="p-3">Student</th>
+                    <th className="p-3">Urgency</th>
+                    <th className="p-3">Status</th>
+                    <th className="p-3">Description</th>
+                    <th className="p-3">Date</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {data.recentTickets.map((t) => (
+                    <tr key={t.id} className="hover:bg-muted/30 transition">
+                      <td className="p-3 font-mono font-bold text-primary">{t.ticketNumber}</td>
+                      <td className="p-3 font-medium text-foreground">
+                        {t.studentName}{" "}
+                        <span className="text-muted-foreground font-mono text-[10px]">({t.rollNumber})</span>
+                      </td>
+                      <td className="p-3">
+                        <span
+                          className={`inline-block px-2 py-0.5 rounded text-[10px] font-mono font-extrabold uppercase ${
+                            t.urgency.toUpperCase() === "HIGH" || t.urgency.toUpperCase() === "CRITICAL"
+                              ? "bg-rose-500/10 text-rose-500 border border-rose-500/20"
+                              : "bg-muted text-muted-foreground border border-border"
+                          }`}
+                        >
+                          {t.urgency}
+                        </span>
+                      </td>
+                      <td className="p-3">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
+                            t.status === "RESOLVED"
+                              ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+                              : "bg-amber-500/10 text-amber-500 border border-amber-500/20"
+                          }`}
+                        >
+                          {t.status === "RESOLVED" ? <CheckCircle2 className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
+                          <span>{t.status}</span>
+                        </span>
+                      </td>
+                      <td className="p-3 max-w-xs truncate text-muted-foreground">{t.description}</td>
+                      <td
+                        className="p-3 text-muted-foreground whitespace-nowrap font-mono text-[11px]"
+                        suppressHydrationWarning
+                      >
+                        {new Date(t.createdAt).toLocaleDateString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </div>

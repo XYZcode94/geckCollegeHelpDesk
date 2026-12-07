@@ -166,7 +166,7 @@ export function ResultsHubClientView({ initialExams }: Props) {
                   key={sem}
                   type="button"
                   onClick={() => setSelectedSemester(sem)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+                  className={`min-h-11 sm:min-h-9 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer ${
                     active
                       ? "bg-primary text-primary-foreground shadow-xs"
                       : "bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground border border-transparent"
@@ -191,8 +191,8 @@ export function ResultsHubClientView({ initialExams }: Props) {
         </div>
 
         {/* Desktop Table View */}
-        <div className="hidden md:block overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
-          <table className="w-full text-left text-xs sm:text-sm">
+        <div className="hidden md:block overflow-x-auto rounded-2xl border border-border bg-card shadow-xs">
+          <table className="w-full min-w-[700px] text-left text-xs sm:text-sm">
             <thead className="border-b border-border bg-muted/40 font-serif text-[11px] uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="py-3 px-5">Examination Specification</th>
@@ -337,7 +337,7 @@ export function ResultsHubClientView({ initialExams }: Props) {
                     </div>
                   </div>
 
-                  <div className="pt-2 border-t border-border/80 flex items-center justify-between">
+                  <div className="pt-2 border-t border-border/80 flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[10px] text-muted-foreground flex items-center gap-1 font-mono">
                       <Calendar className="h-3.5 w-3.5" />
                       {item.publishedDate}
@@ -346,7 +346,7 @@ export function ResultsHubClientView({ initialExams }: Props) {
                       href={targetUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition cursor-pointer"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition cursor-pointer"
                     >
                       <span>Get Result</span>
                       <ExternalLink className="h-3.5 w-3.5" />

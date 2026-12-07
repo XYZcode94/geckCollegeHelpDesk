@@ -300,12 +300,12 @@ export function AdmissionHelpClientView({ departments }: Props) {
       </header>
 
       {/* ── 2. Navigation Tabs ── */}
-      <main className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8 space-y-8">
-        <div className="flex items-center gap-1.5 p-1.5 rounded-2xl border border-border bg-card w-fit max-w-full overflow-x-auto shadow-xs">
+      <main className="mx-auto max-w-7xl px-4 pt-6 sm:pt-8 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+        <div className="flex items-center gap-1.5 p-1.5 rounded-2xl border border-border bg-card w-full sm:w-fit max-w-full overflow-x-auto shadow-xs">
           <button
             type="button"
             onClick={() => setActiveTab("steps")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+            className={`inline-flex min-h-11 sm:min-h-9 items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === "steps"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
@@ -318,7 +318,7 @@ export function AdmissionHelpClientView({ departments }: Props) {
           <button
             type="button"
             onClick={() => setActiveTab("docs")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+            className={`inline-flex min-h-11 sm:min-h-9 items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === "docs"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
@@ -331,7 +331,7 @@ export function AdmissionHelpClientView({ departments }: Props) {
           <button
             type="button"
             onClick={() => setActiveTab("fees")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+            className={`inline-flex min-h-11 sm:min-h-9 items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === "fees"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
@@ -344,7 +344,7 @@ export function AdmissionHelpClientView({ departments }: Props) {
           <button
             type="button"
             onClick={() => setActiveTab("intake")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+            className={`inline-flex min-h-11 sm:min-h-9 items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === "intake"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
@@ -357,7 +357,7 @@ export function AdmissionHelpClientView({ departments }: Props) {
           <button
             type="button"
             onClick={() => setActiveTab("downloads")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+            className={`inline-flex min-h-11 sm:min-h-9 items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === "downloads"
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
@@ -412,7 +412,7 @@ export function AdmissionHelpClientView({ departments }: Props) {
 
         {/* ── Tab 2: Document Checklist ── */}
         {activeTab === "docs" && (
-          <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xs space-y-6">
+          <div className="rounded-2xl sm:rounded-3xl border border-border bg-card p-4 sm:p-8 shadow-xs space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border">
               <div>
                 <h2 className="text-base font-bold text-foreground">
@@ -422,19 +422,19 @@ export function AdmissionHelpClientView({ departments }: Props) {
                   Arrange all certificates sequentially in a single folder before proceeding to the scrutiny counter.
                 </p>
               </div>
-              <span className="text-xs font-mono text-muted-foreground bg-muted px-3 py-1 rounded-lg border border-border self-start sm:self-auto">
+              <span className="text-xs font-mono text-muted-foreground bg-muted px-3 py-1 rounded-lg border border-border self-start sm:self-auto shrink-0">
                 Total Required: 8 Records
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
               {requiredDocuments.map((doc, idx) => (
                 <div
                   key={idx}
-                  className="flex items-start gap-4 p-5 rounded-2xl border border-border bg-card shadow-xs transition-all hover:border-primary/40 hover:shadow-xs"
+                  className="flex items-start gap-3.5 sm:gap-4 p-4 sm:p-5 rounded-2xl border border-border bg-card shadow-xs transition-all hover:border-primary/40 hover:shadow-xs"
                 >
                   <CheckCircle2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                  <div>
+                  <div className="min-w-0">
                     <h3 className="text-sm font-bold text-foreground">{doc.title}</h3>
                     <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{doc.desc}</p>
                   </div>
@@ -447,7 +447,7 @@ export function AdmissionHelpClientView({ departments }: Props) {
         {/* ── Tab 3: Fee Structure & Payment ── */}
         {activeTab === "fees" && (
           <div className="space-y-6">
-            <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl border border-border bg-card shadow-xs">
+            <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 p-1.5 rounded-2xl border border-border bg-card shadow-xs">
               {[
                 { id: "regular-dayscholar", label: "Regular — Day Scholar (4 Yr)" },
                 { id: "regular-hosteller", label: "Regular — Hosteller (4 Yr)" },
@@ -458,7 +458,7 @@ export function AdmissionHelpClientView({ departments }: Props) {
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedFeeCategory(cat.id as FeeStudentType)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`min-h-11 sm:min-h-9 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-left sm:text-center ${
                     selectedFeeCategory === cat.id
                       ? "bg-primary text-primary-foreground shadow-xs"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
@@ -469,10 +469,10 @@ export function AdmissionHelpClientView({ departments }: Props) {
               ))}
             </div>
 
-            <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xs space-y-6">
+            <div className="rounded-2xl sm:rounded-3xl border border-border bg-card p-4 sm:p-8 shadow-xs space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border">
-                <div>
-                  <div className="flex items-center gap-2">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2 py-0.5 rounded border border-primary/20">
                       Table 1: Institutional Dues
                     </span>
@@ -480,18 +480,51 @@ export function AdmissionHelpClientView({ departments }: Props) {
                       ({currentFee.duration})
                     </span>
                   </div>
-                  <h2 className="text-lg sm:text-xl font-bold text-foreground mt-1">
+                  <h2 className="text-lg sm:text-xl font-bold text-foreground mt-1.5">
                     {currentFee.name} — Institutional Account Fee
                   </h2>
                 </div>
-                <div className="text-right self-start sm:self-auto">
+                <div className="sm:text-right self-start sm:self-auto shrink-0">
                   <span className="text-xs text-muted-foreground block">Payable via</span>
                   <span className="text-xs font-bold text-foreground">SBI Paschim Palli, Kishanganj</span>
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-xl border border-border">
-                <table className="w-full text-xs text-left">
+              {/* Mobile Cards for Table 1 */}
+              <div className="space-y-2.5 md:hidden">
+                {currentFee.table1.map((row, idx) => (
+                  <div key={idx} className="rounded-xl border border-border bg-muted/15 p-3.5 space-y-2">
+                    <p className="text-xs font-semibold text-foreground">{row.particular}</p>
+                    <div className="grid grid-cols-2 gap-2 border-t border-border/60 pt-2 text-xs">
+                      <div>
+                        <span className="text-[10px] uppercase tracking-wider text-muted-foreground block">Gen / BC / EBC</span>
+                        <span className="font-mono font-bold text-foreground">{row.gen}</span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] uppercase tracking-wider text-muted-foreground block">SC / ST</span>
+                        <span className="font-mono font-bold text-primary">{row.scst}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <div className="rounded-xl border-2 border-primary/25 bg-primary/5 p-3.5 space-y-2">
+                  <p className="font-serif text-xs font-bold text-foreground">Total Table 1 (To College Account)</p>
+                  <div className="grid grid-cols-2 gap-2 border-t border-primary/20 pt-2">
+                    <div>
+                      <span className="text-[10px] uppercase tracking-wider text-muted-foreground block">Gen / BC / EBC</span>
+                      <span className="font-mono text-sm font-bold text-primary">{currentFee.table1TotalGen}</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] uppercase tracking-wider text-muted-foreground block">SC / ST</span>
+                      <span className="font-mono text-sm font-bold text-primary">{currentFee.table1TotalScSt}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Desktop Table 1 */}
+              <div className="hidden md:block overflow-x-auto rounded-xl border border-border">
+                <table className="w-full min-w-[540px] text-xs text-left">
                   <thead className="border-b border-border bg-muted/40 text-muted-foreground uppercase text-[10px] font-bold tracking-wider">
                     <tr>
                       <th className="py-3 px-4">Expenditure Head</th>
@@ -525,21 +558,36 @@ export function AdmissionHelpClientView({ departments }: Props) {
               </div>
 
               <div className="pt-4 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="min-w-0">
                     <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2 py-0.5 rounded border border-primary/20">
                       Table 2: Living &amp; Academic Support
                     </span>
-                    <h3 className="text-sm font-bold text-foreground mt-1">
+                    <h3 className="text-sm font-bold text-foreground mt-1.5">
                       Lodging, Fooding, Books &amp; Laptop Estimates
                     </h3>
                   </div>
-                  <span className="text-[11px] font-mono text-muted-foreground bg-muted px-2.5 py-1 rounded-md border border-border">
+                  <span className="text-[11px] font-mono text-muted-foreground bg-muted px-2.5 py-1 rounded-md border border-border self-start sm:self-auto break-words">
                     Receiver: {currentFee.table2Receiver}
                   </span>
                 </div>
 
-                <div className="overflow-x-auto rounded-xl border border-border">
+                {/* Mobile Cards for Table 2 */}
+                <div className="space-y-2 md:hidden">
+                  {currentFee.table2.map((row, idx) => (
+                    <div key={idx} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/15 px-3.5 py-3 text-xs">
+                      <span className="font-medium text-foreground">{row.particular}</span>
+                      <span className="font-mono font-semibold text-foreground shrink-0">{row.amount}</span>
+                    </div>
+                  ))}
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 px-3.5 py-3 text-xs font-bold">
+                    <span className="text-foreground">Total Table 2 Estimate</span>
+                    <span className="font-mono text-sm text-foreground shrink-0">{currentFee.table2Total}</span>
+                  </div>
+                </div>
+
+                {/* Desktop Table 2 */}
+                <div className="hidden md:block overflow-x-auto rounded-xl border border-border">
                   <table className="w-full text-xs text-left">
                     <thead className="border-b border-border bg-muted/40 text-muted-foreground uppercase text-[10px] font-bold tracking-wider">
                       <tr>
@@ -566,44 +614,44 @@ export function AdmissionHelpClientView({ departments }: Props) {
               </div>
 
               {/* Official Institutional Bank Details Card */}
-              <div className="rounded-2xl border border-border bg-muted/20 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div className="flex items-start gap-3">
+              <div className="rounded-2xl border border-border bg-muted/20 p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                <div className="flex items-start gap-3 min-w-0 w-full">
                   <div className="h-10 w-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
                     <Landmark className="h-5 w-5 text-primary" />
                   </div>
-                  <div className="space-y-1">
+                  <div className="space-y-1.5 min-w-0 flex-1">
                     <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">
                       Official Institutional Bank Details
                     </span>
                     <strong className="block text-xs sm:text-sm text-foreground">
                       Principal, Government Engineering College, Kishanganj
                     </strong>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                      <span>SBI Paschim Palli, Kishanganj</span>
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                      <span className="w-full sm:w-auto">SBI Paschim Palli, Kishanganj</span>
                       
                       <button
                         type="button"
                         onClick={() => copyToClipboard("38244211901", "account")}
-                        className="inline-flex items-center gap-1 hover:text-foreground transition-colors cursor-pointer"
+                        className="inline-flex min-h-10 sm:min-h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1.5 hover:text-foreground transition-colors cursor-pointer"
                       >
                         <span>A/C: <strong className="font-mono text-foreground">38244211901</strong></span>
                         {copiedBankField === "account" ? (
-                          <Check className="h-3 w-3 text-primary" />
+                          <Check className="h-3.5 w-3.5 text-primary" />
                         ) : (
-                          <Copy className="h-3 w-3" />
+                          <Copy className="h-3.5 w-3.5" />
                         )}
                       </button>
 
                       <button
                         type="button"
                         onClick={() => copyToClipboard("SBIN0006426", "ifsc")}
-                        className="inline-flex items-center gap-1 hover:text-foreground transition-colors cursor-pointer"
+                        className="inline-flex min-h-10 sm:min-h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1.5 hover:text-foreground transition-colors cursor-pointer"
                       >
                         <span>IFSC: <strong className="font-mono text-foreground">SBIN0006426</strong></span>
                         {copiedBankField === "ifsc" ? (
-                          <Check className="h-3 w-3 text-primary" />
+                          <Check className="h-3.5 w-3.5 text-primary" />
                         ) : (
-                          <Copy className="h-3 w-3" />
+                          <Copy className="h-3.5 w-3.5" />
                         )}
                       </button>
                     </div>
@@ -613,7 +661,7 @@ export function AdmissionHelpClientView({ departments }: Props) {
                 <button
                   type="button"
                   onClick={() => setActiveTab("downloads")}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline shrink-0 cursor-pointer"
+                  className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 text-xs font-bold text-primary hover:underline shrink-0 cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>Download Signed Fee Certificate</span>
@@ -625,7 +673,7 @@ export function AdmissionHelpClientView({ departments }: Props) {
 
         {/* ── Tab 4: Approved Seat Intake Matrix ── */}
         {activeTab === "intake" && (
-          <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xs space-y-6">
+          <div className="rounded-2xl sm:rounded-3xl border border-border bg-card p-4 sm:p-8 shadow-xs space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border">
               <div>
                 <h2 className="text-base sm:text-lg font-bold text-foreground">
@@ -673,7 +721,7 @@ export function AdmissionHelpClientView({ departments }: Props) {
 
         {/* ── Tab 5: Official Formats & Downloads ── */}
         {activeTab === "downloads" && (
-          <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xs space-y-6">
+          <div className="rounded-2xl sm:rounded-3xl border border-border bg-card p-4 sm:p-8 shadow-xs space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border">
               <div>
                 <h2 className="text-base sm:text-lg font-bold text-foreground">
@@ -683,7 +731,7 @@ export function AdmissionHelpClientView({ departments }: Props) {
                   Download authenticated certificates for Bihar Student Credit Card (DRCC), bank education loans, and verification reporting.
                 </p>
               </div>
-              <span className="text-xs font-mono text-muted-foreground bg-muted px-3 py-1 rounded-lg border border-border self-start sm:self-auto">
+              <span className="text-xs font-mono text-muted-foreground bg-muted px-3 py-1 rounded-lg border border-border self-start sm:self-auto shrink-0">
                 Total Formats: {officialDownloads.length} Records
               </span>
             </div>
@@ -692,11 +740,11 @@ export function AdmissionHelpClientView({ departments }: Props) {
               {officialDownloads.map((doc) => (
                 <div
                   key={doc.id}
-                  className="flex flex-col justify-between sm:flex-row sm:items-center gap-4 p-5 rounded-2xl border border-border bg-card shadow-xs transition-all hover:border-primary/40 hover:shadow-xs"
+                  className="flex flex-col justify-between sm:flex-row sm:items-center gap-4 p-4 sm:p-5 rounded-2xl border border-border bg-card shadow-xs transition-all hover:border-primary/40 hover:shadow-xs"
                 >
-                  <div className="flex items-start gap-3.5">
+                  <div className="flex items-start gap-3.5 min-w-0">
                     <CheckCircle2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex items-center gap-2 mb-0.5">
                         <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-primary bg-primary/10 px-1.5 py-0.5 rounded border border-primary/20">
                           {doc.category}
@@ -710,7 +758,7 @@ export function AdmissionHelpClientView({ departments }: Props) {
                   <a
                     href={doc.downloadUrl}
                     download={doc.fileName}
-                    className="inline-flex items-center justify-center gap-2 shrink-0 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-xs transition-all hover:opacity-90 active:scale-95 self-start sm:self-auto cursor-pointer"
+                    className="inline-flex min-h-11 sm:min-h-9 w-full sm:w-auto items-center justify-center gap-2 shrink-0 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-xs transition-all hover:opacity-90 active:scale-95 cursor-pointer"
                   >
                     <Download className="h-3.5 w-3.5" />
                     <span>Download PDF</span>

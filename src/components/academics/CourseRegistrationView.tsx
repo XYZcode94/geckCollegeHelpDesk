@@ -137,21 +137,21 @@ export function CourseRegistrationView({ student, subjects, config }: Props) {
   return (
     <div className="space-y-8">
       {/* Header Banner */}
-      <div className="p-6 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
+      <div className="p-4 sm:p-6 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div className="min-w-0">
           <span className="text-[10px] font-mono tracking-widest text-indigo-400 uppercase font-bold">
             Curriculum Enrollment Portal
           </span>
-          <h2 className="text-xl font-black tracking-tight">
+          <h2 className="text-lg sm:text-xl font-black tracking-tight break-words">
             Semester {student.currentSemester} Course Registration
           </h2>
-          <p className="text-xs text-slate-400 font-mono mt-0.5">
+          <p className="text-xs text-slate-400 font-mono mt-0.5 break-words">
             {student.fullName} ({student.rollNo}) · {student.department} · {student.academicYear}
           </p>
         </div>
 
-        <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs">
-          <Clock className="h-4 w-4 text-amber-400" />
+        <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs shrink-0">
+          <Clock className="h-4 w-4 text-amber-400 shrink-0" />
           <span className="text-slate-300">
             Deadline: <strong>{new Date(config.registrationDeadline).toLocaleDateString()}</strong>
           </span>
@@ -166,14 +166,14 @@ export function CourseRegistrationView({ student, subjects, config }: Props) {
       )}
 
       {/* Credit Gauge & Threshold Metrics */}
-      <div className="p-5 rounded-2xl border border-slate-200 bg-white shadow-xs space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-white shadow-xs space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Semester Credit Load Meter
             </h3>
-            <div className="flex items-baseline gap-2 mt-0.5">
-              <span className={`text-3xl font-black font-mono ${isCreditValid ? "text-indigo-600" : "text-rose-600"}`}>
+            <div className="flex flex-wrap items-baseline gap-2 mt-0.5">
+              <span className={`text-2xl sm:text-3xl font-black font-mono ${isCreditValid ? "text-indigo-600" : "text-rose-600"}`}>
                 {totalCredits.toFixed(1)}
               </span>
               <span className="text-xs text-slate-500 font-medium">
@@ -182,7 +182,7 @@ export function CourseRegistrationView({ student, subjects, config }: Props) {
             </div>
           </div>
 
-          <div className="text-right">
+          <div className="text-left sm:text-right">
             <span
               className={`inline-block px-3 py-1 rounded-full text-xs font-bold border ${
                 isCreditValid
@@ -210,51 +210,77 @@ export function CourseRegistrationView({ student, subjects, config }: Props) {
       <div className="space-y-6">
         {/* Core & Lab Courses (Pre-Enrolled) */}
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-              <GraduationCap className="h-4 w-4 text-indigo-600" />
+              <GraduationCap className="h-4 w-4 text-indigo-600 shrink-0" />
               <span>Mandatory Core & Laboratory Units</span>
             </h3>
             <span className="text-xs text-slate-400 font-medium">Auto-Enrolled (Non-Drop)</span>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
-                <tr>
-                  <th className="py-3 px-4">Code</th>
-                  <th className="py-3 px-4">Course Title</th>
-                  <th className="py-3 px-4">Classification</th>
-                  <th className="py-3 px-4 text-right">Credits</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {subjects
-                  .filter((s) => s.type === "PROGRAM_CORE" || s.type === "LABORATORY")
-                  .map((sub) => (
-                    <tr key={sub.id} className="bg-slate-50/40">
-                      <td className="py-3 px-4 font-mono font-bold text-indigo-600">{sub.code}</td>
-                      <td className="py-3 px-4 font-semibold text-slate-900">{sub.name}</td>
-                      <td className="py-3 px-4">
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
-                          {sub.type.replace(/_/g, " ")}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono font-bold text-slate-900">
-                        {sub.credits.toFixed(1)}
-                      </td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
+          {/* Mobile Cards */}
+          <div className="md:hidden space-y-2.5">
+            {subjects
+              .filter((s) => s.type === "PROGRAM_CORE" || s.type === "LABORATORY")
+              .map((sub) => (
+                <div
+                  key={sub.id}
+                  className="p-4 rounded-2xl border border-slate-200 bg-white shadow-xs space-y-2 text-xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-mono font-bold text-indigo-600">{sub.code}</span>
+                    <span className="font-mono font-bold text-slate-900 shrink-0">
+                      {sub.credits.toFixed(1)} Cr
+                    </span>
+                  </div>
+                  <p className="font-semibold text-slate-900">{sub.name}</p>
+                  <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                    {sub.type.replace(/_/g, " ")}
+                  </span>
+                </div>
+              ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[560px] text-left border-collapse text-xs">
+                <thead className="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th className="py-3 px-4">Code</th>
+                    <th className="py-3 px-4">Course Title</th>
+                    <th className="py-3 px-4">Classification</th>
+                    <th className="py-3 px-4 text-right">Credits</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {subjects
+                    .filter((s) => s.type === "PROGRAM_CORE" || s.type === "LABORATORY")
+                    .map((sub) => (
+                      <tr key={sub.id} className="bg-slate-50/40">
+                        <td className="py-3 px-4 font-mono font-bold text-indigo-600">{sub.code}</td>
+                        <td className="py-3 px-4 font-semibold text-slate-900">{sub.name}</td>
+                        <td className="py-3 px-4">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                            {sub.type.replace(/_/g, " ")}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono font-bold text-slate-900">
+                          {sub.credits.toFixed(1)}
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
 
         {/* Elective Course Selection Baskets */}
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-amber-600" />
+              <Sparkles className="h-4 w-4 text-amber-600 shrink-0" />
               <span>Departmental & Open Elective Baskets</span>
             </h3>
             <span className="text-xs text-slate-500 font-medium">Select Desired Specializations</span>
@@ -270,7 +296,7 @@ export function CourseRegistrationView({ student, subjects, config }: Props) {
                   <div
                     key={sub.id}
                     onClick={() => handleToggleSubject(sub)}
-                    className={`p-5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between space-y-3 ${
+                    className={`p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between space-y-3 ${
                       isSelected
                         ? "border-indigo-600 bg-indigo-50/40 shadow-xs ring-1 ring-indigo-600"
                         : "border-slate-200 bg-white hover:border-slate-300"
@@ -325,7 +351,7 @@ export function CourseRegistrationView({ student, subjects, config }: Props) {
       </div>
 
       {/* Submission Action Bar */}
-      <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="p-4 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
         <div>
           <p className="text-xs font-bold text-slate-900">Ready to Finalize Registration?</p>
           <p className="text-xs text-slate-500">

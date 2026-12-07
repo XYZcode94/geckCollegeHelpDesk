@@ -236,12 +236,12 @@ export default function WebmasterCampusStatusPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+        <div className="flex items-center gap-2 shrink-0 flex-wrap w-full sm:w-auto">
           <button
             type="button"
             onClick={fetchStatusData}
             title="Reload from database"
-            className="p-2.5 rounded-xl border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition cursor-pointer shadow-xs"
+            className="h-11 w-11 sm:h-10 sm:w-10 flex items-center justify-center rounded-xl border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition shrink-0 cursor-pointer shadow-xs"
           >
             <RefreshCw className="h-4 w-4" />
           </button>
@@ -249,7 +249,7 @@ export default function WebmasterCampusStatusPage() {
           <button
             type="button"
             onClick={() => setShowAddModal(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-border bg-muted/40 hover:bg-muted text-foreground text-xs font-bold transition cursor-pointer shadow-xs"
+            className="inline-flex items-center justify-center gap-1.5 px-4 h-11 sm:h-10 rounded-xl border border-border bg-muted/40 hover:bg-muted text-foreground text-xs font-bold transition flex-1 sm:flex-initial cursor-pointer shadow-xs"
           >
             <Plus className="h-3.5 w-3.5 text-primary" />
             <span>Add Strip</span>
@@ -259,7 +259,7 @@ export default function WebmasterCampusStatusPage() {
             type="button"
             onClick={handlePublish}
             disabled={saving}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs shadow-xs hover:opacity-90 transition disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-5 h-11 sm:h-10 rounded-xl bg-primary text-primary-foreground font-bold text-xs shadow-xs hover:opacity-90 transition disabled:opacity-50 w-full sm:w-auto cursor-pointer"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             <span>Publish Updates</span>
@@ -454,7 +454,7 @@ export default function WebmasterCampusStatusPage() {
                 <button
                   type="button"
                   onClick={() => handleRemove(selectedItem.id)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-destructive/20 text-destructive hover:bg-destructive/10 text-xs font-bold transition cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 h-10 sm:h-8 rounded-xl border border-destructive/20 text-destructive hover:bg-destructive/10 text-xs font-bold transition shrink-0 cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>Delete Strip</span>
@@ -470,7 +470,7 @@ export default function WebmasterCampusStatusPage() {
                     required
                     value={selectedItem.facilityName}
                     onChange={(e) => updateSelected("facilityName", e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl border border-input bg-background font-semibold text-foreground outline-none focus:border-primary text-xs"
+                    className="w-full h-11 sm:h-10 px-3 rounded-xl border border-input bg-background font-semibold text-foreground outline-none focus:border-primary text-base sm:text-xs"
                     placeholder="e.g. Central Library & Digital Reading Hall"
                   />
                 </div>
@@ -487,7 +487,7 @@ export default function WebmasterCampusStatusPage() {
                           key={preset.label}
                           type="button"
                           onClick={() => updateSelected("status", preset.label)}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold uppercase transition cursor-pointer border ${
+                          className={`px-3 min-h-10 sm:min-h-8 py-1.5 rounded-xl text-xs font-mono font-bold uppercase transition cursor-pointer border ${
                             isChosen
                               ? preset.category === "green"
                                 ? "bg-emerald-500 text-white border-emerald-600 shadow-xs"
@@ -506,7 +506,7 @@ export default function WebmasterCampusStatusPage() {
 
                 {/* 3. Live Broadcast Details */}
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-1">
                     <label className="font-bold text-foreground">
                       Live Message Detail (Shown on Ticker)
                     </label>
@@ -519,7 +519,7 @@ export default function WebmasterCampusStatusPage() {
                     required
                     value={selectedItem.currentDetail}
                     onChange={(e) => updateSelected("currentDetail", e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl border border-input bg-background text-foreground outline-none focus:border-primary text-xs"
+                    className="w-full h-11 sm:h-10 px-3 rounded-xl border border-input bg-background text-foreground outline-none focus:border-primary text-base sm:text-xs"
                     placeholder="e.g. Medical Officer on duty • Emergency Ambulance on standby"
                   />
                 </div>
@@ -533,13 +533,13 @@ export default function WebmasterCampusStatusPage() {
                       required
                       value={selectedItem.route}
                       onChange={(e) => updateSelected("route", e.target.value)}
-                      className="w-full h-10 px-3 rounded-xl border border-input bg-background font-mono text-xs outline-none focus:border-primary"
+                      className="w-full h-11 sm:h-10 px-3 rounded-xl border border-input bg-background font-mono text-base sm:text-xs outline-none focus:border-primary min-w-0"
                       placeholder="/resources/health"
                     />
                     <Link
                       href={normalizeCampusDestination(selectedItem.route) || "/"}
                       target="_blank"
-                      className="p-2.5 rounded-xl border border-border hover:bg-muted text-muted-foreground transition shrink-0"
+                      className="h-11 w-11 sm:h-10 sm:w-10 flex items-center justify-center rounded-xl border border-border hover:bg-muted text-muted-foreground transition shrink-0"
                       title="Test destination link"
                     >
                       <ExternalLink className="h-4 w-4" />
@@ -575,16 +575,17 @@ export default function WebmasterCampusStatusPage() {
 
       {/* ── 5. Add Facility Modal ── */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl space-y-5 animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <div className="flex items-center gap-2 font-bold text-foreground text-sm">
-                <Plus className="h-4 w-4 text-primary" />
-                <span>Add Campus Facility Strip</span>
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xl space-y-5 animate-in fade-in zoom-in-95">
+            <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
+              <div className="flex items-center gap-2 font-bold text-foreground text-sm min-w-0">
+                <Plus className="h-4 w-4 text-primary shrink-0" />
+                <span className="truncate">Add Campus Facility Strip</span>
               </div>
               <button
                 onClick={() => setShowAddModal(false)}
-                className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition"
+                aria-label="Close modal"
+                className="h-10 w-10 sm:h-auto sm:w-auto sm:p-1 inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition shrink-0"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -599,7 +600,7 @@ export default function WebmasterCampusStatusPage() {
                   value={newFacility.name}
                   onChange={(e) => setNewFacility({ ...newFacility, name: e.target.value })}
                   placeholder="e.g. Sports Arena & Gymnasium"
-                  className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none focus:border-primary"
+                  className="w-full h-11 sm:h-9 px-3 rounded-xl border border-input bg-background text-base sm:text-xs outline-none focus:border-primary"
                 />
               </div>
 
@@ -611,7 +612,7 @@ export default function WebmasterCampusStatusPage() {
                   value={newFacility.detail}
                   onChange={(e) => setNewFacility({ ...newFacility, detail: e.target.value })}
                   placeholder="e.g. Badminton Courts Open (6 AM - 8 PM)"
-                  className="w-full h-9 px-3 rounded-xl border border-input bg-background outline-none focus:border-primary"
+                  className="w-full h-11 sm:h-9 px-3 rounded-xl border border-input bg-background text-base sm:text-xs outline-none focus:border-primary"
                 />
               </div>
 
@@ -620,7 +621,7 @@ export default function WebmasterCampusStatusPage() {
                 <select
                   value={newFacility.status}
                   onChange={(e) => setNewFacility({ ...newFacility, status: e.target.value })}
-                  className="w-full h-9 px-2 rounded-xl border border-input bg-background font-mono outline-none focus:border-primary text-xs"
+                  className="w-full h-11 sm:h-9 px-2 rounded-xl border border-input bg-background font-mono outline-none focus:border-primary text-base sm:text-xs"
                 >
                   {PRESET_STATUSES.map((p) => (
                     <option key={p.label} value={p.label}>
@@ -638,21 +639,21 @@ export default function WebmasterCampusStatusPage() {
                   value={newFacility.route}
                   onChange={(e) => setNewFacility({ ...newFacility, route: e.target.value })}
                   placeholder="/campus/sports"
-                  className="w-full h-9 px-3 rounded-xl border border-input bg-background font-mono outline-none focus:border-primary"
+                  className="w-full h-11 sm:h-9 px-3 rounded-xl border border-input bg-background font-mono text-base sm:text-xs outline-none focus:border-primary"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-3 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 rounded-xl border border-border bg-muted/40 hover:bg-muted text-xs font-semibold text-foreground transition"
+                  className="w-full sm:w-auto min-h-11 sm:min-h-0 px-4 py-2 rounded-xl border border-border bg-muted/40 hover:bg-muted text-xs font-semibold text-foreground transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-xs hover:opacity-90 transition"
+                  className="w-full sm:w-auto min-h-11 sm:min-h-0 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-xs hover:opacity-90 transition"
                 >
                   Create Strip
                 </button>

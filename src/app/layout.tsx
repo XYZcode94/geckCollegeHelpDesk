@@ -7,10 +7,7 @@ import SiteShell from "@/components/SiteShell";
 import ScrollTransitions from "@/components/ScrollTransitions";
 import prisma from "@/lib/prisma";
 
-const manrope = Manrope({
-  subsets: ["latin"],
-  display: "swap",
-});
+const manrope = Manrope({ subsets: ["latin"], display: "swap" });
 
 const siteUrl = process.env.SITE_URL || "https://geckcollegehelpdesk.vercel.app/";
 
@@ -47,9 +44,7 @@ export const metadata: Metadata = {
     "AI ML Engineering Bihar",
     "Semester Results Kishanganj",
   ],
-  alternates: {
-    canonical: "./",
-  },
+  alternates: { canonical: "./" },
   openGraph: {
     type: "website",
     locale: "en_IN",
@@ -74,6 +69,9 @@ export const metadata: Metadata = {
       "Official academic portal: Notices, examination results, admissions, and campus utilities.",
     images: ["/og-image.jpg"],
   },
+  verification: {
+    google: "JPfAuH80VuolNoFCXmsbA0KReQKQXd_mRkoPyncCgY4",
+  },
   robots: {
     index: true,
     follow: true,
@@ -94,18 +92,12 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   let departments: { name: string; code: string; href: string }[] = [];
 
   try {
     const dbDepts = await prisma.department.findMany({
-      select: {
-        name: true,
-        code: true,
-        slug: true,
-      },
+      select: { name: true, code: true, slug: true },
       orderBy: { code: "asc" },
     });
 
@@ -125,12 +117,7 @@ export default async function RootLayout({
         suppressHydrationWarning
         className={`${manrope.className} min-h-svh flex flex-col bg-background text-foreground antialiased transition-colors duration-300`}
       >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <SiteShell initialDepartments={departments}>{children}</SiteShell>
           <ScrollTransitions />
           <Analytics />

@@ -39,7 +39,7 @@ export default async function HodStudentsPage() {
   });
 
   return (
-    <main className="w-full min-h-screen bg-background text-foreground p-6 lg:p-8">
+    <main className="w-full min-h-screen bg-background text-foreground p-3 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto">
         <HodStudentsConsole
           initialStudents={students.map((s) => ({ ...s, status: s.status as any }))}

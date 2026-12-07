@@ -131,33 +131,39 @@ export default function CampusStatusStrip() {
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-1.5">
-        <div className="flex items-center justify-between gap-3">
+      <div className="mx-auto max-w-7xl px-2.5 sm:px-6 lg:px-8 py-1.5">
+        <div className="flex items-center justify-between gap-1.5 sm:gap-3">
           
           {/* Live Indicator Pill */}
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-2.5 py-1 border border-emerald-500/20">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-2 sm:px-2.5 py-1 border border-emerald-500/20"
+              aria-label="Live Campus Operations"
+            >
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
               </span>
               <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                Live Ops
+                <span className="sr-only min-[380px]:not-sr-only sm:hidden">Live</span>
+                <span className="hidden sm:inline">Live Ops</span>
               </span>
             </div>
           </div>
 
-          <div className="relative flex-1 overflow-hidden h-8 sm:h-9">
+          <div className="relative flex-1 min-w-0 overflow-hidden h-9">
             {items.length === 0 && (
               <div
                 role="status"
-                className="flex h-full items-center px-2 text-xs text-muted-foreground"
+                className="flex h-full items-center px-1.5 sm:px-2 text-xs text-muted-foreground"
               >
-                {isLoading
-                  ? "Loading campus status..."
-                  : loadError
-                    ? "Campus status is temporarily unavailable."
-                    : "No campus status updates are available."}
+                <span className="truncate">
+                  {isLoading
+                    ? "Loading campus status..."
+                    : loadError
+                      ? "Campus status is temporarily unavailable."
+                      : "No campus status updates are available."}
+                </span>
               </div>
             )}
 
@@ -167,22 +173,24 @@ export default function CampusStatusStrip() {
               return (
                 <div
                   key={item.id}
-                  className={`absolute inset-0 flex items-center justify-between transition-all duration-500 ease-out ${
+                  aria-hidden={!isCurrent}
+                  className={`absolute inset-0 flex items-center justify-between gap-1.5 transition-all duration-500 ease-out ${
                     isCurrent
                       ? "translate-x-0 opacity-100 pointer-events-auto"
                       : idx < currentIndex
-                      ? "-translate-x-full opacity-0 pointer-events-none"
-                      : "translate-x-full opacity-0 pointer-events-none"
+                      ? "-translate-x-full opacity-0 pointer-events-none invisible"
+                      : "translate-x-full opacity-0 pointer-events-none invisible"
                   }`}
                 >
                   <Link
                     href={item.route}
-                    className="group inline-flex items-center gap-2.5 min-w-0 pr-2 hover:opacity-90 transition-opacity"
+                    tabIndex={isCurrent ? 0 : -1}
+                    className="group inline-flex items-center gap-2 min-w-0 flex-1 pr-1 hover:opacity-90 transition-opacity"
                   >
                     <div
-                    className="flex h-6 w-6 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary transition-transform duration-200 group-hover:scale-105"
+                      className="hidden min-[400px]:flex h-6 w-6 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary transition-transform duration-200 group-hover:scale-105"
                     >
-                    <Radio className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                      <Radio className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                     </div>
 
                     <div className="flex items-center gap-2 min-w-0">
@@ -193,13 +201,13 @@ export default function CampusStatusStrip() {
                       <span className="text-[11px] text-muted-foreground truncate hidden sm:inline">
                         {item.currentDetail}
                       </span>
-                      <ArrowUpRight className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
+                      <ArrowUpRight className="hidden sm:inline-block h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
                     </div>
                   </Link>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <span
-                      className={`rounded-md px-2 py-0.5 text-[9px] font-bold tracking-tight border uppercase ${getStatusBadgeStyle(
+                      className={`rounded-md px-1.5 sm:px-2 py-0.5 text-[9px] font-bold tracking-tight border uppercase ${getStatusBadgeStyle(
                         item.status
                       )}`}
                     >
@@ -212,7 +220,7 @@ export default function CampusStatusStrip() {
           </div>
 
           {/* Controls: Pagination Indicators & Manual Step Buttons */}
-          <div className="flex items-center gap-1.5 shrink-0 pl-2 border-l border-border/80">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 pl-1.5 sm:pl-2 border-l border-border/80">
             {/* Step Dots */}
             <div className="hidden sm:flex items-center gap-1 px-1">
               {items.map((_, i) => (
@@ -234,11 +242,12 @@ export default function CampusStatusStrip() {
             <button
               type="button"
               onClick={() => setIsPaused(!isPaused)}
+              aria-label={isPaused ? "Resume auto-rotation" : "Pause auto-rotation"}
               title={isPaused ? "Resume auto-rotation" : "Pause auto-rotation"}
               disabled={items.length <= 1}
-              className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
+              className="hidden min-[380px]:inline-flex h-9 w-9 sm:h-7 sm:w-7 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
             >
-              {isPaused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
+              {isPaused ? <Play className="h-3.5 w-3.5 sm:h-3 sm:w-3" /> : <Pause className="h-3.5 w-3.5 sm:h-3 sm:w-3" />}
             </button>
 
             {/* Prev / Next Arrows */}
@@ -248,18 +257,18 @@ export default function CampusStatusStrip() {
                 onClick={handlePrev}
                 aria-label="Previous Status"
                 disabled={items.length <= 1}
-                className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
+                className="inline-flex h-9 w-9 sm:h-7 sm:w-7 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
               >
-                <ChevronLeft className="h-3.5 w-3.5" />
+                <ChevronLeft className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
               </button>
               <button
                 type="button"
                 onClick={handleNext}
                 aria-label="Next Status"
                 disabled={items.length <= 1}
-                className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
+                className="inline-flex h-9 w-9 sm:h-7 sm:w-7 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
               >
-                <ChevronRight className="h-3.5 w-3.5" />
+                <ChevronRight className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
               </button>
             </div>
           </div>

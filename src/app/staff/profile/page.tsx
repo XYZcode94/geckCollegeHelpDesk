@@ -227,10 +227,10 @@ export default function StaffProfilePage() {
       )}
 
       {/* Top Institutional ID Card */}
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-xs">
+      <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-4 sm:p-6 lg:p-8 shadow-xs">
         <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
 
-        <div className="relative flex flex-col sm:flex-row items-center sm:items-start gap-6">
+        <div className="relative flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-6">
           {/* Avatar / Photo Uploader Frame */}
           <div className="relative group shrink-0">
             <div className="shrink-0 flex items-center justify-center">
@@ -251,9 +251,9 @@ export default function StaffProfilePage() {
           </div>
 
           {/* Profile Identity Details */}
-          <div className="flex-1 text-center sm:text-left space-y-2 min-w-0">
+          <div className="flex-1 text-center sm:text-left space-y-2 min-w-0 w-full">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground truncate">
+              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground break-words">
                 {staff.fullName}
               </h1>
               <span className="rounded-xl border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-[11px] font-mono font-bold text-primary">
@@ -273,9 +273,9 @@ export default function StaffProfilePage() {
                 <UserCheck className="h-3.5 w-3.5 text-primary" />
                 <span>{staff.employeeId}</span>
               </div>
-              <div className="flex items-center gap-1.5 bg-muted/40 px-2.5 py-1 rounded-lg border border-border">
-                <Mail className="h-3.5 w-3.5 text-primary" />
-                <span className="truncate max-w-[200px]">{staff.email}</span>
+              <div className="flex items-center gap-1.5 bg-muted/40 px-2.5 py-1 rounded-lg border border-border max-w-full min-w-0">
+                <Mail className="h-3.5 w-3.5 text-primary shrink-0" />
+                <span className="truncate">{staff.email}</span>
               </div>
               <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-sans text-[11px] font-semibold">
                 <Shield className="h-3.5 w-3.5" />
@@ -291,7 +291,7 @@ export default function StaffProfilePage() {
         {/* Left Column: Master Record & Contact Info */}
         <div className="lg:col-span-7 space-y-6">
           {/* Institutional Master Record */}
-          <div className="rounded-3xl border border-border bg-card p-6 shadow-xs space-y-4">
+          <div className="rounded-3xl border border-border bg-card p-4 sm:p-6 shadow-xs space-y-4">
             <div className="flex items-center gap-2 border-b border-border pb-3">
               <div className="p-1.5 rounded-xl bg-primary/10 text-primary">
                 <Building2 className="h-4 w-4" />
@@ -343,8 +343,8 @@ export default function StaffProfilePage() {
           </div>
 
           {/* Contact Information (Self-Service) */}
-          <div className="rounded-3xl border border-border bg-card p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="rounded-3xl border border-border bg-card p-4 sm:p-6 shadow-xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2">
                 <div className="p-1.5 rounded-xl bg-primary/10 text-primary">
                   <Phone className="h-4 w-4" />
@@ -373,75 +373,75 @@ export default function StaffProfilePage() {
                   <div className="font-mono text-sm font-bold text-foreground tracking-wider">{staff.phone}</div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPhoneInput(staff.phone || "");
-                    setIsEditingPhone(true);
-                  }}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold hover:bg-muted text-foreground transition-all cursor-pointer shadow-xs"
-                >
-                  <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
-                  <span>Update Number</span>
-                </button>
-              </div>
-            )}
-
-            {!staff.phone && !isEditingPhone && (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-dashed border-border bg-muted/10 p-4">
-                <div className="space-y-0.5">
-                  <p className="text-xs font-semibold text-foreground">No official contact number configured</p>
-                  <p className="text-[11px] text-muted-foreground">Add a phone number so campus security and operations can contact you.</p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPhoneInput("");
-                    setIsEditingPhone(true);
-                  }}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition-all cursor-pointer shrink-0"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>Add Contact Number</span>
-                </button>
-              </div>
-            )}
-
-            {isEditingPhone && (
-              <form onSubmit={handlePhoneSubmit} className="space-y-3 pt-1">
-                <div className="space-y-1.5">
-                  <label className="text-[11px] font-semibold text-muted-foreground">Mobile Contact Number</label>
-                  <input
-                    type="tel"
-                    required
-                    autoFocus
-                    value={phoneInput}
-                    onChange={(e) => setPhoneInput(e.target.value)}
-                    placeholder="+91 9876543210"
-                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-colors"
-                  />
-                </div>
-
-                <div className="flex items-center justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => {
                       setPhoneInput(staff.phone || "");
-                      setIsEditingPhone(false);
+                      setIsEditingPhone(true);
                     }}
-                    disabled={savingPhone}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
+                    className="w-full sm:w-auto min-h-11 sm:min-h-9 inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold hover:bg-muted text-foreground transition-all cursor-pointer shadow-xs"
                   >
-                    <X className="h-3.5 w-3.5 text-muted-foreground" />
-                    <span>Cancel</span>
+                    <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
+                    <span>Update Number</span>
                   </button>
+                </div>
+              )}
+
+              {!staff.phone && !isEditingPhone && (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-dashed border-border bg-muted/10 p-4">
+                  <div className="space-y-0.5">
+                    <p className="text-xs font-semibold text-foreground">No official contact number configured</p>
+                    <p className="text-[11px] text-muted-foreground">Add a phone number so campus security and operations can contact you.</p>
+                  </div>
 
                   <button
-                    type="submit"
-                    disabled={savingPhone}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 disabled:opacity-50 transition-all cursor-pointer"
+                    type="button"
+                    onClick={() => {
+                      setPhoneInput("");
+                      setIsEditingPhone(true);
+                    }}
+                    className="w-full sm:w-auto min-h-11 sm:min-h-9 inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition-all cursor-pointer shrink-0"
                   >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Add Contact Number</span>
+                  </button>
+                </div>
+              )}
+
+              {isEditingPhone && (
+                <form onSubmit={handlePhoneSubmit} className="space-y-3 pt-1">
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-semibold text-muted-foreground">Mobile Contact Number</label>
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      required
+                      value={phoneInput}
+                      onChange={(e) => setPhoneInput(e.target.value)}
+                      placeholder="+91 9876543210"
+                      className="w-full min-h-11 sm:min-h-9 rounded-xl border border-border bg-background px-3.5 py-2 text-base sm:text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-colors"
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPhoneInput(staff.phone || "");
+                        setIsEditingPhone(false);
+                      }}
+                      disabled={savingPhone}
+                      className="min-h-11 sm:min-h-9 inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5 text-muted-foreground" />
+                      <span>Cancel</span>
+                    </button>
+
+                    <button
+                      type="submit"
+                      disabled={savingPhone}
+                      className="min-h-11 sm:min-h-9 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 disabled:opacity-50 transition-all cursor-pointer"
+                    >
                     {savingPhone ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
                     <span>{staff.phone ? "Save Changes" : "Save Number"}</span>
                   </button>
@@ -453,7 +453,7 @@ export default function StaffProfilePage() {
 
         {/* Right Column: Security Credentials */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="rounded-3xl border border-border bg-card p-6 shadow-xs space-y-5">
+          <div className="rounded-3xl border border-border bg-card p-4 sm:p-6 shadow-xs space-y-5">
             <div className="flex items-center gap-2 border-b border-border pb-3">
               <div className="p-1.5 rounded-xl bg-primary/10 text-primary">
                 <KeyRound className="h-4 w-4" />
@@ -475,12 +475,13 @@ export default function StaffProfilePage() {
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
                     placeholder="Enter current password"
-                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2 pr-9 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-colors"
+                    className="w-full min-h-11 sm:min-h-9 rounded-xl border border-border bg-background px-3.5 py-2 pr-11 text-base sm:text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-colors"
                   />
                   <button
                     type="button"
+                    aria-label={showCurrentPassword ? "Hide current password" : "Show current password"}
                     onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 h-9 w-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground cursor-pointer"
                   >
                     {showCurrentPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                   </button>
@@ -497,12 +498,13 @@ export default function StaffProfilePage() {
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Min. 8 chars, 1 uppercase, 1 symbol"
-                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2 pr-9 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-colors"
+                    className="w-full min-h-11 sm:min-h-9 rounded-xl border border-border bg-background px-3.5 py-2 pr-11 text-base sm:text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-colors"
                   />
                   <button
                     type="button"
+                    aria-label={showNewPassword ? "Hide new password" : "Show new password"}
                     onClick={() => setShowNewPassword(!showNewPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 h-9 w-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground cursor-pointer"
                   >
                     {showNewPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                   </button>
@@ -519,12 +521,13 @@ export default function StaffProfilePage() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter new password"
-                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2 pr-9 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-colors"
+                    className="w-full min-h-11 sm:min-h-9 rounded-xl border border-border bg-background px-3.5 py-2 pr-11 text-base sm:text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-colors"
                   />
                   <button
                     type="button"
+                    aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 h-9 w-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground cursor-pointer"
                   >
                     {showConfirmPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                   </button>
@@ -547,7 +550,7 @@ export default function StaffProfilePage() {
               <button
                 type="submit"
                 disabled={savingPassword}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 disabled:opacity-50 transition-all cursor-pointer"
+                className="w-full min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 disabled:opacity-50 transition-all cursor-pointer"
               >
                 {savingPassword ? (
                   <>

@@ -48,20 +48,20 @@ export default function PrincipalsMessagePage() {
             </p>
           </div>
 
-          <div className="flex flex-col sm:items-end gap-1 text-xs text-muted-foreground">
+          <div className="flex flex-col sm:items-end gap-2 text-xs text-muted-foreground min-w-0">
             <a
               href="tel:9884223981"
-              className="inline-flex items-center gap-1.5 hover:text-primary transition-colors"
+              className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-lg border border-border/70 bg-background px-3 py-2 sm:py-1.5 hover:text-primary transition-colors"
             >
-              <Phone className="h-3.5 w-3.5 text-primary" />
+              <Phone className="h-3.5 w-3.5 text-primary shrink-0" />
               <span>+91-9884223981</span>
             </a>
             <a
               href="mailto:geckishanganj@gmail.com"
-              className="inline-flex items-center gap-1.5 hover:text-primary transition-colors"
+              className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-lg border border-border/70 bg-background px-3 py-2 sm:py-1.5 hover:text-primary transition-colors max-w-full"
             >
-              <Mail className="h-3.5 w-3.5 text-primary" />
-              <span>geckishanganj@gmail.com</span>
+              <Mail className="h-3.5 w-3.5 text-primary shrink-0" />
+              <span className="break-all">geckishanganj@gmail.com</span>
             </a>
           </div>
         </div>

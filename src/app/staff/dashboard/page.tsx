@@ -293,34 +293,34 @@ export default function StaffDashboardPage() {
   }, [safeInquiries, searchQuery, selectedDept, selectedStatus]);
 
   return (
-    <div className="w-full min-h-screen bg-background text-foreground pb-24 p-6 lg:p-8">
+    <div className="w-full min-h-screen bg-background text-foreground pb-16 sm:pb-24 p-3 sm:p-6 lg:p-8">
       {/* Header with Staff Information */}
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs mb-8">
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-4 sm:p-6 lg:p-8 shadow-xs mb-6 sm:mb-8">
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-center gap-3.5">
+          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
             <div className="h-11 w-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
               <Briefcase className="h-6 w-6" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold tracking-tight text-foreground">Staff Operations Desk</h1>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">Staff Operations Desk</h1>
                 <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 border border-primary/20 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
-                  <UserCheck className="h-3 w-3" />
+                  <UserCheck className="h-3 w-3 shrink-0" />
                   {staff?.designation || "Faculty & Operations"}
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground mt-0.5 font-medium">
+              <p className="text-xs text-muted-foreground mt-0.5 font-medium break-words">
                 {staff?.fullName ? `${staff.fullName} (${staff.employeeId})` : "Authorized College Staff"} • {staff?.department || "Department Operations"}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={refreshAll}
               disabled={loadingInquiries || facilitiesLoading || noticesLoading}
-              className="inline-flex items-center gap-2 rounded-xl border border-border bg-muted/60 px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-muted transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
+              className="flex-1 sm:flex-initial min-h-11 sm:min-h-9 inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-muted/60 px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-muted transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${
@@ -332,7 +332,7 @@ export default function StaffDashboardPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-destructive hover:bg-destructive/10 hover:border-destructive/30 transition-colors cursor-pointer shadow-xs"
+              className="flex-1 sm:flex-initial min-h-11 sm:min-h-9 inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-destructive hover:bg-destructive/10 hover:border-destructive/30 transition-colors cursor-pointer shadow-xs"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>Sign Out</span>
@@ -341,11 +341,11 @@ export default function StaffDashboardPage() {
         </div>
       </div>
 
-      <div className="space-y-10">
+      <div className="space-y-8 sm:space-y-10">
         {/* Notice Publishing & Active Feed */}
-        <section className="space-y-6">
+        <section className="space-y-5 sm:space-y-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary shrink-0">
               <BellRing className="h-5 w-5" />
             </div>
             <div>
@@ -354,9 +354,9 @@ export default function StaffDashboardPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
             {/* Publish Form */}
-            <div className="rounded-2xl border border-border bg-card p-6 shadow-xs">
+            <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-xs">
               <h3 className="text-sm font-bold mb-1 flex items-center gap-2 text-foreground">
                 <PlusCircle className="h-4 w-4 text-primary" />
                 Draft Campus Notice
@@ -372,7 +372,7 @@ export default function StaffDashboardPage() {
                     value={noticeForm.title}
                     onChange={(e) => setNoticeForm({ ...noticeForm, title: e.target.value })}
                     placeholder="e.g., Lab Exam Schedule Batch A"
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                    className="w-full min-h-11 sm:min-h-9 rounded-xl border border-border bg-background px-3 py-2 text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
                   />
                 </div>
 
@@ -381,7 +381,7 @@ export default function StaffDashboardPage() {
                   <select
                     value={noticeForm.category}
                     onChange={(e) => setNoticeForm({ ...noticeForm, category: e.target.value })}
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none cursor-pointer"
+                    className="w-full min-h-11 sm:min-h-9 rounded-xl border border-border bg-background px-3 py-2 text-base sm:text-xs text-foreground focus:border-primary focus:outline-none cursor-pointer"
                   >
                     <option value="Academics">Academics</option>
                     <option value="Examinations">Examinations</option>
@@ -399,21 +399,21 @@ export default function StaffDashboardPage() {
                     value={noticeForm.description}
                     onChange={(e) => setNoticeForm({ ...noticeForm, description: e.target.value })}
                     placeholder="Details, venue, requirements..."
-                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none resize-none"
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none resize-none"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-muted-foreground mb-1">Attachment (PDF or Image)</label>
                   {selectedFile ? (
-                    <div className="flex items-center justify-between p-2.5 rounded-xl border border-primary/30 bg-primary/5 text-xs text-foreground">
+                    <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-primary/30 bg-primary/5 text-xs text-foreground">
                       <span className="truncate">{selectedFile.name}</span>
-                      <button type="button" onClick={() => setSelectedFile(null)} className="cursor-pointer">
+                      <button type="button" onClick={() => setSelectedFile(null)} className="h-8 w-8 flex items-center justify-center rounded-lg cursor-pointer shrink-0">
                         <X className="h-4 w-4 text-muted-foreground hover:text-destructive" />
                       </button>
                     </div>
                   ) : (
-                    <label className="flex flex-col items-center justify-center p-3 border border-dashed border-border rounded-xl bg-muted/20 hover:bg-muted/40 cursor-pointer">
+                    <label className="flex flex-col items-center justify-center min-h-16 p-3 border border-dashed border-border rounded-xl bg-muted/20 hover:bg-muted/40 cursor-pointer">
                       <Paperclip className="h-4 w-4 text-muted-foreground mb-1" />
                       <span className="text-[11px] text-muted-foreground">Select PDF circular or image</span>
                       <input
@@ -428,12 +428,12 @@ export default function StaffDashboardPage() {
                   )}
                 </div>
 
-                <label className="flex items-center gap-2 p-2.5 rounded-xl border border-border bg-muted/20 cursor-pointer">
+                <label className="flex items-center gap-2.5 min-h-11 p-2.5 rounded-xl border border-border bg-muted/20 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={noticeForm.isImportant}
                     onChange={(e) => setNoticeForm({ ...noticeForm, isImportant: e.target.checked })}
-                    className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                    className="h-4 w-4 rounded border-border text-primary focus:ring-primary shrink-0"
                   />
                   <span className="text-xs font-medium text-foreground">Mark as High Priority Alert</span>
                 </label>
@@ -441,7 +441,7 @@ export default function StaffDashboardPage() {
                 <button
                   type="submit"
                   disabled={isPublishingNotice}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-xs hover:opacity-90 disabled:opacity-50 cursor-pointer shadow-xs transition-opacity"
+                  className="w-full min-h-11 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-xs hover:opacity-90 disabled:opacity-50 cursor-pointer shadow-xs transition-opacity"
                 >
                   {isPublishingNotice ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlusCircle className="h-4 w-4" />}
                   <span>Broadcast Notice</span>
@@ -450,7 +450,7 @@ export default function StaffDashboardPage() {
             </div>
 
             {/* Active Feed */}
-            <div className="lg:col-span-2 rounded-2xl border border-border bg-card p-6 shadow-xs">
+            <div className="lg:col-span-2 rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-xs">
               <h3 className="text-sm font-bold mb-1 text-foreground">Active Notices ({safeNotices.length})</h3>
               <p className="text-xs text-muted-foreground mb-4">View or remove active announcements.</p>
 
@@ -513,7 +513,8 @@ export default function StaffDashboardPage() {
                         type="button"
                         onClick={() => handleDeleteNotice(notice.id)}
                         disabled={deletingNoticeId === notice.id}
-                        className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer"
+                        aria-label="Delete notice"
+                        className="h-10 w-10 sm:h-8 sm:w-8 flex items-center justify-center rounded-lg border border-border text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer shrink-0"
                       >
                         {deletingNoticeId === notice.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                       </button>
@@ -526,9 +527,9 @@ export default function StaffDashboardPage() {
         </section>
 
         {/* Live Facility Status Controls */}
-        <section className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
+        <section className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-xs space-y-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary shrink-0">
               <Sliders className="h-5 w-5" />
             </div>
             <div>
@@ -543,7 +544,7 @@ export default function StaffDashboardPage() {
                 key={facility.id || facility.facilityId}
                 className="rounded-xl border border-border bg-background p-4 flex flex-col justify-between gap-3"
               >
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold text-foreground">{facility.facilityName}</span>
                   <span className="text-[10px] text-muted-foreground uppercase font-mono">{facility.facilityId}</span>
                 </div>
@@ -559,7 +560,7 @@ export default function StaffDashboardPage() {
                         )
                       )
                     }
-                    className="sm:col-span-2 rounded-lg border border-border bg-muted/30 px-3 py-1.5 text-xs text-foreground outline-none focus:ring-1 focus:ring-primary"
+                    className="sm:col-span-2 min-h-11 sm:min-h-8 rounded-lg border border-border bg-muted/30 px-3 py-1.5 text-base sm:text-xs text-foreground outline-none focus:ring-1 focus:ring-primary"
                     placeholder="Operational notes..."
                   />
 
@@ -572,7 +573,7 @@ export default function StaffDashboardPage() {
                         )
                       )
                     }
-                    className="rounded-lg border border-border bg-muted/30 px-2 py-1.5 text-xs text-foreground outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+                    className="min-h-11 sm:min-h-8 rounded-lg border border-border bg-muted/30 px-2 py-1.5 text-base sm:text-xs text-foreground outline-none focus:ring-1 focus:ring-primary cursor-pointer"
                   >
                     <option value="Operational">Operational</option>
                     <option value="Active">Active</option>
@@ -588,7 +589,7 @@ export default function StaffDashboardPage() {
                     type="button"
                     onClick={() => handleFacilityUpdate(facility.facilityId)}
                     disabled={savingFacilityId === facility.facilityId}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 cursor-pointer shadow-xs"
+                    className="w-full sm:w-auto min-h-10 sm:min-h-7 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50 cursor-pointer shadow-xs"
                   >
                     <Save className="h-3 w-3" />
                     <span>{savingFacilityId === facility.facilityId ? "Saving..." : "Update Feed"}</span>
@@ -602,7 +603,7 @@ export default function StaffDashboardPage() {
         {/* Inquiries & Grievances */}
         <section className="space-y-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary shrink-0">
               <Mail className="h-5 w-5" />
             </div>
             <div>
@@ -611,7 +612,7 @@ export default function StaffDashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-4 flex flex-col md:flex-row gap-4 items-center justify-between">
+          <div className="rounded-2xl border border-border bg-card p-4 flex flex-col md:flex-row gap-3 md:gap-4 items-stretch md:items-center justify-between">
             <div className="relative w-full md:w-80">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <input
@@ -619,16 +620,16 @@ export default function StaffDashboardPage() {
                 placeholder="Search ticket subject, student, email..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-xl border border-border bg-background pl-9 pr-3 py-1.5 text-xs text-foreground outline-none focus:ring-1 focus:ring-primary"
+                className="w-full min-h-11 sm:min-h-9 rounded-xl border border-border bg-background pl-9 pr-3 py-1.5 text-base sm:text-xs text-foreground outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
 
             <div className="flex items-center gap-2 w-full md:w-auto">
-              <Filter className="h-3.5 w-3.5 text-muted-foreground" />
+              <Filter className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
               <select
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value as "ALL" | "PENDING" | "RESOLVED")}
-                className="rounded-xl border border-border bg-background px-3 py-1.5 text-xs text-foreground outline-none cursor-pointer"
+                className="flex-1 md:flex-initial min-h-11 sm:min-h-9 rounded-xl border border-border bg-background px-3 py-1.5 text-base sm:text-xs text-foreground outline-none cursor-pointer"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="PENDING">Pending Only</option>
@@ -648,8 +649,8 @@ export default function StaffDashboardPage() {
                   key={ticket.id}
                   className="rounded-xl border border-border bg-card p-4 flex flex-col md:flex-row md:items-start justify-between gap-4"
                 >
-                  <div className="space-y-1.5 flex-1">
-                    <div className="flex items-center gap-2">
+                  <div className="space-y-1.5 flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                           ticket.status === "RESOLVED"
@@ -662,9 +663,9 @@ export default function StaffDashboardPage() {
                       </span>
                       <span className="text-[10px] font-mono text-muted-foreground">{ticket.department}</span>
                     </div>
-                    <h4 className="text-xs font-bold text-foreground">{ticket.subject}</h4>
-                    <p className="text-xs text-muted-foreground whitespace-pre-wrap">{ticket.message}</p>
-                    <p className="text-[11px] text-muted-foreground pt-1 font-mono">
+                    <h4 className="text-xs font-bold text-foreground break-words">{ticket.subject}</h4>
+                    <p className="text-xs text-muted-foreground whitespace-pre-wrap break-words">{ticket.message}</p>
+                    <p className="text-[11px] text-muted-foreground pt-1 font-mono break-all">
                       From: <strong className="text-foreground">{ticket.fullName}</strong> ({ticket.email})
                     </p>
                   </div>
@@ -673,7 +674,7 @@ export default function StaffDashboardPage() {
                     type="button"
                     onClick={() => toggleInquiryStatus(ticket.id, ticket.status)}
                     disabled={updatingId === ticket.id}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-border bg-background hover:bg-muted text-foreground cursor-pointer transition"
+                    className="w-full md:w-auto min-h-11 sm:min-h-8 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-border bg-background hover:bg-muted text-foreground cursor-pointer transition shrink-0"
                   >
                     <CheckCheck className="h-3.5 w-3.5 text-primary" />
                     <span>{ticket.status === "PENDING" ? "Mark Resolved" : "Re-open Ticket"}</span>

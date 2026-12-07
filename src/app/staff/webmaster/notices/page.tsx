@@ -278,7 +278,7 @@ export default function WebmasterNoticesPage() {
 
         <button
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground hover:opacity-90 shadow-xs cursor-pointer self-start sm:self-auto shrink-0"
+          className="w-full sm:w-auto min-h-11 sm:min-h-0 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground hover:opacity-90 shadow-xs cursor-pointer shrink-0"
         >
           <Plus className="h-4 w-4 shrink-0" />
           <span>Broadcast New Notice</span>
@@ -295,23 +295,23 @@ export default function WebmasterNoticesPage() {
 
       {/* Filter Bar */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-card border border-border p-3 rounded-2xl shadow-xs">
-        <div className="relative flex-1 min-w-[200px]">
+        <div className="relative flex-1 min-w-0 sm:min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground shrink-0" />
           <input
             type="text"
             placeholder="Search notice titles, categories, keywords..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 border border-input rounded-xl bg-background text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-xs"
+            className="w-full min-h-11 sm:min-h-0 pl-9 pr-3 py-2 sm:py-1.5 border border-input rounded-xl bg-background text-base sm:text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-xs"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-end md:self-auto shrink-0">
+        <div className="flex flex-wrap items-center gap-2 self-stretch md:self-auto shrink-0">
           <Filter className="h-3.5 w-3.5 text-muted-foreground hidden sm:block shrink-0" />
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="py-1.5 px-2.5 text-xs rounded-xl border border-input bg-background text-foreground outline-none cursor-pointer"
+            className="flex-1 sm:flex-initial min-h-11 sm:min-h-0 py-2 sm:py-1.5 px-2.5 text-base sm:text-xs rounded-xl border border-input bg-background text-foreground outline-none cursor-pointer"
           >
             <option value="ALL">All Categories</option>
             {NOTICE_CATEGORIES.map((cat) => (
@@ -324,7 +324,7 @@ export default function WebmasterNoticesPage() {
           <select
             value={importanceFilter}
             onChange={(e) => setImportanceFilter(e.target.value)}
-            className="py-1.5 px-2.5 text-xs rounded-xl border border-input bg-background text-foreground outline-none cursor-pointer"
+            className="flex-1 sm:flex-initial min-h-11 sm:min-h-0 py-2 sm:py-1.5 px-2.5 text-base sm:text-xs rounded-xl border border-input bg-background text-foreground outline-none cursor-pointer"
           >
             <option value="ALL">All Priority</option>
             <option value="IMPORTANT">Urgent Ticker Priority</option>
@@ -334,7 +334,8 @@ export default function WebmasterNoticesPage() {
           <button
             onClick={fetchNotices}
             disabled={loading}
-            className="p-2 rounded-xl border border-border hover:bg-muted text-muted-foreground transition cursor-pointer disabled:opacity-50 shrink-0"
+            aria-label="Refresh notices"
+            className="h-11 w-11 sm:h-auto sm:w-auto sm:p-2 inline-flex items-center justify-center rounded-xl border border-border hover:bg-muted text-muted-foreground transition cursor-pointer disabled:opacity-50 shrink-0"
             title="Refresh list"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
@@ -342,7 +343,7 @@ export default function WebmasterNoticesPage() {
         </div>
       </div>
 
-      {/* Notices Table */}
+      {/* Notices List & Table */}
       <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
         {loading ? (
           <div className="py-16 text-center text-xs text-muted-foreground flex flex-col items-center justify-center gap-2">
@@ -355,7 +356,87 @@ export default function WebmasterNoticesPage() {
             <p>No notices match your current filters. Click &quot;Broadcast New Notice&quot; to post a circular.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            {/* Mobile Notices Cards */}
+            <div className="md:hidden divide-y divide-border">
+              {filtered.map((item) => (
+                <div key={item.id} className="p-4 space-y-3 text-xs">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="font-bold text-foreground break-words">{item.title}</div>
+                      <div className="flex flex-wrap items-center gap-2 mt-1">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary/10 text-primary font-medium text-[10px]">
+                          {item.category}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground font-mono">
+                          {new Date(item.date).toLocaleDateString("en-IN", {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                          })}
+                        </span>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => toggleImportance(item)}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold cursor-pointer border transition shrink-0 ${
+                        item.isImportant
+                          ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30"
+                          : "bg-muted text-muted-foreground border-border"
+                      }`}
+                    >
+                      {item.isImportant ? (
+                        <>
+                          <ShieldAlert className="h-3 w-3 text-amber-600 dark:text-amber-400" />
+                          <span>Urgent</span>
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle2 className="h-3 w-3" />
+                          <span>Standard</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground line-clamp-2 break-words">{item.description}</p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/60">
+                    {item.fileUrl ? (
+                      <a
+                        href={item.fileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-primary hover:underline text-[11px] font-medium"
+                      >
+                        <FileText className="h-3.5 w-3.5 text-rose-500 shrink-0" />
+                        <span>View {item.fileType || "PDF"} Attachment</span>
+                        <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />
+                      </a>
+                    ) : (
+                      <span className="text-muted-foreground text-[10px]">No attachment</span>
+                    )}
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => openEditModal(item)}
+                        aria-label="Edit Notice"
+                        className="h-10 w-10 inline-flex items-center justify-center rounded-xl border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
+                      >
+                        <Edit2 className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(item.id, item.title)}
+                        aria-label="Delete Notice"
+                        className="h-10 w-10 inline-flex items-center justify-center rounded-xl border border-border text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition cursor-pointer"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
             <table className="w-full min-w-[700px] text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-border bg-muted/20 text-muted-foreground font-semibold">
@@ -453,26 +534,28 @@ export default function WebmasterNoticesPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 
       {/* Editor Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
-          <div className="relative w-full max-w-xl rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4 text-foreground max-h-[90vh] flex flex-col">
-            <div className="flex items-center justify-between border-b border-border/80 pb-3 shrink-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4">
+          <div className="relative w-full max-w-xl rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-2xl space-y-4 text-foreground max-h-[90dvh] flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between gap-3 border-b border-border/80 pb-3 shrink-0">
               <h2 className="text-base font-bold truncate pr-2">
                 {editingNotice ? "Edit Circular Notification" : "Publish New Circular"}
               </h2>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted cursor-pointer shrink-0"
+                aria-label="Close modal"
+                className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-muted cursor-pointer shrink-0"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="space-y-4 text-xs overflow-y-auto pr-1 flex-1">
+            <form onSubmit={handleSave} className="space-y-4 text-xs overflow-y-auto overscroll-contain pr-1 flex-1">
               <div className="space-y-1">
                 <label className="font-semibold text-foreground">Notice Title *</label>
                 <input
@@ -481,7 +564,7 @@ export default function WebmasterNoticesPage() {
                   placeholder="e.g., Odd Semester 2026-27 Enrollment & Document Verification"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full h-9 px-3 rounded-xl border border-input bg-background text-xs outline-none focus:border-primary shadow-xs"
+                  className="w-full h-11 sm:h-9 px-3 rounded-xl border border-input bg-background text-base sm:text-xs outline-none focus:border-primary shadow-xs"
                 />
               </div>
 
@@ -490,7 +573,7 @@ export default function WebmasterNoticesPage() {
                 <select
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="w-full h-9 px-3 rounded-xl border border-input bg-background text-xs outline-none focus:border-primary shadow-xs cursor-pointer"
+                  className="w-full h-11 sm:h-9 px-3 rounded-xl border border-input bg-background text-base sm:text-xs outline-none focus:border-primary shadow-xs cursor-pointer"
                 >
                   {NOTICE_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -572,18 +655,18 @@ export default function WebmasterNoticesPage() {
               </label>
 
               {/* Action Buttons */}
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-border shrink-0">
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-3 border-t border-border shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="h-8 px-3.5 rounded-xl border border-border text-muted-foreground hover:text-foreground cursor-pointer"
+                  className="w-full sm:w-auto h-11 sm:h-8 px-3.5 rounded-xl border border-border text-muted-foreground hover:text-foreground cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving || uploadingFile}
-                  className="h-8 px-4 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 disabled:opacity-50 inline-flex items-center gap-2 cursor-pointer shadow-xs"
+                  className="w-full sm:w-auto h-11 sm:h-8 px-4 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer shadow-xs"
                 >
                   {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>{editingNotice ? "Save Changes" : "Broadcast"}</span>

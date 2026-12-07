@@ -29,13 +29,13 @@ export function HodStudentsConsole({ initialStudents, departmentName }: Props) {
   return (
     <div className="space-y-6 text-foreground pb-12 bg-background">
       {/* Top Banner Header */}
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm">
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-4 sm:p-6 lg:p-8 shadow-sm">
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <span className="text-[10px] font-mono uppercase tracking-widest text-primary font-bold mb-1 block">
               HOD Student Records
             </span>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+            <h1 className="text-xl sm:text-3xl font-black tracking-tight text-foreground break-words">
               {departmentName} Student Roster
             </h1>
             <p className="text-xs text-muted-foreground mt-1 font-medium">
@@ -43,7 +43,7 @@ export function HodStudentsConsole({ initialStudents, departmentName }: Props) {
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-muted border border-border text-xs font-mono text-muted-foreground shadow-inner">
+          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-muted border border-border text-xs font-mono text-muted-foreground shadow-inner self-start sm:self-center shrink-0">
             <GraduationCap className="h-4 w-4 text-primary shrink-0" />
             <span>Verified Departmental Roll</span>
           </div>
@@ -59,14 +59,14 @@ export function HodStudentsConsole({ initialStudents, departmentName }: Props) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by student name or roll number..."
-            className="w-full h-11 pl-10 pr-4 rounded-xl border border-border bg-card text-xs font-medium text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition shadow-inner"
+            className="w-full h-11 pl-10 pr-4 rounded-xl border border-border bg-card text-base sm:text-xs font-medium text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition shadow-inner"
           />
         </div>
 
         <select
           value={selectedSemester}
           onChange={(e) => setSelectedSemester(e.target.value)}
-          className="h-11 px-4 rounded-xl border border-border bg-card text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-ring transition cursor-pointer"
+          className="h-11 px-4 rounded-xl border border-border bg-card text-base sm:text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-ring transition cursor-pointer"
         >
           <option value="ALL">All Semesters</option>
           {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
@@ -77,10 +77,42 @@ export function HodStudentsConsole({ initialStudents, departmentName }: Props) {
         </select>
       </div>
 
-      {/* Roster Data Table Card */}
-      <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-sm">
+      {/* Mobile Student Cards */}
+      <div className="md:hidden space-y-3">
+        {filteredStudents.length === 0 ? (
+          <div className="rounded-2xl border border-border bg-card p-12 text-center text-muted-foreground text-xs font-medium shadow-sm">
+            No departmental students match the current filter criteria.
+          </div>
+        ) : (
+          filteredStudents.map((st) => (
+            <div
+              key={st.id}
+              className="rounded-2xl border border-border bg-card p-4 shadow-sm space-y-2 text-xs"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-bold text-foreground break-words">{st.fullName}</div>
+                  <div className="font-mono text-muted-foreground mt-0.5">
+                    {st.rollNo} <span className="text-muted-foreground/70 font-normal">({st.regNo})</span>
+                  </div>
+                </div>
+                <span className="shrink-0 inline-block px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 tracking-wider">
+                  {st.status}
+                </span>
+              </div>
+              <div className="font-semibold text-foreground pt-1 border-t border-border/60">
+                {st.branch} · Sem {st.currentSemester}
+              </div>
+              <div className="font-mono text-muted-foreground break-all text-[11px]">{st.email}</div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Roster Data Table Card */}
+      <div className="hidden md:block rounded-2xl border border-border bg-card overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full min-w-[680px] text-left border-collapse text-xs">
             <thead className="bg-muted/50 border-b border-border text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground">
               <tr>
                 <th className="py-4 px-5">Student Name</th>

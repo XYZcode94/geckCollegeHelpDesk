@@ -24,13 +24,13 @@ export function HodTimetableConsole({ initialTimetable, departmentName }: Props)
   return (
     <div className="space-y-6 text-foreground pb-12 bg-background">
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm">
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-4 sm:p-6 lg:p-8 shadow-sm">
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="min-w-0">
             <span className="text-[10px] font-mono uppercase tracking-widest text-primary font-bold mb-1 block">
               HOD Departmental Governance
             </span>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+            <h1 className="text-xl sm:text-3xl font-black tracking-tight text-foreground">
               {departmentName} Master Timetable
             </h1>
             <p className="text-xs text-muted-foreground mt-1 font-medium">
@@ -38,13 +38,13 @@ export function HodTimetableConsole({ initialTimetable, departmentName }: Props)
             </p>
           </div>
 
-          <div className="flex bg-muted p-1.5 rounded-xl text-xs font-bold border border-border shadow-inner">
+          <div className="flex flex-wrap lg:flex-nowrap overflow-x-auto max-w-full bg-muted p-1.5 rounded-xl text-xs font-bold border border-border shadow-inner gap-1">
             {ACADEMIC_SEMESTERS.map((sem) => (
               <button
                 key={sem}
                 type="button"
                 onClick={() => setSelectedSemester(sem)}
-                className={`px-3.5 py-1.5 rounded-lg transition cursor-pointer ${
+                className={`min-h-10 sm:min-h-8 px-3 sm:px-3.5 py-1.5 rounded-lg whitespace-nowrap transition cursor-pointer shrink-0 ${
                   selectedSemester === sem
                     ? "bg-primary text-primary-foreground shadow-sm font-extrabold"
                     : "text-muted-foreground hover:text-foreground"
@@ -64,7 +64,7 @@ export function HodTimetableConsole({ initialTimetable, departmentName }: Props)
             key={day}
             type="button"
             onClick={() => setSelectedDay(day)}
-            className={`flex-1 min-w-[120px] px-4 py-3 text-xs font-extrabold uppercase tracking-wider rounded-xl transition cursor-pointer ${
+            className={`flex-1 min-w-[110px] min-h-11 px-3 sm:px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider rounded-xl transition cursor-pointer ${
               selectedDay === day
                 ? "bg-primary text-primary-foreground shadow-sm font-black"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"

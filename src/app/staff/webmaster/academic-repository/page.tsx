@@ -318,7 +318,7 @@ export default function AcademicRepositoryManager() {
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90"
+            className="w-full sm:w-auto min-h-11 sm:min-h-0 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 shrink-0"
           >
             <Plus className="h-4 w-4" /> Add document
           </button>
@@ -339,16 +339,16 @@ export default function AcademicRepositoryManager() {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search title, course code, or branch"
-                className="w-full rounded-xl border border-border bg-background py-2 pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="w-full min-h-11 sm:min-h-0 rounded-xl border border-border bg-background py-2 pl-9 pr-3 text-base sm:text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex overflow-x-auto max-w-full gap-2 pb-1 sm:pb-0 no-scrollbar">
               {["ALL", "SYLLABUS", "PYQ", "MIDSEM"].map((category) => (
                 <button
                   key={category}
                   type="button"
                   onClick={() => setCategoryFilter(category)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`min-h-10 sm:min-h-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors shrink-0 ${
                     categoryFilter === category
                       ? "bg-primary text-primary-foreground"
                       : "border border-border bg-background text-muted-foreground hover:bg-muted"
@@ -373,7 +373,84 @@ export default function AcademicRepositoryManager() {
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-border">
+            <>
+              {/* Mobile Document Cards */}
+              <div className="md:hidden space-y-3">
+                {filteredDocuments.map((document) => (
+                  <div key={document.id} className="rounded-xl border border-border bg-background p-4 space-y-3 text-sm">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-semibold break-words">{document.title}</div>
+                        <div className="mt-0.5 font-mono text-xs text-muted-foreground">
+                          {document.courseCode || "No course code"}
+                          {document.legacyYear ? ` · Imported year: ${document.legacyYear}` : ""}
+                        </div>
+                      </div>
+                      <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold shrink-0 ${
+                        document.isPublished
+                          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                          : "bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                      }`}>
+                        {document.isPublished ? <CheckCircle2 className="h-3.5 w-3.5" /> : <XCircle className="h-3.5 w-3.5" />}
+                        {document.isPublished ? "Published" : "Draft"}
+                      </span>
+                    </div>
+                    <div className="text-xs space-y-1 text-muted-foreground">
+                      <div>
+                        <span className="font-semibold text-foreground">{document.department.code}</span>{" "}
+                        · {document.semesters.map(({ semester }) => `S${semester}`).join(", ")}
+                      </div>
+                      <div>
+                        {CATEGORY_LABELS[document.category]} · {getYearSummary(document)}
+                        {document.examType ? ` · ${document.examType}` : ""}
+                      </div>
+                      {!document.isVerified && (
+                        <div className="text-amber-700 dark:text-amber-400">Link unverified</div>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap justify-end gap-1.5 pt-2 border-t border-border">
+                      {document.fileUrl && (
+                        <a
+                          href={document.fileUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Open ${document.title}`}
+                          className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+                        >
+                          <ExternalLink className="h-4 w-4" />
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => void togglePublished(document)}
+                        aria-label={document.isPublished ? "Unpublish document" : "Publish document"}
+                        className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+                      >
+                        {document.isPublished ? <XCircle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEdit(document)}
+                        aria-label="Edit document"
+                        className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+                      >
+                        <Edit2 className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void deleteDocument(document)}
+                        aria-label="Delete document"
+                        className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto rounded-xl border border-border">
               <table className="w-full min-w-[760px] text-left text-sm">
                 <thead className="bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
                   <tr>
@@ -464,6 +541,7 @@ export default function AcademicRepositoryManager() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </section>
       </div>
@@ -474,22 +552,22 @@ export default function AcademicRepositoryManager() {
             onSubmit={handleSave}
             className="flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-border bg-card shadow-2xl sm:rounded-2xl"
           >
-            <div className="flex items-center justify-between border-b border-border px-5 py-4">
-              <div>
-                <h2 className="font-serif text-lg font-bold">{editing ? "Edit document" : "Add academic document"}</h2>
-                {editing?.sourceKey && <p className="mt-0.5 text-xs text-muted-foreground">Legacy record: {editing.sourceKey}</p>}
+            <div className="flex items-center justify-between gap-3 border-b border-border px-4 sm:px-5 py-4 shrink-0">
+              <div className="min-w-0">
+                <h2 className="font-serif text-lg font-bold truncate">{editing ? "Edit document" : "Add academic document"}</h2>
+                {editing?.sourceKey && <p className="mt-0.5 text-xs text-muted-foreground truncate">Legacy record: {editing.sourceKey}</p>}
               </div>
               <button
                 type="button"
                 onClick={() => setEditorOpen(false)}
                 aria-label="Close editor"
-                className="rounded-lg p-2 text-muted-foreground hover:bg-muted"
+                className="h-10 w-10 sm:h-auto sm:w-auto sm:p-2 inline-flex items-center justify-center rounded-lg text-muted-foreground hover:bg-muted shrink-0"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="grid gap-4 overflow-y-auto p-5 sm:grid-cols-2">
+            <div className="grid gap-4 overflow-y-auto overscroll-contain p-4 sm:p-5 sm:grid-cols-2">
               <label className="space-y-1 text-sm font-medium sm:col-span-2">
                 Subject / document title
                 <input required maxLength={240} value={form.title} onChange={(event) => updateForm("title", event.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2 outline-none focus:border-primary" />
@@ -582,9 +660,9 @@ export default function AcademicRepositoryManager() {
               )}
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-border px-5 py-4">
-              <button type="button" onClick={() => setEditorOpen(false)} className="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:bg-muted">Cancel</button>
-              <button type="submit" disabled={saving || uploading || form.semesters.length === 0} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 border-t border-border px-4 sm:px-5 py-4 shrink-0">
+              <button type="button" onClick={() => setEditorOpen(false)} className="w-full sm:w-auto min-h-11 sm:min-h-0 rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:bg-muted">Cancel</button>
+              <button type="submit" disabled={saving || uploading || form.semesters.length === 0} className="w-full sm:w-auto min-h-11 sm:min-h-0 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 Save document
               </button>

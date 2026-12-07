@@ -127,8 +127,8 @@ export default function LabDashboardPage() {
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-8">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
-        <div>
-          <div className="flex items-center gap-2">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-xl font-bold tracking-tight text-foreground">
               Laboratory & Workshop Operations
             </h1>
@@ -136,14 +136,14 @@ export default function LabDashboardPage() {
               LAB ASSISTANT
             </span>
           </div>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5 break-words">
             {data.staff.fullName} ({data.staff.employeeId}) • {data.staff.department} Laboratories
           </p>
         </div>
 
         <button
           onClick={fetchOverview}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold hover:bg-muted transition-colors"
+          className="w-full sm:w-auto min-h-11 sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl border border-border bg-card text-xs font-semibold hover:bg-muted transition-colors shrink-0"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           <span>Refresh</span>
@@ -232,7 +232,7 @@ export default function LabDashboardPage() {
                         )
                       )
                     }
-                    className="sm:col-span-2 rounded-lg border border-border bg-muted/30 px-3 py-1.5 text-xs outline-none focus:ring-1 focus:ring-indigo-600"
+                    className="sm:col-span-2 min-h-11 sm:min-h-0 rounded-lg border border-border bg-muted/30 px-3 py-2 sm:py-1.5 text-base sm:text-xs outline-none focus:ring-1 focus:ring-indigo-600"
                     placeholder="e.g., Systems 1-12 operational, maintenance scheduled..."
                   />
 
@@ -245,7 +245,7 @@ export default function LabDashboardPage() {
                         )
                       )
                     }
-                    className="rounded-lg border border-border bg-muted/30 px-2 py-1.5 text-xs outline-none focus:ring-1 focus:ring-indigo-600"
+                    className="min-h-11 sm:min-h-0 rounded-lg border border-border bg-muted/30 px-2.5 py-2 sm:py-1.5 text-base sm:text-xs outline-none focus:ring-1 focus:ring-indigo-600"
                   >
                     <option value="Operational">Operational</option>
                     <option value="Active">Active</option>
@@ -259,7 +259,7 @@ export default function LabDashboardPage() {
                   <button
                     onClick={() => handleUpdateFacility(facility.facilityId)}
                     disabled={savingFacilityId === facility.facilityId}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 transition shadow-sm"
+                    className="w-full sm:w-auto min-h-11 sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 transition shadow-sm"
                   >
                     <Save className="h-3 w-3" />
                     <span>
@@ -274,15 +274,15 @@ export default function LabDashboardPage() {
       </div>
 
       {/* Recent Lab Grievances Table */}
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
+      <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-bold">Recent Lab & Equipment Complaints</h2>
             <p className="text-xs text-muted-foreground">Broken hardware, network drops, or safety issues</p>
           </div>
           <Link
             href="/staff/lab/complaints"
-            className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+            className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline self-start sm:self-auto"
           >
             Manage All
           </Link>
@@ -293,8 +293,50 @@ export default function LabDashboardPage() {
             No lab equipment issues currently reported.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <>
+            {/* Mobile Recent Lab Tickets */}
+            <div className="md:hidden space-y-3">
+              {data.recentTickets.map((t) => (
+                <div key={t.id} className="rounded-xl border border-border bg-background p-4 space-y-2 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono font-bold text-foreground">{t.ticketNumber}</span>
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          t.urgency === "High"
+                            ? "bg-rose-500/10 text-rose-600"
+                            : "bg-muted text-muted-foreground"
+                        }`}
+                      >
+                        {t.urgency}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          t.status === "RESOLVED"
+                            ? "bg-emerald-500/10 text-emerald-600"
+                            : "bg-amber-500/10 text-amber-600"
+                        }`}
+                      >
+                        {t.status === "RESOLVED" ? <CheckCircle2 className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
+                        {t.status}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="font-medium">
+                    {t.studentName}{" "}
+                    <span className="text-muted-foreground font-mono text-[10px]">({t.rollNumber})</span>
+                  </div>
+                  <p className="text-muted-foreground leading-relaxed">{t.description}</p>
+                  <p className="text-muted-foreground text-[11px]">
+                    {new Date(t.createdAt).toLocaleDateString()}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full min-w-[660px] text-left text-xs">
               <thead className="border-b border-border text-muted-foreground bg-muted/20">
                 <tr>
                   <th className="p-3">Ticket No</th>
@@ -343,8 +385,9 @@ export default function LabDashboardPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
-          </div>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </div>

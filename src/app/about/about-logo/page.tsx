@@ -19,7 +19,7 @@ export default function AboutLogoPage() {
         </p>
       </div>
 
-      <div className="flex flex-col items-center gap-6 rounded-2xl border border-border bg-muted/10 p-6 sm:flex-row sm:items-start sm:p-8">
+      <div className="flex flex-col items-center gap-5 sm:gap-6 rounded-2xl border border-border bg-muted/10 p-4 sm:p-8 sm:flex-row sm:items-start">
         <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-2xl border border-border bg-card p-3 shadow-md">
           <Image
             src="/logo.png"

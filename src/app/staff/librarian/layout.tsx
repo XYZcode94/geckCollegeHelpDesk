@@ -31,7 +31,7 @@ export default function LibrarianLayout({
   ];
 
   return (
-    <div className="w-full min-h-screen bg-background text-foreground flex flex-col">
+    <div className="w-full bg-background text-foreground flex flex-col">
       {/* Sub-navigation bar */}
       <div className="border-b border-border bg-card/60 backdrop-blur-xs px-4 sm:px-6 lg:px-8 py-2.5">
         <div className="max-w-7xl mx-auto flex items-center gap-2 overflow-x-auto text-xs">
@@ -42,7 +42,7 @@ export default function LibrarianLayout({
               <Link
                 key={tab.href}
                 href={tab.href}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl whitespace-nowrap font-bold transition-colors ${
+                className={`inline-flex min-h-11 sm:min-h-9 items-center gap-2 px-3.5 py-2 rounded-xl whitespace-nowrap font-bold transition-colors ${
                   isActive
                     ? "bg-primary text-primary-foreground shadow-xs"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
@@ -56,7 +56,7 @@ export default function LibrarianLayout({
         </div>
       </div>
 
-      <div className="flex-1">{children}</div>
+      <div className="flex-1 min-w-0">{children}</div>
     </div>
   );
 }
