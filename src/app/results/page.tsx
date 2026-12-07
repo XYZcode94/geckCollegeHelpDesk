@@ -5,15 +5,17 @@ import {
   ResultsHubClientView,
   BEUExamItem,
 } from "@/components/results/ResultsHubClientView";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "BEU Examination Results & Grade Cards | GEC Kishanganj",
+export const metadata: Metadata = createPageMetadata({
+  path: "/results",
+  title: "BEU Examination Results & Grade Cards",
   description:
     "Official semester scorecards, provisional results, and back-paper grade archives affiliated with Bihar Engineering University (BEU), Patna.",
-};
+});
 
 export default async function ResultsHubPage() {
   let exams: BEUExamItem[] = [];

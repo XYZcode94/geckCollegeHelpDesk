@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Target, Compass, CheckCircle2 } from "lucide-react";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Vision & Mission | GEC Kishanganj",
-  description: "Institutional vision, strategic objectives, and operational mission statements.",
-};
+export const metadata: Metadata = createPageMetadata({
+  path: "/about/vision-mission",
+  title: "Institutional Vision & Mission",
+  description: "The published vision, mission, and guiding purpose of Government Engineering College Kishanganj.",
+});
 
 export default function VisionMissionPage() {
   return (

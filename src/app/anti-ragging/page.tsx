@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import { BackToHome } from "@/components/navigation/BackToHome";
 import { resolveFacultyPhoto } from "@/lib/facultyPhotoResolver";
 import { MemberAvatar } from "@/components/anti-ragging/MemberAvatar";
+import { createPageMetadata } from "@/lib/seo";
 import {
   Phone,
   Mail,
@@ -14,11 +15,12 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Internal Committee (IC) & Women Safety Cell | GEC Kishanganj",
+export const metadata = createPageMetadata({
+  path: "/anti-ragging",
+  title: "Internal Committee & Women Safety Cell",
   description:
-    "Statutory Internal Committee constituted under the Sexual Harassment of Women at Workplace Act 2013. Government of Bihar & AICTE compliance directives.",
-};
+    "Institutional Internal Committee and women-safety information, including published member and reporting details for Government Engineering College Kishanganj.",
+});
 
 export default async function AntiRaggingPage() {
   const [config, registeredStaffList] = await Promise.all([

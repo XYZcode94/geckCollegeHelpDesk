@@ -15,15 +15,17 @@ import {
   CheckCircle2,
   Compass,
 } from "lucide-react";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Campus Life, Hostels & Student Societies | GEC Kishanganj",
+export const metadata: Metadata = createPageMetadata({
+  path: "/campus",
+  title: "Campus Life, Hostels & Student Societies",
   description:
     "Explore residential hostels, dining services, sports grounds, and student-led robotics and technical societies at GEC Kishanganj.",
-};
+});
 
 interface CampusCardItem {
   slug: string;

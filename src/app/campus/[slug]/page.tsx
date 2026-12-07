@@ -4,6 +4,8 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import GrievanceCard from "@/components/GrievanceCard";
 import prisma from "@/lib/prisma";
+import { campusFeaturesData } from "@/data/campusData";
+import { createPageMetadata, normalizeRouteSlug } from "@/lib/seo";
 import {
   ArrowLeft,
   Sparkles,
@@ -28,7 +30,13 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const normalizedSlug = slug.toLowerCase().trim();
+  const normalizedSlug = normalizeRouteSlug(slug);
+  if (!normalizedSlug) {
+    return {
+      title: "Campus Page Not Found",
+      robots: { index: false, follow: false },
+    };
+  }
 
   try {
     const item = await prisma.campusFeature.findFirst({
@@ -36,17 +44,47 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       select: { name: true, description: true },
     });
     if (item) {
-      return {
-        title: `${item.name} | GEC Kishanganj`,
+      return createPageMetadata({
+        path: `/campus/${normalizedSlug}`,
+        title: item.name,
         description: item.description,
-      };
+      });
     }
-  } catch {
-    // fallback
+
+    const club = await prisma.campusClub.findFirst({
+      where: {
+        isActive: true,
+        OR: [
+          { slug: { equals: normalizedSlug, mode: "insensitive" } },
+          { slug: { equals: `/clubs/${normalizedSlug}`, mode: "insensitive" } },
+          { slug: { equals: `clubs/${normalizedSlug}`, mode: "insensitive" } },
+        ],
+      },
+      select: { name: true, description: true },
+    });
+    if (club) {
+      return createPageMetadata({
+        path: `/campus/${normalizedSlug}`,
+        title: club.name,
+        description: club.description,
+      });
+    }
+  } catch (error) {
+    console.warn("Campus metadata lookup failed; using static campus content:", error);
+  }
+
+  const staticFeature = campusFeaturesData[normalizedSlug];
+  if (staticFeature) {
+    return createPageMetadata({
+      path: `/campus/${normalizedSlug}`,
+      title: staticFeature.name,
+      description: staticFeature.description,
+    });
   }
 
   return {
-    title: "Campus Facility | GEC Kishanganj",
+    title: "Campus Page Not Found",
+    robots: { index: false, follow: false },
   };
 }
 
@@ -76,7 +114,8 @@ export async function generateStaticParams() {
 
 export default async function DedicatedCampusPage({ params }: Props) {
   const { slug } = await params;
-  const normalizedSlug = slug.toLowerCase().trim();
+  const normalizedSlug = normalizeRouteSlug(slug);
+  if (!normalizedSlug) notFound();
 
   let dbItem: {
     name: string;
@@ -258,6 +297,20 @@ export default async function DedicatedCampusPage({ params }: Props) {
         email: "mess@geckishanganj.ac.in",
         phone: "+91 1800-001-9911",
       },
+    };
+  } else if (!dbItem && campusFeaturesData[normalizedSlug]) {
+    const feature = campusFeaturesData[normalizedSlug];
+    dbItem = {
+      name: feature.name,
+      category: feature.category,
+      tagline: feature.tagline,
+      description: feature.description,
+      bannerImage: null,
+      actionUrl: null,
+      actionLabel: null,
+      highlights: feature.highlights,
+      scheduleData: feature.scheduleOrCapacity,
+      coordinator: feature.coordinator,
     };
   }
 

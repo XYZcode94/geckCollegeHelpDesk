@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Mail, Phone, MapPin, Building } from "lucide-react";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Contact Us | About GEC Kishanganj",
-  description: "Official contact directory for Government Engineering College Kishanganj.",
-};
+export const metadata: Metadata = createPageMetadata({
+  path: "/about/contact-us",
+  title: "Institutional Contact Directory",
+  description: "Published contact details for the Principal's Secretariat and public inquiry offices at Government Engineering College Kishanganj.",
+});
 
 export default function ContactUsPage() {
   return (

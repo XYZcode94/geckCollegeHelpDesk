@@ -4,15 +4,17 @@ import {
   ResourcesClientView,
   ResourceCardItem,
 } from "@/components/resources/ResourcesClientView";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Academic & Campus Resources | GEC Kishanganj",
+export const metadata: Metadata = createPageMetadata({
+  path: "/resources",
+  title: "Academic & Campus Resources",
   description:
-    "Central repository for university circulars, library portals, curriculum syllabi, and administrative desk records.",
-};
+    "Explore public academic resources, Bihar Engineering University circulars, library services, curriculum syllabi, academic schedules, and campus support information.",
+});
 
 const DEFAULT_RESOURCES: ResourceCardItem[] = [
   {

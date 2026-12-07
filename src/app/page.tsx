@@ -6,8 +6,22 @@ import {
   DepartmentSummary,
   NoticeSummary,
 } from "@/components/home/LandingClientView";
+import { createPageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = createPageMetadata({
+  path: "/",
+  title: "Government Engineering College Kishanganj",
+  description:
+    "Official portal for Government Engineering College Kishanganj, Bihar, with admissions, engineering departments, academic notices, results, resources, and campus information.",
+  keywords: [
+    "Government Engineering College Kishanganj",
+    "GEC Kishanganj",
+    "Engineering college in Bihar",
+  ],
+});
 
 export default async function CollegeLandingPage() {
   let departments: DepartmentSummary[] = [];

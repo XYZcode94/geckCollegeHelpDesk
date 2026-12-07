@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DEPARTMENTS, Department as StaticDepartment } from "@/data/departments";
 import prisma from "@/lib/prisma";
+import { createPageMetadata, normalizeRouteSlug } from "@/lib/seo";
 import { resolveFacultyPhoto } from "@/lib/facultyPhotoResolver";
 import { FacultyGridAvatar } from "@/components/faculty/FacultyGridAvatar";
 import {
@@ -22,9 +23,66 @@ import {
   Award,
   Layers
 } from "lucide-react";
+import type { Metadata } from "next";
 
 interface Props {
   params: Promise<{ id: string }>;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const normalizedId = id.toLowerCase().trim();
+
+  try {
+    const department = await prisma.department.findFirst({
+      where: {
+        OR: [
+          { id: normalizedId },
+          { code: { equals: normalizedId, mode: "insensitive" } },
+          { slug: { equals: normalizedId, mode: "insensitive" } },
+        ],
+      },
+      select: { name: true, code: true, slug: true, overview: true, description: true },
+    });
+
+    if (department) {
+      const canonicalSlug =
+        normalizeRouteSlug(department.slug || "") ||
+        normalizeRouteSlug(department.code) ||
+        normalizedId;
+      return createPageMetadata({
+        path: `/departments/${canonicalSlug}`,
+        title: `${department.name} Department`,
+        description:
+          department.overview ||
+          department.description ||
+          `Department information, academic resources, and programme details for ${department.name} at GEC Kishanganj.`,
+      });
+    }
+  } catch (error) {
+    console.warn("Department metadata lookup failed; using static department data:", error);
+  }
+
+  const department =
+    DEPARTMENTS[normalizedId] ||
+    Object.values(DEPARTMENTS).find(
+      (item) =>
+        item.code.toLowerCase() === normalizedId ||
+        item.slug.toLowerCase() === normalizedId
+    );
+
+  if (!department) {
+    return {
+      title: "Department Not Found",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  return createPageMetadata({
+    path: `/departments/${normalizeRouteSlug(department.slug) || department.id}`,
+    title: `${department.name} Department`,
+    description: department.overview,
+  });
 }
 
 interface JsonFacultyItem {

@@ -7,15 +7,12 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import SiteShell from "@/components/SiteShell";
 import ScrollTransitions from "@/components/ScrollTransitions";
 import prisma from "@/lib/prisma";
+import { absoluteUrl, SITE_URL } from "@/lib/seo";
 
 const manrope = Manrope({
   subsets: ["latin"],
   display: "swap",
 });
-
-const siteUrl =
-  process.env.SITE_URL ||
-  "https://geckcollegehelpdesk.vercel.app/";
 
 export const viewport: Viewport = {
   themeColor: [
@@ -27,7 +24,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
 
   title: {
     default: "Government Engineering College Kishanganj | Official Portal",
@@ -39,50 +36,72 @@ export const metadata: Metadata = {
 
   applicationName: "GEC Kishanganj Portal",
 
+  icons: {
+    icon: [
+      {
+        url: "/favicon/favicon.ico",
+        type: "image/x-icon",
+        sizes: "any",
+      },
+      {
+        url: "/favicon/favicon-16x16-dark.png",
+        type: "image/png",
+        sizes: "16x16",
+        media: "(prefers-color-scheme: dark)",
+      },
+      {
+        url: "/favicon/favicon-16x16-light.png",
+        type: "image/png",
+        sizes: "16x16",
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        url: "/favicon/favicon-32x32.png",
+        type: "image/png",
+        sizes: "32x32",
+      },
+      {
+        url: "/favicon/favicon-48x48.png",
+        type: "image/png",
+        sizes: "48x48",
+      },
+      {
+        url: "/favicon/favicon-96x96.png",
+        type: "image/png",
+        sizes: "96x96",
+      },
+    ],
+    apple: [
+      {
+        url: "/favicon/apple-touch-icon.png",
+        type: "image/png",
+        sizes: "256x256",
+      },
+    ],
+  },
+
+  manifest: "/favicon/manifest.json",
+
   authors: [
     {
       name: "Government Engineering College Kishanganj",
-      url: siteUrl,
+      url: SITE_URL,
     },
   ],
 
   creator: "GEC Kishanganj Technical Team",
   publisher: "Government Engineering College Kishanganj",
 
-  keywords: [
-    "GEC Kishanganj",
-    "Government Engineering College Kishanganj",
-    "Engineering Admissions Bihar",
-    "BCECEB Engineering",
-    "AKU Patna",
-    "BEU Bihar",
-    "Bihar Engineering University",
-    "CSE Department GEC Kishanganj",
-    "AI ML Engineering Bihar",
-    "Semester Results Kishanganj",
-  ],
-
-  alternates: {
-    canonical: "./",
-  },
-
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: siteUrl,
+    url: SITE_URL,
     siteName: "Government Engineering College Kishanganj",
     title: "Government Engineering College Kishanganj | Official Portal",
     description:
       "Access student notifications, academic circulars, campus helplines, and department desks at GEC Kishanganj.",
 
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Government Engineering College Kishanganj Campus Overview",
-      },
-    ],
+    images: [absoluteUrl("/opengraph-image")],
   },
 
   twitter: {
@@ -90,12 +109,15 @@ export const metadata: Metadata = {
     title: "Government Engineering College Kishanganj",
     description:
       "Official academic portal: Notices, examination results, admissions, and campus utilities.",
-    images: ["/og-image.jpg"],
+    images: [absoluteUrl("/opengraph-image")],
   },
 
   // Google Search Console Verification
   verification: {
     google: "JPfAuH80VuolNoFCXmsbA0KReQKQXd_mRkoPyncCgY4",
+    ...(process.env.BING_SITE_VERIFICATION?.trim()
+      ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION.trim() } }
+      : {}),
   },
 
   robots: {
@@ -109,12 +131,36 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+};
 
-  icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon-16x16.png",
-    apple: "/apple-touch-icon.png",
-  },
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "EducationalOrganization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Government Engineering College Kishanganj",
+      alternateName: "GEC Kishanganj",
+      url: SITE_URL,
+      logo: absoluteUrl("/logo.png"),
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Mahesh Bathana",
+        addressLocality: "Kishanganj",
+        addressRegion: "Bihar",
+        postalCode: "855107",
+        addressCountry: "IN",
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: "Government Engineering College Kishanganj",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      inLanguage: "en-IN",
+    },
+  ],
 };
 
 export default async function RootLayout({
@@ -158,6 +204,12 @@ export default async function RootLayout({
         suppressHydrationWarning
         className={`${manrope.className} min-h-svh flex flex-col bg-background text-foreground antialiased transition-colors duration-300`}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          }}
+        />
         {/* Google Tag Manager (noscript) */}
         <noscript>
           <iframe

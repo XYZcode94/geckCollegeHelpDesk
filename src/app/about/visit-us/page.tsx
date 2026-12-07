@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { MapPin, Navigation, Clock, Loader2 } from "lucide-react";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Visit Us | GEC Kishanganj",
-  description: "Directions and travel guide to Government Engineering College Kishanganj.",
-};
+export const metadata: Metadata = createPageMetadata({
+  path: "/about/visit-us",
+  title: "Visit Government Engineering College Kishanganj",
+  description: "Campus address and travel information for the GEC Kishanganj campus at Mahesh Bathana, Kishanganj, Bihar.",
+});
 
 export default function VisitUsPage() {
   return (

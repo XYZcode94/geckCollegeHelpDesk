@@ -46,6 +46,20 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      ...[
+        "/admin/:path*",
+        "/staff/:path*",
+        "/student/:path*",
+        "/dashboard/:path*",
+        "/reset-password",
+        "/grievances/track",
+        "/sitemap-directory",
+        "/developer",
+        "/faculty/:path*",
+      ].map((source) => ({
+        source,
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      })),
     ];
   },
   async redirects() {

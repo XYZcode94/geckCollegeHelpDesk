@@ -17,8 +17,14 @@ import {
   ShieldCheck,
   UserCheck,
 } from "lucide-react";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Faculty Profile",
+  description: "Faculty profile information at Government Engineering College Kishanganj.",
+  robots: { index: false, follow: false },
+};
 
 interface Props {
   params: Promise<{ id: string }>;

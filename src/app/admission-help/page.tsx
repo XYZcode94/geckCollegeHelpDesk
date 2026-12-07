@@ -5,15 +5,17 @@ import {
   AdmissionHelpClientView,
   DepartmentBranch,
 } from "@/components/admission/AdmissionHelpClientView";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Admissions & Verification Helpdesk 2026 | GEC Kishanganj",
+export const metadata: Metadata = createPageMetadata({
+  path: "/admission-help",
+  title: "Admissions & Verification Helpdesk",
   description:
-    "Official counseling reporting procedure, document verification checklist, BSCC course fee structures, and approved intake for GEC Kishanganj.",
-};
+    "Official candidate reporting procedure, document verification checklist, Bihar Student Credit Card guidance, and engineering programme intake at GEC Kishanganj.",
+});
 
 export default async function AdmissionHelpPage() {
   let departments: DepartmentBranch[] = [];

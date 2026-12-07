@@ -1,31 +1,23 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.SITE_URL || "https://geckcollegehelpdesk.vercel.app/";
-
   return {
-    rules: [
-      {
-        userAgent: "*",
-        allow: "/",
-        disallow: [
-          "/staff/dashboard",
-          "/student/dashboard",
-          "/api/",
-          "/admin/",
-        ],
-      },
-      {
-        userAgent: "Googlebot",
-        allow: "/",
-        disallow: [
-          "/staff/dashboard",
-          "/student/dashboard",
-          "/api/",
-          "/admin/",
-        ],
-      },
-    ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    rules: {
+      userAgent: "*",
+      allow: "/",
+      disallow: [
+        "/admin",
+        "/staff",
+        "/student/",
+        "/dashboard",
+        "/api",
+        "/reset-password",
+        "/grievances/track",
+        "/sitemap-directory",
+        "/developer",
+      ],
+    },
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

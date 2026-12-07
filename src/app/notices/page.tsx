@@ -4,15 +4,17 @@ import {
   NoticesClientView,
   NoticeItem,
 } from "@/components/notices/NoticesClientView";
+import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Notices & Circulars | GEC Kishanganj",
+export const metadata: Metadata = createPageMetadata({
+  path: "/notices",
+  title: "Notices & Circulars",
   description:
     "Official regulatory orders, academic calendars, exam datesheets, and administrative circulars of Government Engineering College Kishanganj.",
-};
+});
 
 export default async function NoticesPage() {
   let notices: NoticeItem[] = [];

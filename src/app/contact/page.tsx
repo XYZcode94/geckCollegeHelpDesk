@@ -6,8 +6,17 @@ import {
   DepartmentOption,
   EmergencyHelpline,
 } from "@/components/contact/ContactClientView";
+import { createPageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = createPageMetadata({
+  path: "/contact",
+  title: "Contact Government Engineering College Kishanganj",
+  description:
+    "Find published campus contact information, office details, and public inquiry options for Government Engineering College Kishanganj.",
+});
 
 export default async function ContactPage() {
   let departments: DepartmentOption[] = [];

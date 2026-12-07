@@ -12,12 +12,15 @@ import {
   LifeBuoy,
   Compass,
 } from "lucide-react";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
+  path: "/sitemap-directory",
   title: "Public Site Map & Navigation Tree",
   description:
     "Complete structural hierarchy and visual directory of public academic portals, departments, and services.",
-};
+  robots: { index: false, follow: true },
+});
 
 interface SiteNode {
   title: string;

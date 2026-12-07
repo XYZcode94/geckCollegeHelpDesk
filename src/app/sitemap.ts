@@ -1,169 +1,133 @@
 import type { MetadataRoute } from "next";
 import prisma from "@/lib/prisma";
+import { campusFeaturesData } from "@/data/campusData";
+import { DEPARTMENTS } from "@/data/departments";
+import { galleryAlbums } from "@/data/galleryData";
+import {
+  absoluteUrl,
+  normalizeRouteSlug,
+  uniqueSitemapEntries,
+} from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
+
+const PUBLIC_ROUTES = [
+  "/",
+  "/about/about-logo",
+  "/about/administration",
+  "/about/affiliation",
+  "/about/contact-us",
+  "/about/history",
+  "/about/principals-message",
+  "/about/vision-mission",
+  "/about/visit-us",
+  "/admission-help",
+  "/anti-ragging",
+  "/campus",
+  "/campus/dining-schedules",
+  "/campus/hostels",
+  "/campus/sports-society",
+  "/contact",
+  "/departments",
+  "/gallery",
+  "/notices",
+  "/resources",
+  "/results",
+  "/student-helpdesk",
+] as const;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.SITE_URL || "https://geckcollegehelpdesk.vercel.app/";
+  const staticRoutes: MetadataRoute.Sitemap = PUBLIC_ROUTES.map((path) => ({
+    url: absoluteUrl(path),
+  }));
+  const [departments, resources, features, clubs, albums] = await Promise.all([
+    prisma.department
+      .findMany({
+        select: { slug: true, code: true, updatedAt: true },
+      })
+      .catch((error) => {
+        console.warn("Department sitemap collection skipped:", error);
+        return [];
+      }),
+    prisma.campusResource
+      .findMany({
+        where: { isActive: true },
+        select: { slug: true, updatedAt: true },
+      })
+      .catch((error) => {
+        console.warn("Resource sitemap collection skipped:", error);
+        return [];
+      }),
+    prisma.campusFeature
+      .findMany({
+        select: { slug: true, updatedAt: true },
+      })
+      .catch((error) => {
+        console.warn("Campus feature sitemap collection skipped:", error);
+        return [];
+      }),
+    prisma.campusClub
+      .findMany({
+        where: { isActive: true },
+        select: { slug: true, updatedAt: true },
+      })
+      .catch((error) => {
+        console.warn("Campus club sitemap collection skipped:", error);
+        return [];
+      }),
+    prisma.galleryAlbum
+      .findMany({
+        where: { isPublished: true, archivedAt: null },
+        select: { id: true, updatedAt: true },
+      })
+      .catch((error) => {
+        console.warn("Gallery sitemap collection skipped:", error);
+        return null;
+      }),
+  ]);
 
-  // 1. Static Core Pages
-  const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: `${baseUrl}`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/notices`,
-      lastModified: new Date(),
-      changeFrequency: "hourly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/results`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/admission-help`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/sitemap-directory`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/gallery`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/developer`,
-      lastModified: new Date(),
-      changeFrequency: "yearly",
-      priority: 0.4,
-    },
-    // Campus sections
-    {
-      url: `${baseUrl}/campus`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/campus/hostel`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/campus/mess`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/campus/eyantra-club`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    // Academic Departments
-    {
-      url: `${baseUrl}/departments`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/departments/cse`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/departments/aiml`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/departments/ece`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/departments/ee`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/departments/mech`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/departments/civil`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    // Academic Resources
-    {
-      url: `${baseUrl}/resources`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/resources/library`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/resources/calendar`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
+  const dynamicRoutes: MetadataRoute.Sitemap = [
+    ...(departments.length === 0
+      ? Object.values(DEPARTMENTS).map((department) => ({
+          url: absoluteUrl(
+            `/departments/${normalizeRouteSlug(department.slug) || department.id}`
+          ),
+        }))
+      : []),
+    ...departments.flatMap((department) => {
+      const slug =
+        normalizeRouteSlug(department.slug || "") ||
+        normalizeRouteSlug(department.code);
+      return slug
+        ? [{ url: absoluteUrl(`/departments/${slug}`), lastModified: department.updatedAt }]
+        : [];
+    }),
+    ...resources.flatMap((resource) => {
+      const slug = normalizeRouteSlug(resource.slug);
+      return slug && slug !== "notices"
+        ? [{ url: absoluteUrl(`/resources/${slug}`), lastModified: resource.updatedAt }]
+        : [];
+    }),
+    ...Object.values(campusFeaturesData).map((feature) => ({
+      url: absoluteUrl(`/campus/${feature.slug}`),
+    })),
+    ...features.flatMap((feature) => {
+      const slug = normalizeRouteSlug(feature.slug);
+      return slug ? [{ url: absoluteUrl(`/campus/${slug}`), lastModified: feature.updatedAt }] : [];
+    }),
+    ...clubs.flatMap((club) => {
+      const slug = normalizeRouteSlug(club.slug.replace(/^\/?clubs\//i, ""));
+      return slug ? [{ url: absoluteUrl(`/campus/${slug}`), lastModified: club.updatedAt }] : [];
+    }),
+    ...(albums
+      ? albums.map((album) => ({
+          url: absoluteUrl(`/gallery/${encodeURIComponent(album.id)}`),
+          lastModified: album.updatedAt,
+        }))
+      : galleryAlbums.map((album) => ({
+          url: absoluteUrl(`/gallery/${encodeURIComponent(album.id)}`),
+        }))),
   ];
 
-  // 2. Direct Prisma Queries with matching schema fields
-  let noticeRoutes: MetadataRoute.Sitemap = [];
-  try {
-    const notices = await prisma.notice.findMany({
-      select: {
-        id: true,
-        date: true,
-      },
-      take: 500,
-      orderBy: { date: "desc" },
-    });
-
-    noticeRoutes = notices.map((notice) => ({
-      url: `${baseUrl}/notices/${notice.id}`,
-      lastModified: notice.date || new Date(),
-      changeFrequency: "weekly" as const,
-      priority: 0.7,
-    }));
-  } catch (err) {
-    console.warn("Notice dynamic sitemap collection skipped:", err);
-  }
-
-  return [...staticRoutes, ...noticeRoutes];
+  return uniqueSitemapEntries([...staticRoutes, ...dynamicRoutes]);
 }

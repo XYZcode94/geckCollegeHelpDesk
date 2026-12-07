@@ -3,8 +3,17 @@ import SportsSocietyClient from "@/components/campus/SportsSocietyClient";
 import { SPORTS_SOCIETY_DEFAULTS } from "@/data/sportsSocietyDefaults";
 import { getSportsSocietyContent } from "@/lib/sports-society-db";
 import { Award, Trophy } from "lucide-react";
+import { createPageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = createPageMetadata({
+  path: "/campus/sports-society",
+  title: "Sports Society & Varsity Teams",
+  description:
+    "Learn about the four-house sports society, varsity teams, sports activities, and published campus athletics information at GEC Kishanganj.",
+});
 
 export default async function SportsSocietyPage() {
   let content = SPORTS_SOCIETY_DEFAULTS;
