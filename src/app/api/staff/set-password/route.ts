@@ -4,7 +4,7 @@ import { jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { validatePassword } from "@/lib/passwordValidator";
-import { getJwtSecret } from "@/lib/auth";
+import { getBearerToken, getJwtSecret, isMobileBearerRequested } from "@/lib/auth";
 import {
   getStaffSession,
   createStaffSession,
@@ -82,14 +82,18 @@ export async function POST(req: Request) {
     const cookieStore = await cookies();
     const rawHeaders = req.headers.get("cookie");
 
+    const bearerToken = await getBearerToken(req);
+
     const tempToken =
       cookieStore.get("staff_temp_token")?.value ||
       getRawCookie(rawHeaders, "staff_temp_token") ||
-      bodyTempToken;
+      bodyTempToken ||
+      bearerToken;
 
     const sessionToken =
       cookieStore.get("staff_session")?.value ||
-      getRawCookie(rawHeaders, "staff_session");
+      getRawCookie(rawHeaders, "staff_session") ||
+      bearerToken;
 
     let targetStaffId: string | null = null;
 
@@ -228,22 +232,7 @@ export async function POST(req: Request) {
     // 7. Establish Permanent Session & Resolve Dashboard
     const redirectUrl = resolveStaffDashboard(updatedStaff.role, updatedStaff.department);
 
-    const response = NextResponse.json({
-      success: true,
-      message: "Permanent password configured successfully. Redirecting...",
-      redirectUrl,
-      staff: updatedStaff,
-    });
-
-    // Purge temporary provisional token
-    response.cookies.set("staff_temp_token", "", {
-      path: "/",
-      expires: new Date(0),
-      maxAge: 0,
-    });
-
-    // Create authenticated operational session cookie
-    await createStaffSession({
+    const permanentToken = await createStaffSession({
       staffId: updatedStaff.id,
       employeeId: updatedStaff.employeeId,
       email: updatedStaff.email,
@@ -252,6 +241,23 @@ export async function POST(req: Request) {
       department: updatedStaff.department,
       hostelScope: updatedStaff.hostelScope || undefined,
       mustChangePassword: false,
+    });
+
+    const response = NextResponse.json({
+      success: true,
+      message: "Permanent password configured successfully. Redirecting...",
+      redirectUrl,
+      ...(isMobileBearerRequested(req)
+        ? { accessToken: permanentToken, tokenType: "Bearer" }
+        : {}),
+      staff: updatedStaff,
+    });
+
+    // Purge temporary provisional token
+    response.cookies.set("staff_temp_token", "", {
+      path: "/",
+      expires: new Date(0),
+      maxAge: 0,
     });
 
     return response;

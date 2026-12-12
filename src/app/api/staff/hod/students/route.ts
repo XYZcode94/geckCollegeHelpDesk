@@ -1,13 +1,10 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { verifyStaffSession } from "@/lib/auth";
+import { getStaffSession } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 
 export async function GET(request: Request) {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("staff_session")?.value;
-    const session = await verifyStaffSession(token);
+    const session = await getStaffSession(request);
 
     if (!session || (session.role !== "HOD" && session.role !== "SUPER_ADMIN" && session.role !== "ADMIN")) {
       return NextResponse.json({ success: false, message: "Unauthorized HOD access." }, { status: 403 });

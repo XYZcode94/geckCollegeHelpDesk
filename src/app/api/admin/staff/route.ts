@@ -5,7 +5,7 @@ import bcrypt from "bcryptjs";
 import { jwtVerify } from "jose";
 import nodemailer from "nodemailer";
 import prisma from "@/lib/prisma";
-import { getJwtSecret } from "@/lib/auth";
+import { getUnifiedAdminSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -122,21 +122,7 @@ const STAFF_HIERARCHY_MAP: Record<
 };
 
 async function verifyAdminAuth() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("admin_session")?.value;
-
-  if (!token) return null;
-
-  try {
-    const { payload } = await jwtVerify(token, getJwtSecret());
-    const role = String(payload.role || "").toUpperCase();
-    if (role === "ADMIN" || role === "SUPER_ADMIN") {
-      return payload;
-    }
-    return null;
-  } catch {
-    return null;
-  }
+  return await getUnifiedAdminSession();
 }
 
 function generateSecureTempPassword(): string {

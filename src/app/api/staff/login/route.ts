@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 import { SignJWT } from "jose";
 import prisma from "@/lib/prisma";
-import { createStaffSession, getJwtSecret, type StaffRoleType } from "@/lib/auth";
+import { createStaffSession, getJwtSecret, isMobileBearerRequested, type StaffRoleType } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -132,7 +132,7 @@ export async function POST(req: Request) {
     // Clear provisional token if present
     cookieStore.delete("staff_temp_token");
 
-    await createStaffSession({
+    const staffToken = await createStaffSession({
       staffId: staff.id,
       employeeId: staff.employeeId,
       email: staff.email,
@@ -150,6 +150,9 @@ export async function POST(req: Request) {
       message: "Authentication successful.",
       mustChangePassword: false,
       redirectUrl: targetDashboard,
+      ...(isMobileBearerRequested(req)
+        ? { accessToken: staffToken, tokenType: "Bearer" }
+        : {}),
       user: {
         id: staff.id,
         employeeId: staff.employeeId,

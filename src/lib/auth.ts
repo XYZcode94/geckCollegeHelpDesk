@@ -1,5 +1,36 @@
 import { SignJWT, jwtVerify, type JWTPayload } from "jose";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+
+// ============================================================
+// Mobile Bearer Helpers (Additive & Web-Safe)
+// ============================================================
+
+export function extractBearerFromHeader(authHeader: string | null | undefined): string | null {
+  if (!authHeader || typeof authHeader !== "string") return null;
+  const trimmed = authHeader.trim();
+  if (!trimmed.toLowerCase().startsWith("bearer ")) return null;
+  const token = trimmed.slice(7).trim();
+  return token.length > 0 ? token : null;
+}
+
+export async function getBearerToken(request?: Request): Promise<string | null> {
+  if (request) {
+    const direct = extractBearerFromHeader(request.headers.get("authorization"));
+    if (direct) return direct;
+  }
+  try {
+    const headerStore = await headers();
+    return extractBearerFromHeader(headerStore.get("authorization"));
+  } catch {
+    return null;
+  }
+}
+
+export function isMobileBearerRequested(request: Request): boolean {
+  const platform = request.headers.get("x-client-platform")?.toLowerCase().trim();
+  const mode = request.headers.get("x-auth-mode")?.toLowerCase().trim();
+  return platform === "android" || platform === "ios" || platform === "mobile" || mode === "bearer";
+}
 
 // ============================================================
 // Configuration & Keys
@@ -237,10 +268,10 @@ export async function verifyStudentSession(token: string | undefined): Promise<S
   }
 }
 
-export async function getStudentSession(): Promise<StudentSession | null> {
+export async function getStudentSession(request?: Request): Promise<StudentSession | null> {
   try {
     const cookieStore = await cookies();
-    const token = cookieStore.get(STUDENT_COOKIE)?.value;
+    const token = cookieStore.get(STUDENT_COOKIE)?.value || (await getBearerToken(request)) || undefined;
     return await verifyStudentSession(token);
   } catch {
     return null;
@@ -330,11 +361,54 @@ export async function verifyStaffSession(token: string | undefined): Promise<Sta
   }
 }
 
-export async function getStaffSession(): Promise<StaffSession | null> {
+export async function getStaffSession(request?: Request): Promise<StaffSession | null> {
   try {
     const cookieStore = await cookies();
-    const token = cookieStore.get(STAFF_COOKIE)?.value;
+    const token = cookieStore.get(STAFF_COOKIE)?.value || (await getBearerToken(request)) || undefined;
     return await verifyStaffSession(token);
+  } catch {
+    return null;
+  }
+}
+
+export type UnifiedAdminSession = {
+  id: string;
+  employeeId?: string;
+  email?: string;
+  fullName?: string;
+  role: "ADMIN" | "SUPER_ADMIN";
+};
+
+export async function verifyAdminJwtToken(
+  token: string | undefined
+): Promise<UnifiedAdminSession | null> {
+  if (!token || typeof token !== "string") return null;
+  try {
+    const { payload } = await jwtVerify(token, getJwtSecret(), {
+      algorithms: ["HS256"],
+    });
+    const role = String(payload.role || "").toUpperCase();
+    if (role !== "ADMIN" && role !== "SUPER_ADMIN") return null;
+    return {
+      id: typeof payload.id === "string" ? payload.id : String(payload.adminId || "ADMIN"),
+      employeeId: typeof payload.employeeId === "string" ? payload.employeeId : undefined,
+      email: typeof payload.email === "string" ? payload.email : undefined,
+      fullName: typeof payload.fullName === "string" ? payload.fullName : undefined,
+      role: role as "ADMIN" | "SUPER_ADMIN",
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function getUnifiedAdminSession(
+  request?: Request
+): Promise<UnifiedAdminSession | null> {
+  try {
+    const cookieStore = await cookies();
+    const token =
+      cookieStore.get(ADMIN_COOKIE)?.value || (await getBearerToken(request)) || undefined;
+    return await verifyAdminJwtToken(token);
   } catch {
     return null;
   }

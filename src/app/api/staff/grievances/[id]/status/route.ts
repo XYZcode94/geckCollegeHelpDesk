@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { verifyStaffSession } from "@/lib/auth";
+import { getStaffSession } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 
 export async function PATCH(
@@ -9,9 +8,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("staff_session")?.value;
-    const session = await verifyStaffSession(token);
+    const session = await getStaffSession(req);
 
     if (!session) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 401 });

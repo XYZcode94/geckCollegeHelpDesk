@@ -6,7 +6,7 @@ import { jwtVerify } from "jose";
 import nodemailer from "nodemailer";
 import prisma from "@/lib/prisma";
 import { getAuthorizedStaff } from "@/lib/authorization";
-import { getAdminSession, getJwtSecret } from "@/lib/auth";
+import { getAdminSession, getBearerToken, getJwtSecret } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -163,13 +163,13 @@ async function generateUniqueEmployeeId(): Promise<string> {
 }
 
 async function checkAdminPrivilege(): Promise<boolean> {
-  // Check standard admin_session cookie first
+  // Check standard admin_session cookie or Bearer token first
   const cookieStore = await cookies();
-  const adminCookie = cookieStore.get("admin_session")?.value;
+  const adminToken = cookieStore.get("admin_session")?.value || (await getBearerToken());
 
-  if (adminCookie) {
+  if (adminToken) {
     try {
-      const { payload } = await jwtVerify(adminCookie, getJwtSecret());
+      const { payload } = await jwtVerify(adminToken, getJwtSecret());
       const role = String(payload.role || "").toUpperCase();
       if (role === "ADMIN" || role === "SUPER_ADMIN") return true;
     } catch {

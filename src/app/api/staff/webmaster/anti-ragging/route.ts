@@ -6,6 +6,14 @@ const ALLOWED_ROLES = ["WEBMASTER", "ADMIN", "SUPER_ADMIN"];
 
 export async function GET() {
   try {
+    const auth = await getAuthorizedStaff();
+    if (!auth || !ALLOWED_ROLES.includes(auth.session.role)) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized." },
+        { status: 403 }
+      );
+    }
+
     const [config, allFaculty] = await Promise.all([
       prisma.antiRaggingConfig.findUnique({
         where: { id: "default" },

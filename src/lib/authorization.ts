@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import prisma from "@/lib/prisma";
-import { verifyStaffSession, type StaffRoleType, type StaffSession } from "@/lib/auth";
+import { getBearerToken, verifyStaffSession, type StaffRoleType, type StaffSession } from "@/lib/auth";
 
 // ============================================================
 // Granular Permission Matrix
@@ -222,7 +222,7 @@ export interface AuthorizedStaffContext {
  */
 export async function getAuthorizedStaff(): Promise<AuthorizedStaffContext | null> {
   const cookieStore = await cookies();
-  const token = cookieStore.get("staff_session")?.value;
+  const token = cookieStore.get("staff_session")?.value || (await getBearerToken()) || undefined;
   const session = await verifyStaffSession(token);
 
   if (!session) return null;
