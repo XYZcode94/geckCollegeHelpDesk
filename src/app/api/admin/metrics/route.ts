@@ -1,31 +1,17 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { jwtVerify } from "jose";
 import prisma from "@/lib/prisma";
-import { getJwtSecret } from "@/lib/auth";
+import { getUnifiedAdminSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    // 1. Authenticate administrative session
-    const cookieStore = await cookies();
-    const token = cookieStore.get("admin_session")?.value;
+    // 1. Authenticate administrative session (cookie or Bearer)
+    const adminPayload = await getUnifiedAdminSession();
 
-    if (!token) {
+    if (!adminPayload) {
       return NextResponse.json(
-        { success: false, message: "Unauthorized: Administrative session missing." },
-        { status: 401 }
-      );
-    }
-
-    let adminPayload: any;
-    try {
-      const { payload } = await jwtVerify(token, getJwtSecret());
-      adminPayload = payload;
-    } catch {
-      return NextResponse.json(
-        { success: false, message: "Unauthorized: Invalid or expired admin session." },
+        { success: false, message: "Unauthorized: Administrative session missing or invalid." },
         { status: 401 }
       );
     }

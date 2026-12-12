@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
-import { createStudentSession } from "@/lib/auth";
+import { createStudentSession, isMobileBearerRequested } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -55,13 +55,16 @@ export async function POST(request: Request) {
     }
 
     // 4. Create Secure HTTP-Only Cookie Session via jose
-    await createStudentSession(student.id, student.email);
+    const sessionToken = await createStudentSession(student.id, student.email);
 
     // 5. Return safe payload (Strictly excluding passwordHash, resetToken, etc.)
     return NextResponse.json(
       {
         success: true,
         message: "Login successful.",
+        ...(isMobileBearerRequested(request)
+          ? { accessToken: sessionToken, tokenType: "Bearer" }
+          : {}),
         student: {
           id: student.id,
           fullName: student.fullName,

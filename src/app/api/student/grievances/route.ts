@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import crypto from "crypto";
-import { cookies } from "next/headers";
-import { verifyStudentSession } from "@/lib/auth";
+import { getStudentSession } from "@/lib/auth";
 import { resolveGrievanceRecipient } from "@/lib/routingEngine";
 
 // Unique ticket identifier generator
@@ -13,10 +12,8 @@ const generateTicketNumber = () => {
 
 export async function POST(request: Request) {
   try {
-    // 1. Authenticate using HTTP-only cookie session
-    const cookieStore = await cookies();
-    const token = cookieStore.get("student_session")?.value;
-    const session = await verifyStudentSession(token);
+    // 1. Authenticate using HTTP-only cookie or Bearer session
+    const session = await getStudentSession(request);
 
     if (!session || !session.email) {
       return NextResponse.json(
@@ -112,9 +109,7 @@ export async function POST(request: Request) {
 
 export async function GET(request: Request) {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("student_session")?.value;
-    const session = await verifyStudentSession(token);
+    const session = await getStudentSession(request);
 
     if (!session || !session.email) {
       return NextResponse.json(

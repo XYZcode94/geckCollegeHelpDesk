@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import nodemailer from "nodemailer";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
-import { verifyStudentSession } from "@/lib/auth";
+import { getStudentSession } from "@/lib/auth";
 import { randomInt } from "node:crypto";
 
 export async function POST(req: Request) {
@@ -18,8 +17,7 @@ export async function POST(req: Request) {
     }
 
     const cleanNewEmail = newEmail.toLowerCase().trim();
-    const cookieStore = await cookies();
-    const session = await verifyStudentSession(cookieStore.get("student_session")?.value);
+    const session = await getStudentSession(req);
     if (!session) {
       return NextResponse.json(
         { success: false, message: "Please log in to change your email address." },
