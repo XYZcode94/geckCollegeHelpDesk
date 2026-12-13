@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { getAndroidAppConfig } from "@/lib/androidAppConfig";
+import { resolveAndroidReleaseMetadata } from "@/lib/vercelBlobRelease";
 
 const DOWNLOAD_COUNTER_ID = "android_app_downloads";
 
 export async function GET(request: Request) {
-  const config = getAndroidAppConfig();
+  const config = await resolveAndroidReleaseMetadata();
   const url = new URL(request.url);
   const track = url.searchParams.get("track") !== "0";
 
@@ -20,11 +20,7 @@ export async function GET(request: Request) {
       .catch(() => {});
   }
 
-  const target = config.apkUrl.startsWith("/")
-    ? new URL(config.apkUrl, url.origin).toString()
-    : config.apkUrl;
-
-  return NextResponse.redirect(target, {
+  return NextResponse.redirect(config.apkUrl, {
     status: 307,
     headers: {
       "Cache-Control": "no-store, must-revalidate",
