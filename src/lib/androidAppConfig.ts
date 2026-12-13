@@ -9,17 +9,19 @@ export interface AndroidAppConfig {
   minAndroid: string;
   apkUrl: string;
   downloadFileName: string;
+  blobPrefix: string;
   releaseNotes: string[];
 }
 
-const DEFAULT_APK_PATH = "/downloads/GECK-College-Helpdesk.apk";
+export const ANDROID_BLOB_PREFIX = "geck-app/";
+export const DEFAULT_BLOB_APK_URL =
+  "https://pzkl0el2nwtlrzyu.public.blob.vercel-storage.com/geck-app/GECK-College-Helpdesk-v1.0.0.apk";
 
 export function isValidApkUrl(rawUrl: string | undefined | null): boolean {
   if (!rawUrl) return false;
   const trimmed = rawUrl.trim();
   if (!trimmed) return false;
   if (/^(javascript|data|vbscript|file|intent):/i.test(trimmed)) return false;
-  if (trimmed.startsWith("/")) return !trimmed.startsWith("//");
   try {
     const parsed = new URL(trimmed);
     return parsed.protocol === "https:";
@@ -28,15 +30,23 @@ export function isValidApkUrl(rawUrl: string | undefined | null): boolean {
   }
 }
 
+export function formatBytesToMb(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return "54.37 MB";
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+export function extractVersionFromPathname(pathname: string): string | null {
+  const match = pathname.match(/[-_]v?(\d+\.\d+\.\d+)\.apk$/i);
+  return match ? match[1] : null;
+}
+
 export function getAndroidAppConfig(
   env: Record<string, string | undefined> = process.env
 ): AndroidAppConfig {
-  const configuredUrl =
-    env.ANDROID_APK_URL?.trim() ||
-    env.NEXT_PUBLIC_ANDROID_APK_URL?.trim() ||
-    DEFAULT_APK_PATH;
-
-  const apkUrl = isValidApkUrl(configuredUrl) ? configuredUrl : DEFAULT_APK_PATH;
+  const configuredUrl = env.ANDROID_APK_URL?.trim();
+  const apkUrl = isValidApkUrl(configuredUrl)
+    ? configuredUrl!
+    : DEFAULT_BLOB_APK_URL;
   const version = env.ANDROID_APP_VERSION?.trim() || "1.0.0";
 
   return {
@@ -52,12 +62,13 @@ export function getAndroidAppConfig(
     minAndroid: env.ANDROID_APP_MIN_VERSION?.trim() || "Android 7.0+ (API 24)",
     apkUrl,
     downloadFileName: `GECK-College-Helpdesk-v${version.replace(/[^0-9a-zA-Z._-]/g, "")}.apk`,
+    blobPrefix: ANDROID_BLOB_PREFIX,
     releaseNotes: [
-      "Native Material-inspired student companion connected live to GEC Kishanganj backend.",
+      "Native Android companion connected live to GEC Kishanganj backend & Neon PostgreSQL.",
       "Direct access to official circulars, BEU exam results, syllabus & PYQs, and class timetables.",
-      "Submit & track routed grievances with camera/gallery/PDF evidence attachments.",
-      "Admission helpdesk with downloadable forms, 4-tier fee structure, and SBI bank details.",
-      "Hardware Back navigation, offline resilience banners, Light/Dark themes & instant alerts.",
+      "Submit & track routed grievances with camera, gallery, and PDF evidence attachments.",
+      "Admission helpdesk with downloadable forms, 4-tier fee breakdown, and SBI bank details.",
+      "Smooth hardware Back navigation, offline banners, Light/Dark themes & instant alerts.",
     ],
   };
 }
