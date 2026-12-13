@@ -14,7 +14,7 @@ test("getAndroidAppConfig uses exclusive Vercel Blob storage URL and supports en
   assert.equal(defaultCfg.apkUrl, DEFAULT_BLOB_APK_URL);
   assert.ok(defaultCfg.apkUrl.startsWith("https://"));
   assert.equal(defaultCfg.blobPrefix, "geck-app/");
-  assert.equal(defaultCfg.version, "1.0.0");
+  assert.equal(defaultCfg.version, "1.2.0");
   assert.equal(defaultCfg.packageName, "in.ac.geckishanganj.helpdesk");
 
   const updatedCfg = getAndroidAppConfig({
@@ -73,6 +73,7 @@ test("selectLatestApkBlob picks newest signed APK under geck-app/ automatically"
     "https://pzkl0el2nwtlrzyu.public.blob.vercel-storage.com/geck-app/GECK-College-Helpdesk-v1.1.0.apk"
   );
   assert.equal(selected.version, "1.1.0");
+  assert.equal(selected.versionCode, "110");
   assert.equal(selected.fileSizeDisplay, "50.00 MB");
   assert.equal(selected.releaseDate, "2026-12-20");
 });

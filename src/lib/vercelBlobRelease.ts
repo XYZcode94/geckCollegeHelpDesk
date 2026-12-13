@@ -5,6 +5,7 @@ import {
   formatBytesToMb,
   getAndroidAppConfig,
   isValidApkUrl,
+  versionToCode,
   type AndroidAppConfig,
 } from "@/lib/androidAppConfig";
 
@@ -42,9 +43,14 @@ export function selectLatestApkBlob(
     env.ANDROID_APP_VERSION?.trim() || inferredVersion || baseConfig.version;
   const uploadedDate = new Date(latest.uploadedAt).toISOString().slice(0, 10);
 
+  const versionCode =
+    env.ANDROID_APP_VERSION_CODE?.trim() ||
+    versionToCode(version, baseConfig.versionCode);
+
   return {
     ...baseConfig,
     version,
+    versionCode,
     releaseDate: env.ANDROID_APP_RELEASE_DATE?.trim() || uploadedDate || baseConfig.releaseDate,
     fileSizeDisplay:
       env.ANDROID_APP_FILE_SIZE?.trim() || formatBytesToMb(latest.size),

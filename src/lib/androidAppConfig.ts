@@ -15,7 +15,7 @@ export interface AndroidAppConfig {
 
 export const ANDROID_BLOB_PREFIX = "geck-app/";
 export const DEFAULT_BLOB_APK_URL =
-  "https://pzkl0el2nwtlrzyu.public.blob.vercel-storage.com/geck-app/GECK-College-Helpdesk-v1.0.0.apk";
+  "https://pzkl0el2nwtlrzyu.public.blob.vercel-storage.com/geck-app/GECK-College-Helpdesk-v1.2.0.apk";
 
 export function isValidApkUrl(rawUrl: string | undefined | null): boolean {
   if (!rawUrl) return false;
@@ -40,6 +40,28 @@ export function extractVersionFromPathname(pathname: string): string | null {
   return match ? match[1] : null;
 }
 
+export function compareSemver(a: string, b: string): number {
+  const pa = a.split(".").map((n) => Number.parseInt(n.replace(/[^0-9].*$/, ""), 10) || 0);
+  const pb = b.split(".").map((n) => Number.parseInt(n.replace(/[^0-9].*$/, ""), 10) || 0);
+  const len = Math.max(pa.length, pb.length, 3);
+  for (let i = 0; i < len; i += 1) {
+    const va = pa[i] ?? 0;
+    const vb = pb[i] ?? 0;
+    if (va > vb) return 1;
+    if (va < vb) return -1;
+  }
+  return 0;
+}
+
+export function versionToCode(version: string, fallback = "1"): string {
+  const match = version.trim().match(/^(\d+)\.(\d+)\.(\d+)/);
+  if (!match) return fallback;
+  const [, maj, min, pat] = match;
+  if (maj === "1" && min === "0" && pat === "0") return "1";
+  const code = Number(maj) * 100 + Number(min) * 10 + Number(pat);
+  return Number.isFinite(code) && code > 0 ? String(code) : fallback;
+}
+
 export function getAndroidAppConfig(
   env: Record<string, string | undefined> = process.env
 ): AndroidAppConfig {
@@ -47,18 +69,18 @@ export function getAndroidAppConfig(
   const apkUrl = isValidApkUrl(configuredUrl)
     ? configuredUrl!
     : DEFAULT_BLOB_APK_URL;
-  const version = env.ANDROID_APP_VERSION?.trim() || "1.0.0";
+  const version = env.ANDROID_APP_VERSION?.trim() || "1.2.0";
 
   return {
     appName: env.ANDROID_APP_NAME?.trim() || "GECK College Helpdesk",
     packageName: env.ANDROID_APP_PACKAGE?.trim() || "in.ac.geckishanganj.helpdesk",
     version,
-    versionCode: env.ANDROID_APP_VERSION_CODE?.trim() || "1",
+    versionCode: env.ANDROID_APP_VERSION_CODE?.trim() || versionToCode(version, "120"),
     releaseDate: env.ANDROID_APP_RELEASE_DATE?.trim() || "2026-12-13",
-    fileSizeDisplay: env.ANDROID_APP_FILE_SIZE?.trim() || "54.37 MB",
+    fileSizeDisplay: env.ANDROID_APP_FILE_SIZE?.trim() || "28.60 MB",
     sha256:
       env.ANDROID_APP_SHA256?.trim() ||
-      "5a05e614c9663ee064bd58eb2024b8e3ca38a65ba6770e5990004b713bc96c09",
+      "34950c4b51605bc0c9a2f4b963c32d461c28bb79ab039b8b3c07d201d4fec28f",
     minAndroid: env.ANDROID_APP_MIN_VERSION?.trim() || "Android 7.0+ (API 24)",
     apkUrl,
     downloadFileName: `GECK-College-Helpdesk-v${version.replace(/[^0-9a-zA-Z._-]/g, "")}.apk`,
