@@ -4,9 +4,9 @@ import { getStaffSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    const session = await getStaffSession();
+    const session = await getStaffSession(req);
     const staffId = session?.staffId || (session as { id?: string })?.id;
 
     if (!staffId) {
@@ -80,7 +80,7 @@ export async function GET() {
 
 export async function PATCH(req: Request) {
   try {
-    const session = await getStaffSession();
+    const session = await getStaffSession(req);
     const staffId = session?.staffId || (session as { id?: string })?.id;
 
     if (!staffId) {

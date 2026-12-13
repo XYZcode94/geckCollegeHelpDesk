@@ -6,7 +6,7 @@ import { validatePassword } from "@/lib/passwordValidator";
 
 export async function PATCH(req: Request) {
   try {
-    const session = await getStaffSession();
+    const session = await getStaffSession(req);
     const staffId = session?.staffId || (session as any)?.id;
 
     if (!staffId) {

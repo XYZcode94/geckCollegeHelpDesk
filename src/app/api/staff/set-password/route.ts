@@ -123,7 +123,7 @@ export async function POST(req: Request) {
 
     // C. Check helper session fallback
     if (!targetStaffId) {
-      const activeSession = await getStaffSession();
+      const activeSession = await getStaffSession(req);
       if (activeSession?.staffId) {
         targetStaffId = String(activeSession.staffId);
       }
