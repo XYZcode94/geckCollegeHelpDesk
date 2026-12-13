@@ -80,7 +80,7 @@ export function getAndroidAppConfig(
     fileSizeDisplay: env.ANDROID_APP_FILE_SIZE?.trim() || "28.63 MB",
     sha256:
       env.ANDROID_APP_SHA256?.trim() ||
-      "1b9fa0ae105f70136ec6c619659f478a832edd87b77219f8dd3c92f3114b8cbb",
+      "63a1a7b84bb475df81b0d610d217e9f0cce97f5468bca83671280374ca796451",
     minAndroid: env.ANDROID_APP_MIN_VERSION?.trim() || "Android 7.0+ (API 24)",
     apkUrl,
     downloadFileName: `GECK-College-Helpdesk-v${version.replace(/[^0-9a-zA-Z._-]/g, "")}.apk`,
