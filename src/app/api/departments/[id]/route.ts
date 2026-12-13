@@ -77,7 +77,34 @@ export async function GET(
     const code = dbDept?.code || staticDept?.code || normalizedId.toUpperCase();
     const name = dbDept?.name || staticDept?.name || "Engineering Department";
 
-    const facultyFromDb = (dbDept?.facultyDirectory || []).map((f) => {
+    // Merge all 3 faculty sources (DB facultyDirectory -> publicProfile.facultyMembers -> staticDept.faculty) matching web page
+    interface MergedDeptFaculty {
+      id: string;
+      facultyCode: string | null;
+      fullName: string;
+      designation: string;
+      qualification: string;
+      specialization: string;
+      email: string;
+      phone: string | null;
+      office: string | null;
+      bio: string | null;
+      photoUrl: string | null;
+    }
+
+    const mergedFaculty: MergedDeptFaculty[] = [];
+    const seenFaculty = new Set<string>();
+    const addFacultyUnique = (item: MergedDeptFaculty) => {
+      const emailKey = item.email?.toLowerCase().trim();
+      const nameKey = item.fullName.toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (emailKey && seenFaculty.has(`e:${emailKey}`)) return;
+      if (nameKey && seenFaculty.has(`n:${nameKey}`)) return;
+      if (emailKey) seenFaculty.add(`e:${emailKey}`);
+      if (nameKey) seenFaculty.add(`n:${nameKey}`);
+      mergedFaculty.push(item);
+    };
+
+    for (const f of dbDept?.facultyDirectory || []) {
       const { effectivePhotoUrl } = resolveFacultyPhoto({
         personalPhotoUrl: f.staff?.avatarUrl || null,
         defaultPhotoUrl: f.defaultPhotoUrl || null,
@@ -86,7 +113,7 @@ export async function GET(
         fullName: f.fullName,
       });
 
-      return {
+      addFacultyUnique({
         id: f.id,
         facultyCode: f.facultyCode,
         fullName: f.fullName,
@@ -98,22 +125,88 @@ export async function GET(
         office: f.office || null,
         bio: f.bio || null,
         photoUrl: effectivePhotoUrl,
-      };
-    });
+      });
+    }
 
-    const fallbackFaculty = (staticDept?.faculty || []).map((f, idx) => ({
-      id: `${code.toLowerCase()}-fac-${idx + 1}`,
-      facultyCode: null,
-      fullName: f.name,
-      designation: f.role,
-      qualification: f.qualification,
-      specialization: f.specialization,
-      email: f.email,
-      phone: f.phone || null,
-      office: null,
-      bio: null,
-      photoUrl: f.image || resolveFacultyPhoto({ email: f.email, fullName: f.name }).effectivePhotoUrl,
-    }));
+    interface JsonDeptFaculty {
+      id?: string;
+      name?: string;
+      fullName?: string;
+      role?: string;
+      designation?: string;
+      qualification?: string;
+      specialization?: string;
+      email?: string;
+      phone?: string;
+      image?: string;
+      avatarUrl?: string;
+      office?: string;
+      bio?: string;
+    }
+
+    const rawPublicFaculty = dbDept?.publicProfile?.facultyMembers;
+    if (Array.isArray(rawPublicFaculty)) {
+      for (let i = 0; i < rawPublicFaculty.length; i += 1) {
+        const f = rawPublicFaculty[i] as unknown as JsonDeptFaculty;
+        const fullName = f.name || f.fullName || "";
+        if (!fullName) continue;
+        const email = f.email || "";
+        const stableId =
+          f.id || (email ? email.split("@")[0] : `${code.toLowerCase()}-fac-${i + 1}`);
+        const { effectivePhotoUrl } = resolveFacultyPhoto({
+          personalPhotoUrl: null,
+          defaultPhotoUrl: f.image || f.avatarUrl || null,
+          stableId,
+          email: email.toLowerCase(),
+          fullName,
+        });
+        addFacultyUnique({
+          id: stableId,
+          facultyCode: stableId,
+          fullName,
+          designation: f.role || f.designation || "Faculty Member",
+          qualification: f.qualification || "",
+          specialization: f.specialization || "",
+          email,
+          phone: f.phone || null,
+          office: f.office || null,
+          bio: f.bio || null,
+          photoUrl: effectivePhotoUrl,
+        });
+      }
+    }
+
+    for (let i = 0; i < (staticDept?.faculty || []).length; i += 1) {
+      const f = staticDept!.faculty[i];
+      const fallbackId = `${code.toLowerCase()}-fac-${i + 1}`;
+      addFacultyUnique({
+        id: fallbackId,
+        facultyCode: fallbackId,
+        fullName: f.name,
+        designation: f.role,
+        qualification: f.qualification,
+        specialization: f.specialization,
+        email: f.email,
+        phone: f.phone || null,
+        office: `${code} Department Block`,
+        bio: null,
+        photoUrl:
+          f.image ||
+          resolveFacultyPhoto({ email: f.email, fullName: f.name }).effectivePhotoUrl,
+      });
+    }
+
+    let resolvedLabs: string[] = [];
+    if (dbDept?.labs && dbDept.labs.length > 0) {
+      resolvedLabs = dbDept.labs;
+    } else if (dbDept?.publicProfile?.facilities) {
+      resolvedLabs = dbDept.publicProfile.facilities
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
+    } else if (staticDept?.labs) {
+      resolvedLabs = staticDept.labs;
+    }
 
     return NextResponse.json({
       success: true,
@@ -132,6 +225,7 @@ export async function GET(
           dbDept?.publicProfile?.labOverview ||
           staticDept?.overview ||
           "",
+        labOverview: dbDept?.publicProfile?.labOverview || null,
         establishedYear: dbDept?.establishedYear ?? staticDept?.establishedYear ?? 2019,
         intakeCapacity: dbDept?.intakeCapacity ?? staticDept?.intakeCapacity ?? 60,
         hod: {
@@ -144,16 +238,13 @@ export async function GET(
           phone: dbDept?.publicProfile?.hodPhone || dbDept?.hod?.phone || null,
           message: dbDept?.publicProfile?.hodMessage || null,
         },
-        labs:
-          dbDept?.labs && dbDept.labs.length > 0
-            ? dbDept.labs
-            : staticDept?.labs || [],
+        labs: resolvedLabs,
         facilities: dbDept?.publicProfile?.facilities || null,
         placementStats: dbDept?.publicProfile?.placementStats || null,
         achievements: dbDept?.publicProfile?.achievements || null,
         clubActivities: dbDept?.publicProfile?.clubActivities || null,
         bannerImage: dbDept?.publicProfile?.bannerImage || null,
-        faculty: facultyFromDb.length > 0 ? facultyFromDb : fallbackFaculty,
+        faculty: mergedFaculty,
         curricula:
           dbDept?.curricula && dbDept.curricula.length > 0
             ? dbDept.curricula
