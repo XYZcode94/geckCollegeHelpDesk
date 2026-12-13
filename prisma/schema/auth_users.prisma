@@ -30,10 +30,11 @@ model Student {
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 
-  tickets                 GrievanceTicket[]
-  bookTransactions        BookTransaction[]
-  feeRecords              FeeRecord[]
-  scholarshipApplications ScholarshipApplication[]
+  tickets                    GrievanceTicket[]
+  bookTransactions           BookTransaction[]
+  feeRecords                 FeeRecord[]
+  scholarshipApplications    ScholarshipApplication[]
+  semesterCorrectionRequests SemesterCorrectionRequest[]
 
   // Composite indexes for class rosters and hostel bed lookups
   @@index([department, currentSemester, status])

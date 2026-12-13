@@ -35,6 +35,11 @@ import {
 } from "lucide-react";
 import { validatePassword } from "@/lib/passwordValidator";
 import { getEligibleSemester, AdmissionType } from "@/lib/academicRules";
+import {
+  DEFAULT_PROGRESSION_POLICY,
+  resolveSignupSemester,
+  type AcademicProgressionPolicy,
+} from "@/lib/academicProgressionRules";
 
 type SignupStep = 1 | 2 | 3 | 4;
 
@@ -124,20 +129,82 @@ export default function StudentSignupPage() {
     confirmPassword: "",
   });
 
-  useEffect(() => {
-    const sem = getEligibleSemester(form.admissionYear, form.admissionType);
-    const startYear = parseInt(form.admissionYear, 10);
-    const duration = form.admissionType === "LATERAL_ENTRY" ? 3 : 4;
+  const [progressionPolicy, setProgressionPolicy] = useState<AcademicProgressionPolicy>(
+    DEFAULT_PROGRESSION_POLICY
+  );
 
-    setForm((prev) => ({
-      ...prev,
-      currentSemester: sem.toString(),
-      academicYear: `${startYear}-${startYear + duration}`,
-    }));
-  }, [form.admissionYear, form.admissionType]);
+  const eligibleBatchYears = useMemo(() => {
+    const activeRules = progressionPolicy.batchRules.filter((r) => r.allowRegistration !== false);
+    if (activeRules.length > 0) {
+      return activeRules.map((r) => r.admissionYear).sort((a, b) => b - a);
+    }
+    return [2026, 2025, 2024, 2023];
+  }, [progressionPolicy]);
+
+  const activeBatchRule = useMemo(
+    () =>
+      progressionPolicy.batchRules.find(
+        (r) => String(r.admissionYear) === String(form.admissionYear)
+      ),
+    [progressionPolicy, form.admissionYear]
+  );
+
+  const syncBatchFields = (
+    nextYear: string,
+    nextType: AdmissionType,
+    policy: AcademicProgressionPolicy
+  ) => {
+    const startYear = parseInt(nextYear, 10);
+    const rule = policy.batchRules.find((r) => String(r.admissionYear) === String(nextYear));
+    const resolved = resolveSignupSemester(policy, startYear, nextType);
+    const fallbackSem = getEligibleSemester(nextYear, nextType);
+    const duration = nextType === "LATERAL_ENTRY" ? 3 : 4;
+    return {
+      semester:
+        rule?.progressionMode === "EXCEPTIONAL"
+          ? undefined
+          : String(resolved.valid ? resolved.semester : fallbackSem),
+      academicYear: resolved.academicYear || `${startYear}-${startYear + duration}`,
+    };
+  };
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/academic-progression/config", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!active || !json?.success || !json.config) return;
+        const policy = json.config as AcademicProgressionPolicy;
+        setProgressionPolicy(policy);
+        setForm((prev) => {
+          const synced = syncBatchFields(prev.admissionYear, prev.admissionType, policy);
+          return {
+            ...prev,
+            ...(synced.semester ? { currentSemester: synced.semester } : {}),
+            academicYear: synced.academicYear,
+          };
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const updateForm = (field: keyof FormData, value: string) => {
-    setForm((prev) => ({ ...prev, [field]: value }));
+    setForm((prev) => {
+      const next = { ...prev, [field]: value };
+      if (field === "admissionYear" || field === "admissionType") {
+        const synced = syncBatchFields(
+          field === "admissionYear" ? value : prev.admissionYear,
+          (field === "admissionType" ? value : prev.admissionType) as AdmissionType,
+          progressionPolicy
+        );
+        if (synced.semester) next.currentSemester = synced.semester;
+        next.academicYear = synced.academicYear;
+      }
+      return next;
+    });
   };
 
   const handleGenderChange = (newGender: "MALE" | "FEMALE") => {
@@ -560,7 +627,7 @@ export default function StudentSignupPage() {
                         onChange={(e) => updateForm("admissionYear", e.target.value)}
                         className="w-full min-h-11 px-3 py-2.5 rounded-xl border border-border bg-background text-base sm:text-sm font-mono text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition cursor-pointer appearance-none shadow-xs"
                       >
-                        {[2026, 2025, 2024, 2023].map((yr) => (
+                        {eligibleBatchYears.map((yr) => (
                           <option key={yr} value={yr.toString()}>
                             {yr} Batch
                           </option>
@@ -593,13 +660,29 @@ export default function StudentSignupPage() {
                         Current Semester
                       </label>
                       <span className="text-[10px] font-mono font-bold text-primary bg-primary/10 px-1.5 py-0.2 rounded">
-                        Auto-assigned
+                        {activeBatchRule?.progressionMode === "EXCEPTIONAL"
+                          ? "Exceptional Cohort"
+                          : "Policy-assigned"}
                       </span>
                     </div>
-                    <div className="w-full min-h-11 px-3 py-2.5 rounded-xl border border-border bg-muted/40 text-sm font-mono font-bold text-foreground shadow-xs flex items-center justify-between">
-                      <span>Semester {form.currentSemester}</span>
-                      <Lock className="h-3.5 w-3.5 text-muted-foreground" />
-                    </div>
+                    {activeBatchRule?.progressionMode === "EXCEPTIONAL" ? (
+                      <select
+                        value={form.currentSemester}
+                        onChange={(e) => updateForm("currentSemester", e.target.value)}
+                        className="w-full min-h-11 px-3 py-2.5 rounded-xl border border-border bg-background text-base sm:text-sm font-mono text-foreground"
+                      >
+                        {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
+                          <option key={s} value={String(s)}>
+                            Semester {s}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <div className="w-full min-h-11 px-3 py-2.5 rounded-xl border border-border bg-muted/40 text-sm font-mono font-bold text-foreground shadow-xs flex items-center justify-between">
+                        <span>Semester {form.currentSemester}</span>
+                        <Lock className="h-3.5 w-3.5 text-muted-foreground" />
+                      </div>
+                    )}
                   </div>
                 </div>
 

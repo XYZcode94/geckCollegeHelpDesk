@@ -497,3 +497,63 @@ model AntiRaggingMember {
   @@index([facultyId])
   @@index([configId])
 }
+
+model AcademicProgressionConfig {
+  id            String   @id @default("default")
+  activeSession String
+  semesterCycle String   @default("ODD")
+  batchRules    Json
+  updatedById   String?
+  updatedByName String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model SemesterPromotionLog {
+  id                 String         @id @default(cuid())
+  idempotencyKey     String         @unique
+  operationType      String
+  academicSession    String
+  department         String
+  admissionYear      Int?
+  admissionType      AdmissionType?
+  fromSemester       Int
+  toSemester         Int
+  affectedCount      Int
+  affectedStudents   Json
+  excludedStudentIds String[]       @default([])
+  reason             String?
+  performedById      String?
+  performedByName    String
+  performedByRole    String
+  createdAt          DateTime       @default(now())
+
+  @@index([academicSession, createdAt(sort: Desc)])
+  @@index([department, admissionYear, fromSemester, toSemester])
+  @@index([performedById])
+  @@index([createdAt(sort: Desc)])
+}
+
+model SemesterCorrectionRequest {
+  id                String        @id @default(cuid())
+  studentId         String
+  student           Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  currentSemester   Int
+  requestedSemester Int
+  department        String
+  admissionYear     Int
+  admissionType     AdmissionType
+  reason            String
+  status            String        @default("PENDING")
+  adminRemarks      String?
+  reviewedById      String?
+  reviewedByName    String?
+  reviewedByRole    String?
+  reviewedAt        DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([studentId, status, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([department, admissionYear, status])
+}

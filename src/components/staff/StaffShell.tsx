@@ -81,6 +81,7 @@ function getNavigationForRole(
         { label: "Sports Society", href: "/staff/webmaster/sports-society", icon: Trophy },
         { label: "Academic Repository", href: "/staff/webmaster/academic-repository", icon: FileSpreadsheet },
         { label: "Clubs & Facilities", href: "/staff/webmaster/campus", icon: Sparkles },
+        { label: "Semester Progression", href: "/staff/webmaster/semester-progression", icon: GraduationCap },
         { label: "Public Inquiries", href: "/staff/webmaster/inquiries", icon: Mail },
         { label: "My Profile", href: "/staff/profile", icon: User },
       ];

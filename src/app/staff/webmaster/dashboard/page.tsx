@@ -215,6 +215,14 @@ export default function WebmasterDashboard() {
       tag: "Broadcast",
       highlights: ["Homepage ticker alerts", "Departmental circulars", "PDF document attachments"],
     },
+    {
+      title: "Academic Management · Semester Progression",
+      desc: "Configure academic sessions, promote batches in bulk with exclusions, approve student semester corrections, and audit history.",
+      href: "/staff/webmaster/semester-progression",
+      icon: GraduationCap,
+      tag: "Academic Progression",
+      highlights: ["Session & batch rules", "Bulk promotion with exclusions", "Student correction reports & history"],
+    },
   ];
 
   return (

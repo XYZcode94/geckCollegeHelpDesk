@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import BackToHome from "@/components/navigation/BackToHome";
 import { ChangeEmailModal } from "@/components/profile/ChangeEmailModal";
 import { ProfileSkeleton } from "@/components/profile/ProfileSkeleton";
+import { SemesterCorrectionCard } from "@/components/student/SemesterCorrectionCard";
 import ImageUploader from "@/components/ImageUploader";
 import {
   GraduationCap,
@@ -64,6 +65,7 @@ interface StudentProfile {
   department: string;
   branch?: string | null;
   admissionType?: string;
+  admissionYear?: number | null;
   academicYear?: string;
   currentSemester?: number | string;
   residenceType?: "HOSTELLER" | "DAY_SCHOLAR" | string;
@@ -461,6 +463,7 @@ export default function StudentProfilePage() {
                     <Calendar className="h-3 w-3 text-primary" /> Academic Session
                   </span>
                   <span className="font-semibold text-foreground block">
+                    {profile.admissionYear ? `${profile.admissionYear} Batch · ` : ""}
                     {profile.academicYear || "Current Academic Session"}
                   </span>
                 </div>
@@ -489,6 +492,16 @@ export default function StudentProfilePage() {
                   </div>
                 </div>
               </div>
+
+              <SemesterCorrectionCard
+                department={profile.department}
+                admissionYear={profile.admissionYear}
+                academicYear={profile.academicYear}
+                currentSemester={Number(profile.currentSemester) || 1}
+                onProfileSync={() => {
+                  void fetchProfileData();
+                }}
+              />
             </section>
 
             {/* Grievance Ledger Card */}

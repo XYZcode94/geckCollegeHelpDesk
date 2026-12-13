@@ -4,6 +4,8 @@ import bcrypt from "bcryptjs";
 import { createStudentSession, isMobileBearerRequested } from "@/lib/auth";
 import { verifyOTP } from "@/lib/otpUtils";
 import { getEligibleSemester, AdmissionType } from "@/lib/academicRules";
+import { getAcademicProgressionPolicy } from "@/lib/academicProgression";
+import { resolveSignupSemester } from "@/lib/academicProgressionRules";
 import { sendWelcomeEmail } from "@/lib/emailUtils";
 
 const PATTERNS = {
@@ -232,35 +234,44 @@ export async function POST(request: Request) {
       }
 
       const parsedAdmissionYear = Number.parseInt(String(admissionYear), 10);
-      if (![2026, 2025, 2024, 2023].includes(parsedAdmissionYear)) {
+      if (Number.isNaN(parsedAdmissionYear)) {
         return NextResponse.json(
           {
             success: false,
-            message: "Admission year must be between 2023 and 2026.",
+            message: "Please select a valid admission year.",
           },
           { status: 400 }
         );
       }
 
-      const expectedSemester = getEligibleSemester(
-        String(parsedAdmissionYear),
-        finalAdmissionType
+      const policy = await getAcademicProgressionPolicy();
+      const parsedSemesterRaw =
+        currentSemester !== undefined && currentSemester !== null && String(currentSemester).trim() !== ""
+          ? Number.parseInt(String(currentSemester), 10)
+          : null;
+      const fallbackSem = getEligibleSemester(String(parsedAdmissionYear), finalAdmissionType);
+      const resolvedSignup = resolveSignupSemester(
+        policy,
+        parsedAdmissionYear,
+        finalAdmissionType,
+        Number.isInteger(parsedSemesterRaw) ? parsedSemesterRaw : null,
+        academicYear
       );
 
-      const parsedSemester = Number.parseInt(String(currentSemester), 10);
-      if (parsedSemester !== expectedSemester) {
+      if (!resolvedSignup.valid) {
         return NextResponse.json(
           {
             success: false,
-            message: `Academic progression error: Year ${parsedAdmissionYear} (${finalAdmissionType}) can only be registered for Semester ${expectedSemester}.`,
+            message:
+              resolvedSignup.message ||
+              `Academic progression error: Year ${parsedAdmissionYear} (${finalAdmissionType}) registers into Semester ${fallbackSem}.`,
           },
           { status: 400 }
         );
       }
 
-      const duration = finalAdmissionType === "LATERAL_ENTRY" ? 3 : 4;
-      const finalAcademicYear =
-        academicYear?.trim() || `${parsedAdmissionYear}-${parsedAdmissionYear + duration}`;
+      const expectedSemester = resolvedSignup.semester;
+      const finalAcademicYear = resolvedSignup.academicYear;
 
       /*
        * ------------------------------------------------------------

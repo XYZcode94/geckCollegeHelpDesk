@@ -4,10 +4,9 @@ import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 
 import { verifyOTP } from "@/lib/otpUtils";
-import {
-  getEligibleSemester,
-  AdmissionType,
-} from "@/lib/academicRules";
+import { AdmissionType } from "@/lib/academicRules";
+import { getAcademicProgressionPolicy } from "@/lib/academicProgression";
+import { resolveSignupSemester } from "@/lib/academicProgressionRules";
 import { sendWelcomeEmail } from "@/lib/emailUtils";
 
 const PATTERNS = {
@@ -88,6 +87,7 @@ export async function POST(request: Request) {
       branch,
       admissionType,
       admissionYear,
+      currentSemester,
       academicYear,
       residenceType,
       hostelName,
@@ -303,19 +303,31 @@ export async function POST(request: Request) {
       ? new Date().getFullYear()
       : parsedAdmissionYear;
 
-    const finalSemester = getEligibleSemester(
-      String(finalAdmissionYear),
-      finalAdmissionType
+    const policy = await getAcademicProgressionPolicy();
+    const parsedRequestedSem =
+      currentSemester !== undefined && currentSemester !== null && String(currentSemester).trim() !== ""
+        ? Number.parseInt(String(currentSemester), 10)
+        : null;
+    const resolvedSignup = resolveSignupSemester(
+      policy,
+      finalAdmissionYear,
+      finalAdmissionType,
+      Number.isInteger(parsedRequestedSem) ? parsedRequestedSem : null,
+      cleanOptionalString(academicYear)
     );
 
-    const duration =
-      finalAdmissionType === "LATERAL_ENTRY" ? 3 : 4;
+    if (!resolvedSignup.valid) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: resolvedSignup.message || "Invalid admission batch or semester selection.",
+        },
+        { status: 400 }
+      );
+    }
 
-    const suppliedAcademicYear = cleanOptionalString(academicYear);
-
-    const finalAcademicYear =
-      suppliedAcademicYear ||
-      `${finalAdmissionYear}-${finalAdmissionYear + duration}`;
+    const finalSemester = resolvedSignup.semester;
+    const finalAcademicYear = resolvedSignup.academicYear;
 
     /*
      * 8. Residence type normalization
