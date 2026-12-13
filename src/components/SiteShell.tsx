@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import CampusStatusStrip from "@/components/CampusStatusStrip";
 import { Navbar, type DepartmentNav } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import AndroidInstallBanner from "@/components/AndroidInstallBanner";
 
 interface SiteShellProps {
   children: React.ReactNode;
@@ -59,6 +60,7 @@ export default function SiteShell({ children, initialDepartments = [] }: SiteShe
       </header>
 
       <main className="flex-1">{children}</main>
+      <AndroidInstallBanner />
       <Footer />
     </div>
   );
