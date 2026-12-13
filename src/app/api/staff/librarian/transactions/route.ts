@@ -6,6 +6,38 @@ import { BookStatus } from "@prisma/client";
 const ALLOWED_ROLES = ["LIBRARIAN", "ADMIN", "SUPER_ADMIN"];
 const DAILY_FINE_RATE = 5.0; // ₹5 per day overdue
 
+export async function GET(req: Request) {
+  try {
+    const auth = await getAuthorizedStaff();
+    if (!auth || !ALLOWED_ROLES.includes(auth.session.role)) {
+      return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
+    }
+
+    const { searchParams } = new URL(req.url);
+    const statusParam = searchParams.get("status")?.toUpperCase();
+
+    const where =
+      statusParam && statusParam !== "ALL"
+        ? { status: statusParam }
+        : {};
+
+    const transactions = await prisma.bookTransaction.findMany({
+      where,
+      include: {
+        book: { select: { id: true, title: true, isbn: true, author: true } },
+        student: { select: { id: true, fullName: true, rollNo: true, department: true } },
+      },
+      orderBy: { issuedDate: "desc" },
+      take: 100,
+    });
+
+    return NextResponse.json({ success: true, data: transactions });
+  } catch (error) {
+    console.error("Librarian Transactions GET Error:", error);
+    return NextResponse.json({ success: false, message: "Failed to load circulation history." }, { status: 500 });
+  }
+}
+
 export async function POST(req: Request) {
   try {
     const auth = await getAuthorizedStaff();
