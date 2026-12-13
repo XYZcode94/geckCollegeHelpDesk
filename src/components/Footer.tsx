@@ -26,6 +26,7 @@ const exploreLinks = [
 
 const supportLinks = [
   ["Admissions 2026", "/admission-help"],
+  ["Download Android App", "/download"],
   ["Training & Placement", "/training-placement"],
   ["Exam Results", "/result"],
   ["Student Portal", "/student/login"],

@@ -29,6 +29,7 @@ const PUBLIC_ROUTES = [
   "/campus/sports-society",
   "/contact",
   "/departments",
+  "/download",
   "/gallery",
   "/notices",
   "/resources",
