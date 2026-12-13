@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { cookies } from "next/headers";
-import { verifyStudentSession } from "@/lib/auth";
+import { getStudentSession } from "@/lib/auth";
 
 // Generate a random 8-character alphanumeric ticket number
 const generateTicketNumber = () => {
@@ -10,10 +9,8 @@ const generateTicketNumber = () => {
 
 export async function POST(request: Request) {
   try {
-    // 1. Authenticate the student via HTTP-only cookie
-    const cookieStore = await cookies();
-    const token = cookieStore.get("student_session")?.value;
-    const session = await verifyStudentSession(token);
+    // 1. Authenticate the student via HTTP-only cookie or Bearer token
+    const session = await getStudentSession(request);
 
     if (!session || !session.email || session.role !== "student") {
       return NextResponse.json(

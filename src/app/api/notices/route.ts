@@ -74,7 +74,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     // Authenticate publishing authority (Registrar, Dean, or Admin)
-    const session = await getStaffSession();
+    const session = await getStaffSession(request);
     const authorizedRoles = ["REGISTRAR", "DEAN", "ADMIN", "SUPER_ADMIN"];
 
     if (!session || !authorizedRoles.includes(session.role)) {

@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 import { SignJWT } from "jose";
 import prisma from "@/lib/prisma";
-import { getJwtSecret } from "@/lib/auth";
+import { getJwtSecret, isMobileBearerRequested } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -83,6 +83,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       success: true,
       message: "Authenticated successfully.",
+      ...(isMobileBearerRequested(req) ? { accessToken: token, tokenType: "Bearer" } : {}),
       admin: {
         id: admin.id,
         employeeId: admin.employeeId,

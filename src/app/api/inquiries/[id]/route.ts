@@ -1,11 +1,20 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { getAuthorizedStaff } from "@/lib/authorization";
+import { getUnifiedAdminSession } from "@/lib/auth";
 
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const [staffAuth, adminAuth] = await Promise.all([
+      getAuthorizedStaff(),
+      getUnifiedAdminSession(request),
+    ]);
+    if (!staffAuth && !adminAuth) {
+      return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 401 });
+    }
     const { id } = await params;
     const body = await request.json();
     const { status } = body;
@@ -36,10 +45,17 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const [staffAuth, adminAuth] = await Promise.all([
+      getAuthorizedStaff(),
+      getUnifiedAdminSession(request),
+    ]);
+    if (!staffAuth && !adminAuth) {
+      return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 401 });
+    }
     const { id } = await params;
     await prisma.inquiry.delete({
       where: { id },

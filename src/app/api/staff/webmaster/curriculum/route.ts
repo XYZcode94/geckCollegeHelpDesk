@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { jwtVerify } from "jose";
 import prisma from "@/lib/prisma";
 import { getAuthorizedStaff } from "@/lib/authorization";
-import { getJwtSecret } from "@/lib/auth";
+import { getBearerToken, getJwtSecret } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -20,8 +20,9 @@ async function checkWebmasterAccess() {
   }
 
   const cookieStore = await cookies();
+  const bearerToken = await getBearerToken();
   const token =
-    cookieStore.get("staff_session")?.value || cookieStore.get("admin_session")?.value;
+    cookieStore.get("staff_session")?.value || cookieStore.get("admin_session")?.value || bearerToken;
 
   if (!token) return null;
 

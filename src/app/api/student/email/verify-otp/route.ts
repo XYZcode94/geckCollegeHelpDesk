@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
-import { createStudentSession, verifyStudentSession } from "@/lib/auth";
+import { createStudentSession, getStudentSession, isMobileBearerRequested } from "@/lib/auth";
 
 export async function POST(req: Request) {
   try {
@@ -16,8 +15,7 @@ export async function POST(req: Request) {
     }
 
     const cleanNewEmail = newEmail.toLowerCase().trim();
-    const cookieStore = await cookies();
-    const session = await verifyStudentSession(cookieStore.get("student_session")?.value);
+    const session = await getStudentSession(req);
     if (!session) {
       return NextResponse.json(
         { success: false, message: "Unauthorized. Please log in again." },
@@ -93,11 +91,14 @@ export async function POST(req: Request) {
       where: { studentId: student.id },
     });
 
-    await createStudentSession(updatedStudent.id, updatedStudent.email);
+    const updatedToken = await createStudentSession(updatedStudent.id, updatedStudent.email);
 
     return NextResponse.json({
       success: true,
       message: "Email updated successfully in database.",
+      ...(isMobileBearerRequested(req)
+        ? { accessToken: updatedToken, tokenType: "Bearer" }
+        : {}),
       student: {
         id: updatedStudent.id,
         email: updatedStudent.email,

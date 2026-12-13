@@ -5,7 +5,7 @@ import bcrypt from "bcryptjs";
 import { jwtVerify } from "jose";
 import nodemailer from "nodemailer";
 import prisma from "@/lib/prisma";
-import { getJwtSecret } from "@/lib/auth";
+import { getUnifiedAdminSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -121,22 +121,8 @@ const STAFF_HIERARCHY_MAP: Record<
   },
 };
 
-async function verifyAdminAuth() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("admin_session")?.value;
-
-  if (!token) return null;
-
-  try {
-    const { payload } = await jwtVerify(token, getJwtSecret());
-    const role = String(payload.role || "").toUpperCase();
-    if (role === "ADMIN" || role === "SUPER_ADMIN") {
-      return payload;
-    }
-    return null;
-  } catch {
-    return null;
-  }
+async function verifyAdminAuth(req?: Request) {
+  return await getUnifiedAdminSession(req);
 }
 
 function generateSecureTempPassword(): string {
@@ -183,9 +169,9 @@ async function generateUniqueEmployeeId(): Promise<string> {
 // -------------------------------------------------------------
 // GET: Fetch all provisioned staff members for StaffConsoleView
 // -------------------------------------------------------------
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    const auth = await verifyAdminAuth();
+    const auth = await verifyAdminAuth(req);
     if (!auth) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 401 });
     }
@@ -219,7 +205,7 @@ export async function GET() {
 // -------------------------------------------------------------
 export async function POST(req: Request) {
   try {
-    const auth = await verifyAdminAuth();
+    const auth = await verifyAdminAuth(req);
     if (!auth) {
       return NextResponse.json({ success: false, message: "Forbidden: Admin session required." }, { status: 403 });
     }

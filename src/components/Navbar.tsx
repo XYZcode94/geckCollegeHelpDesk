@@ -30,6 +30,7 @@ import {
   ArrowRight,
   GraduationCap,
   Info,
+  Smartphone,
 } from "lucide-react";
 
 interface StudentSession {
@@ -377,6 +378,24 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
             </Link>
           </div>
 
+          <Link
+            href="/download"
+            onClick={closeMobileMenu}
+            className={`flex min-h-11 items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl border text-xs font-bold transition-colors ${
+              isActive("/download")
+                ? "border-primary bg-primary/10 text-primary"
+                : "border-primary/25 bg-primary/5 text-foreground hover:bg-primary/10"
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <Smartphone className="h-4 w-4 text-primary shrink-0" />
+              <span>Download Android App (.apk)</span>
+            </div>
+            <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
+              Get App
+            </span>
+          </Link>
+
           {/* About Us Accordion (Mobile) */}
           <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
             <button
@@ -699,6 +718,18 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
             </Link>
 
             <div className="hidden sm:flex items-center gap-2">
+              <Link
+                href="/download"
+                className={`hidden md:inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
+                  isActive("/download")
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-border bg-card text-foreground hover:border-primary/40 hover:bg-muted/60"
+                }`}
+                aria-label="Download GECK Android App"
+              >
+                <Smartphone className="h-3.5 w-3.5 text-primary shrink-0" />
+                <span>App</span>
+              </Link>
               {student ? (
                 <Link
                   href="/student/profile"

@@ -66,7 +66,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const session = await getStaffSession();
+    const session = await getStaffSession(request);
     if (!session || !AUTHORIZED_ROLES.includes(session.role)) {
       return NextResponse.json(
         { success: false, message: "Unauthorized: Insufficient administrative privileges." },
@@ -187,11 +187,11 @@ export async function PATCH(
 
 // 3. Delete Notice (DELETE)
 export async function DELETE(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const session = await getStaffSession();
+    const session = await getStaffSession(request);
     if (!session || !AUTHORIZED_ROLES.includes(session.role)) {
       return NextResponse.json(
         { success: false, message: "Unauthorized: Insufficient administrative privileges." },

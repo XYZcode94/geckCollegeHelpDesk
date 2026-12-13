@@ -1,13 +1,10 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { cookies } from "next/headers";
-import { verifyStudentSession } from "@/lib/auth";
+import { getStudentSession } from "@/lib/auth";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("student_session")?.value;
-    const session = await verifyStudentSession(token);
+    const session = await getStudentSession(request);
 
     if (!session || !session.email || session.role !== "student") {
       return NextResponse.json(
@@ -81,9 +78,7 @@ export async function GET() {
 
 export async function PUT(request: Request) {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("student_session")?.value;
-    const session = await verifyStudentSession(token);
+    const session = await getStudentSession(request);
 
     if (!session || !session.email || session.role !== "student") {
       return NextResponse.json(

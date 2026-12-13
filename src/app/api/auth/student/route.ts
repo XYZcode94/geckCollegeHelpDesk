@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
-import { createStudentSession } from "@/lib/auth";
+import { createStudentSession, isMobileBearerRequested } from "@/lib/auth";
 import { verifyOTP } from "@/lib/otpUtils";
 import { getEligibleSemester, AdmissionType } from "@/lib/academicRules";
 import { sendWelcomeEmail } from "@/lib/emailUtils";
@@ -387,10 +387,15 @@ export async function POST(request: Request) {
         console.error("[Post-Signup Welcome Email Error]:", emailError);
       });
 
+      const signupToken = isMobileBearerRequested(request)
+        ? await createStudentSession(student.id, student.email)
+        : undefined;
+
       return NextResponse.json(
         {
           success: true,
           message: "Student account enrolled and verified successfully.",
+          ...(signupToken ? { accessToken: signupToken, tokenType: "Bearer" } : {}),
           student: {
             id: student.id,
             fullName: student.fullName,
@@ -472,12 +477,15 @@ export async function POST(request: Request) {
         );
       }
 
-      await createStudentSession(student.id, student.email);
+      const sessionToken = await createStudentSession(student.id, student.email);
 
       return NextResponse.json(
         {
           success: true,
           message: "Login successful.",
+          ...(isMobileBearerRequested(request)
+            ? { accessToken: sessionToken, tokenType: "Bearer" }
+            : {}),
           student: {
             id: student.id,
             fullName: student.fullName,

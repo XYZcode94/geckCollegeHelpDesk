@@ -18,6 +18,7 @@ import {
   Sparkles,
   Wrench,
   Bell,
+  Smartphone,
 } from "lucide-react";
 import RecruiterMarquee from "@/components/RecruiterMarquee";
 
@@ -187,6 +188,9 @@ export function LandingClientView({ departments, notices }: Props) {
               </Link>
               <Link href="/departments" className="editorial-button editorial-button-ghost w-full sm:w-auto">
                 Explore academics <ArrowUpRight size={17} />
+              </Link>
+              <Link href="/download" className="editorial-button editorial-button-ghost w-full sm:w-auto">
+                <Smartphone size={17} /> Download Android App
               </Link>
             </div>
           </div>
