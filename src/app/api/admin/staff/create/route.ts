@@ -6,7 +6,7 @@ import { jwtVerify } from "jose";
 import nodemailer from "nodemailer";
 import prisma from "@/lib/prisma";
 import { getAuthorizedStaff } from "@/lib/authorization";
-import { getAdminSession, getBearerToken, getJwtSecret } from "@/lib/auth";
+import { getBearerToken, getJwtSecret, getUnifiedAdminSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -162,10 +162,10 @@ async function generateUniqueEmployeeId(): Promise<string> {
   return `${prefix}${String(nextNumber).padStart(3, "0")}`;
 }
 
-async function checkAdminPrivilege(): Promise<boolean> {
+async function checkAdminPrivilege(req?: Request): Promise<boolean> {
   // Check standard admin_session cookie or Bearer token first
   const cookieStore = await cookies();
-  const adminToken = cookieStore.get("admin_session")?.value || (await getBearerToken());
+  const adminToken = cookieStore.get("admin_session")?.value || (await getBearerToken(req));
 
   if (adminToken) {
     try {
@@ -188,7 +188,7 @@ async function checkAdminPrivilege(): Promise<boolean> {
   }
 
   try {
-    const adminSession = await getAdminSession();
+    const adminSession = await getUnifiedAdminSession(req);
     const normalizedRole = String(adminSession?.role || "").toUpperCase();
     if (normalizedRole === "ADMIN" || normalizedRole === "SUPER_ADMIN") {
       return true;
@@ -202,7 +202,7 @@ async function checkAdminPrivilege(): Promise<boolean> {
 
 export async function POST(req: Request) {
   try {
-    const isAuthorized = await checkAdminPrivilege();
+    const isAuthorized = await checkAdminPrivilege(req);
     if (!isAuthorized) {
       return NextResponse.json(
         { success: false, message: "Forbidden: Administrative authority required." },

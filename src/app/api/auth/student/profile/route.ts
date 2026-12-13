@@ -5,9 +5,9 @@ import { ResidenceType } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const session = await getStudentSession();
+    const session = await getStudentSession(request);
 
     if (!session || !session.studentId) {
       return NextResponse.json(

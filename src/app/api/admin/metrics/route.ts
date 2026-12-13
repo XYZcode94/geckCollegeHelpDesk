@@ -4,10 +4,10 @@ import { getUnifiedAdminSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
     // 1. Authenticate administrative session (cookie or Bearer)
-    const adminPayload = await getUnifiedAdminSession();
+    const adminPayload = await getUnifiedAdminSession(req);
 
     if (!adminPayload) {
       return NextResponse.json(

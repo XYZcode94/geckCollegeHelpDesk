@@ -121,8 +121,8 @@ const STAFF_HIERARCHY_MAP: Record<
   },
 };
 
-async function verifyAdminAuth() {
-  return await getUnifiedAdminSession();
+async function verifyAdminAuth(req?: Request) {
+  return await getUnifiedAdminSession(req);
 }
 
 function generateSecureTempPassword(): string {
@@ -169,9 +169,9 @@ async function generateUniqueEmployeeId(): Promise<string> {
 // -------------------------------------------------------------
 // GET: Fetch all provisioned staff members for StaffConsoleView
 // -------------------------------------------------------------
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    const auth = await verifyAdminAuth();
+    const auth = await verifyAdminAuth(req);
     if (!auth) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 401 });
     }
@@ -205,7 +205,7 @@ export async function GET() {
 // -------------------------------------------------------------
 export async function POST(req: Request) {
   try {
-    const auth = await verifyAdminAuth();
+    const auth = await verifyAdminAuth(req);
     if (!auth) {
       return NextResponse.json({ success: false, message: "Forbidden: Admin session required." }, { status: 403 });
     }
