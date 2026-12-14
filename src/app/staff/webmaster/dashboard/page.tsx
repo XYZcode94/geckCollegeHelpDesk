@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
-  Globe,
   BookOpen,
   Users,
   Building2,
@@ -21,11 +21,13 @@ import {
   Layers,
   CheckCircle2,
   Trophy,
+  UserCog,
 } from "lucide-react";
 
 interface WebmasterStats {
   departmentCount: number;
   facultyCount: number;
+  staffCount: number;
   antiRaggingCount: number;
   resourceCount: number;
   clubCount: number;
@@ -34,9 +36,11 @@ interface WebmasterStats {
 }
 
 export default function WebmasterDashboard() {
+  const router = useRouter();
   const [stats, setStats] = useState<WebmasterStats>({
     departmentCount: 0,
     facultyCount: 0,
+    staffCount: 0,
     antiRaggingCount: 0,
     resourceCount: 0,
     clubCount: 0,
@@ -47,12 +51,13 @@ export default function WebmasterDashboard() {
   const [refreshing, setRefreshing] = useState(false);
   const [lastSync, setLastSync] = useState<string | null>(null);
 
-  const fetchStats = async () => {
-    setRefreshing(true);
+  const loadStats = async () => {
     try {
-      const res = await fetch("/api/staff/webmaster/stats");
+      const res = await fetch(`/api/staff/webmaster/stats?ts=${Date.now()}`, {
+        cache: "no-store",
+      });
       if (res.status === 401 || res.status === 403) {
-        window.location.href = "/staff/login?from=/staff/webmaster/dashboard";
+        router.replace("/staff/login?from=/staff/webmaster/dashboard");
         return;
       }
       if (!res.ok) throw new Error("Stats request failed");
@@ -61,6 +66,7 @@ export default function WebmasterDashboard() {
         setStats({
           departmentCount: data.stats.departmentCount ?? 0,
           facultyCount: data.stats.facultyCount ?? 0,
+          staffCount: data.stats.staffCount ?? 0,
           antiRaggingCount: data.stats.antiRaggingCount ?? 0,
           resourceCount: data.stats.resourceCount ?? 0,
           clubCount: data.stats.clubCount ?? 0,
@@ -77,9 +83,49 @@ export default function WebmasterDashboard() {
     }
   };
 
+  const fetchStats = () => {
+    setRefreshing(true);
+    void loadStats();
+  };
+
   useEffect(() => {
-    fetchStats();
-  }, []);
+    let cancelled = false;
+    fetch(`/api/staff/webmaster/stats?ts=${Date.now()}`, { cache: "no-store" })
+      .then(async (res) => {
+        if (cancelled) return;
+        if (res.status === 401 || res.status === 403) {
+          router.replace("/staff/login?from=/staff/webmaster/dashboard");
+          return;
+        }
+        if (!res.ok) throw new Error("Stats request failed");
+        const data = await res.json();
+        if (!cancelled && data.success && data.stats) {
+          setStats({
+            departmentCount: data.stats.departmentCount ?? 0,
+            facultyCount: data.stats.facultyCount ?? 0,
+            staffCount: data.stats.staffCount ?? 0,
+            antiRaggingCount: data.stats.antiRaggingCount ?? 0,
+            resourceCount: data.stats.resourceCount ?? 0,
+            clubCount: data.stats.clubCount ?? 0,
+            featureCount: data.stats.featureCount ?? 0,
+            noticeCount: data.stats.noticeCount ?? 0,
+          });
+          setLastSync(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load portal stats:", err);
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+          setRefreshing(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
 
   const statCards = [
     {
@@ -94,7 +140,14 @@ export default function WebmasterDashboard() {
       value: stats.facultyCount,
       href: "/staff/webmaster/faculty",
       icon: GraduationCap,
-      sub: "Roster Profiles",
+      sub: "Teaching & HOD",
+    },
+    {
+      label: "Staff",
+      value: stats.staffCount,
+      href: "/staff/webmaster/staff",
+      icon: UserCog,
+      sub: "Admin & Support",
     },
     {
       label: "Anti-Ragging / IC",
@@ -145,11 +198,19 @@ export default function WebmasterDashboard() {
     },
     {
       title: "Faculty Directory Hub",
-      desc: "Maintain the global faculty directory with official email designations, employee IDs, and verified portrait photos.",
+      desc: "Manage academic teaching faculty, HOD assignments, qualifications, offices, and live website/app directory sync.",
       href: "/staff/webmaster/faculty",
       icon: Users,
-      tag: "Directory",
-      highlights: ["Profile portraits & fallbacks", "Designation mapping", "Active/Inactive status"],
+      tag: "Academic Faculty",
+      highlights: ["Teaching & HOD roles only", "Qualification & bio sync", "Live website & app refresh"],
+    },
+    {
+      title: "Staff Management Hub",
+      desc: "Provision and manage Admission Staff, Security Guards, Web & App Maintainers, Lab Technicians, Wardens, Clerks, and Operations staff.",
+      href: "/staff/webmaster/staff",
+      icon: UserCog,
+      tag: "Staff Roster",
+      highlights: ["Admission & security staff", "Web & app maintainers", "Role presets & status controls"],
     },
     {
       title: "Student Curricular Resources",
@@ -270,8 +331,8 @@ export default function WebmasterDashboard() {
         </div>
       </div>
 
-      {/* ── 6-Metric Stat Deck ── */}
-      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
+      {/* ── 7-Metric Stat Deck ── */}
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3.5 sm:gap-4">
         {statCards.map((card, idx) => {
           const Icon = card.icon;
           return (

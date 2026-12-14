@@ -51,13 +51,31 @@ export async function GET(request: Request) {
     const departmentCode = searchParams.get("department")?.trim().toLowerCase();
     const query = searchParams.get("query")?.trim().toLowerCase();
 
-    const [members, dbDepts] = await Promise.all([
+    const [members, staffFaculty, dbDepts] = await Promise.all([
       prisma.facultyMember.findMany({
         include: {
           department: { select: { id: true, code: true, name: true, slug: true } },
-          staff: { select: { id: true, employeeId: true, avatarUrl: true, phone: true } },
+          staff: { select: { id: true, employeeId: true, avatarUrl: true, phone: true, status: true } },
         },
         orderBy: [{ department: { code: "asc" } }, { fullName: "asc" }],
+      }),
+      prisma.staff.findMany({
+        where: {
+          role: { in: ["FACULTY", "HOD"] },
+          status: "ACTIVE",
+          primaryDepartmentId: { not: null },
+        },
+        select: {
+          id: true,
+          employeeId: true,
+          fullName: true,
+          designation: true,
+          email: true,
+          phone: true,
+          avatarUrl: true,
+          primaryDepartment: { select: { id: true, code: true, name: true, slug: true } },
+        },
+        orderBy: { fullName: "asc" },
       }),
       prisma.department
         .findMany({
@@ -81,6 +99,7 @@ export async function GET(request: Request) {
 
     // 1. Primary FacultyMember records (DB-backed)
     for (const m of members) {
+      if (m.staff && m.staff.status !== "ACTIVE") continue;
       const { effectivePhotoUrl } = resolveFacultyPhoto({
         personalPhotoUrl: m.staff?.avatarUrl || null,
         defaultPhotoUrl: m.defaultPhotoUrl || null,
@@ -107,6 +126,37 @@ export async function GET(request: Request) {
           `Faculty member in ${m.department.name}, contributing to undergraduate instruction, labs, and technical mentorship.`,
         isRegistered: Boolean(m.staff),
         department: m.department,
+        photoUrl: effectivePhotoUrl,
+      });
+    }
+
+    // 2. Live active Staff faculty records not yet linked in FacultyMember
+    for (const s of staffFaculty) {
+      if (!s.primaryDepartment) continue;
+      const { effectivePhotoUrl } = resolveFacultyPhoto({
+        personalPhotoUrl: s.avatarUrl || null,
+        defaultPhotoUrl: null,
+        stableId: s.employeeId,
+        email: s.email,
+        fullName: s.fullName,
+      });
+
+      registerEntry({
+        id: s.employeeId,
+        facultyCode: s.employeeId,
+        fullName: s.fullName,
+        designation: s.designation,
+        qualification: "M.Tech / Ph.D.",
+        qualifications: ["M.Tech / Ph.D."],
+        specialization: "Engineering Instruction & Research",
+        researchInterests: ["Engineering Instruction & Research"],
+        publicationsCount: 10,
+        email: s.email,
+        phone: s.phone || null,
+        office: `${s.primaryDepartment.code} Department Block`,
+        bio: `Faculty member in ${s.primaryDepartment.name}, contributing to undergraduate instruction, labs, and technical mentorship.`,
+        isRegistered: true,
+        department: s.primaryDepartment,
         photoUrl: effectivePhotoUrl,
       });
     }

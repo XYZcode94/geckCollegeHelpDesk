@@ -29,6 +29,8 @@ interface Props {
   params: Promise<{ id: string }>;
 }
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const normalizedId = id.toLowerCase().trim();
@@ -153,6 +155,36 @@ export default async function DepartmentDetailPage({ params }: Props) {
           avatarUrl: true,
         },
       },
+      facultyDirectory: {
+        include: {
+          staff: {
+            select: {
+              id: true,
+              employeeId: true,
+              avatarUrl: true,
+              phone: true,
+              status: true,
+            },
+          },
+        },
+        orderBy: { fullName: "asc" },
+      },
+      staffMembers: {
+        where: {
+          role: { in: ["FACULTY", "HOD"] },
+          status: "ACTIVE",
+        },
+        select: {
+          id: true,
+          employeeId: true,
+          fullName: true,
+          designation: true,
+          email: true,
+          phone: true,
+          avatarUrl: true,
+        },
+        orderBy: { fullName: "asc" },
+      },
       publicProfile: true,
       curricula: {
         orderBy: [
@@ -262,8 +294,57 @@ export default async function DepartmentDetailPage({ params }: Props) {
     }
   }
 
-  // 5. Faculty Directory Resolution
-  let facultyList: FacultyCardItem[] = [];
+  // 5. Faculty Directory Resolution (DB FacultyMember -> Live Staff -> Department JSON -> Static)
+  const facultyList: FacultyCardItem[] = [];
+  const seenFacultyKeys = new Set<string>();
+  const registerCard = (card: FacultyCardItem) => {
+    const emailKey = card.email?.toLowerCase().trim();
+    const nameKey = card.name.toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (emailKey && seenFacultyKeys.has(`e:${emailKey}`)) return;
+    if (nameKey && seenFacultyKeys.has(`n:${nameKey}`)) return;
+    if (emailKey) seenFacultyKeys.add(`e:${emailKey}`);
+    if (nameKey) seenFacultyKeys.add(`n:${nameKey}`);
+    facultyList.push(card);
+  };
+
+  for (const f of dbDept?.facultyDirectory || []) {
+    if (f.staff && f.staff.status !== "ACTIVE") continue;
+    const { effectivePhotoUrl } = resolveFacultyPhoto({
+      personalPhotoUrl: f.staff?.avatarUrl || null,
+      defaultPhotoUrl: f.defaultPhotoUrl || null,
+      stableId: f.facultyCode,
+      email: f.email,
+      fullName: f.fullName,
+    });
+    registerCard({
+      id: f.staff?.employeeId || f.facultyCode || f.id,
+      name: f.fullName,
+      role: f.designation,
+      qualification: f.qualification || "",
+      specialization: f.specialization || "",
+      email: f.email,
+      avatarUrl: effectivePhotoUrl,
+    });
+  }
+
+  for (const s of dbDept?.staffMembers || []) {
+    const { effectivePhotoUrl } = resolveFacultyPhoto({
+      personalPhotoUrl: s.avatarUrl || null,
+      defaultPhotoUrl: null,
+      stableId: s.employeeId,
+      email: s.email,
+      fullName: s.fullName,
+    });
+    registerCard({
+      id: s.employeeId,
+      name: s.fullName,
+      role: s.designation,
+      qualification: "",
+      specialization: "",
+      email: s.email,
+      avatarUrl: effectivePhotoUrl,
+    });
+  }
 
   const rawFacultyData = dbDept?.publicProfile?.facultyMembers;
   const facultySource: JsonFacultyItem[] =
@@ -271,34 +352,33 @@ export default async function DepartmentDetailPage({ params }: Props) {
       ? (rawFacultyData as unknown as JsonFacultyItem[])
       : staticDept?.faculty || [];
 
-  if (facultySource.length > 0) {
-    facultyList = facultySource.map((f, idx) => {
-      const cleanEmail = (f.email || "").toLowerCase().trim();
-      const registeredUser = staffByEmail.get(cleanEmail);
-      const facultyName = f.name || f.fullName || "Faculty Member";
+  for (let idx = 0; idx < facultySource.length; idx += 1) {
+    const f = facultySource[idx];
+    const cleanEmail = (f.email || "").toLowerCase().trim();
+    const registeredUser = staffByEmail.get(cleanEmail);
+    const facultyName = f.name || f.fullName || "Faculty Member";
 
-      const stableId =
-        registeredUser?.employeeId ||
-        f.id ||
-        (f.email ? f.email.split("@")[0] : `FAC-${code}-${idx + 1}`);
+    const stableId =
+      registeredUser?.employeeId ||
+      f.id ||
+      (f.email ? f.email.split("@")[0] : `FAC-${code}-${idx + 1}`);
 
-      const { effectivePhotoUrl } = resolveFacultyPhoto({
-        personalPhotoUrl: registeredUser?.avatarUrl || null,
-        defaultPhotoUrl: f.image || f.avatarUrl || null,
-        stableId,
-        email: cleanEmail,
-        fullName: facultyName,
-      });
+    const { effectivePhotoUrl } = resolveFacultyPhoto({
+      personalPhotoUrl: registeredUser?.avatarUrl || null,
+      defaultPhotoUrl: f.image || f.avatarUrl || null,
+      stableId,
+      email: cleanEmail,
+      fullName: facultyName,
+    });
 
-      return {
-        id: stableId,
-        name: facultyName,
-        role: f.role || f.designation || "Faculty member",
-        qualification: f.qualification || "",
-        specialization: f.specialization || "",
-        email: f.email || "",
-        avatarUrl: effectivePhotoUrl,
-      };
+    registerCard({
+      id: stableId,
+      name: facultyName,
+      role: f.role || f.designation || "Faculty member",
+      qualification: f.qualification || "",
+      specialization: f.specialization || "",
+      email: f.email || "",
+      avatarUrl: effectivePhotoUrl,
     });
   }
 

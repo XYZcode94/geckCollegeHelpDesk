@@ -43,8 +43,10 @@ export async function GET() {
     safeAgg(() => prisma.department.aggregate({ _count: true, _max: { updatedAt: true } })),
     safeAgg(() => prisma.facultyMember.aggregate({ _count: true, _max: { updatedAt: true } })),
     safeAgg(() =>
-      prisma.staff.count({
+      prisma.staff.aggregate({
         where: { role: { in: ["FACULTY", "HOD"] }, status: "ACTIVE" },
+        _count: true,
+        _max: { updatedAt: true },
       })
     ),
     safeAgg(() => prisma.hostel.aggregate({ _count: true, _max: { updatedAt: true } })),
@@ -122,8 +124,9 @@ export async function GET() {
     notices: buildDatasetVersionEntry(noticeAgg?._count ?? 0, noticeAgg?._max?.date),
     departments: buildDatasetVersionEntry(deptAgg?._count ?? 0, deptAgg?._max?.updatedAt),
     faculty: buildDatasetVersionEntry(
-      (facultyAgg?._count ?? 0) + (typeof staffFacultyCount === "number" ? staffFacultyCount : 0),
-      facultyAgg?._max?.updatedAt
+      (facultyAgg?._count ?? 0) + (staffFacultyCount?._count ?? 0),
+      facultyAgg?._max?.updatedAt,
+      staffFacultyCount?._max?.updatedAt
     ),
     hostels: buildDatasetVersionEntry(
       hostelAgg?._count ?? 0,

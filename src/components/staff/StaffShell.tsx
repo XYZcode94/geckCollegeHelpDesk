@@ -34,6 +34,7 @@ import {
   Moon,
   Wrench,
   Mail,
+  UserCog,
 } from "lucide-react";
 import type { StaffSession, StaffRoleType } from "@/lib/auth";
 
@@ -73,6 +74,7 @@ function getNavigationForRole(
         { label: "Anti-Ragging / IC", href: "/staff/webmaster/anti-ragging", icon: ShieldAlert },
         { label: "Department Profiles", href: "/staff/webmaster/departments", icon: Building2 },
         { label: "Faculty Directory", href: "/staff/webmaster/faculty", icon: Users },
+        { label: "Staff Directory", href: "/staff/webmaster/staff", icon: UserCog },
         { label: "Notice Board & Ticker", href: "/staff/webmaster/notices", icon: Bell },
         { label: "Student Resources", href: "/staff/webmaster/resources", icon: BookOpen },
         { label: "Timetables", href: "/staff/webmaster/timetables", icon: FileSpreadsheet },

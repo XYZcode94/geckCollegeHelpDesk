@@ -41,8 +41,25 @@ export async function GET(
                   employeeId: true,
                   avatarUrl: true,
                   phone: true,
+                  status: true,
                 },
               },
+            },
+            orderBy: { fullName: "asc" },
+          },
+          staffMembers: {
+            where: {
+              role: { in: ["FACULTY", "HOD"] },
+              status: "ACTIVE",
+            },
+            select: {
+              id: true,
+              employeeId: true,
+              fullName: true,
+              designation: true,
+              email: true,
+              phone: true,
+              avatarUrl: true,
             },
             orderBy: { fullName: "asc" },
           },
@@ -105,6 +122,7 @@ export async function GET(
     };
 
     for (const f of dbDept?.facultyDirectory || []) {
+      if (f.staff && f.staff.status !== "ACTIVE") continue;
       const { effectivePhotoUrl } = resolveFacultyPhoto({
         personalPhotoUrl: f.staff?.avatarUrl || null,
         defaultPhotoUrl: f.defaultPhotoUrl || null,
@@ -124,6 +142,30 @@ export async function GET(
         phone: f.phone || f.staff?.phone || null,
         office: f.office || null,
         bio: f.bio || null,
+        photoUrl: effectivePhotoUrl,
+      });
+    }
+
+    for (const s of dbDept?.staffMembers || []) {
+      const { effectivePhotoUrl } = resolveFacultyPhoto({
+        personalPhotoUrl: s.avatarUrl || null,
+        defaultPhotoUrl: null,
+        stableId: s.employeeId,
+        email: s.email,
+        fullName: s.fullName,
+      });
+
+      addFacultyUnique({
+        id: s.employeeId,
+        facultyCode: s.employeeId,
+        fullName: s.fullName,
+        designation: s.designation,
+        qualification: "M.Tech / Ph.D.",
+        specialization: "Engineering Instruction & Research",
+        email: s.email,
+        phone: s.phone || null,
+        office: `${code} Department Block`,
+        bio: null,
         photoUrl: effectivePhotoUrl,
       });
     }

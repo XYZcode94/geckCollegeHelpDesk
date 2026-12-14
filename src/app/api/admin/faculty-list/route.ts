@@ -1,15 +1,24 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { canManageFaculty } from "@/lib/faculty-authorization";
+import { ACADEMIC_FACULTY_ROLES } from "@/lib/directoryRoles";
 
-export async function GET() {
+export const dynamic = "force-dynamic";
+
+export async function GET(req: Request) {
   try {
-    if (!(await canManageFaculty())) {
-      return NextResponse.json({ success: false, message: "Administrative authorization required." }, { status: 403 });
+    if (!(await canManageFaculty(req))) {
+      return NextResponse.json(
+        { success: false, message: "Administrative authorization required." },
+        { status: 403 }
+      );
     }
 
-    const [faculty, departments] = await Promise.all([
+    const [staffRows, departments] = await Promise.all([
       prisma.staff.findMany({
+        where: {
+          role: { in: [...ACADEMIC_FACULTY_ROLES] },
+        },
         select: {
           id: true,
           fullName: true,
@@ -19,7 +28,9 @@ export async function GET() {
           department: true,
           role: true,
           status: true,
+          employmentType: true,
           phone: true,
+          avatarUrl: true,
           primaryDepartmentId: true,
           primaryDepartment: {
             select: {
@@ -29,8 +40,27 @@ export async function GET() {
               slug: true,
             },
           },
+          headedDepartment: {
+            select: {
+              id: true,
+              code: true,
+              name: true,
+            },
+          },
+          facultyProfile: {
+            select: {
+              id: true,
+              facultyCode: true,
+              qualification: true,
+              specialization: true,
+              office: true,
+              bio: true,
+              defaultPhotoUrl: true,
+              phone: true,
+            },
+          },
         },
-        orderBy: { fullName: "asc" },
+        orderBy: [{ role: "desc" }, { fullName: "asc" }],
       }),
       prisma.department.findMany({
         select: { id: true, name: true, code: true, slug: true },
@@ -38,7 +68,36 @@ export async function GET() {
       }),
     ]);
 
-    return NextResponse.json({ success: true, faculty, departments });
+    const faculty = staffRows.map((row) => ({
+      id: row.id,
+      fullName: row.fullName,
+      email: row.email,
+      employeeId: row.employeeId,
+      designation: row.designation,
+      department: row.primaryDepartment?.name || row.department,
+      role: row.role,
+      status: row.status,
+      employmentType: row.employmentType,
+      phone: row.phone || row.facultyProfile?.phone || null,
+      avatarUrl: row.avatarUrl || row.facultyProfile?.defaultPhotoUrl || null,
+      primaryDepartmentId: row.primaryDepartmentId,
+      primaryDepartment: row.primaryDepartment,
+      isHeadOfDepartment: Boolean(row.headedDepartment) || row.role === "HOD",
+      facultyCode: row.facultyProfile?.facultyCode || row.employeeId,
+      qualification: row.facultyProfile?.qualification || "M.Tech / Ph.D.",
+      specialization: row.facultyProfile?.specialization || "",
+      office: row.facultyProfile?.office || "",
+      bio: row.facultyProfile?.bio || "",
+    }));
+
+    return NextResponse.json(
+      { success: true, faculty, departments },
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      }
+    );
   } catch (error: unknown) {
     console.error("Failed to fetch faculty list:", error);
     return NextResponse.json(

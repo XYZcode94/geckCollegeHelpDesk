@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { getAuthorizedStaff } from "@/lib/authorization";
+import { ACADEMIC_FACULTY_ROLES } from "@/lib/directoryRoles";
 import prisma from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
 
 const ALLOWED_ROLES = ["WEBMASTER", "ADMIN", "SUPER_ADMIN"];
 
@@ -18,6 +21,7 @@ export async function GET() {
     const [
       departmentCount,
       facultyCount,
+      staffCount,
       antiRaggingCount,
       resourceCount,
       clubCount,
@@ -25,7 +29,12 @@ export async function GET() {
       noticeCount,
     ] = await Promise.all([
       prisma.department.count().catch(() => 0),
-      prisma.facultyMember.count().catch(() => 0),
+      prisma.staff
+        .count({ where: { role: { in: [...ACADEMIC_FACULTY_ROLES] } } })
+        .catch(() => 0),
+      prisma.staff
+        .count({ where: { role: { notIn: [...ACADEMIC_FACULTY_ROLES] } } })
+        .catch(() => 0),
       prisma.antiRaggingMember.count().catch(() => 0),
       prisma.campusResource.count().catch(() => 0),
       prisma.campusClub.count().catch(() => 0),
@@ -39,6 +48,7 @@ export async function GET() {
         stats: {
           departmentCount,
           facultyCount,
+          staffCount,
           antiRaggingCount,
           resourceCount,
           clubCount,
@@ -46,7 +56,12 @@ export async function GET() {
           noticeCount,
         },
       },
-      { status: 200 }
+      {
+        status: 200,
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      }
     );
   } catch (error: unknown) {
     console.error("Webmaster Stats Fetch Error:", error);
