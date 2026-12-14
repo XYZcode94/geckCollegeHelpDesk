@@ -15,7 +15,7 @@ export interface AndroidAppConfig {
 
 export const ANDROID_BLOB_PREFIX = "geck-app/";
 export const DEFAULT_BLOB_APK_URL =
-  "https://pzkl0el2nwtlrzyu.public.blob.vercel-storage.com/geck-app/GECK-College-Helpdesk-v1.3.0.apk";
+  "https://pzkl0el2nwtlrzyu.public.blob.vercel-storage.com/geck-app/GECK-College-Helpdesk-v1.3.1.apk";
 
 export function isValidApkUrl(rawUrl: string | undefined | null): boolean {
   if (!rawUrl) return false;
@@ -69,18 +69,18 @@ export function getAndroidAppConfig(
   const apkUrl = isValidApkUrl(configuredUrl)
     ? configuredUrl!
     : DEFAULT_BLOB_APK_URL;
-  const version = env.ANDROID_APP_VERSION?.trim() || "1.3.0";
+  const version = env.ANDROID_APP_VERSION?.trim() || "1.3.1";
 
   return {
     appName: env.ANDROID_APP_NAME?.trim() || "GECK College Helpdesk",
     packageName: env.ANDROID_APP_PACKAGE?.trim() || "in.ac.geckishanganj.helpdesk",
     version,
-    versionCode: env.ANDROID_APP_VERSION_CODE?.trim() || versionToCode(version, "130"),
-    releaseDate: env.ANDROID_APP_RELEASE_DATE?.trim() || "2026-12-13",
-    fileSizeDisplay: env.ANDROID_APP_FILE_SIZE?.trim() || "28.63 MB",
+    versionCode: env.ANDROID_APP_VERSION_CODE?.trim() || versionToCode(version, "131"),
+    releaseDate: env.ANDROID_APP_RELEASE_DATE?.trim() || "2026-12-14",
+    fileSizeDisplay: env.ANDROID_APP_FILE_SIZE?.trim() || "28.65 MB",
     sha256:
       env.ANDROID_APP_SHA256?.trim() ||
-      "63a1a7b84bb475df81b0d610d217e9f0cce97f5468bca83671280374ca796451",
+      "903b0745ce020180a407d8bfe6acd974cbffc4dffd17a575aa24772d2a7f3903",
     minAndroid: env.ANDROID_APP_MIN_VERSION?.trim() || "Android 7.0+ (API 24)",
     apkUrl,
     downloadFileName: `GECK-College-Helpdesk-v${version.replace(/[^0-9a-zA-Z._-]/g, "")}.apk`,
