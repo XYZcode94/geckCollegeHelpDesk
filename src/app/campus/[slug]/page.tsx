@@ -4,7 +4,6 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import GrievanceCard from "@/components/GrievanceCard";
 import prisma from "@/lib/prisma";
-import { campusFeaturesData } from "@/data/campusData";
 import { createPageMetadata, normalizeRouteSlug } from "@/lib/seo";
 import {
   ArrowLeft,
@@ -70,16 +69,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       });
     }
   } catch (error) {
-    console.warn("Campus metadata lookup failed; using static campus content:", error);
-  }
-
-  const staticFeature = campusFeaturesData[normalizedSlug];
-  if (staticFeature) {
-    return createPageMetadata({
-      path: `/campus/${normalizedSlug}`,
-      title: staticFeature.name,
-      description: staticFeature.description,
-    });
+    console.warn("Campus metadata lookup failed:", error);
   }
 
   return {
@@ -98,17 +88,11 @@ export async function generateStaticParams() {
     const combinedStrings = new Set<string>([
       ...dbFeatures.map((f) => f.slug.toLowerCase()),
       ...dbClubs.map((c) => c.slug.replace(/^\/?clubs\//, "").toLowerCase()),
-      "hostel",
-      "mess",
-      "eyantra-club",
-      "codex-club",
-      "sports-club",
-      "music-cultural-club",
     ]);
 
     return Array.from(combinedStrings).map((slug) => ({ slug }));
   } catch {
-    return [{ slug: "hostel" }, { slug: "mess" }];
+    return [];
   }
 }
 
@@ -135,7 +119,7 @@ export default async function DedicatedCampusPage({ params }: Props) {
       role: string;
       email: string;
       phone: string;
-    };
+    } | null;
   } | null = null;
 
   let otherFeatures: Array<{ slug: string; name: string }> = [];
@@ -161,16 +145,18 @@ export default async function DedicatedCampusPage({ params }: Props) {
           items: Array<{ label: string; value: string }>;
         }) || { heading: "Schedule & Specifications", items: [] },
         coordinator: (feature.coordinator as {
-          name: string;
-          role: string;
-          email: string;
-          phone: string;
-        }) || {
-          name: "Faculty Coordinator",
-          role: "In-Charge",
-          email: "campus@geckishanganj.ac.in",
-          phone: "+91 1800-001-9911",
-        },
+          name?: string;
+          role?: string;
+          email?: string;
+          phone?: string;
+        } | null)
+          ? {
+              name: (feature.coordinator as { name?: string }).name || "",
+              role: (feature.coordinator as { role?: string }).role || "",
+              email: (feature.coordinator as { email?: string }).email || "",
+              phone: (feature.coordinator as { phone?: string }).phone || "",
+            }
+          : null,
       };
     } else {
       // 2. Fallback check for CampusClub table
@@ -189,38 +175,36 @@ export default async function DedicatedCampusPage({ params }: Props) {
           ? (clubMatch.features as string[])
           : [];
 
-        const defaultHighlights = [
-          "Weekly algorithmic sprints and coding contests",
-          "Open-source hackathons and engineering bootcamps",
-          "Student project mentoring and peer editorial reviews",
-        ];
+        const defaultHighlights: string[] = [];
 
         dbItem = {
           name: clubMatch.name,
-          category: clubMatch.category ? `${clubMatch.category} Club` : "Technical Club",
-          tagline: clubMatch.description ? clubMatch.description.slice(0, 80) : "Official Student Club",
-          description: clubMatch.description || "Active student organization at GEC Kishanganj.",
+          category: clubMatch.category ? `${clubMatch.category} Club` : "Student Club",
+          tagline: clubMatch.description ? clubMatch.description.slice(0, 80) : "",
+          description: clubMatch.description || "",
           bannerImage: clubMatch.bannerImage || null,
           actionUrl: clubMatch.joinUrl || null,
           actionLabel: "Join Club Portal",
           highlights: parsedFeatures.length > 0 ? parsedFeatures : defaultHighlights,
           scheduleData: {
-            heading: "Leadership & Meeting Details",
+            heading: "Leadership & Details",
             items: [
-              { label: "Faculty Advisor", value: clubMatch.facultyLead || "In-Charge" },
-              { label: "Student Lead", value: clubMatch.studentLead || "Student Coordinator" },
-              { label: "Contact Channel", value: clubMatch.contactMail || "Official Desk" },
-              { label: "Meeting Hub", value: "Computer Science Lab Block" },
+              ...(clubMatch.facultyLead ? [{ label: "Faculty Advisor", value: clubMatch.facultyLead }] : []),
+              ...(clubMatch.studentLead ? [{ label: "Student Lead", value: clubMatch.studentLead }] : []),
+              ...(clubMatch.contactMail ? [{ label: "Contact Channel", value: clubMatch.contactMail }] : []),
             ],
           },
-          coordinator: {
-            name: clubMatch.facultyLead || clubMatch.studentLead || "Faculty Advisor",
-            role: clubMatch.facultyLead
-              ? `Advisor (${clubMatch.studentLead ? `Lead: ${clubMatch.studentLead}` : "Faculty"})`
-              : "Club In-Charge",
-            email: clubMatch.contactMail || "campus@geckishanganj.ac.in",
-            phone: "+91 1800-001-9911",
-          },
+          coordinator:
+            clubMatch.facultyLead || clubMatch.studentLead || clubMatch.contactMail
+              ? {
+                  name: clubMatch.facultyLead || clubMatch.studentLead || "",
+                  role: clubMatch.facultyLead
+                    ? `Advisor${clubMatch.studentLead ? ` (Lead: ${clubMatch.studentLead})` : ""}`
+                    : "Club In-Charge",
+                  email: clubMatch.contactMail || "",
+                  phone: "",
+                }
+              : null,
         };
       }
     }
@@ -231,87 +215,6 @@ export default async function DedicatedCampusPage({ params }: Props) {
     otherFeatures = allDbFeatures.filter((f) => f.slug.toLowerCase() !== normalizedSlug);
   } catch (err) {
     console.error("Database query failed on /campus/[slug]:", err);
-  }
-
-  // Built-in institutional fallback for Core Hostels & Dining if DB has not seeded
-  if (!dbItem && (normalizedSlug === "hostel" || normalizedSlug === "campus/hostel")) {
-    dbItem = {
-      name: "Residential Hostel Blocks",
-      category: "Living Infrastructure",
-      tagline: "Eco-Friendly Safe Boarding for Engineering Scholars",
-      description:
-        "The permanent residential campus at Mahesh Bathana offers secure, fully-equipped hostels for undergraduate engineers. Amenities include 24/7 power backup, Wi-Fi coverage, reading lounges, and resident warden surveillance.",
-      bannerImage: "/campus/hero.jpg",
-      actionUrl: "/admission-help",
-      actionLabel: "Hostel Fee & Allotment Rules",
-      highlights: [
-        "Biometric attendance entry and 24x7 security personnel",
-        "High-speed fiber-optic Wi-Fi in each wing",
-        "RO drinking water plants with regular TDS testing",
-        "Common recreation room with indoor games & television",
-      ],
-      scheduleData: {
-        heading: "Operating Norms & Curfew Schedule",
-        items: [
-          { label: "Morning Ingress", value: "06:00 AM" },
-          { label: "Evening Curfew Roll Call", value: "07:30 PM" },
-          { label: "Study Silent Hours", value: "09:00 PM – 06:00 AM" },
-          { label: "Visitor Hours", value: "04:30 PM – 06:30 PM (Sun)" },
-        ],
-      },
-      coordinator: {
-        name: "Chief Hostel Warden",
-        role: "Hostel Administrative Cell",
-        email: "hostel@geckishanganj.ac.in",
-        phone: "+91 1800-001-9911",
-      },
-    };
-  } else if (!dbItem && normalizedSlug === "mess") {
-    dbItem = {
-      name: "Central Student Mess & Dining",
-      category: "Living Infrastructure",
-      tagline: "Nutritious & Hygienic Student Dining Halls",
-      description:
-        "Operated under student mess committee supervision and periodic administrative audits, the dining facility provides wholesome vegetarian and non-vegetarian meals following a scheduled weekly menu.",
-      bannerImage: "/campus/library.jpg",
-      actionUrl: "#specifications",
-      actionLabel: "View Meal Timetable",
-      highlights: [
-        "Four structured daily meals (Breakfast, Lunch, Snacks, Dinner)",
-        "Equipped with modern commercial steam cooking apparatus",
-        "Monthly mess menu revisions decided by elected student representatives",
-        "Water purifier plants with strict sanitation protocols",
-      ],
-      scheduleData: {
-        heading: "Daily Dining Hall Timetable",
-        items: [
-          { label: "Breakfast Session", value: "07:30 AM – 09:00 AM" },
-          { label: "Lunch Session", value: "12:30 PM – 02:30 PM" },
-          { label: "Evening Tea & Snacks", value: "05:00 PM – 06:00 PM" },
-          { label: "Dinner Session", value: "08:00 PM – 09:45 PM" },
-        ],
-      },
-      coordinator: {
-        name: "Mess In-Charge Officer",
-        role: "Dining & Food Quality Committee",
-        email: "mess@geckishanganj.ac.in",
-        phone: "+91 1800-001-9911",
-      },
-    };
-  } else if (!dbItem && campusFeaturesData[normalizedSlug]) {
-    const feature = campusFeaturesData[normalizedSlug];
-    dbItem = {
-      name: feature.name,
-      category: feature.category,
-      tagline: feature.tagline,
-      description: feature.description,
-      bannerImage: null,
-      actionUrl: null,
-      actionLabel: null,
-      highlights: feature.highlights,
-      scheduleData: feature.scheduleOrCapacity,
-      coordinator: feature.coordinator,
-    };
   }
 
   if (!dbItem) {
@@ -413,7 +316,7 @@ export default async function DedicatedCampusPage({ params }: Props) {
               ) : (
                 <a
                   href={
-                    category.toLowerCase().includes("club") && coordinator.email
+                    category.toLowerCase().includes("club") && coordinator?.email
                       ? `mailto:${coordinator.email}?subject=Membership Inquiry for ${encodeURIComponent(name)}`
                       : "#specifications"
                   }
@@ -428,7 +331,7 @@ export default async function DedicatedCampusPage({ params }: Props) {
                 </a>
               )}
 
-              {coordinator.email && (
+              {coordinator?.email && (
                 <a
                   href={`mailto:${coordinator.email}`}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-bold text-foreground shadow-xs hover:bg-muted transition-all cursor-pointer"
@@ -558,6 +461,7 @@ export default async function DedicatedCampusPage({ params }: Props) {
           </div>
 
           <aside className="lg:col-span-5 space-y-5 lg:sticky lg:top-24 h-fit">
+            {coordinator && (coordinator.name || coordinator.role || coordinator.email || coordinator.phone) && (
             <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3 min-w-0">
@@ -601,11 +505,12 @@ export default async function DedicatedCampusPage({ params }: Props) {
                 </div>
               </div>
             </div>
+            )}
 
             <GrievanceCard
               contextTitle={name}
               categoryDefault={category}
-              recipientEmail={coordinator.email}
+              recipientEmail={coordinator?.email || undefined}
             />
           </aside>
         </div>

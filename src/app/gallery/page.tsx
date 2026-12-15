@@ -1,6 +1,5 @@
 import React from "react";
 import prisma from "@/lib/prisma";
-import { galleryAlbums, galleryCategories } from "@/data/galleryData";
 import {
   GalleryIndexClientView,
   AlbumItem,
@@ -19,7 +18,6 @@ export const metadata: Metadata = createPageMetadata({
 
 export default async function GalleryPage() {
   let albums: AlbumItem[] = [];
-  let useStaticFallback = false;
 
   try {
     const dbAlbums = await prisma.galleryAlbum.findMany({
@@ -36,30 +34,17 @@ export default async function GalleryPage() {
       description: a.description,
     }));
   } catch (error) {
-    console.error("Database gallery fetch failed, falling back to static:", error);
-    useStaticFallback = true;
+    console.error("Database gallery fetch failed:", error);
   }
 
-  if (useStaticFallback) {
-    albums = galleryAlbums.map((a) => ({
-      id: a.id,
-      title: a.title,
-      category: a.category,
-      coverUrl: a.cover || "",
-      date: a.date,
-      description: a.description,
-    }));
-  }
-
-  // Extract unique categories dynamically
   const uniqueCategories = Array.from(
-    new Set(["ALL", ...albums.map((a) => a.category.trim())])
+    new Set(["ALL", ...albums.map((a) => a.category.trim()).filter(Boolean)])
   );
 
   return (
     <GalleryIndexClientView
       initialAlbums={albums}
-      categories={uniqueCategories.length > 1 ? uniqueCategories : galleryCategories}
+      categories={uniqueCategories}
     />
   );
 }

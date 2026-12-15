@@ -15,7 +15,6 @@ import {
   Maximize2,
   Sparkles,
 } from "lucide-react";
-import { galleryAlbums } from "@/data/galleryData";
 
 const SkeletonCard = ({ height }: { height: number }) => (
   <div
@@ -59,16 +58,13 @@ export default function DedicatedEventGalleryPage({
           }
         }
       } catch {
-        // Fallback to static mock album
+        // Metadata unavailable
       }
 
-      const staticAlbum = galleryAlbums.find((a) => a.id === eventId);
-      if (staticAlbum && isMounted) {
-        setAlbumMeta({ title: staticAlbum.title, description: staticAlbum.description });
-      } else if (isMounted) {
+      if (isMounted) {
         setAlbumMeta({
           title: eventId.replace(/([A-Z])/g, " $1").replace(/^./, (str) => str.toUpperCase()),
-          description: "Documented institutional events, campus milestones, and student assemblies.",
+          description: "",
         });
       }
     }

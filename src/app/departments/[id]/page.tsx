@@ -1,10 +1,9 @@
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DEPARTMENTS, Department as StaticDepartment } from "@/data/departments";
 import prisma from "@/lib/prisma";
 import { createPageMetadata, normalizeRouteSlug } from "@/lib/seo";
-import { resolveFacultyPhoto } from "@/lib/facultyPhotoResolver";
+import { getCanonicalFacultyDirectory } from "@/lib/canonicalFaculty";
 import { FacultyGridAvatar } from "@/components/faculty/FacultyGridAvatar";
 import {
   SemesterCurriculum,
@@ -65,40 +64,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     console.warn("Department metadata lookup failed; using static department data:", error);
   }
 
-  const department =
-    DEPARTMENTS[normalizedId] ||
-    Object.values(DEPARTMENTS).find(
-      (item) =>
-        item.code.toLowerCase() === normalizedId ||
-        item.slug.toLowerCase() === normalizedId
-    );
-
-  if (!department) {
-    return {
-      title: "Department Not Found",
-      robots: { index: false, follow: false },
-    };
-  }
-
-  return createPageMetadata({
-    path: `/departments/${normalizeRouteSlug(department.slug) || department.id}`,
-    title: `${department.name} Department`,
-    description: department.overview,
-  });
-}
-
-interface JsonFacultyItem {
-  id?: string;
-  name?: string;
-  fullName?: string;
-  role?: string;
-  designation?: string;
-  qualification?: string;
-  specialization?: string;
-  email?: string;
-  phone?: string;
-  image?: string;
-  avatarUrl?: string;
+  return {
+    title: "Department Not Found",
+    robots: { index: false, follow: false },
+  };
 }
 
 interface FacultyCardItem {
@@ -112,13 +81,11 @@ interface FacultyCardItem {
 }
 
 export async function generateStaticParams() {
-  const staticIds = Object.keys(DEPARTMENTS).map((id) => ({ id }));
   try {
     const dbDepts = await prisma.department.findMany({
       select: { id: true, code: true, slug: true },
     });
     const combined = new Set([
-      ...staticIds.map((s) => s.id),
       ...dbDepts.map((d) => d.code.toLowerCase()),
       ...dbDepts.map((d) => d.id),
       ...dbDepts
@@ -127,7 +94,7 @@ export async function generateStaticParams() {
     ]);
     return Array.from(combined).map((id) => ({ id }));
   } catch {
-    return staticIds;
+    return [];
   }
 }
 
@@ -135,252 +102,116 @@ export default async function DepartmentDetailPage({ params }: Props) {
   const { id } = await params;
   const normalizedId = id.toLowerCase().trim();
 
-  // 1. Fetch live department record from Database
-  const dbDept = await prisma.department.findFirst({
-    where: {
-      OR: [
-        { id: normalizedId },
-        { code: { equals: normalizedId, mode: "insensitive" } },
-        { slug: { equals: normalizedId, mode: "insensitive" } },
-      ],
-    },
-    include: {
-      hod: {
-        select: {
-          id: true,
-          fullName: true,
-          email: true,
-          phone: true,
-          designation: true,
-          avatarUrl: true,
+  // 1. Fetch live department record & canonical faculty from PostgreSQL
+  const [dbDept, allCanonicalFaculty] = await Promise.all([
+    prisma.department
+      .findFirst({
+        where: {
+          OR: [
+            { id: normalizedId },
+            { code: { equals: normalizedId, mode: "insensitive" } },
+            { slug: { equals: normalizedId, mode: "insensitive" } },
+          ],
         },
-      },
-      facultyDirectory: {
         include: {
-          staff: {
+          hod: {
             select: {
               id: true,
-              employeeId: true,
-              avatarUrl: true,
+              fullName: true,
+              email: true,
               phone: true,
-              status: true,
+              designation: true,
+              avatarUrl: true,
+            },
+          },
+          publicProfile: true,
+          curricula: {
+            orderBy: [
+              { semesterNumber: "asc" },
+              { semester: "asc" },
+            ],
+            include: {
+              courses: {
+                orderBy: [
+                  { order: "asc" },
+                  { code: "asc" },
+                ],
+              },
             },
           },
         },
-        orderBy: { fullName: "asc" },
-      },
-      staffMembers: {
-        where: {
-          role: { in: ["FACULTY", "HOD"] },
-          status: "ACTIVE",
-        },
-        select: {
-          id: true,
-          employeeId: true,
-          fullName: true,
-          designation: true,
-          email: true,
-          phone: true,
-          avatarUrl: true,
-        },
-        orderBy: { fullName: "asc" },
-      },
-      publicProfile: true,
-      curricula: {
-        orderBy: [
-          { semesterNumber: "asc" },
-          { semester: "asc" },
-        ],
-        include: {
-          courses: {
-            orderBy: [
-              { order: "asc" },
-              { code: "asc" },
-            ],
-          },
-        },
-      },
-    },
-  }).catch((error) => {
-    console.error("Database department fetch failed, falling back to static:", error);
-    return null;
-  });
+      })
+      .catch((error) => {
+        console.error("Database department fetch failed:", error);
+        return null;
+      }),
+    getCanonicalFacultyDirectory().catch(() => []),
+  ]);
 
-  // 2. Resolve Static Fallback if database record is missing
-  const staticDept: StaticDepartment | undefined =
-    DEPARTMENTS[normalizedId] ||
-    Object.values(DEPARTMENTS).find(
-      (d) => d.code.toLowerCase() === normalizedId || d.slug?.toLowerCase() === normalizedId
-    );
-
-  if (!dbDept && !staticDept) {
+  if (!dbDept) {
     notFound();
   }
 
-  // 3. Normalize Department Core Data
-  const code = dbDept?.code || staticDept?.code || normalizedId.toUpperCase();
-  const name = dbDept?.name || staticDept?.name || "Engineering Department";
-  const establishedYear = dbDept?.establishedYear ?? staticDept?.establishedYear ?? 2019;
-  const intakeCapacity = dbDept?.intakeCapacity ?? staticDept?.intakeCapacity ?? 0;
+  // 2. Normalize Department Core Data
+  const code = dbDept.code;
+  const name = dbDept.name;
+  const establishedYear = dbDept.establishedYear;
+  const intakeCapacity = dbDept.intakeCapacity;
 
-  const tagline =
-    dbDept?.tagline ||
-    staticDept?.tagline ||
-    "Advancing excellence in engineering education, outcome-based curricula, and technical innovation.";
+  const tagline = dbDept.tagline || "";
 
   const overview =
-    dbDept?.overview ||
-    dbDept?.description ||
-    dbDept?.publicProfile?.labOverview ||
-    staticDept?.overview ||
-    "Program overview and departmental structure to be updated soon.";
+    dbDept.overview ||
+    dbDept.description ||
+    dbDept.publicProfile?.labOverview ||
+    "";
 
   // HOD Information resolution
   const hodName =
-    dbDept?.publicProfile?.hodName ||
-    dbDept?.hod?.fullName ||
-    staticDept?.hodName ||
-    "Not listed";
+    dbDept.publicProfile?.hodName ||
+    dbDept.hod?.fullName ||
+    "";
 
   const hodEmail =
-    dbDept?.publicProfile?.hodEmail ||
-    dbDept?.hod?.email ||
+    dbDept.publicProfile?.hodEmail ||
+    dbDept.hod?.email ||
     null;
 
   const hodPhone =
-    dbDept?.publicProfile?.hodPhone ||
-    dbDept?.hod?.phone ||
+    dbDept.publicProfile?.hodPhone ||
+    dbDept.hod?.phone ||
     null;
 
-  const hodMessage = dbDept?.publicProfile?.hodMessage || null;
+  const hodMessage = dbDept.publicProfile?.hodMessage || null;
 
   // Facilities & Laboratory parsing
   let labList: string[] = [];
-  if (Array.isArray(dbDept?.labs) && dbDept.labs.length > 0) {
+  if (Array.isArray(dbDept.labs) && dbDept.labs.length > 0) {
     labList = dbDept.labs as string[];
-  } else if (dbDept?.publicProfile?.facilities) {
+  } else if (dbDept.publicProfile?.facilities) {
     labList = dbDept.publicProfile.facilities
       .split("\n")
       .map((l: string) => l.trim())
       .filter((l: string) => l.length > 0);
-  } else if (staticDept?.labs && staticDept.labs.length > 0) {
-    labList = staticDept.labs;
   }
 
   // Highlights
-  const placementStats = dbDept?.publicProfile?.placementStats || null;
-  const achievements = dbDept?.publicProfile?.achievements || null;
-  const clubActivities = dbDept?.publicProfile?.clubActivities || null;
+  const placementStats = dbDept.publicProfile?.placementStats || null;
+  const achievements = dbDept.publicProfile?.achievements || null;
+  const clubActivities = dbDept.publicProfile?.clubActivities || null;
 
-  // 4. Load all registered Staff to check for personal profile photos (e.g., Prof. Lalan Kumar Ram)
-  const registeredStaffList = await prisma.staff.findMany({
-    where: { status: "ACTIVE" },
-    select: {
-      id: true,
-      employeeId: true,
-      email: true,
-      avatarUrl: true,
-    },
-  });
-
-  const staffByEmail = new Map<string, { id: string; employeeId: string; avatarUrl: string | null }>();
-  for (const s of registeredStaffList) {
-    if (s.email) {
-      staffByEmail.set(s.email.toLowerCase().trim(), {
-        id: s.id,
-        employeeId: s.employeeId,
-        avatarUrl: s.avatarUrl,
-      });
-    }
-  }
-
-  // 5. Faculty Directory Resolution (DB FacultyMember -> Live Staff -> Department JSON -> Static)
-  const facultyList: FacultyCardItem[] = [];
-  const seenFacultyKeys = new Set<string>();
-  const registerCard = (card: FacultyCardItem) => {
-    const emailKey = card.email?.toLowerCase().trim();
-    const nameKey = card.name.toLowerCase().replace(/[^a-z0-9]/g, "");
-    if (emailKey && seenFacultyKeys.has(`e:${emailKey}`)) return;
-    if (nameKey && seenFacultyKeys.has(`n:${nameKey}`)) return;
-    if (emailKey) seenFacultyKeys.add(`e:${emailKey}`);
-    if (nameKey) seenFacultyKeys.add(`n:${nameKey}`);
-    facultyList.push(card);
-  };
-
-  for (const f of dbDept?.facultyDirectory || []) {
-    if (f.staff && f.staff.status !== "ACTIVE") continue;
-    const { effectivePhotoUrl } = resolveFacultyPhoto({
-      personalPhotoUrl: f.staff?.avatarUrl || null,
-      defaultPhotoUrl: f.defaultPhotoUrl || null,
-      stableId: f.facultyCode,
-      email: f.email,
-      fullName: f.fullName,
-    });
-    registerCard({
-      id: f.staff?.employeeId || f.facultyCode || f.id,
+  // 3. Canonical Active Faculty Directory matching this department
+  const facultyList: FacultyCardItem[] = allCanonicalFaculty
+    .filter((f) => f.department?.id === dbDept.id || f.department?.code.toLowerCase() === dbDept.code.toLowerCase())
+    .map((f) => ({
+      id: f.facultyCode || f.id,
       name: f.fullName,
       role: f.designation,
-      qualification: f.qualification || "",
-      specialization: f.specialization || "",
+      qualification: f.qualification,
+      specialization: f.specialization,
       email: f.email,
-      avatarUrl: effectivePhotoUrl,
-    });
-  }
-
-  for (const s of dbDept?.staffMembers || []) {
-    const { effectivePhotoUrl } = resolveFacultyPhoto({
-      personalPhotoUrl: s.avatarUrl || null,
-      defaultPhotoUrl: null,
-      stableId: s.employeeId,
-      email: s.email,
-      fullName: s.fullName,
-    });
-    registerCard({
-      id: s.employeeId,
-      name: s.fullName,
-      role: s.designation,
-      qualification: "",
-      specialization: "",
-      email: s.email,
-      avatarUrl: effectivePhotoUrl,
-    });
-  }
-
-  const rawFacultyData = dbDept?.publicProfile?.facultyMembers;
-  const facultySource: JsonFacultyItem[] =
-    Array.isArray(rawFacultyData) && rawFacultyData.length > 0
-      ? (rawFacultyData as unknown as JsonFacultyItem[])
-      : staticDept?.faculty || [];
-
-  for (let idx = 0; idx < facultySource.length; idx += 1) {
-    const f = facultySource[idx];
-    const cleanEmail = (f.email || "").toLowerCase().trim();
-    const registeredUser = staffByEmail.get(cleanEmail);
-    const facultyName = f.name || f.fullName || "Faculty Member";
-
-    const stableId =
-      registeredUser?.employeeId ||
-      f.id ||
-      (f.email ? f.email.split("@")[0] : `FAC-${code}-${idx + 1}`);
-
-    const { effectivePhotoUrl } = resolveFacultyPhoto({
-      personalPhotoUrl: registeredUser?.avatarUrl || null,
-      defaultPhotoUrl: f.image || f.avatarUrl || null,
-      stableId,
-      email: cleanEmail,
-      fullName: facultyName,
-    });
-
-    registerCard({
-      id: stableId,
-      name: facultyName,
-      role: f.role || f.designation || "Faculty member",
-      qualification: f.qualification || "",
-      specialization: f.specialization || "",
-      email: f.email || "",
-      avatarUrl: effectivePhotoUrl,
-    });
-  }
+      avatarUrl: f.photoUrl,
+    }));
 
   // 6. Curriculum Schemes
   let curriculumList: CurriculumSemesterItem[] = [];

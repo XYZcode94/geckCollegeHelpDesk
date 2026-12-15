@@ -62,7 +62,7 @@ const INITIAL_FORM = {
   departmentId: "",
   phone: "",
   office: "",
-  qualification: "M.Tech / Ph.D.",
+  qualification: "",
   specialization: "",
   bio: "",
   role: "FACULTY" as AcademicFacultyRole,

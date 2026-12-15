@@ -1,46 +1,35 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { DEPARTMENTS } from "@/data/departments";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const [dbDepts, pageConfig] = await Promise.all([
-      prisma.department
-        .findMany({
-          select: { code: true, name: true },
-          orderBy: { code: "asc" },
-        })
-        .catch(() => []),
+    const [departments, pageConfig] = await Promise.all([
+      prisma.department.findMany({
+        select: { code: true, name: true },
+        orderBy: { code: "asc" },
+      }),
       prisma.contactPageConfig
         .findUnique({ where: { id: "default" } })
         .catch(() => null),
     ]);
 
-    const departments =
-      dbDepts.length > 0
-        ? dbDepts
-        : Object.values(DEPARTMENTS).map(({ code, name }) => ({ code, name }));
-
     return NextResponse.json({
       success: true,
       departments,
-      config: {
-        campusAddress:
-          pageConfig?.campusAddress ||
-          "Govt. Engineering College Kishanganj, Mahesh Bathna, Bihar 855107",
-        officeHours:
-          pageConfig?.officeHours ||
-          "Monday to Friday: 09:00 AM – 05:00 PM IST (Excludes State Holidays)",
-        officialEmail:
-          pageConfig?.officialEmail || "registrar@geckishanganj.ac.in",
-        coordinatesText:
-          pageConfig?.coordinatesText || "COORD: 26.1489° N, 87.9391° E",
-        emergencyHelplines: Array.isArray(pageConfig?.emergencyHelplines)
-          ? pageConfig.emergencyHelplines
-          : [],
-      },
+      config: pageConfig
+        ? {
+            campusAddress: pageConfig.campusAddress,
+            officeHours: pageConfig.officeHours,
+            officialEmail: pageConfig.officialEmail,
+            mapEmbedUrl: pageConfig.mapEmbedUrl,
+            coordinatesText: pageConfig.coordinatesText,
+            emergencyHelplines: Array.isArray(pageConfig.emergencyHelplines)
+              ? pageConfig.emergencyHelplines
+              : [],
+          }
+        : null,
     });
   } catch (error) {
     console.error("Public Contact GET Error:", error);
@@ -84,8 +73,32 @@ export async function POST(req: Request) {
       );
     }
 
-    // Supports either ContactInquiry or Inquiry model dynamically
-    const client = prisma as any;
+    const client = prisma as unknown as {
+      contactInquiry?: {
+        create: (args: {
+          data: {
+            fullName: string;
+            email: string;
+            department: string;
+            subject: string;
+            message: string;
+            status: string;
+          };
+        }) => Promise<{ id: string }>;
+      };
+      inquiry: {
+        create: (args: {
+          data: {
+            fullName: string;
+            email: string;
+            department: string;
+            subject: string;
+            message: string;
+            status: string;
+          };
+        }) => Promise<{ id: string }>;
+      };
+    };
     const delegate = client.contactInquiry || client.inquiry;
 
     const inquiry = await delegate.create({
@@ -99,20 +112,18 @@ export async function POST(req: Request) {
       },
     });
 
-    const ticketId = inquiry.id.slice(-6).toUpperCase();
-
     return NextResponse.json(
       {
         success: true,
-        message: `Your inquiry has been logged under ticket #${ticketId}.`,
-        data: inquiry,
+        message: "Your inquiry has been submitted to the official GECK Helpdesk.",
+        ticketId: inquiry.id,
       },
       { status: 201 }
     );
-  } catch (error) {
-    console.error("Public Contact Submission Error:", error);
+  } catch (error: unknown) {
+    console.error("Public Contact API Error:", error);
     return NextResponse.json(
-      { success: false, message: "Internal server error. Please try again." },
+      { success: false, message: "Failed to log inquiry. Please try again later." },
       { status: 500 }
     );
   }

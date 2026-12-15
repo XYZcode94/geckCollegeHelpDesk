@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
-import { galleryAlbums } from "@/data/galleryData";
 import { createPageMetadata } from "@/lib/seo";
 
 interface GalleryLayoutProps {
@@ -30,26 +29,14 @@ export async function generateMetadata({
         description: album.description,
       });
     }
-
-    return {
-      title: "Gallery Album Not Found",
-      robots: { index: false, follow: false },
-    };
   } catch (error) {
-    console.warn("Gallery metadata lookup failed; checking static public albums:", error);
-    const album = galleryAlbums.find((item) => item.id === eventId);
-    if (album) {
-      return createPageMetadata({
-        path: `/gallery/${encodeURIComponent(album.id)}`,
-        title: album.title,
-        description: album.description,
-      });
-    }
-    return {
-      title: "Gallery Album Not Found",
-      robots: { index: false, follow: false },
-    };
+    console.warn("Gallery metadata lookup failed:", error);
   }
+
+  return {
+    title: "Gallery Album Not Found",
+    robots: { index: false, follow: false },
+  };
 }
 
 export default function GalleryAlbumLayout({

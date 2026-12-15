@@ -1,6 +1,5 @@
 import React from "react";
 import prisma from "@/lib/prisma";
-import { beuExamDirectory } from "@/data/beuResults";
 import {
   ResultsHubClientView,
   BEUExamItem,
@@ -25,26 +24,19 @@ export default async function ResultsHubPage() {
       orderBy: [{ isLatest: "desc" }, { createdAt: "desc" }],
     });
 
-    if (dbExams && dbExams.length > 0) {
-      exams = dbExams.map((item) => ({
-        id: String(item.id),
-        title: item.title,
-        semesterNumber: item.semesterNumber,
-        sessionYear: item.sessionYear,
-        batch: item.batch,
-        examHeld: item.examHeld,
-        publishedDate: item.publishedDate,
-        examId: item.examId,
-        isLatest: Boolean(item.isLatest),
-      }));
-    }
+    exams = dbExams.map((item) => ({
+      id: String(item.id),
+      title: item.title,
+      semesterNumber: item.semesterNumber,
+      sessionYear: item.sessionYear,
+      batch: item.batch,
+      examHeld: item.examHeld,
+      publishedDate: item.publishedDate,
+      examId: item.examId,
+      isLatest: Boolean(item.isLatest),
+    }));
   } catch (error) {
-    console.error("Database BEU exams query failed, falling back to static:", error);
-  }
-
-  // Fallback to static mock records if database has not been seeded or returned empty
-  if (exams.length === 0) {
-    exams = beuExamDirectory;
+    console.error("Database BEU exams query failed:", error);
   }
 
   return <ResultsHubClientView initialExams={exams} />;

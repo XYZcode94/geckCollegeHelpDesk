@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { campusFeaturesData } from "@/data/campusData";
 import { normalizeRouteSlug } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -36,10 +35,6 @@ export async function GET(request: Request) {
       if (dbClub) {
         return NextResponse.json({ success: true, feature: dbClub });
       }
-      const fallback = campusFeaturesData[normalized];
-      if (fallback) {
-        return NextResponse.json({ success: true, feature: fallback });
-      }
       return NextResponse.json(
         { success: false, message: "Campus feature not found." },
         { status: 404 }
@@ -47,17 +42,13 @@ export async function GET(request: Request) {
     }
 
     const [features, clubs] = await Promise.all([
-      prisma.campusFeature.findMany({ orderBy: { name: "asc" } }).catch(() => []),
-      prisma.campusClub
-        .findMany({ where: { isActive: true }, orderBy: { name: "asc" } })
-        .catch(() => []),
+      prisma.campusFeature.findMany({ orderBy: { name: "asc" } }),
+      prisma.campusClub.findMany({ where: { isActive: true }, orderBy: { name: "asc" } }),
     ]);
-
-    const fallbackList = Object.values(campusFeaturesData);
 
     return NextResponse.json({
       success: true,
-      features: features.length > 0 ? features : fallbackList,
+      features,
       clubs,
     });
   } catch (error) {

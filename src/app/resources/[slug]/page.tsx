@@ -141,14 +141,18 @@ export default async function DedicatedResourcePage({ params }: Props) {
     ? (dbResource.downloads as AttachmentItemPayload[])
     : [];
 
-  const contact = (dbResource.contactPerson as any) || {};
-  const contactPerson = {
-    name: contact.name || "Administrative In-Charge",
-    role: contact.role || `${category} Coordinator`,
-    office: contact.office || "Administrative Block, Central Campus",
-    email: contact.email || "helpdesk@geckishanganj.ac.in",
-    phone: contact.phone || "+91 1800-001-9911",
-  };
+  const contact = (dbResource.contactPerson as Record<string, unknown> | null) || null;
+  const contactPerson =
+    contact &&
+    (contact.name || contact.role || contact.office || contact.email || contact.phone)
+      ? {
+          name: typeof contact.name === "string" ? contact.name.trim() : "",
+          role: typeof contact.role === "string" ? contact.role.trim() : "",
+          office: typeof contact.office === "string" ? contact.office.trim() : "",
+          email: typeof contact.email === "string" ? contact.email.trim() : "",
+          phone: typeof contact.phone === "string" ? contact.phone.trim() : "",
+        }
+      : null;
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
@@ -209,7 +213,7 @@ export default async function DedicatedResourcePage({ params }: Props) {
                   <span>External Portal</span>
                 </a>
               )}
-              {contactPerson.email && (
+              {contactPerson?.email && (
                 <a
                   href={`mailto:${contactPerson.email}`}
                   className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition-all cursor-pointer"
@@ -393,6 +397,7 @@ export default async function DedicatedResourcePage({ params }: Props) {
           {/* Right Column: Sticky Sidebar (5 cols) */}
           <aside className="lg:col-span-5 space-y-5 lg:sticky lg:top-20 h-fit">
             {/* Resource Lead Card */}
+            {contactPerson && (
             <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary shrink-0">
@@ -402,20 +407,27 @@ export default async function DedicatedResourcePage({ params }: Props) {
                   <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
                     Desk Coordinator
                   </span>
-                  <h3 className="text-sm font-bold text-foreground truncate">
-                    {contactPerson.name}
-                  </h3>
-                  <p className="text-[11px] text-primary font-medium truncate">
-                    {contactPerson.role}
-                  </p>
+                  {contactPerson.name && (
+                    <h3 className="text-sm font-bold text-foreground truncate">
+                      {contactPerson.name}
+                    </h3>
+                  )}
+                  {contactPerson.role && (
+                    <p className="text-[11px] text-primary font-medium truncate">
+                      {contactPerson.role}
+                    </p>
+                  )}
                 </div>
               </div>
 
+              {(contactPerson.office || contactPerson.email || contactPerson.phone) && (
               <div className="space-y-2 border-t border-border pt-3 text-xs">
+                {contactPerson.office && (
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
                   <span className="text-[11px] truncate">{contactPerson.office}</span>
                 </div>
+                )}
 
                 {contactPerson.email && (
                   <a
@@ -437,7 +449,9 @@ export default async function DedicatedResourcePage({ params }: Props) {
                   </a>
                 )}
               </div>
+              )}
             </div>
+            )}
 
             {/* Other Portals Directory */}
             {otherResources.length > 0 && (

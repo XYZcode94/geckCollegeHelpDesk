@@ -429,16 +429,19 @@ export default function StudentProfilePage() {
                 </div>
 
                 {/* Primary Contact */}
+                {profile.phone && (
                 <div className="rounded-xl border border-border/80 bg-muted/20 p-3.5 space-y-1">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                     <Phone className="h-3 w-3 text-primary" /> Student Contact
                   </span>
                   <span className="font-semibold text-foreground block font-mono text-xs">
-                    {profile.phone || "Not Provided"}
+                    {profile.phone}
                   </span>
                 </div>
+                )}
 
                 {/* Registered Gender */}
+                {profile.gender && (
                 <div className="rounded-xl border border-border/80 bg-muted/20 p-3.5 space-y-1">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                     <Layers className="h-3 w-3 text-primary" /> Registered Gender
@@ -449,13 +452,14 @@ export default function StudentProfilePage() {
                         ? "Male"
                         : profile.gender === "FEMALE"
                         ? "Female"
-                        : "Not Specified"}
+                        : profile.gender}
                     </span>
                     <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
                       Read Only
                     </span>
                   </div>
                 </div>
+                )}
 
                 {/* Academic Batch */}
                 <div className="rounded-xl border border-border/80 bg-muted/20 p-3.5 space-y-1">
@@ -602,6 +606,7 @@ export default function StudentProfilePage() {
           {/* Right Column (41.66% share) */}
           <aside className="w-full lg:w-[41.666%] min-w-0 space-y-6">
             {/* Medical & Emergency Diagnostic Panel */}
+            {(profile.bloodGroup || profile.emergencyContact || profile.medicalIssues) && (
             <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
               <div className="flex items-center gap-2.5 pb-3.5 mb-4 border-b border-border">
                 <div className="p-2 rounded-xl bg-destructive/10 text-destructive">
@@ -617,40 +622,47 @@ export default function StudentProfilePage() {
 
               <div className="space-y-3 text-xs">
                 {/* Blood Group Tile */}
+                {profile.bloodGroup && profile.bloodGroup !== "Unknown" && (
                 <div className="flex items-center justify-between rounded-xl border border-border/80 bg-muted/20 p-3.5">
                   <div className="flex items-center gap-2">
                     <Activity className="h-4 w-4 text-destructive" />
                     <span className="font-semibold text-muted-foreground">Blood Group</span>
                   </div>
                   <span className="rounded-lg bg-destructive/10 border border-destructive/20 px-2.5 py-0.5 font-mono font-black text-destructive text-xs">
-                    {profile.bloodGroup || "N/A"}
+                    {profile.bloodGroup}
                   </span>
                 </div>
+                )}
 
                 {/* Emergency Contact */}
+                {profile.emergencyContact && (
                 <div className="rounded-xl border border-border/80 bg-muted/20 p-3.5 space-y-0.5">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
                     Priority Emergency SOS Contact
                   </span>
                   <span className="font-bold text-foreground font-mono text-sm block">
-                    {profile.emergencyContact || "Not Recorded"}
+                    {profile.emergencyContact}
                   </span>
                 </div>
+                )}
 
                 {/* Medical Notes */}
+                {profile.medicalIssues && (
                 <div className="rounded-xl border border-border/80 bg-muted/20 p-3.5 space-y-0.5">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
                     Documented Allergies & Conditions
                   </span>
                   <p className="text-muted-foreground text-xs leading-relaxed pt-0.5">
-                    {profile.medicalIssues ||
-                      "No known allergies or medical issues recorded on file."}
+                    {profile.medicalIssues}
                   </p>
                 </div>
+                )}
               </div>
             </section>
+            )}
 
             {/* Parent & Guardian Information */}
+            {(profile.guardianName || profile.guardianPhone) && (
             <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
               <div className="flex items-center gap-2.5 pb-3.5 mb-4 border-b border-border">
                 <div className="p-2 rounded-xl bg-primary/10 text-primary">
@@ -663,25 +675,30 @@ export default function StudentProfilePage() {
               </div>
 
               <div className="space-y-3 text-xs">
+                {profile.guardianName && (
                 <div className="rounded-xl border border-border/80 bg-muted/20 p-3.5 space-y-0.5">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
                     Parent / Guardian Name
                   </span>
                   <span className="font-semibold text-foreground text-sm block">
-                    {profile.guardianName || "Not Recorded"}
+                    {profile.guardianName}
                   </span>
                 </div>
+                )}
 
+                {profile.guardianPhone && (
                 <div className="rounded-xl border border-border/80 bg-muted/20 p-3.5 space-y-0.5">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
                     Guardian Phone Number
                   </span>
                   <span className="font-semibold text-foreground text-sm block font-mono">
-                    {profile.guardianPhone || "Not Recorded"}
+                    {profile.guardianPhone}
                   </span>
                 </div>
+                )}
               </div>
             </section>
+            )}
 
             {/* Institutional Response Banner */}
             <div className="rounded-2xl border border-border/70 bg-muted/20 p-4 text-xs space-y-1.5">

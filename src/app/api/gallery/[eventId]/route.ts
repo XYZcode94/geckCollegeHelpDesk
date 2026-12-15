@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { drive_v3 } from "googleapis";
 import prisma from "@/lib/prisma";
 import { cacheGalleryPhotoIds, getGalleryDriveClient } from "@/lib/gallery-drive";
-import { galleryAlbums } from "@/data/galleryData";
 
 export const dynamic = "force-dynamic";
 
@@ -17,8 +16,6 @@ interface DriveImage {
 // In-memory cache for fetched folder structures
 const cache = new Map<string, { timestamp: number; images: DriveImage[] }>();
 const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
-
-const LEGACY_FOLDER_IDS = new Map(galleryAlbums.map(({ id, folderId }) => [id, folderId]));
 
 function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : "Gallery fetch failed.";
@@ -122,14 +119,14 @@ export async function GET(
       console.error("Prisma Album lookup failed:", dbErr);
     }
 
-    if (albumMeta && (!albumMeta.isPublished || albumMeta.archivedAt)) {
-      return NextResponse.json({ success: false, message: "This gallery album is not available." }, { status: 404 });
-    }
-    if (!albumMeta && !LEGACY_FOLDER_IDS.has(eventId)) {
+    if (!albumMeta) {
       return NextResponse.json({ success: false, message: "Gallery album not found." }, { status: 404 });
     }
+    if (!albumMeta.isPublished || albumMeta.archivedAt) {
+      return NextResponse.json({ success: false, message: "This gallery album is not available." }, { status: 404 });
+    }
 
-    const folderId = albumMeta ? albumMeta.folderId : LEGACY_FOLDER_IDS.get(eventId);
+    const folderId = albumMeta.folderId;
 
     if (!folderId) {
       return NextResponse.json(

@@ -56,43 +56,15 @@ interface Props {
   coordinatesText?: string;
 }
 
-const DEFAULT_HELPLINES: EmergencyHelpline[] = [
-  {
-    title: "Campus Security & Gate",
-    number: "update soon..",
-    type: "security",
-  },
-  {
-    title: "Medical & Ambulance",
-    number: "108",
-    type: "medical",
-  },
-  {
-    title: "Fire Safety Desk",
-    number: "112",
-    type: "fire",
-  },
-  {
-    title: "Anti-Ragging",
-    number: "1800-180-5522",
-    type: "women",
-  },
-  {
-    title: "Women Cell",
-    number: "1091",
-    type: "women",
-  },
-];
-
 export function ContactClientView({
   departments,
-  emergencyHelplines = DEFAULT_HELPLINES,
-  securityStatusText = "GATE_OPEN",
-  campusAddress = "Govt. Engineering College Kishanganj, Mahesh Bathana, Bihar 855107",
-  officeHours = "Monday to Friday: 09:00 AM – 05:00 PM IST (Excludes State Holidays)",
-  officialEmail = "registrar@geckishanganj.ac.in",
-  mapEmbedUrl = "https://www.google.com/maps/embed?pb=!1m23!1m12!1m3!1d1437.6418373423169!2d87.93937334607423!3d26.149184238629875!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m8!3e6!4m0!4m5!1s0x39e511d49252272f%3A0x3b19e1b5f2bf4a28!2sGovt.%20Engineering%20College%20Kishanganj%2C%204WXQ%2BHJX%2C%20Mahesh%20Bathna%2C%20Bihar%20855107!3m2!1d26.148946!2d87.9390651!5e1!3m2!1sen!2sin!4v1788386057794!5m2!1sen!2sin",
-  coordinatesText = "COORD: 26.1489° N, 87.9391° E",
+  emergencyHelplines = [],
+  securityStatusText,
+  campusAddress,
+  officeHours,
+  officialEmail,
+  mapEmbedUrl,
+  coordinatesText,
 }: Props) {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
@@ -198,10 +170,12 @@ export function ContactClientView({
               </p>
             </div>
 
-            <div className="flex items-center gap-2 self-start md:self-auto px-3.5 py-2 rounded-xl bg-card border border-border text-xs text-muted-foreground shadow-xs">
-              <Clock className="h-4 w-4 text-primary shrink-0" />
-              <span>Office: <strong>Mon–Fri, 09:00 AM – 05:00 PM</strong></span>
-            </div>
+            {officeHours && (
+              <div className="flex items-center gap-2 self-start md:self-auto px-3.5 py-2 rounded-xl bg-card border border-border text-xs text-muted-foreground shadow-xs">
+                <Clock className="h-4 w-4 text-primary shrink-0" />
+                <span>Office: <strong>{officeHours}</strong></span>
+              </div>
+            )}
           </div>
         </div>
       </header>
@@ -209,11 +183,12 @@ export function ContactClientView({
       {/* ── 2. Content Layout ── */}
       <main className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8 space-y-10">
         {/* Priority Emergency Helplines */}
+        {emergencyHelplines.length > 0 && (
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
             <h2 className="text-xs sm:text-sm font-bold tracking-tight text-foreground flex items-center gap-2 min-w-0">
               <ShieldAlert className="h-4 w-4 text-destructive shrink-0" />
-              <span>Priority Campus Emergency Helplines (24/7 Active)</span>
+              <span>Priority Campus Emergency Helplines</span>
             </h2>
             <span className="text-[10px] font-mono text-muted-foreground uppercase shrink-0">Campus_Dispatch</span>
           </div>
@@ -247,6 +222,7 @@ export function ContactClientView({
             })}
           </div>
         </section>
+        )}
 
         {/* 7:5 Proportional Grid: Inquiry Form vs Contacts & Map */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
@@ -406,8 +382,10 @@ export function ContactClientView({
           </div>
 
           {/* Right Column: Administrative Contacts & Map (5 Columns) */}
+          {(campusAddress || officeHours || officialEmail || mapEmbedUrl || coordinatesText || securityStatusText) && (
           <aside className="lg:col-span-5 space-y-6">
             {/* Campus Info Card */}
+            {(campusAddress || officeHours || officialEmail) && (
             <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
               <div className="flex items-center gap-2 pb-3 border-b border-border">
                 <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
@@ -422,6 +400,7 @@ export function ContactClientView({
               </div>
 
               <div className="space-y-2.5 text-xs text-muted-foreground">
+                {campusAddress && (
                 <div className="rounded-xl border border-border/80 bg-muted/20 p-3 space-y-1">
                   <div className="flex items-center gap-2 text-foreground font-bold">
                     <MapPin className="h-3.5 w-3.5 text-primary" />
@@ -431,7 +410,9 @@ export function ContactClientView({
                     {campusAddress}
                   </span>
                 </div>
+                )}
 
+                {officeHours && (
                 <div className="rounded-xl border border-border/80 bg-muted/20 p-3 space-y-1">
                   <div className="flex items-center gap-2 text-foreground font-bold">
                     <Clock className="h-3.5 w-3.5 text-primary" />
@@ -441,7 +422,9 @@ export function ContactClientView({
                     {officeHours}
                   </span>
                 </div>
+                )}
 
+                {officialEmail && (
                 <div className="rounded-xl border border-border/80 bg-muted/20 p-3 space-y-1 min-w-0">
                   <div className="flex items-center gap-2 text-foreground font-bold">
                     <Mail className="h-3.5 w-3.5 text-primary shrink-0" />
@@ -451,10 +434,13 @@ export function ContactClientView({
                     {officialEmail}
                   </span>
                 </div>
+                )}
               </div>
             </div>
+            )}
 
             {/* Medium Location Map Card */}
+            {(mapEmbedUrl || coordinatesText || securityStatusText) && (
             <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border">
                 <div className="flex items-center gap-2 text-foreground text-xs font-bold">
@@ -462,6 +448,7 @@ export function ContactClientView({
                   <span>Campus Geographic Location</span>
                 </div>
 
+                {campusAddress && (
                 <a
                   href={`https://maps.google.com/?q=${encodeURIComponent(campusAddress)}`}
                   target="_blank"
@@ -471,8 +458,10 @@ export function ContactClientView({
                   <span>Get Directions</span>
                   <ExternalLink className="h-3 w-3" />
                 </a>
+                )}
               </div>
 
+              {mapEmbedUrl && (
               <div className="relative w-full h-60 sm:h-64 lg:h-72 rounded-xl overflow-hidden border border-border bg-muted/30 shadow-inner">
                 <iframe
                   title="Govt. Engineering College Kishanganj Location"
@@ -486,16 +475,23 @@ export function ContactClientView({
                   className="w-full h-full dark:invert dark:hue-rotate-180 dark:contrast-[0.88] dark:opacity-85"
                 />
               </div>
+              )}
 
+              {(coordinatesText || securityStatusText) && (
               <div className="pt-1 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-muted-foreground">
-                <span>{coordinatesText}</span>
+                {coordinatesText ? <span>{coordinatesText}</span> : <span />}
+                {securityStatusText && (
                 <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
                   {securityStatusText}
                 </span>
+                )}
               </div>
+              )}
             </div>
+            )}
           </aside>
+          )}
         </section>
       </main>
     </div>

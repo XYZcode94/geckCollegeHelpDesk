@@ -84,8 +84,14 @@ export async function GET(req: Request) {
       primaryDepartment: row.primaryDepartment,
       isHeadOfDepartment: Boolean(row.headedDepartment) || row.role === "HOD",
       facultyCode: row.facultyProfile?.facultyCode || row.employeeId,
-      qualification: row.facultyProfile?.qualification || "M.Tech / Ph.D.",
-      specialization: row.facultyProfile?.specialization || "",
+      qualification: row.facultyProfile?.qualification || "",
+      specialization:
+        row.facultyProfile?.specialization &&
+        !["engineering instruction & research", "engineering research"].includes(
+          row.facultyProfile.specialization.trim().toLowerCase()
+        )
+          ? row.facultyProfile.specialization
+          : "",
       office: row.facultyProfile?.office || "",
       bio: row.facultyProfile?.bio || "",
     }));

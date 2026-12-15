@@ -1,6 +1,5 @@
 import React from "react";
 import prisma from "@/lib/prisma";
-import { DEPARTMENTS } from "@/data/departments";
 import {
   ContactClientView,
   DepartmentOption,
@@ -20,8 +19,8 @@ export const metadata: Metadata = createPageMetadata({
 
 export default async function ContactPage() {
   let departments: DepartmentOption[] = [];
-  let securityStatusText = "GATE_OPEN";
-  let pageConfig: any = null;
+  let securityStatusText: string | undefined;
+  let pageConfig: Awaited<ReturnType<typeof prisma.contactPageConfig.findUnique>> = null;
 
   try {
     const [dbDepts, configRecord] = await Promise.all([
@@ -37,10 +36,7 @@ export default async function ContactPage() {
       }),
     ]);
 
-    if (dbDepts.length > 0) {
-      departments = dbDepts;
-    }
-
+    departments = dbDepts;
     pageConfig = configRecord;
 
     const client: any = prisma;
@@ -56,15 +52,10 @@ export default async function ContactPage() {
     console.error("Database query failed for contact page:", error);
   }
 
-  // Fallback defaults if DB is temporarily empty
-  if (departments.length === 0) {
-    departments = Object.values(DEPARTMENTS).map(({ code, name }) => ({ code, name }));
-  }
-
-  const helplines: EmergencyHelpline[] | undefined =
+  const helplines: EmergencyHelpline[] =
     Array.isArray(pageConfig?.emergencyHelplines) && pageConfig.emergencyHelplines.length > 0
-      ? pageConfig.emergencyHelplines
-      : undefined;
+      ? (pageConfig.emergencyHelplines as unknown as EmergencyHelpline[])
+      : [];
 
   return (
     <ContactClientView

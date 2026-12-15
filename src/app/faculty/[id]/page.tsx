@@ -1,10 +1,8 @@
 import React from "react";
 import { notFound } from "next/navigation";
-import prisma from "@/lib/prisma";
 import GoBackLink from "@/components/navigation/GoBackLink";
-import { DEPARTMENTS } from "@/data/departments";
 import { FacultyGridAvatar } from "@/components/faculty/FacultyGridAvatar";
-import { resolveFacultyPhoto } from "@/lib/facultyPhotoResolver";
+import { findCanonicalFacultyByIdentifier } from "@/lib/canonicalFaculty";
 import {
   Mail,
   Phone,
@@ -30,275 +28,9 @@ interface Props {
   params: Promise<{ id: string }>;
 }
 
-interface JsonFacultyEntry {
-  id?: string;
-  name?: string;
-  fullName?: string;
-  role?: string;
-  designation?: string;
-  qualification?: string;
-  specialization?: string;
-  email?: string;
-  phone?: string;
-  image?: string;
-  avatarUrl?: string;
-  bio?: string;
-  office?: string;
-}
-
-interface ResolvedFaculty {
-  id?: string | null;
-  fullName: string;
-  designation: string;
-  departmentName: string;
-  departmentCode: string;
-  email: string | null;
-  phone: string | null;
-  avatarUrl: string | null;
-  office: string | null;
-  bio: string | null;
-  qualifications: string[];
-  researchInterests: string[];
-  isRegistered: boolean;
-}
-
 export default async function FacultyProfilePage({ params }: Props) {
   const { id } = await params;
-  const cleanId = id.trim().toLowerCase();
-  const readableQuery = cleanId.replace(/[-_]/g, " ");
-
-  let matchedFaculty: ResolvedFaculty | null = null;
-
-  try {
-    // 1. Search by stable unique identifier in FacultyMember table
-    const facultyRecord = await (prisma as unknown as { facultyMember?: any })?.facultyMember?.findFirst({
-      where: {
-        OR: [
-          { id: cleanId },
-          { facultyCode: { equals: cleanId, mode: "insensitive" } },
-          { email: { equals: cleanId, mode: "insensitive" } },
-        ],
-      },
-      include: {
-        department: true,
-        staff: {
-          select: { id: true, avatarUrl: true, phone: true },
-        },
-      },
-    }).catch(() => null);
-
-    if (facultyRecord) {
-      const { effectivePhotoUrl } = resolveFacultyPhoto({
-        personalPhotoUrl: facultyRecord.staff?.avatarUrl || null,
-        defaultPhotoUrl: facultyRecord.defaultPhotoUrl || null,
-        stableId: facultyRecord.facultyCode,
-        email: facultyRecord.email,
-        fullName: facultyRecord.fullName,
-      });
-
-      matchedFaculty = {
-        id: facultyRecord.facultyCode,
-        fullName: facultyRecord.fullName,
-        designation: facultyRecord.designation,
-        departmentName: facultyRecord.department?.name || "Department not listed",
-        departmentCode: facultyRecord.department?.code || "",
-        email: facultyRecord.email,
-        phone: facultyRecord.staff?.phone || facultyRecord.phone || null,
-        avatarUrl: effectivePhotoUrl,
-        office: facultyRecord.office || null,
-        bio: facultyRecord.bio || null,
-        qualifications: facultyRecord.qualification ? [facultyRecord.qualification] : [],
-        researchInterests: facultyRecord.specialization ? [facultyRecord.specialization] : [],
-        isRegistered: Boolean(facultyRecord.staff),
-      };
-    }
-
-    // 2. Fallback: Search operational Staff table by unique employee ID or email
-    if (!matchedFaculty) {
-      const dbStaff = await prisma.staff.findFirst({
-        where: {
-          OR: [
-            { id: cleanId },
-            { employeeId: { equals: cleanId, mode: "insensitive" } },
-            { email: { equals: cleanId, mode: "insensitive" } },
-          ],
-        },
-        include: {
-          primaryDepartment: {
-            include: { publicProfile: true },
-          },
-          facultyProfile: true,
-        },
-      });
-
-      if (dbStaff) {
-        let qualifications: string[] = [];
-        let researchInterests: string[] = [];
-        let bio: string | null = null;
-        let office: string | null = null;
-
-        // Check department JSON for enriched academic credentials
-        const rawFacultyList = dbStaff.primaryDepartment?.publicProfile?.facultyMembers;
-        if (Array.isArray(rawFacultyList)) {
-          const match = (rawFacultyList as unknown as JsonFacultyEntry[]).find(
-            (f) => (f.email || "").toLowerCase().trim() === dbStaff.email.toLowerCase().trim()
-          );
-          if (match) {
-            if (match.qualification) qualifications = [match.qualification];
-            if (match.specialization) researchInterests = [match.specialization];
-            if (match.bio) bio = match.bio;
-            if (match.office) office = match.office;
-          }
-        }
-
-        const { effectivePhotoUrl } = resolveFacultyPhoto({
-          personalPhotoUrl: dbStaff.avatarUrl,
-          defaultPhotoUrl: dbStaff.facultyProfile?.defaultPhotoUrl || null,
-          stableId: dbStaff.employeeId,
-          email: dbStaff.email,
-          fullName: dbStaff.fullName,
-        });
-
-        matchedFaculty = {
-          id: dbStaff.employeeId,
-          fullName: dbStaff.fullName,
-          designation: dbStaff.designation,
-          departmentName:
-            dbStaff.department || dbStaff.primaryDepartment?.name || "Department not listed",
-          departmentCode: dbStaff.primaryDepartment?.code || "",
-          email: dbStaff.email,
-          phone: dbStaff.phone || null,
-          avatarUrl: effectivePhotoUrl,
-          office,
-          bio,
-          qualifications,
-          researchInterests,
-          isRegistered: true,
-        };
-      }
-    }
-
-    // 3. Fallback: Search Department JSON profiles
-    if (!matchedFaculty) {
-      const allDepts = await prisma.department.findMany({
-        include: { publicProfile: true },
-      });
-
-      for (const d of allDepts) {
-        const rawFaculty = d.publicProfile?.facultyMembers;
-        if (Array.isArray(rawFaculty)) {
-          const jsonFaculty = rawFaculty as unknown as JsonFacultyEntry[];
-          const found = jsonFaculty.find((f) => {
-            const fEmail = (f.email || "").toLowerCase().trim();
-            const fId = (f.id || "").toLowerCase().trim();
-            const fName = (f.name || f.fullName || "").toLowerCase();
-            const slug = fName.replace(/[^a-z0-9]+/g, "-");
-
-            return (
-              fEmail === cleanId ||
-              fId === cleanId ||
-              slug === cleanId ||
-              fEmail.startsWith(cleanId) ||
-              fName.includes(readableQuery)
-            );
-          });
-
-          if (found) {
-            const cleanEmail = (found.email || "").toLowerCase().trim();
-            const staffRecord = cleanEmail
-              ? await prisma.staff.findFirst({
-                  where: { email: { equals: cleanEmail, mode: "insensitive" } },
-                  select: { id: true, employeeId: true, avatarUrl: true, phone: true },
-                })
-              : null;
-
-            const stableId = staffRecord?.employeeId || found.id || cleanEmail.split("@")[0] || `FAC-${d.code}`;
-            const facultyName = found.name || found.fullName || "Faculty Member";
-
-            const { effectivePhotoUrl } = resolveFacultyPhoto({
-              personalPhotoUrl: staffRecord?.avatarUrl || null,
-              defaultPhotoUrl: found.image || found.avatarUrl || null,
-              stableId,
-              email: cleanEmail,
-              fullName: facultyName,
-            });
-
-            matchedFaculty = {
-              id: stableId,
-              fullName: facultyName,
-              designation: found.role || found.designation || "Faculty member",
-              departmentName: d.name,
-              departmentCode: d.code,
-              email: found.email || null,
-              phone: staffRecord?.phone || found.phone || null,
-              avatarUrl: effectivePhotoUrl,
-              office: found.office || null,
-              bio: found.bio || null,
-              qualifications: found.qualification ? [found.qualification] : [],
-              researchInterests: found.specialization ? [found.specialization] : [],
-              isRegistered: Boolean(staffRecord),
-            };
-            break;
-          }
-        }
-      }
-    }
-  } catch (error) {
-    console.error("Database faculty search error:", error);
-  }
-
-  // 4. Fallback: Search static dataset
-  if (!matchedFaculty) {
-    for (const dKey of Object.keys(DEPARTMENTS)) {
-      const dept = DEPARTMENTS[dKey];
-      if (Array.isArray(dept.faculty)) {
-        const found = dept.faculty.find((f, idx) => {
-          const fEmail = (f.email || "").toLowerCase().trim();
-          const fName = f.name.toLowerCase();
-          const slug = fName.replace(/[^a-z0-9]+/g, "-");
-          const generatedId = `emp-${dept.code.toLowerCase()}-${idx + 1}`;
-
-          return (
-            fEmail === cleanId ||
-            slug === cleanId ||
-            generatedId === cleanId ||
-            fEmail.startsWith(cleanId) ||
-            fName.includes(readableQuery)
-          );
-        });
-
-        if (found) {
-          const cleanEmail = (found.email || "").toLowerCase().trim();
-          const stableId = cleanEmail ? cleanEmail.split("@")[0] : `FAC-${dept.code}`;
-
-          const { effectivePhotoUrl } = resolveFacultyPhoto({
-            personalPhotoUrl: null,
-            defaultPhotoUrl: (found as { image?: string }).image || null,
-            stableId,
-            email: cleanEmail,
-            fullName: found.name,
-          });
-
-          matchedFaculty = {
-            id: stableId,
-            fullName: found.name,
-            designation: found.role || "Faculty member",
-            departmentName: dept.name,
-            departmentCode: dept.code,
-            email: found.email || null,
-            phone: found.phone || null,
-            avatarUrl: effectivePhotoUrl,
-            office: null,
-            bio: null,
-            qualifications: found.qualification ? [found.qualification] : [],
-            researchInterests: found.specialization ? [found.specialization] : [],
-            isRegistered: false,
-          };
-          break;
-        }
-      }
-    }
-  }
+  const matchedFaculty = await findCanonicalFacultyByIdentifier(id).catch(() => null);
 
   if (!matchedFaculty) {
     notFound();
@@ -307,17 +39,17 @@ export default async function FacultyProfilePage({ params }: Props) {
   const {
     fullName,
     designation,
-    departmentName,
-    departmentCode,
     email,
     phone,
     office,
     bio,
-    avatarUrl,
+    photoUrl: avatarUrl,
     qualifications,
     researchInterests,
     isRegistered,
   } = matchedFaculty;
+  const departmentName = matchedFaculty.department?.name || "";
+  const departmentCode = matchedFaculty.department?.code || "";
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">

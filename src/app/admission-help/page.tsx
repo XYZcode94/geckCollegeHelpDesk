@@ -1,6 +1,5 @@
 import React from "react";
 import prisma from "@/lib/prisma";
-import { DEPARTMENTS } from "@/data/departments";
 import {
   AdmissionHelpClientView,
   DepartmentBranch,
@@ -32,28 +31,14 @@ export default async function AdmissionHelpPage() {
       orderBy: { code: "asc" },
     });
 
-    if (dbDepts && dbDepts.length > 0) {
-      departments = dbDepts.map((d) => ({
-        id: d.id,
-        name: d.name,
-        code: d.code,
-        intake: d.intakeCapacity,
-      }));
-    }
+    departments = dbDepts.map((d) => ({
+      id: d.id,
+      name: d.name,
+      code: d.code,
+      intake: d.intakeCapacity,
+    }));
   } catch (error) {
     console.error("Failed to query departments for admission help:", error);
-  }
-
-  // Fallback defaults if DB returns empty
-  if (departments.length === 0) {
-    departments = Object.values(DEPARTMENTS)
-      .filter((department) => department.intakeCapacity > 0)
-      .map((department) => ({
-        id: department.id,
-        name: department.name,
-        code: department.code,
-        intake: department.intakeCapacity,
-      }));
   }
 
   return <AdmissionHelpClientView departments={departments} />;

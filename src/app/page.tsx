@@ -1,6 +1,5 @@
 import React from "react";
 import prisma from "@/lib/prisma";
-import { DEPARTMENTS } from "@/data/departments";
 import {
   LandingClientView,
   DepartmentSummary,
@@ -54,42 +53,23 @@ export default async function CollegeLandingPage() {
       }),
     ]);
 
-    // 1. Process undergraduate engineering branches
-    if (dbDepts && dbDepts.length > 0) {
-      departments = dbDepts.map((d) => ({
-        id: d.id,
-        code: d.code,
-        name: d.name,
-        description: d.overview || d.description,
-        href: `/departments/${d.slug || d.code.toLowerCase() || d.id}`,
-      }));
-    }
+    departments = dbDepts.map((d) => ({
+      id: d.id,
+      code: d.code,
+      name: d.name,
+      description: d.overview || d.description,
+      href: `/departments/${d.slug || d.code.toLowerCase() || d.id}`,
+    }));
 
-    // 2. Process Notices
-    if (dbNotices && dbNotices.length > 0) {
-      notices = dbNotices.map((n) => ({
-        id: n.id,
-        title: n.title,
-        category: n.category,
-        date: n.date ? new Date(n.date).toISOString() : new Date().toISOString(),
-        isImportant: Boolean(n.isImportant),
-      }));
-    }
+    notices = dbNotices.map((n) => ({
+      id: n.id,
+      title: n.title,
+      category: n.category,
+      date: n.date ? new Date(n.date).toISOString() : new Date().toISOString(),
+      isImportant: Boolean(n.isImportant),
+    }));
   } catch (error) {
-    console.error("Landing page database queries failed, falling back to static:", error);
-  }
-
-  // Fallback if database has no rows
-  if (departments.length === 0) {
-    departments = Object.values(DEPARTMENTS)
-      .filter((department) => department.intakeCapacity > 0)
-      .map((s) => ({
-        id: s.id,
-        code: s.code,
-        name: s.name,
-        description: s.overview,
-        href: `/departments/${s.id}`,
-      }));
+    console.error("Landing page database queries failed:", error);
   }
 
   return <LandingClientView departments={departments} notices={notices} />;

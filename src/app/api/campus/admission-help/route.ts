@@ -1,53 +1,25 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { DEPARTMENTS } from "@/data/departments";
 import {
-  admissionOfficers,
   admissionReportingSteps,
   documentChecklist,
-  feeMatrix,
 } from "@/data/helpdeskData";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    let departments: Array<{
-      id: string;
-      code: string;
-      name: string;
-      intakeCapacity: number;
-      establishedYear: number;
-    }> = [];
-
-    try {
-      const dbDepts = await prisma.department.findMany({
-        where: { intakeCapacity: { gt: 0 } },
-        select: {
-          id: true,
-          code: true,
-          name: true,
-          intakeCapacity: true,
-          establishedYear: true,
-        },
-        orderBy: { name: "asc" },
-      });
-      departments = dbDepts;
-    } catch (err) {
-      console.warn("Admission Help DB fallback triggered:", err);
-    }
-
-    if (departments.length === 0) {
-      departments = Object.values(DEPARTMENTS)
-        .filter((d) => d.intakeCapacity > 0)
-        .map((d) => ({
-          id: d.id,
-          code: d.code,
-          name: d.name,
-          intakeCapacity: d.intakeCapacity,
-          establishedYear: d.establishedYear,
-        }));
-    }
+    const departments = await prisma.department.findMany({
+      where: { intakeCapacity: { gt: 0 } },
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        intakeCapacity: true,
+        establishedYear: true,
+      },
+      orderBy: { name: "asc" },
+    });
 
 const OFFICIAL_DOWNLOADS = [
   {
@@ -113,14 +85,6 @@ const OFFICIAL_DOWNLOADS = [
     fileName: "Medical_Fitness_Certificate.pdf",
     downloadUrl: "/documents/medical-fitness-certificate.pdf",
     category: "Mandatory Proforma",
-  },
-  {
-    id: "provisional-undertaking",
-    title: "Provisional Admission Undertaking Proforma",
-    desc: "Conditional undertaking proforma for candidates submitting pending original Migration or Transfer Certificates (CLC/TC).",
-    fileName: "Provisional_Admission_Undertaking.pdf",
-    downloadUrl: "/documents/undertaking-format.pdf",
-    category: "Institutional",
   },
 ];
 
@@ -219,11 +183,9 @@ const BANK_DETAILS = {
       departments,
       reportingSteps: admissionReportingSteps,
       documentChecklist,
-      feeMatrix,
       detailedFeeMatrix: DETAILED_FEE_MATRIX,
       officialDownloads: OFFICIAL_DOWNLOADS,
       bankDetails: BANK_DETAILS,
-      admissionOfficers,
     });
   } catch (error) {
     console.error("Admission Help API Error:", error);

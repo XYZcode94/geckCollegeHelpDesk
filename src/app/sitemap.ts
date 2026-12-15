@@ -1,8 +1,5 @@
 import type { MetadataRoute } from "next";
 import prisma from "@/lib/prisma";
-import { campusFeaturesData } from "@/data/campusData";
-import { DEPARTMENTS } from "@/data/departments";
-import { galleryAlbums } from "@/data/galleryData";
 import {
   absoluteUrl,
   normalizeRouteSlug,
@@ -88,13 +85,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   const dynamicRoutes: MetadataRoute.Sitemap = [
-    ...(departments.length === 0
-      ? Object.values(DEPARTMENTS).map((department) => ({
-          url: absoluteUrl(
-            `/departments/${normalizeRouteSlug(department.slug) || department.id}`
-          ),
-        }))
-      : []),
     ...departments.flatMap((department) => {
       const slug =
         normalizeRouteSlug(department.slug || "") ||
@@ -109,9 +99,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ? [{ url: absoluteUrl(`/resources/${slug}`), lastModified: resource.updatedAt }]
         : [];
     }),
-    ...Object.values(campusFeaturesData).map((feature) => ({
-      url: absoluteUrl(`/campus/${feature.slug}`),
-    })),
     ...features.flatMap((feature) => {
       const slug = normalizeRouteSlug(feature.slug);
       return slug ? [{ url: absoluteUrl(`/campus/${slug}`), lastModified: feature.updatedAt }] : [];
@@ -120,14 +107,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const slug = normalizeRouteSlug(club.slug.replace(/^\/?clubs\//i, ""));
       return slug ? [{ url: absoluteUrl(`/campus/${slug}`), lastModified: club.updatedAt }] : [];
     }),
-    ...(albums
-      ? albums.map((album) => ({
-          url: absoluteUrl(`/gallery/${encodeURIComponent(album.id)}`),
-          lastModified: album.updatedAt,
-        }))
-      : galleryAlbums.map((album) => ({
-          url: absoluteUrl(`/gallery/${encodeURIComponent(album.id)}`),
-        }))),
+    ...(albums || []).map((album) => ({
+      url: absoluteUrl(`/gallery/${encodeURIComponent(album.id)}`),
+      lastModified: album.updatedAt,
+    })),
   ];
 
   return uniqueSitemapEntries([...staticRoutes, ...dynamicRoutes]);

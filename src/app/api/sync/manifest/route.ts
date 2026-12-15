@@ -124,9 +124,9 @@ export async function GET() {
     notices: buildDatasetVersionEntry(noticeAgg?._count ?? 0, noticeAgg?._max?.date),
     departments: buildDatasetVersionEntry(deptAgg?._count ?? 0, deptAgg?._max?.updatedAt),
     faculty: buildDatasetVersionEntry(
-      (facultyAgg?._count ?? 0) + (staffFacultyCount?._count ?? 0),
-      facultyAgg?._max?.updatedAt,
-      staffFacultyCount?._max?.updatedAt
+      staffFacultyCount?._count ?? 0,
+      staffFacultyCount?._max?.updatedAt,
+      facultyAgg?._max?.updatedAt
     ),
     hostels: buildDatasetVersionEntry(
       hostelAgg?._count ?? 0,

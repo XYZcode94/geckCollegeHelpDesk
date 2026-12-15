@@ -1,4 +1,3 @@
-// src/app/api/campus/hostels/route.ts
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 
@@ -20,13 +19,13 @@ export async function GET() {
       return {
         code: h.code,
         name: h.name,
-        gender: h.gender, // "MALE" | "FEMALE"
+        gender: h.gender,
         capacity: h.capacity,
         wardenName: h.wardenName,
-        overview: detail?.overview || "Modern on-campus residential accommodation.",
+        overview: detail?.overview || "",
         amenities: detail?.amenities || "",
-        roomTypes: detail?.roomTypes || "Single, Double, Triple Occupancy",
-        feeStructure: detail?.feeStructure || "Contact administration",
+        roomTypes: detail?.roomTypes || null,
+        feeStructure: detail?.feeStructure || null,
         ruleBookUrl: detail?.ruleBookUrl || null,
         images: detail?.images || [],
         updatedAt: detail?.updatedAt || h.updatedAt,

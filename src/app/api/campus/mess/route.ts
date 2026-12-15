@@ -1,4 +1,3 @@
-// src/app/api/campus/mess/route.ts
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 
@@ -17,13 +16,15 @@ export async function GET() {
     ]);
 
     const hostelCodes = hostels.map((h) => h.code);
+    const menuCodes = Array.from(new Set(menus.map((m) => m.hostelCode).filter(Boolean)));
+    const availableCodes = hostelCodes.length > 0 ? hostelCodes : menuCodes;
 
     return NextResponse.json(
       {
         success: true,
         menus,
         hostels,
-        availableCodes: hostelCodes.length > 0 ? hostelCodes : ["BH-1", "GH-1"],
+        availableCodes,
       },
       { status: 200 }
     );

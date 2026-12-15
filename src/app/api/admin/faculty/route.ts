@@ -141,11 +141,11 @@ async function saveFacultyProfile(req: Request) {
   const cleanQualification =
     normalizeStringArrayField(qualification) ||
     normalizeStringArrayField(qualifications) ||
-    "M.Tech / Ph.D.";
+    "";
   const cleanSpecialization =
     normalizeStringArrayField(specialization) ||
     normalizeStringArrayField(researchInterests) ||
-    "Engineering Instruction & Research";
+    "";
 
   const targetDept = await prisma.department.findUnique({
     where: { id: departmentId.trim() },

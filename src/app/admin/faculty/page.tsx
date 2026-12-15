@@ -20,9 +20,8 @@ export default function AdminFacultyManager() {
     bio: "",
     phone: "",
     office: "",
-    qualifications: "Ph.D., M.Tech, B.Tech",
-    researchInterests: "Algorithms, Distributed Systems",
-    publicationsCount: 10,
+    qualifications: "",
+    researchInterests: "",
   });
 
   useEffect(() => {
@@ -89,9 +88,8 @@ export default function AdminFacultyManager() {
               bio: "",
               phone: "",
               office: "",
-              qualifications: "Ph.D., M.Tech, B.Tech",
-              researchInterests: "Core Engineering",
-              publicationsCount: 10,
+              qualifications: "",
+              researchInterests: "",
             });
             setIsModalOpen(true);
           }}
