@@ -1,56 +1,146 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<div align="center">
 
-## Getting Started
+<img src="public/logo.png" alt="GEC Kishanganj Logo" width="96" />
 
-First, run the development server:
+# GEC Kishanganj — Digital Campus Portal
+
+**One official platform for everything at Government Engineering College, Kishanganj (Bihar).**
+
+[![Live Site](https://img.shields.io/badge/Live-geckcollegehelpdesk.vercel.app-e9680b?style=for-the-badge)](https://geckcollegehelpdesk.vercel.app/)
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Prisma](https://img.shields.io/badge/Prisma-PostgreSQL-2D3748?style=for-the-badge&logo=prisma)](https://www.prisma.io/)
+
+[Visit Live Portal](https://geckcollegehelpdesk.vercel.app/) &nbsp;•&nbsp; [Report an Issue](https://github.com/XYZcode94/geckCollegeHelpDesk/issues) &nbsp;•&nbsp; [Android App Page](https://geckcollegehelpdesk.vercel.app/download)
+
+</div>
+
+---
+
+## What Is This?
+
+**GEC Kishanganj Digital Campus Portal** is the official website and campus helpdesk for **Government Engineering College, Kishanganj** (Mahesh Bathna, Bihar — Est. 2019, affiliated to BEU Patna & AICTE approved).
+
+Instead of juggling separate notice boards, PDF links, WhatsApp forwards, and paper forms, everything lives in **one fast, mobile-friendly website**.
+
+---
+
+## Why Was It Built?
+
+In a growing engineering college, students and staff run into the same everyday problems:
+
+- **Missed notices** — Circulars get buried in chat groups instead of sitting in one trusted place.
+- **Scattered study material** — Finding the right syllabus, PYQ, mid-sem paper, timetable, or academic calendar takes too long.
+- **Slow issue reporting** — Hostel, lab, library, fee, or campus complaints have no simple online tracking.
+- **Hard-to-update pages** — Updating gallery photos, notices, sports houses, or faculty info shouldn't require editing code every time.
+
+This portal solves all four — giving **visitors** clear information, **students** instant access to academics and support, and **college staff** built-in dashboards to manage daily operations.
+
+---
+
+## How to Use It
+
+| Who you are | Where to start | What you can do |
+| --- | --- | --- |
+| **Visitor / Applicant** | `/` · `/admission-help` · `/departments` | Read official notices, explore B.Tech branches, check admission/fee guides, view campus life & gallery, find emergency helplines |
+| **Student** | `/student/login` → `/dashboard` | Access your dashboard & profile, check syllabi/PYQs/timetables/results, submit and track campus complaints |
+| **Faculty & Staff** | `/staff/login` | Automatically routed to your role dashboard (HOD, Faculty, Dean, Registrar, Accounts, Hostel, Mess, Lab, Librarian, Security, or Webmaster CMS) |
+| **Administrator** | `/admin/login` | Manage staff accounts, oversee complaints, and control platform-wide settings |
+
+> **Works on every screen:** Built responsive for phones, tablets, laptops, and desktops, with both **Light & Dark mode** and a companion **Android app**.
+
+---
+
+## Built With
+
+- **Frontend:** Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS v4
+- **Animation:** GSAP, Framer Motion, Web Animations API (including the 8-step GECK emblem intro)
+- **Backend & Data:** Next.js Route Handlers, PostgreSQL, Prisma ORM, Zod
+- **Storage & Services:** Vercel Blob, Cloudinary, Google Drive API, Resend / Nodemailer
+- **Hosting:** Vercel + Vercel Analytics
+
+---
+
+## Run Locally
 
 ```bash
+# 1. Clone the repo
+git clone https://github.com/XYZcode94/geckCollegeHelpDesk.git
+cd geckCollegeHelpDesk
+
+# 2. Install packages (also generates Prisma client automatically)
+npm install
+
+# 3. Create your local environment file
+cp .env.example .env.local
+# Fill in DATABASE_URL, DIRECT_URL, and other keys from .env.example
+
+# 4. Start the dev server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [https://geckcollegehelpdesk.vercel.app/](https://geckcollegehelpdesk.vercel.app/) with your browser to see the result.
+Open **[http://localhost:3000](http://localhost:3000)** in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> **Tip:** The opening GECK emblem animation plays once per browser session on `/`. Open an incognito window (or run `sessionStorage.removeItem('geck_emblem_intro_seen'); location.reload();` in DevTools) to watch it again.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+<details>
+<summary><strong>Folder Map</strong></summary>
 
-To learn more about Next.js, take a look at the following resources:
+```text
+├── prisma/          Database schema & idempotent migration scripts
+├── public/          Official logo, campus photos, static PDFs, favicons
+├── src/
+│   ├── app/         Pages & API routes (about, campus, dashboard, departments, gallery, notices, resources, staff, student, api)
+│   ├── components/  Shared UI (Navbar, Footer, EmblemIntro, ThemeToggle, role modules)
+│   ├── data/        Static configuration & fallback data
+│   ├── lib/         Auth, Prisma client, SEO, helpers, navigation history
+│   ├── store/       Zustand UI state
+│   └── types/       Shared TypeScript types
+├── tests/           Automated test suite (tsx --test)
+└── .env.example     Safe template of required environment variables
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+</details>
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+<details>
+<summary><strong>Scripts & Database Migrations</strong></summary>
 
-## Academic repository migration
+### Common Commands
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start local development server |
+| `npm run build` | Generate Prisma client & create production build |
+| `npm run start` | Run production server locally |
+| `npm run lint` | Run ESLint |
+| `npm test` | Run automated tests |
+| `npx tsc --noEmit` | Check TypeScript types |
 
-Run `npm run migrate:academic-repository` to apply the additive academic-document schema and import the legacy repository metadata. The command is safe to rerun: source keys prevent duplicates, and existing document metadata is not overwritten.
+### One-Time Idempotent Data Migrations
+All commands below are safe to rerun and require `DATABASE_URL` and `DIRECT_URL` to be set:
 
-The importer preserves the legacy links and generic year in `legacyYear`. Imported records remain unpublished and unverified until staff confirm the document files and category-specific academic year. It does not create or upload the missing PDF files. Configure `DATABASE_URL` and `DIRECT_URL` in the local environment before running the migration; do not commit credentials.
+- `npm run migrate:academic-repository` — Creates academic-document schema and imports legacy metadata as unpublished/unverified until staff confirm files and academic years.
+- `npm run migrate:timetable` — Creates timetable tables and imports the legacy registry as unpublished/unverified until Webmaster assigns a verified batch and PDF.
+- `npm run migrate:academic-calendar` — Creates annual calendar tables and imports the 2026 holiday list and summary highlights without overwriting existing calendars.
+- `npm run migrate:gallery` — Adds Google Drive-backed gallery fields and imports existing albums (clearing known broken cover links).
+- `npm run migrate:sports-society` — Creates the CMS-managed sports society page and imports houses, championships, disciplines, and teams once without overwriting later edits.
 
-## Timetable migration
+</details>
 
-Run `npm run migrate:timetable` to create timetable tables and import the existing hardcoded registry as unpublished, unverified legacy records. The migration is safe to rerun and does not invent an admission-batch assignment or import the HOD sample slots. The Webmaster must assign a verified batch and PDF before publishing a routine. Configure `DATABASE_URL` and `DIRECT_URL` before running the migration; do not commit credentials.
+---
 
-## Academic calendar migration
+## Security & Contributing
 
-Run `npm run migrate:academic-calendar` to create the annual calendar tables and import the existing 2026 holiday list exactly as currently published, including the five existing summary-card highlights. The importer is idempotent and preserves any existing calendar. New or edited calendars remain unpublished until their content is verified; an official PDF is optional, and is only exposed publicly after PDF verification. Configure `DATABASE_URL` and `DIRECT_URL` before running the migration; do not commit credentials.
+- Never commit `.env`, `.env.local`, `google-credentials.json`, `token.json`, or `.apk` builds (blocked in `.gitignore`).
+- Before pushing changes, run `npx tsc --noEmit` and `npm test`.
 
-## Gallery migration
-Run `npm run migrate:gallery` to add database-backed Drive folder, publication, archive, and ordering fields and import the existing two gallery albums without overwriting existing album details. Known broken cover links are cleared; cards use the first accessible event photo and show a non-broken placeholder when no photo is available. The Freshers Party folder ID currently configured in the project no longer exists in Drive, so Webmaster must replace it with the correct folder ID or upload a cover before publishing its gallery. Existing albums remain published by the migration. Configure `DATABASE_URL` and `DIRECT_URL` before running the migration; do not commit credentials.
+---
 
-## Sports society migration
-Run `npm run migrate:sports-society` to create the database-managed sports society page and import the existing house profiles, championship history, sports disciplines, and varsity teams exactly once. The importer preserves all existing page content on reruns, so later Webmaster edits are not overwritten. Webmaster can manage the page at `/staff/webmaster/sports-society`; public house details open in a house-colored dialog and close from the close button, Escape, or the backdrop. Configure `DATABASE_URL` and `DIRECT_URL` before running the migration; do not commit credentials.
+<div align="center">
 
-## Deploy on Vercel
+**Government Engineering College, Kishanganj**  
+Mahesh Bathna, Kishanganj, Bihar — 855107  
+*Affiliated to Bihar Engineering University (BEU), Patna · AICTE Approved*
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+</div>
