@@ -4,6 +4,7 @@ import {
   GalleryIndexClientView,
   AlbumItem,
 } from "@/components/gallery/GalleryIndexClientView";
+import BackToHome from "@/components/navigation/BackToHome";
 import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
@@ -42,9 +43,14 @@ export default async function GalleryPage() {
   );
 
   return (
-    <GalleryIndexClientView
-      initialAlbums={albums}
-      categories={uniqueCategories}
-    />
+    <div>
+      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+        <BackToHome currentPage="Gallery" className="mb-0" />
+      </div>
+      <GalleryIndexClientView
+        initialAlbums={albums}
+        categories={uniqueCategories}
+      />
+    </div>
   );
 }

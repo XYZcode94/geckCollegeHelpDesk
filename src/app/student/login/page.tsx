@@ -27,7 +27,7 @@ function LoginContent() {
     rawFrom.startsWith("/") &&
     !rawFrom.startsWith("//")
       ? rawFrom
-      : "/student/profile";
+      : "/dashboard";
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");

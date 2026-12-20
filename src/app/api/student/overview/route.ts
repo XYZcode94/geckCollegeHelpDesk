@@ -30,6 +30,7 @@ export async function GET(request: Request) {
             hostelName: true,
             roomNumber: true,
             status: true,
+            profileImage: true,
           },
         }),
         prisma.grievanceTicket.count({

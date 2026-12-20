@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import BackToHome from "@/components/navigation/BackToHome";
 import {
   User,
   BookOpen,
@@ -31,6 +32,7 @@ interface OverviewData {
     hostelName: string | null;
     roomNumber: string | null;
     status: string;
+    profileImage?: string | null;
   };
   metrics: {
     activeGrievancesCount: number;
@@ -111,15 +113,24 @@ export default function StudentDashboardPage() {
   const { student, metrics, recentTickets, recentTransactions } = data;
 
   return (
-    <div className="min-h-screen bg-background text-foreground py-8 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-8 pb-20">
+    <div className="min-h-screen bg-background text-foreground py-6 sm:py-8 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-6 pb-20">
+      <BackToHome currentPage="Dashboard" className="mb-0" />
       {/* Top Banner & Profile Header */}
       <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-4 sm:p-6 lg:p-8 shadow-xs">
         <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
 
         <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-6">
           <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
-            <div className="h-12 w-12 sm:h-16 sm:w-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-              <User className="h-6 w-6 sm:h-8 sm:w-8" />
+            <div className="h-12 w-12 sm:h-16 sm:w-16 rounded-2xl overflow-hidden bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+              {student.profileImage ? (
+                <img
+                  src={student.profileImage}
+                  alt={student.fullName}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <User className="h-6 w-6 sm:h-8 sm:w-8" />
+              )}
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">

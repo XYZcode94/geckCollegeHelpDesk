@@ -4,6 +4,7 @@ import { createPageMetadata, absoluteUrl } from "@/lib/seo";
 import { generateDownloadQrSvg } from "@/lib/qrGenerator";
 import { resolveAndroidReleaseMetadata } from "@/lib/vercelBlobRelease";
 import AndroidDownloadClient from "@/components/download/AndroidDownloadClient";
+import BackToHome from "@/components/navigation/BackToHome";
 
 export const dynamic = "force-dynamic";
 
@@ -37,11 +38,14 @@ export default async function DownloadAndroidAppPage() {
   const qrSvg = await generateDownloadQrSvg(downloadPageUrl);
 
   return (
-    <AndroidDownloadClient
-      config={config}
-      qrSvg={qrSvg}
-      initialDownloadCount={initialDownloadCount}
-      downloadPageUrl={downloadPageUrl}
-    />
+    <div className="mx-auto max-w-4xl px-4 pt-6 sm:px-6">
+      <BackToHome className="mb-0" currentPage="Android App" />
+      <AndroidDownloadClient
+        config={config}
+        qrSvg={qrSvg}
+        initialDownloadCount={initialDownloadCount}
+        downloadPageUrl={downloadPageUrl}
+      />
+    </div>
   );
 }

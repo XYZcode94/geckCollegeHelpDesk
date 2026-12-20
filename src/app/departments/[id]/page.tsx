@@ -5,6 +5,7 @@ import prisma from "@/lib/prisma";
 import { createPageMetadata, normalizeRouteSlug } from "@/lib/seo";
 import { getCanonicalFacultyDirectory } from "@/lib/canonicalFaculty";
 import { FacultyGridAvatar } from "@/components/faculty/FacultyGridAvatar";
+import BackToHome from "@/components/navigation/BackToHome";
 import {
   SemesterCurriculum,
   type CurriculumSemesterItem,
@@ -15,7 +16,6 @@ import {
   BookOpen,
   FlaskConical,
   Mail,
-  ArrowLeft,
   CheckCircle2,
   Phone,
   Sparkles,
@@ -239,21 +239,7 @@ export default async function DepartmentDetailPage({ params }: Props) {
       {/* ── 1. Unified Institutional Header ── */}
       <header className="border-b border-border bg-linear-to-b from-muted/40 via-background to-background pt-6 pb-10 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <nav aria-label="Breadcrumb" className="page-breadcrumb mb-5">
-            <ol className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <li>
-                <Link
-                  href="/departments"
-                  className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-full border border-[#d8c89e] bg-[#fffdf7] px-3.5 font-bold text-[#18263b] shadow-[0_4px_12px_rgba(9,22,42,.06)] transition hover:border-[#c99023] hover:bg-[#f8efd7]"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  <span>All Departments</span>
-                </Link>
-              </li>
-              <li>•</li>
-              <li className="rounded-full bg-[#eee8da] px-3 py-1.5 font-bold text-[#526176]">{code}</li>
-            </ol>
-          </nav>
+          <BackToHome fallbackHref="/departments" currentPage={code} className="mb-5" />
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="max-w-3xl space-y-2">

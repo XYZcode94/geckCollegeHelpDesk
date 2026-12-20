@@ -30,6 +30,7 @@ import {
   ArrowRight,
   GraduationCap,
   Info,
+  Images,
   Smartphone,
 } from "lucide-react";
 
@@ -48,6 +49,8 @@ interface StaffSession {
   role: string;
   email?: string;
   profileImage?: string | null;
+  avatarUrl?: string | null;
+  effectivePhotoUrl?: string | null;
 }
 
 export interface DepartmentNav {
@@ -219,6 +222,7 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
     { name: "Student Help Desk", href: "/student-helpdesk", icon: GraduationCap, desc: "Syllabus, PYQs, mid-sem papers & timetable" },
     { name: "Academic Resources", href: "/resources", icon: BookOpen, desc: "Syllabus, circulars & repository" },
     { name: "Campus Life & Hostels", href: "/campus", icon: Compass, desc: "Hostels, mess schedules & athletic grounds" },
+    { name: "Photo Gallery", href: "/gallery", icon: Images, desc: "Campus events, fests & memories" },
     { name: "Internal Committee (IC) & Women Safety Cell", href: "/anti-ragging", icon: ShieldAlert, desc: "Mandatory guidelines, squad & reporting" },
     { name: "Helpline & Public Desks", href: "/contact", icon: Phone, desc: "Emergency lines & guest inquiries" },
   ];
@@ -256,9 +260,7 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
       >
         <div className="flex items-center justify-between px-4 sm:px-5 h-16 border-b border-border bg-card/60 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-card border border-border p-1 shadow-xs">
-              <Image src="/logo.png" width={28} height={28} className="h-7 w-7 object-contain" alt="GEC Kishanganj logo" />
-            </div>
+            <Image src="/logo.png" width={32} height={32} className="h-8 w-8 shrink-0 object-contain" alt="GEC Kishanganj logo" />
             <div className="min-w-0">
               <span className="font-serif text-sm font-bold tracking-tight text-foreground block truncate">GEC KISHANGANJ</span>
               <span className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground block truncate">Institutional Navigation</span>
@@ -281,19 +283,27 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-6 space-y-4">
           {student ? (
             <Link
-              href="/student/profile"
+              href="/dashboard"
               onClick={closeMobileMenu}
               className="flex items-center gap-3.5 p-3.5 rounded-2xl border border-primary/30 bg-primary/5 text-foreground shadow-xs"
             >
-              <div className="h-10 w-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm shadow-xs">
-                {student.fullName?.charAt(0) || <User className="h-4 w-4" />}
+              <div className="h-10 w-10 rounded-xl overflow-hidden bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
+                {student.profileImage ? (
+                  <img
+                    src={student.profileImage}
+                    alt={student.fullName}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  student.fullName?.charAt(0) || <User className="h-4 w-4" />
+                )}
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold truncate">{student.fullName}</p>
                 <p className="text-[10px] font-mono text-muted-foreground">Roll: {student.rollNo || student.regNo}</p>
               </div>
               <span className="text-xs font-bold text-primary flex items-center gap-1">
-                Profile <ArrowRight className="h-3 w-3" />
+                Dashboard <ArrowRight className="h-3 w-3" />
               </span>
             </Link>
           ) : staff ? (
@@ -302,8 +312,16 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
               onClick={closeMobileMenu}
               className="flex items-center gap-3.5 p-3.5 rounded-2xl border border-primary/30 bg-primary/5 text-foreground shadow-xs"
             >
-              <div className="h-10 w-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm shadow-xs">
-                <Briefcase className="h-4 w-4" />
+              <div className="h-10 w-10 rounded-xl overflow-hidden bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
+                {staff.effectivePhotoUrl || staff.profileImage || staff.avatarUrl ? (
+                  <img
+                    src={(staff.effectivePhotoUrl || staff.profileImage || staff.avatarUrl) as string}
+                    alt={staff.fullName}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <Briefcase className="h-4 w-4" />
+                )}
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold truncate">{staff.fullName}</p>
@@ -381,19 +399,15 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
           <Link
             href="/download"
             onClick={closeMobileMenu}
-            className={`flex min-h-11 items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl border text-xs font-bold transition-colors ${
+            className={`flex min-h-11 items-center gap-2.5 px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition-colors ${
               isActive("/download")
-                ? "border-primary bg-primary/10 text-primary"
-                : "border-primary/25 bg-primary/5 text-foreground hover:bg-primary/10"
+                ? "border-primary/40 bg-primary/10 text-primary"
+                : "border-border bg-card text-foreground hover:border-primary/30 hover:bg-muted/60"
             }`}
           >
-            <div className="flex items-center gap-2.5">
-              <Smartphone className="h-4 w-4 text-primary shrink-0" />
-              <span>Download Android App (.apk)</span>
-            </div>
-            <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
-              Get App
-            </span>
+            <Smartphone className="h-4 w-4 text-primary shrink-0" />
+            <span className="flex-1">GECK Android App</span>
+            <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
           </Link>
 
           {/* About Us Accordion (Mobile) */}
@@ -505,8 +519,8 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
           
           {/* Institutional Brand */}
           <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group min-w-0 shrink">
-            <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-card border border-border p-1 shadow-xs transition-transform duration-300 group-hover:scale-105">
-              <Image src="/logo.png" width={32} height={32} className="h-7 w-7 sm:h-8 sm:w-8 object-contain" alt="GEC Kishanganj logo" priority />
+            <div id="nav-logo-target" className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center transition-transform duration-300 group-hover:scale-105">
+              <Image src="/logo.png" width={36} height={36} className="h-8 w-8 sm:h-9 sm:w-9 object-contain" alt="GEC Kishanganj logo" priority />
             </div>
 
             <div className="flex flex-col min-w-0">
@@ -720,30 +734,50 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
             <div className="hidden sm:flex items-center gap-2">
               <Link
                 href="/download"
-                className={`hidden md:inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
-                  isActive("/download")
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-border bg-card text-foreground hover:border-primary/40 hover:bg-muted/60"
-                }`}
+                title="Get GECK Android App"
                 aria-label="Download GECK Android App"
+                className={`hidden md:inline-flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-200 hover:-translate-y-px active:scale-95 ${
+                  isActive("/download")
+                    ? "border-primary bg-primary/10 text-primary shadow-xs"
+                    : "border-border bg-card text-muted-foreground hover:border-primary/50 hover:bg-accent hover:text-primary"
+                }`}
               >
-                <Smartphone className="h-3.5 w-3.5 text-primary shrink-0" />
-                <span>App</span>
+                <Smartphone className="h-4 w-4" />
               </Link>
               {student ? (
                 <Link
-                  href="/student/profile"
-                  className="flex min-h-9 items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary/10 transition-colors"
+                  href="/dashboard"
+                  className="flex min-h-9 items-center gap-2 rounded-full border border-primary/30 bg-primary/5 pl-1.5 pr-3.5 py-1 text-xs font-bold text-primary hover:bg-primary/10 transition-colors"
                 >
-                  <User className="h-3.5 w-3.5" />
+                  {student.profileImage ? (
+                    <img
+                      src={student.profileImage}
+                      alt={student.fullName}
+                      className="h-6 w-6 rounded-full object-cover border border-primary/25 shrink-0"
+                    />
+                  ) : (
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary/15 shrink-0">
+                      <User className="h-3.5 w-3.5" />
+                    </span>
+                  )}
                   <span className="truncate max-w-[100px]">{student.fullName.split(" ")[0]}</span>
                 </Link>
               ) : staff ? (
                 <Link
                   href={staffDashboardRoute}
-                  className="flex min-h-9 items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary/15 transition-colors"
+                  className="flex min-h-9 items-center gap-2 rounded-full border border-primary/30 bg-primary/10 pl-1.5 pr-3.5 py-1 text-xs font-bold text-primary hover:bg-primary/15 transition-colors"
                 >
-                  <Briefcase className="h-3.5 w-3.5" />
+                  {staff.effectivePhotoUrl || staff.profileImage || staff.avatarUrl ? (
+                    <img
+                      src={(staff.effectivePhotoUrl || staff.profileImage || staff.avatarUrl) as string}
+                      alt={staff.fullName}
+                      className="h-6 w-6 rounded-full object-cover border border-primary/25 shrink-0"
+                    />
+                  ) : (
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary/15 shrink-0">
+                      <Briefcase className="h-3.5 w-3.5" />
+                    </span>
+                  )}
                   <span className="truncate max-w-[100px]">{staff.fullName.split(" ")[0]}</span>
                 </Link>
               ) : (

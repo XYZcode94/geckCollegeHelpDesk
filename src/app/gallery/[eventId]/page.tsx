@@ -1,9 +1,8 @@
 "use client";
 
 import React, { useEffect, useState, useRef, use } from "react";
-import Link from "next/link";
+import BackToHome from "@/components/navigation/BackToHome";
 import {
-  ArrowLeft,
   X,
   ChevronLeft,
   ChevronRight,
@@ -195,13 +194,7 @@ export default function DedicatedEventGalleryPage({
       {/* ── 1. Clean Responsive Header ── */}
       <section className="relative border-b border-border bg-card/60 backdrop-blur-md py-10 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 relative z-10">
-          <Link
-            href="/gallery"
-            className="inline-flex min-h-11 sm:min-h-9 items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary hover:underline transition-colors mb-4 sm:mb-6 group"
-          >
-            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-            <span>Return to All Collections</span>
-          </Link>
+          <BackToHome fallbackHref="/gallery" currentPage={albumMeta?.title} className="mb-4 sm:mb-6" />
 
           <div className="flex items-center gap-2 mb-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-3 py-0.5 text-[11px] sm:text-xs font-bold text-primary tracking-wide uppercase">

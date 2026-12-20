@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { unstable_cache } from "next/cache";
 import { Manrope } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import Script from "next/script";
@@ -163,6 +164,27 @@ const structuredData = {
   ],
 };
 
+const getCachedDepartments = unstable_cache(
+  async () => {
+    const dbDepts = await prisma.department.findMany({
+      select: {
+        name: true,
+        code: true,
+        slug: true,
+      },
+      orderBy: { code: "asc" },
+    });
+
+    return dbDepts.map((d) => ({
+      name: d.name,
+      code: d.code,
+      href: `/departments/${(d.slug || d.code).toLowerCase()}`,
+    }));
+  },
+  ["root-layout-departments"],
+  { revalidate: 300, tags: ["departments"] }
+);
+
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -175,20 +197,7 @@ export default async function RootLayout({
   }[] = [];
 
   try {
-    const dbDepts = await prisma.department.findMany({
-      select: {
-        name: true,
-        code: true,
-        slug: true,
-      },
-      orderBy: { code: "asc" },
-    });
-
-    departments = dbDepts.map((d) => ({
-      name: d.name,
-      code: d.code,
-      href: `/departments/${(d.slug || d.code).toLowerCase()}`,
-    }));
+    departments = await getCachedDepartments();
   } catch (error) {
     console.error(
       "Failed to prefetch departments in RootLayout:",
@@ -204,6 +213,11 @@ export default async function RootLayout({
         suppressHydrationWarning
         className={`${manrope.className} min-h-svh flex flex-col bg-background text-foreground antialiased transition-colors duration-300`}
       >
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{if(location.pathname==="/"&&window.innerWidth>=360&&window.innerHeight>=450&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches&&sessionStorage.getItem("geck_emblem_intro_seen")!=="true"){document.documentElement.classList.add("geck-intro-boot");}}catch(e){}})();`,
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

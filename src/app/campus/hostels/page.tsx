@@ -156,7 +156,7 @@ export default function HostelsDetailPage() {
       {/* Header Bar */}
       <header className="border-b border-border bg-gradient-to-b from-muted/50 via-background to-background pt-6 pb-8">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-3">
-          <BackToHome currentPage="Hostel Living & Residences" />
+          <BackToHome fallbackHref="/campus" currentPage="Hostel Living & Residences" />
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>

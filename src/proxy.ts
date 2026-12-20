@@ -276,7 +276,7 @@ export async function proxy(request: NextRequest) {
       const safeTarget =
         target && target.startsWith("/") && !target.startsWith("//")
           ? target
-          : "/student/profile";
+          : "/dashboard";
       return applyNoCacheHeaders(NextResponse.redirect(new URL(safeTarget, request.url)));
     }
   }

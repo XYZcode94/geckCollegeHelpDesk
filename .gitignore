@@ -1,6 +1,6 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
+# ==============================================================================
 # Dependencies
+# ==============================================================================
 /node_modules
 /.pnp
 .pnp.*
@@ -10,54 +10,92 @@
 !.yarn/releases
 !.yarn/versions
 
-# Testing
-/coverage
-
-# Next.js
+# ==============================================================================
+# Build & Framework Output
+# ==============================================================================
 /.next/
 /out/
+/build/
+/dist/
+/coverage/
 
-# Production
-/build
-/dist
-
-# Misc
-.DS_Store
+# ==============================================================================
+# Environment Variables & Secrets (NEVER commit)
+# ==============================================================================
+.env
+.env.*
+!.env.example
 *.pem
+*.key
+*.p12
+*.jks
+*.keystore
+google-credentials.json
+service-account*.json
+token.json
 
-# Debug logs
+# ==============================================================================
+# TypeScript & Tool Caches
+# ==============================================================================
+*.tsbuildinfo
+next-env.d.ts
+.eslintcache
+.turbo/
+
+# ==============================================================================
+# Deployment
+# ==============================================================================
+.vercel/
+.netlify/
+
+# ==============================================================================
+# Debug & Runtime Logs
+# ==============================================================================
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
-.pnpm-debug.log
+*.log
 
-# Environment variables
-.env
-.env.*
-!.env.example
+# ==============================================================================
+# OS & Editor Files
+# ==============================================================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
 
-# Vercel
-.vercel
+# ==============================================================================
+# AI Agent / Local Tooling Folders (not needed for production website)
+# ==============================================================================
+.agents/
+.claude/
+.cursor/
+.devin/
+.impeccable/
+.tsupgrader/
+CLAUDE.md
 
-# TypeScript
-*.tsbuildinfo
-next-env.d.ts
+# ==============================================================================
+# Temporary & Backup Files
+# ==============================================================================
+temp_*
+*.tmp
+*.bak
+*.orig
+public/downloads/*.apk
 
-# Google API credentials and tokens
-google-credentials.json
-token.json
-
-# Prisma seed files
-prisma/seed.ts
-prisma/seed-frontend.ts
-prisma/seed-routing.ts
-prisma/clean.ts
-prisma/check-photos.ts
-prisma/clean-campus.ts
-prisma/seed-anti.ts
-prisma/seed-campus.ts
-prisma/seed-resources.ts
-
-# Scripts folder
+# ==============================================================================
+# Local Docs & Non-Production Scripts / Seed Files
+# ==============================================================================
+docs/android-student-design/
 scripts/
+prisma/seed.ts
+prisma/seed-*.ts
+prisma/clean.ts
+prisma/clean-*.ts
+prisma/check-*.ts

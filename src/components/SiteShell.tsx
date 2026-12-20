@@ -6,6 +6,8 @@ import CampusStatusStrip from "@/components/CampusStatusStrip";
 import { Navbar, type DepartmentNav } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import AndroidInstallBanner from "@/components/AndroidInstallBanner";
+import { recordRouteVisit } from "@/lib/navHistory";
+import EmblemIntro from "@/components/EmblemIntro";
 
 interface SiteShellProps {
   children: React.ReactNode;
@@ -16,6 +18,10 @@ export default function SiteShell({ children, initialDepartments = [] }: SiteShe
   const pathname = usePathname();
   const [headerVisible, setHeaderVisible] = useState(true);
   const previousScrollY = useRef(0);
+
+  useEffect(() => {
+    recordRouteVisit(pathname);
+  }, [pathname]);
 
   useEffect(() => {
     previousScrollY.current = window.scrollY;
@@ -62,6 +68,7 @@ export default function SiteShell({ children, initialDepartments = [] }: SiteShe
       <main className="flex-1">{children}</main>
       <AndroidInstallBanner />
       <Footer />
+      <EmblemIntro />
     </div>
   );
 }

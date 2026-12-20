@@ -27,7 +27,7 @@ export default async function SportsSocietyPage() {
     <div className="min-h-screen bg-background pb-24 text-foreground transition-colors duration-300">
       <header className="border-b border-border bg-gradient-to-b from-muted/50 via-background to-background pb-8 pt-6">
         <div className="mx-auto max-w-7xl space-y-3 px-4 sm:px-6 lg:px-8">
-          <BackToHome currentPage="Four Houses & Varsity Sports" />
+          <BackToHome fallbackHref="/campus" currentPage="Four Houses & Varsity Sports" />
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <div className="mb-1 flex items-center gap-2 text-xs font-bold text-primary">

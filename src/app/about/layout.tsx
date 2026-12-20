@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ABOUT_LINKS } from "@/lib/aboutLinks";
+import BackToHome from "@/components/navigation/BackToHome";
 
 export default function AboutLayout({
   children,
@@ -14,6 +15,7 @@ export default function AboutLayout({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:py-8 sm:px-6 lg:px-8">
+      <BackToHome className="mb-4" />
       {/* Mobile & Tablet Horizontal Navigation Strip (< lg) */}
       <div className="lg:hidden mb-5">
         <div className="flex items-center justify-between mb-2">

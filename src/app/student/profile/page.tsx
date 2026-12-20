@@ -164,6 +164,7 @@ export default function StudentProfilePage() {
         const parsed = JSON.parse(stored);
         parsed.profileImage = newImageUrl;
         localStorage.setItem("student_session", JSON.stringify(parsed));
+        window.dispatchEvent(new Event("storage"));
       }
 
       await fetch("/api/auth/student/profile", {
@@ -297,7 +298,7 @@ export default function StudentProfilePage() {
       <header className="border-b border-border bg-card/40 backdrop-blur-md pt-5 pb-7">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3">
-            <BackToHome currentPage="Profile" className="!mb-0" />
+            <BackToHome fallbackHref="/dashboard" currentPage="Profile" className="!mb-0" />
 
             <div className="flex flex-wrap items-center gap-2">
               <Link

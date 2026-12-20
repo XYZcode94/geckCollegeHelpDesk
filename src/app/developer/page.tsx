@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useRef } from "react";
-import Link from "next/link";
-import { ArrowLeft, Sparkles, Terminal, Code2 } from "lucide-react";
+import { Sparkles, Terminal, Code2 } from "lucide-react";
+import BackToHome from "@/components/navigation/BackToHome";
 
 interface Developer {
   name: string;
@@ -201,13 +201,7 @@ export default function DeveloperPage() {
       {/* ── 1. Editorial Header Banner ── */}
       <section className="relative border-b border-border bg-card/60 backdrop-blur-md py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 relative z-10">
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary hover:underline transition-colors mb-4 group"
-          >
-            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-            <span>Return to Homepage</span>
-          </Link>
+          <BackToHome currentPage="Engineering Team" className="mb-4" />
 
           <div className="flex items-center gap-2 mb-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-3 py-0.5 text-xs font-bold text-primary tracking-wide uppercase">

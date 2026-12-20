@@ -6,7 +6,6 @@ import GrievanceCard from "@/components/GrievanceCard";
 import prisma from "@/lib/prisma";
 import { createPageMetadata, normalizeRouteSlug } from "@/lib/seo";
 import {
-  ArrowLeft,
   Sparkles,
   CheckCircle2,
   Mail,
@@ -20,6 +19,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import type { Metadata } from "next";
+import BackToHome from "@/components/navigation/BackToHome";
 
 export const dynamic = "force-dynamic";
 
@@ -250,23 +250,7 @@ export default async function DedicatedCampusPage({ params }: Props) {
     <div className="min-h-screen bg-background text-foreground pb-24 transition-colors duration-300">
       <header className="border-b border-border bg-gradient-to-b from-muted/50 via-background to-background pt-6 pb-10 sm:pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <nav aria-label="Breadcrumbs" className="mb-4">
-            <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
-              <li>
-                <Link
-                  href="/campus"
-                  className="inline-flex min-h-9 items-center gap-1 hover:text-foreground transition-colors"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  <span>Campus Hub</span>
-                </Link>
-              </li>
-              <li>•</li>
-              <li className="font-semibold text-foreground break-words capitalize">
-                {name}
-              </li>
-            </ol>
-          </nav>
+          <BackToHome fallbackHref="/campus" currentPage={name} className="mb-4" />
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="max-w-3xl space-y-2">
