@@ -73,7 +73,7 @@ export default function NotFound() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search active pages..."
-              className="w-full min-h-11 bg-transparent pl-7 pr-2 py-2 text-base sm:text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
+              className="w-full min-h-11 bg-transparent pl-7 pr-2 py-2 text-base sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
           </div>
 

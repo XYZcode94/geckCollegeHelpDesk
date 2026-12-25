@@ -118,7 +118,7 @@ export const FullHolidaySheetModal: React.FC<Props> = ({
               placeholder="Search holiday, festival, or date..."
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              className="w-full min-h-10 sm:min-h-8 rounded-xl border border-border bg-background py-1.5 pl-9 pr-3 text-base sm:text-xs text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="w-full min-h-10 sm:min-h-8 rounded-xl border border-border bg-background py-1.5 pl-9 pr-3 text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
           </div>
 

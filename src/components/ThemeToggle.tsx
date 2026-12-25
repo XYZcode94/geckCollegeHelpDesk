@@ -1,8 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { flushSync } from "react-dom";
 import { useTheme } from "next-themes";
+import {
+  THEME_TRANSITION_DURATION_MS,
+  runThemeTransition,
+} from "@/lib/theme-transition";
 
 interface AnimatedThemeTogglerProps {
   className?: string;
@@ -13,7 +16,7 @@ const emptySubscribe = () => () => {};
 
 export function ThemeToggle({
   className = "",
-  duration = 450,
+  duration = THEME_TRANSITION_DURATION_MS,
 }: AnimatedThemeTogglerProps) {
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = React.useSyncExternalStore(
@@ -21,61 +24,22 @@ export function ThemeToggle({
     () => true,
     () => false
   );
+  const [isTransitioning, setIsTransitioning] = React.useState(false);
   const buttonRef = React.useRef<HTMLButtonElement>(null);
   const maskId = React.useId().replace(/:/g, "");
 
   const isDark = mounted && resolvedTheme === "dark";
 
-  const toggleTheme = React.useCallback(async () => {
-    const button = buttonRef.current;
+  const toggleTheme = React.useCallback(() => {
     const nextTheme = isDark ? "light" : "dark";
-
-    const doc = document as Document & {
-      startViewTransition?: (cb: () => void) => {
-        ready: Promise<void>;
-      };
-    };
-
-    if (
-      !button ||
-      typeof doc.startViewTransition !== "function" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      setTheme(nextTheme);
-      return;
-    }
-
-    const { top, left, width, height } = button.getBoundingClientRect();
-    const x = left + width / 2;
-    const y = top + height / 2;
-    const right = window.innerWidth - left;
-    const bottom = window.innerHeight - top;
-    const maxRadius = Math.hypot(Math.max(left, right), Math.max(top, bottom));
-
-    const transition = doc.startViewTransition(() => {
-      flushSync(() => {
-        setTheme(nextTheme);
-      });
+    runThemeTransition({
+      trigger: buttonRef.current,
+      nextTheme,
+      duration,
+      applyTheme: (theme) => setTheme(theme),
+      onStart: () => setIsTransitioning(true),
+      onComplete: () => setIsTransitioning(false),
     });
-
-    try {
-      await transition.ready;
-      document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0px at ${x}px ${y}px)`,
-            `circle(${maxRadius}px at ${x}px ${y}px)`,
-          ],
-        },
-        {
-          duration,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-          pseudoElement: "::view-transition-new(root)",
-        }
-      );
-    } catch {
-      // Fallback safely if view transition is interrupted
-    }
   }, [duration, isDark, setTheme]);
 
   if (!mounted) {
@@ -87,17 +51,21 @@ export function ThemeToggle({
     );
   }
 
+  const label = isDark ? "Switch to light mode" : "Switch to dark mode";
+
   return (
     <button
       ref={buttonRef}
       type="button"
       onClick={toggleTheme}
-      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      disabled={isTransitioning}
+      aria-label={label}
+      title={label}
       aria-pressed={isDark}
-      className={`group relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-xs transition-all duration-200 hover:border-primary/50 hover:bg-accent hover:text-primary active:scale-95 cursor-pointer ${className}`}
+      aria-busy={isTransitioning}
+      className={`group relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-xs transition-[transform,color,border-color,background-color,box-shadow] duration-200 hover:border-primary/50 hover:bg-accent hover:text-primary hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-90 disabled:cursor-wait ${className}`}
     >
-      {/* Animated Spin Sun / Moon SVG */}
+      {/* Animated Morphing Sun / Moon SVG */}
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 24 24"
@@ -108,7 +76,7 @@ export function ThemeToggle({
         strokeLinejoin="round"
         aria-hidden="true"
         className={`h-[18px] w-[18px] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          isDark ? "rotate-[180deg]" : "rotate-0"
+          isDark ? "rotate-[180deg] scale-95" : "rotate-0 scale-100"
         }`}
       >
         <mask id={`geck-theme-mask-${maskId}`}>

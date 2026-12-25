@@ -212,7 +212,7 @@ export default function HostelsDetailPage() {
                           <span className="font-mono text-xs font-bold">{h.code}</span>
                           <span className="text-xs truncate">{h.name}</span>
                         </div>
-                        <span className={`text-[10px] block mt-0.5 ${isSelected ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
+                        <span className={`text-[10px] block mt-0.5 ${isSelected ? "text-primary-foreground" : "text-muted-foreground"}`}>
                           Capacity: {h.capacity} Residents
                         </span>
                       </div>
@@ -248,7 +248,7 @@ export default function HostelsDetailPage() {
                           <span className="font-mono text-xs font-bold">{h.code}</span>
                           <span className="text-xs truncate">{h.name}</span>
                         </div>
-                        <span className={`text-[10px] block mt-0.5 ${isSelected ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
+                        <span className={`text-[10px] block mt-0.5 ${isSelected ? "text-primary-foreground" : "text-muted-foreground"}`}>
                           Capacity: {h.capacity} Residents
                         </span>
                       </div>

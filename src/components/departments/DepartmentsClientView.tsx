@@ -96,7 +96,7 @@ export function DepartmentsClientView({ initialDepartments }: Props) {
               placeholder="Search by branch name, code (CSE, AIML...), or HOD..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full min-h-11 sm:min-h-10 rounded-xl border border-border bg-background pl-10 pr-4 py-2 text-base sm:text-sm outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all placeholder:text-muted-foreground/60"
+              className="w-full min-h-11 sm:min-h-10 rounded-xl border border-border bg-background pl-10 pr-4 py-2 text-base sm:text-sm outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-[border-color,box-shadow] placeholder:text-muted-foreground"
             />
           </div>
 
@@ -106,6 +106,24 @@ export function DepartmentsClientView({ initialDepartments }: Props) {
         </div>
 
         {/* Departments Grid */}
+        {filteredDepartments.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-border bg-card/50 p-12 text-center space-y-3">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-muted text-muted-foreground">
+              <Building2 className="h-6 w-6" />
+            </div>
+            <h2 className="text-sm font-bold text-foreground">No matching departments</h2>
+            <p className="mx-auto max-w-sm text-xs text-muted-foreground">
+              No academic department matched &ldquo;{searchQuery.trim()}&rdquo;. Try searching by branch code (e.g., CSE, CE, EE) or clear the filter.
+            </p>
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              className="mt-1 inline-flex min-h-9 items-center justify-center rounded-xl border border-border bg-card px-4 py-1.5 text-xs font-semibold text-foreground transition-[background-color,border-color,transform] hover:border-primary/50 hover:bg-muted active:scale-[0.97] cursor-pointer"
+            >
+              Clear search
+            </button>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredDepartments.map((dept) => {
             const targetUrl = `/departments/${dept.slug || dept.code.toLowerCase() || dept.id}`;
@@ -114,7 +132,7 @@ export function DepartmentsClientView({ initialDepartments }: Props) {
               <Link
                 key={dept.id}
                 href={targetUrl}
-                className="group rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs hover:border-primary/50 hover:shadow-md transition-all flex flex-col justify-between"
+                className="group rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md transition-[transform,border-color,box-shadow] duration-200 flex flex-col justify-between"
               >
                 <div className="space-y-4">
                   {/* Header Strip: Code Badge & Intake */}
@@ -184,6 +202,7 @@ export function DepartmentsClientView({ initialDepartments }: Props) {
             );
           })}
         </div>
+        )}
       </main>
     </div>
   );
