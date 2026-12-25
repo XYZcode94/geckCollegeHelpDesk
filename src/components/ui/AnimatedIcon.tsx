@@ -53,7 +53,7 @@ export function AnimatedIcon({
         len = Math.ceil(Number.isFinite(len) && len > 0 ? len : 64) + 1;
         lengthCacheRef.current.set(shape, len);
       }
-      const delay = Math.min(idx * 35, 140);
+      const delay = Math.min(idx * 70, 280);
       if (delay > maxDelay) maxDelay = delay;
       shape.style.setProperty("--icon-len", `${len}px`);
       shape.style.setProperty("--icon-draw-delay", `${delay}ms`);
@@ -67,7 +67,7 @@ export function AnimatedIcon({
     timerRef.current = window.setTimeout(() => {
       svg.classList.remove("is-icon-drawing");
       timerRef.current = null;
-    }, 700 + maxDelay + 60);
+    }, 1150 + maxDelay + 60);
   }, []);
 
   const stopDraw = useCallback(() => {

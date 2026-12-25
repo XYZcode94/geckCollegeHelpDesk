@@ -777,14 +777,14 @@ body.intro-active {
 
 svg.lucide,
 svg[data-icon-draw] {
-  transition: color 0.25s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color 0.4s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 svg.lucide.is-icon-drawing :is(path, circle, rect, line, polyline, polygon, ellipse),
 svg[data-icon-draw].is-icon-drawing :is(path, circle, rect, line, polyline, polygon, ellipse) {
   stroke-dasharray: var(--icon-len, 64px);
   stroke-dashoffset: 0;
-  animation: icon-stroke-draw 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--icon-draw-delay, 0ms) both;
+  animation: icon-stroke-draw 1150ms cubic-bezier(0.22, 1, 0.36, 1) var(--icon-draw-delay, 0ms) both;
 }
 
 @keyframes icon-stroke-draw {

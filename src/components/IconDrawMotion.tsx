@@ -16,9 +16,9 @@ const INTERACTIVE_SELECTOR = [
 ].join(", ");
 
 const SKIP_CONTAINER_SELECTOR = "#intro-overlay, #emblem-stage, [data-no-icon-draw]";
-const DRAW_DURATION_MS = 700;
-const STAGGER_MS = 35;
-const MAX_STAGGER_MS = 140;
+const DRAW_DURATION_MS = 1150;
+const STAGGER_MS = 70;
+const MAX_STAGGER_MS = 280;
 
 /**
  * Returns true if the SVG is a stroke-based icon (e.g. Lucide icons or opt-in
