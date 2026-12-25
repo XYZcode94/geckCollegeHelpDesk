@@ -3,10 +3,19 @@ import nodemailer from "nodemailer";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { getStudentSession } from "@/lib/auth";
+import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
 import { randomInt } from "node:crypto";
 
 export async function POST(req: Request) {
   try {
+    const ipLimit = await enforceRateLimit("otpSendIp", getClientIp(req));
+    if (!ipLimit.success) {
+      return rateLimitResponse(
+        ipLimit,
+        "Too many verification code requests. Please try again later."
+      );
+    }
+
     const { newEmail } = await req.json();
 
     if (typeof newEmail !== "string" || !newEmail.includes("@")) {
@@ -22,6 +31,22 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { success: false, message: "Please log in to change your email address." },
         { status: 401 }
+      );
+    }
+
+    const studentLimit = await enforceRateLimit("otpSendEmail", `student:${session.studentId}`);
+    if (!studentLimit.success) {
+      return rateLimitResponse(
+        studentLimit,
+        "Too many verification code requests. Please wait before requesting another."
+      );
+    }
+
+    const emailLimit = await enforceRateLimit("otpSendEmail", `email:${cleanNewEmail}`);
+    if (!emailLimit.success) {
+      return rateLimitResponse(
+        emailLimit,
+        "Too many verification codes requested for this email. Please wait before requesting another."
       );
     }
 
@@ -66,12 +91,14 @@ export async function POST(req: Request) {
       update: {
         newEmail: cleanNewEmail,
         otpHash,
+        attempts: 0,
         expiresAt,
       },
       create: {
         studentId: student.id,
         newEmail: cleanNewEmail,
         otpHash,
+        attempts: 0,
         expiresAt,
       },
     });
@@ -117,10 +144,10 @@ export async function POST(req: Request) {
       success: true,
       message: `Verification code sent to ${cleanNewEmail}`,
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("request-otp error:", error);
     return NextResponse.json(
-      { success: false, message: error.message || "Failed to process request." },
+      { success: false, message: "Failed to process request." },
       { status: 500 }
     );
   }

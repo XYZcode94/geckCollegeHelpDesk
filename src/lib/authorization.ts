@@ -221,8 +221,13 @@ export interface AuthorizedStaffContext {
  * Returns null if the token is invalid or the account is deactivated.
  */
 export async function getAuthorizedStaff(): Promise<AuthorizedStaffContext | null> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("staff_session")?.value || (await getBearerToken()) || undefined;
+  let token: string | undefined;
+  try {
+    const cookieStore = await cookies();
+    token = cookieStore.get("staff_session")?.value || (await getBearerToken()) || undefined;
+  } catch {
+    token = (await getBearerToken()) || undefined;
+  }
   const session = await verifyStaffSession(token);
 
   if (!session) return null;

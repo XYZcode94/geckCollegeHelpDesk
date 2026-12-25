@@ -4,11 +4,17 @@ import bcrypt from "bcryptjs";
 import { SignJWT } from "jose";
 import prisma from "@/lib/prisma";
 import { getJwtSecret, isMobileBearerRequested } from "@/lib/auth";
+import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
   try {
+    const ipLimit = await enforceRateLimit("adminLoginIp", getClientIp(req));
+    if (!ipLimit.success) {
+      return rateLimitResponse(ipLimit, "Too many login attempts. Please try again later.");
+    }
+
     const body = await req.json().catch(() => null);
 
     if (!body || !body.identifier || !body.password) {
@@ -20,6 +26,14 @@ export async function POST(req: Request) {
 
     const { identifier, password } = body;
     const cleanIdentifier = String(identifier).trim();
+
+    const accountLimit = await enforceRateLimit("adminLoginAccount", cleanIdentifier.toLowerCase());
+    if (!accountLimit.success) {
+      return rateLimitResponse(
+        accountLimit,
+        "Too many login attempts for this account. Please try again later."
+      );
+    }
 
     // 1. Fetch user by email or employee ID supporting both ADMIN and SUPER_ADMIN
     const admin = await prisma.staff.findFirst({

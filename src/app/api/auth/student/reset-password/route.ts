@@ -106,10 +106,15 @@ export async function POST(request: Request) {
     // 7. Hash the new password
     const passwordHash = await bcrypt.hash(newPassword, 12);
 
-    // 8. Save the new password and consume the reset token
-    await prisma.student.update({
+    // 8. Save the new password and atomically consume the reset token
+    const consumed = await prisma.student.updateMany({
       where: {
         id: student.id,
+        resetToken: hashedToken,
+        status: "ACTIVE",
+        resetTokenExpiry: {
+          gte: new Date(),
+        },
       },
       data: {
         passwordHash,
@@ -117,6 +122,16 @@ export async function POST(request: Request) {
         resetTokenExpiry: null,
       },
     });
+
+    if (consumed.count === 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "This password reset link is invalid or has already been used.",
+        },
+        { status: 400 }
+      );
+    }
 
     // 9. Return success response
     return NextResponse.json(

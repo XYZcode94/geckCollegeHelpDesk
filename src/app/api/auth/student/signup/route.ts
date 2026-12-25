@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 
 import { verifyOTP } from "@/lib/otpUtils";
+import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
 import { AdmissionType } from "@/lib/academicRules";
 import { getAcademicProgressionPolicy } from "@/lib/academicProgression";
 import { resolveSignupSemester } from "@/lib/academicProgressionRules";
@@ -62,6 +63,14 @@ function getDuplicateField(
 
 export async function POST(request: Request) {
   try {
+    const ipLimit = await enforceRateLimit("otpVerifyIp", getClientIp(request));
+    if (!ipLimit.success) {
+      return rateLimitResponse(
+        ipLimit,
+        "Too many verification attempts. Please try again later."
+      );
+    }
+
     let body: Record<string, unknown>;
 
     try {
@@ -221,7 +230,15 @@ export async function POST(request: Request) {
     /*
      * 4. OTP verification
      */
-    const otpResult = verifyOTP(cleanEmail, cleanOtp);
+    const emailLimit = await enforceRateLimit("otpVerifyEmail", cleanEmail);
+    if (!emailLimit.success) {
+      return rateLimitResponse(
+        emailLimit,
+        "Too many verification attempts for this email. Please try again later."
+      );
+    }
+
+    const otpResult = await verifyOTP(cleanEmail, cleanOtp);
 
     if (!otpResult.success) {
       return NextResponse.json(
