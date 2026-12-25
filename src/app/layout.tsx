@@ -7,6 +7,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import SiteShell from "@/components/SiteShell";
 import ScrollTransitions from "@/components/ScrollTransitions";
+import IconDrawMotion from "@/components/IconDrawMotion";
 import prisma, { isDatabaseConfigured } from "@/lib/prisma";
 import { absoluteUrl, SITE_URL } from "@/lib/seo";
 
@@ -248,6 +249,7 @@ export default async function RootLayout({
           </SiteShell>
 
           <ScrollTransitions />
+          <IconDrawMotion />
 
           {/* Google Tag Manager */}
           <Script
