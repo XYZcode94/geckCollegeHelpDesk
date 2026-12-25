@@ -1,5 +1,6 @@
 import React from "react";
-import prisma from "@/lib/prisma";
+import { unstable_cache } from "next/cache";
+import prisma, { isDatabaseConfigured } from "@/lib/prisma";
 import {
   LandingClientView,
   DepartmentSummary,
@@ -8,7 +9,7 @@ import {
 import { createPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata: Metadata = createPageMetadata({
   path: "/",
@@ -22,11 +23,11 @@ export const metadata: Metadata = createPageMetadata({
   ],
 });
 
-export default async function CollegeLandingPage() {
-  let departments: DepartmentSummary[] = [];
-  let notices: NoticeSummary[] = [];
-
-  try {
+const getCachedLandingData = unstable_cache(
+  async (): Promise<{
+    departments: DepartmentSummary[];
+    notices: NoticeSummary[];
+  }> => {
     const [dbDepts, dbNotices] = await Promise.all([
       prisma.department.findMany({
         where: { intakeCapacity: { gt: 0 } },
@@ -53,7 +54,7 @@ export default async function CollegeLandingPage() {
       }),
     ]);
 
-    departments = dbDepts.map((d) => ({
+    const departments = dbDepts.map((d) => ({
       id: d.id,
       code: d.code,
       name: d.name,
@@ -61,15 +62,32 @@ export default async function CollegeLandingPage() {
       href: `/departments/${d.slug || d.code.toLowerCase() || d.id}`,
     }));
 
-    notices = dbNotices.map((n) => ({
+    const notices = dbNotices.map((n) => ({
       id: n.id,
       title: n.title,
       category: n.category,
       date: n.date ? new Date(n.date).toISOString() : new Date().toISOString(),
       isImportant: Boolean(n.isImportant),
     }));
-  } catch (error) {
-    console.error("Landing page database queries failed:", error);
+
+    return { departments, notices };
+  },
+  ["landing-page-data"],
+  { revalidate: 60, tags: ["departments", "notices"] }
+);
+
+export default async function CollegeLandingPage() {
+  let departments: DepartmentSummary[] = [];
+  let notices: NoticeSummary[] = [];
+
+  if (isDatabaseConfigured()) {
+    try {
+      const data = await getCachedLandingData();
+      departments = data.departments;
+      notices = data.notices;
+    } catch (error) {
+      console.error("Landing page database queries failed:", error);
+    }
   }
 
   return <LandingClientView departments={departments} notices={notices} />;

@@ -165,7 +165,7 @@ export const TimetableScheduleModal: React.FC<Props> = ({
                     ? "border-primary font-black text-primary"
                     : hasSchedule
                       ? "border-transparent text-muted-foreground hover:text-foreground"
-                      : "cursor-not-allowed border-transparent text-muted-foreground/40"
+                      : "cursor-not-allowed border-transparent text-muted-foreground/60"
                 }`}
               >
                 {formatDay(day)}

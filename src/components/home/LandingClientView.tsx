@@ -2,7 +2,7 @@
 
 import React, { useState, useLayoutEffect, useRef } from "react";
 import Link from "next/link";
-import { useReducedMotion } from "framer-motion";
+import Image from "next/image";
 import gsap from "gsap";
 import {
   ArrowRight,
@@ -135,10 +135,10 @@ const galleryItems = [
 export function LandingClientView({ departments, notices }: Props) {
   const [openNoticeId, setOpenNoticeId] = useState<string | null>("__first__");
   const heroRef = useRef<HTMLElement>(null);
-  const reducedMotion = useReducedMotion();
 
   useLayoutEffect(() => {
-    if (reducedMotion || !heroRef.current) return;
+    if (!heroRef.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const context = gsap.context(() => {
       gsap.fromTo(
         ".hero-reveal",
@@ -148,7 +148,7 @@ export function LandingClientView({ departments, notices }: Props) {
       gsap.to(".hero-photo", { scale: 1.07, duration: 12, ease: "none", repeat: -1, yoyo: true });
     }, heroRef);
     return () => context.revert();
-  }, [reducedMotion]);
+  }, []);
 
   const noticeList = notices.length
     ? notices.slice(0, 5)
@@ -165,7 +165,16 @@ export function LandingClientView({ departments, notices }: Props) {
     <div className="home-editorial overflow-x-hidden">
       {/* ── 1. Hero Section ── */}
       <section ref={heroRef} className="hero-editorial relative isolate min-h-[560px] sm:min-h-[680px] lg:min-h-[760px] overflow-hidden bg-[#09162a] text-white">
-        <div className="hero-photo absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/campus/1000007610.jpg')" }} />
+        <Image
+          src="/campus/1000007610.jpg"
+          alt="Government Engineering College Kishanganj campus"
+          fill
+          priority
+          fetchPriority="high"
+          sizes="100vw"
+          quality={75}
+          className="hero-photo object-cover object-center will-change-transform"
+        />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,16,34,.82)_0%,rgba(5,16,34,.72)_55%,rgba(5,16,34,.94)_100%)] sm:bg-[linear-gradient(90deg,rgba(5,16,34,.94)_0%,rgba(5,16,34,.64)_49%,rgba(5,16,34,.18)_100%)]" />
         <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#09162a] to-transparent" />
 
@@ -301,9 +310,18 @@ export function LandingClientView({ departments, notices }: Props) {
           <div className="relative pt-2 sm:pt-6 lg:pt-0">
             <div
               data-scroll-drop
-              className="aspect-[1.28] rounded-2xl sm:rounded-[2rem] bg-cover bg-center shadow-2xl"
-              style={{ backgroundImage: "url('/campus/background.png')" }}
-            />
+              className="relative aspect-[1.28] overflow-hidden rounded-2xl sm:rounded-[2rem] bg-muted shadow-2xl"
+            >
+              <Image
+                src="/campus/background.png"
+                alt="GEC Kishanganj permanent campus near Mahananda River"
+                fill
+                sizes="(max-width: 800px) 100vw, 50vw"
+                quality={75}
+                loading="lazy"
+                className="object-cover object-center"
+              />
+            </div>
             <div className="mt-3 sm:mt-0 sm:absolute sm:-bottom-5 sm:-left-4 lg:-left-8 inline-flex items-center rounded-2xl border border-border bg-card px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-foreground shadow-lg sm:shadow-xl">
               <Landmark className="mr-2 inline h-4 w-4 sm:h-5 sm:w-5 text-primary shrink-0" />
               Kishanganj, Bihar
@@ -343,7 +361,7 @@ export function LandingClientView({ departments, notices }: Props) {
             ].map(([n, t, c], i) => (
               <article
                 key={t}
-                className={`group flex flex-col justify-between rounded-2xl sm:rounded-3xl border p-5 sm:p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg ${
+                className={`group flex flex-col justify-between rounded-2xl sm:rounded-3xl border p-5 sm:p-8 transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-lg ${
                   i === 1
                     ? "border-primary/40 bg-gradient-to-br from-primary/15 via-primary/5 to-transparent shadow-xs"
                     : "border-border bg-card shadow-xs"
@@ -392,11 +410,11 @@ export function LandingClientView({ departments, notices }: Props) {
               return (
                 <div
                   key={pillar.title}
-                  className="group flex min-h-0 sm:min-h-[21rem] flex-col justify-between rounded-2xl sm:rounded-3xl border border-border bg-card p-5 sm:p-7 shadow-xs transition hover:-translate-y-1 hover:border-primary hover:shadow-lg"
+                  className="group flex min-h-0 sm:min-h-[21rem] flex-col justify-between rounded-2xl sm:rounded-3xl border border-border bg-card p-5 sm:p-7 shadow-xs transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:border-primary/60 hover:shadow-lg"
                 >
                   <div>
                     <div className="flex items-center justify-between border-b border-border pb-3.5 sm:pb-4">
-                      <span className="icon-tile">
+                      <span className="icon-tile transition-transform duration-200 group-hover:scale-105">
                         <Icon size={22} className="text-primary" />
                       </span>
                       <span className="font-mono text-[11px] font-bold tracking-wider px-2.5 py-1 rounded bg-muted text-muted-foreground border border-border">
@@ -430,10 +448,19 @@ export function LandingClientView({ departments, notices }: Props) {
         <div className="mx-auto grid max-w-7xl gap-8 sm:gap-10 px-4 sm:px-8 lg:grid-cols-[.9fr_1.1fr] lg:px-12">
           <div
             data-scroll-drop
-            className="min-h-[260px] sm:min-h-[380px] lg:min-h-[430px] rounded-2xl sm:rounded-[2rem] bg-cover bg-center overflow-hidden relative shadow-md"
-            style={{ backgroundImage: "linear-gradient(0deg, rgba(9,22,42,.75), transparent 55%), url('/campus/1000146704.jpg')" }}
+            className="min-h-[260px] sm:min-h-[380px] lg:min-h-[430px] rounded-2xl sm:rounded-[2rem] overflow-hidden relative shadow-md bg-[#09162a]"
           >
-            <div className="flex h-full min-h-[260px] sm:min-h-[380px] lg:min-h-[430px] items-end p-5 sm:p-7">
+            <Image
+              src="/campus/1000146704.jpg"
+              alt="Undergraduate engineering building at GEC Kishanganj"
+              fill
+              sizes="(max-width: 1024px) 100vw, 45vw"
+              quality={75}
+              loading="lazy"
+              className="object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(9,22,42,.75),transparent_55%)]" />
+            <div className="relative z-10 flex h-full min-h-[260px] sm:min-h-[380px] lg:min-h-[430px] items-end p-5 sm:p-7">
               <div className="rounded-xl bg-[#09162a]/90 border border-white/10 px-4 sm:px-5 py-3.5 sm:py-4 text-white backdrop-blur-md">
                 <GraduationCap className="mb-2 text-[#e7b64b]" />
                 <strong className="block text-base sm:text-lg">Undergraduate education</strong>
@@ -475,7 +502,8 @@ export function LandingClientView({ departments, notices }: Props) {
           <div className="mt-8 sm:mt-12 grid gap-5 sm:gap-6 md:grid-cols-2">
             <Story
               href="/campus"
-              style="image-story-first"
+              image="/campus/campus_night.jpg"
+              imageAlt="GEC Kishanganj campus illuminated at night"
               label="CAMPUS LIFE"
               title="Spaces that make room for possibility."
               text="Find your people, your questions, and room to build."
@@ -483,7 +511,8 @@ export function LandingClientView({ departments, notices }: Props) {
             />
             <Story
               href="/resources"
-              style="image-story-second"
+              image="/campus/academic.jpg"
+              imageAlt="GEC Kishanganj academic block and laboratories"
               label="ACADEMIC"
               title="Ideas into impact."
               text="Labs, projects and resources for curious minds."
@@ -521,9 +550,14 @@ export function LandingClientView({ departments, notices }: Props) {
                 href="/gallery"
                 className="group relative h-64 sm:h-80 w-[17rem] sm:w-[22rem] lg:w-[26rem] shrink-0 overflow-hidden rounded-2xl sm:rounded-3xl bg-slate-900 border border-border/80 shadow-md transition-all duration-300 hover:shadow-xl hover:-translate-y-1 block"
               >
-                <div
-                  className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-105"
-                  style={{ backgroundImage: `url('${item.image}')` }}
+                <Image
+                  src={item.image}
+                  alt={item.title}
+                  fill
+                  sizes="(max-width: 640px) 272px, (max-width: 1024px) 352px, 416px"
+                  quality={65}
+                  loading="lazy"
+                  className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                 />
 
                 <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/50 to-black/25" />
@@ -592,22 +626,33 @@ export function LandingClientView({ departments, notices }: Props) {
 
 function Story({
   href,
-  style,
+  image,
+  imageAlt,
   label,
   title,
   text,
   action,
 }: {
   href: string;
-  style: string;
+  image: string;
+  imageAlt: string;
   label: string;
   title: string;
   text: string;
   action: string;
 }) {
   return (
-    <Link href={href} data-scroll-drop className={`image-story ${style}`}>
-      <div>
+    <Link href={href} data-scroll-drop className="image-story bg-[#09162a]">
+      <Image
+        src={image}
+        alt={imageAlt}
+        fill
+        sizes="(max-width: 768px) 100vw, 50vw"
+        quality={75}
+        loading="lazy"
+        className="object-cover object-center z-0"
+      />
+      <div className="relative z-10">
         <span className="eyebrow text-[#e7b64b]">{label}</span>
         <h3>{title}</h3>
         <p>{text}</p>

@@ -1,18 +1,10 @@
 import crypto from "crypto";
+import bcrypt from "bcryptjs";
 import nodemailer from "nodemailer";
 import dns from "dns/promises";
+import prisma from "@/lib/prisma";
 
-interface OTPStoreItem {
-  code: string;
-  expiresAt: number;
-  attempts: number;
-}
-
-const globalOtpStore = global as unknown as { otpCache?: Map<string, OTPStoreItem> };
-if (!globalOtpStore.otpCache) {
-  globalOtpStore.otpCache = new Map<string, OTPStoreItem>();
-}
-const otpCache = globalOtpStore.otpCache;
+export const MAX_OTP_ATTEMPTS = 5;
 
 export function generateSecureOTP(length: number = 6): string {
   const digits = "0123456789";
@@ -24,39 +16,160 @@ export function generateSecureOTP(length: number = 6): string {
   return otp;
 }
 
-export function saveOTP(identifier: string, code: string, ttlMinutes: number = 10): void {
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+export async function saveOTP(
+  identifier: string,
+  code: string,
+  ttlMinutes: number = 10
+): Promise<void> {
   const cleanId = identifier.toLowerCase().trim();
-  otpCache.set(cleanId, {
-    code,
-    expiresAt: Date.now() + ttlMinutes * 60 * 1000,
-    attempts: 0,
+  const otpHash = await bcrypt.hash(code.trim(), 10);
+  const expiresAt = new Date(Date.now() + ttlMinutes * 60 * 1000);
+
+  await prisma.otpVerification.upsert({
+    where: { email: cleanId },
+    update: {
+      otpHash,
+      attempts: 0,
+      expiresAt,
+    },
+    create: {
+      email: cleanId,
+      otpHash,
+      attempts: 0,
+      expiresAt,
+    },
   });
 }
 
-export function verifyOTP(identifier: string, code: string): { success: boolean; message: string } {
+export async function verifyOTP(
+  identifier: string,
+  code: string
+): Promise<{ success: boolean; message: string }> {
   const cleanId = identifier.toLowerCase().trim();
-  const entry = otpCache.get(cleanId);
+  const cleanCode = code.trim();
+  const now = new Date();
+
+  const entry = await prisma.otpVerification.findUnique({
+    where: { email: cleanId },
+  });
 
   if (!entry) {
-    return { success: false, message: "No active verification code found. Request a new OTP." };
+    return {
+      success: false,
+      message: "No active verification code found. Request a new OTP.",
+    };
   }
 
-  if (Date.now() > entry.expiresAt) {
-    otpCache.delete(cleanId);
-    return { success: false, message: "The verification code has expired. Request a new one." };
+  if (now > entry.expiresAt) {
+    await prisma.otpVerification.deleteMany({
+      where: { id: entry.id, otpHash: entry.otpHash },
+    });
+    return {
+      success: false,
+      message: "The verification code has expired. Request a new one.",
+    };
   }
 
-  if (entry.attempts >= 5) {
-    otpCache.delete(cleanId);
-    return { success: false, message: "Too many failed attempts. Request a new verification code." };
+  if (entry.attempts >= MAX_OTP_ATTEMPTS) {
+    await prisma.otpVerification.deleteMany({
+      where: { id: entry.id, otpHash: entry.otpHash },
+    });
+    return {
+      success: false,
+      message: "Too many failed attempts. Request a new verification code.",
+    };
   }
 
-  if (entry.code !== code.trim()) {
-    entry.attempts += 1;
-    return { success: false, message: "Incorrect verification code. Please check and try again." };
+  // Atomically reserve one attempt before running bcrypt so parallel requests
+  // across serverless instances cannot bypass the 5-attempt limit.
+  const reserved = await prisma.otpVerification.updateMany({
+    where: {
+      id: entry.id,
+      otpHash: entry.otpHash,
+      expiresAt: { gt: now },
+      attempts: { lt: MAX_OTP_ATTEMPTS },
+    },
+    data: {
+      attempts: { increment: 1 },
+    },
+  });
+
+  if (reserved.count === 0) {
+    const current = await prisma.otpVerification.findUnique({
+      where: { email: cleanId },
+    });
+    if (!current || current.id !== entry.id || current.otpHash !== entry.otpHash) {
+      return {
+        success: false,
+        message: "No active verification code found. Request a new OTP.",
+      };
+    }
+    if (new Date() > current.expiresAt) {
+      await prisma.otpVerification.deleteMany({
+        where: { id: current.id, otpHash: current.otpHash },
+      });
+      return {
+        success: false,
+        message: "The verification code has expired. Request a new one.",
+      };
+    }
+    await prisma.otpVerification.deleteMany({
+      where: { id: current.id, otpHash: current.otpHash },
+    });
+    return {
+      success: false,
+      message: "Too many failed attempts. Request a new verification code.",
+    };
   }
 
-  otpCache.delete(cleanId);
+  const isMatch = await bcrypt.compare(cleanCode, entry.otpHash);
+
+  if (!isMatch) {
+    const exhausted = entry.attempts + 1 >= MAX_OTP_ATTEMPTS;
+    if (exhausted) {
+      await prisma.otpVerification.deleteMany({
+        where: {
+          id: entry.id,
+          otpHash: entry.otpHash,
+          attempts: { gte: MAX_OTP_ATTEMPTS },
+        },
+      });
+      return {
+        success: false,
+        message: "Too many failed attempts. Request a new verification code.",
+      };
+    }
+    return {
+      success: false,
+      message: "Incorrect verification code. Please check and try again.",
+    };
+  }
+
+  // Atomically consume the OTP on success so it cannot be replayed.
+  const consumed = await prisma.otpVerification.deleteMany({
+    where: {
+      id: entry.id,
+      otpHash: entry.otpHash,
+      expiresAt: { gt: new Date() },
+    },
+  });
+
+  if (consumed.count === 0) {
+    return {
+      success: false,
+      message: "The verification code has already been used or expired. Request a new OTP.",
+    };
+  }
+
   return { success: true, message: "OTP verified successfully." };
 }
 
@@ -135,7 +248,7 @@ export async function sendOTPEmail(
           <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: #d97706; text-transform: uppercase;">GEC KISHANGANJ</span>
           <h2 style="color: #0f172a; margin: 6px 0 16px 0; font-size: 20px;">Email Verification Code</h2>
           <p style="color: #475569; font-size: 13px; line-height: 1.6; margin: 0 0 20px 0;">
-            Hello <strong>${fullName}</strong>,<br />
+            Hello <strong>${escapeHtml(fullName)}</strong>,<br />
             Use the 6-digit confirmation code below to verify your email address:
           </p>
           <div style="text-align: center; margin: 24px 0;">

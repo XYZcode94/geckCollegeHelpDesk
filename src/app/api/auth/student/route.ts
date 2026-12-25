@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { createStudentSession, isMobileBearerRequested } from "@/lib/auth";
 import { verifyOTP } from "@/lib/otpUtils";
+import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
 import { getEligibleSemester, AdmissionType } from "@/lib/academicRules";
 import { getAcademicProgressionPolicy } from "@/lib/academicProgression";
 import { resolveSignupSemester } from "@/lib/academicProgressionRules";
@@ -37,6 +38,14 @@ export async function POST(request: Request) {
      * ============================================================
      */
     if (action === "signup") {
+      const ipLimit = await enforceRateLimit("otpVerifyIp", getClientIp(request));
+      if (!ipLimit.success) {
+        return rateLimitResponse(
+          ipLimit,
+          "Too many verification attempts. Please try again later."
+        );
+      }
+
       const {
         regNo,
         rollNo,
@@ -111,7 +120,15 @@ export async function POST(request: Request) {
        * 3. VERIFY OTP (STRICT SECURITY CHECK)
        * ------------------------------------------------------------
        */
-      const otpResult = verifyOTP(cleanEmail, cleanOtp);
+      const emailLimit = await enforceRateLimit("otpVerifyEmail", cleanEmail);
+      if (!emailLimit.success) {
+        return rateLimitResponse(
+          emailLimit,
+          "Too many verification attempts for this email. Please try again later."
+        );
+      }
+
+      const otpResult = await verifyOTP(cleanEmail, cleanOtp);
       if (!otpResult.success) {
         return NextResponse.json(
           {
@@ -427,6 +444,11 @@ export async function POST(request: Request) {
      * ============================================================
      */
     if (action === "login") {
+      const ipLimit = await enforceRateLimit("loginIp", getClientIp(request));
+      if (!ipLimit.success) {
+        return rateLimitResponse(ipLimit, "Too many login attempts. Please try again later.");
+      }
+
       const { identifier, password } = body;
 
       if (!identifier || !password) {
@@ -453,6 +475,14 @@ export async function POST(request: Request) {
       const cleanUpper = cleanIdentifier.toUpperCase();
       const cleanLower = cleanIdentifier.toLowerCase();
 
+      const accountLimit = await enforceRateLimit("loginAccount", cleanLower);
+      if (!accountLimit.success) {
+        return rateLimitResponse(
+          accountLimit,
+          "Too many login attempts for this account. Please try again later."
+        );
+      }
+
       const student = await prisma.student.findFirst({
         where: {
           OR: [
@@ -470,6 +500,16 @@ export async function POST(request: Request) {
             message: "Invalid identifier or password.",
           },
           { status: 401 }
+        );
+      }
+
+      if (student.status && student.status !== "ACTIVE") {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Your account is inactive. Please contact the administrative desk.",
+          },
+          { status: 403 }
         );
       }
 

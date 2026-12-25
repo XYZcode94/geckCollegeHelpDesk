@@ -33,7 +33,7 @@ export default function RecruiterMarquee() {
               key={`track1-${i}`}
               className="flex items-center gap-8 sm:gap-20 shrink-0 whitespace-nowrap"
             >
-              <span className="font-serif text-2xl sm:text-5xl font-extrabold tracking-tight text-muted-foreground/50 transition-colors hover:text-foreground cursor-default">
+              <span className="font-serif text-2xl sm:text-5xl font-extrabold tracking-tight text-muted-foreground transition-colors hover:text-foreground cursor-default">
                 {name}
               </span>
               <span className="h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full bg-primary/50" />
@@ -51,7 +51,7 @@ export default function RecruiterMarquee() {
               key={`track2-${i}`}
               className="flex items-center gap-8 sm:gap-20 shrink-0 whitespace-nowrap"
             >
-              <span className="font-serif text-2xl sm:text-5xl font-extrabold tracking-tight text-muted-foreground/50 transition-colors hover:text-foreground cursor-default">
+              <span className="font-serif text-2xl sm:text-5xl font-extrabold tracking-tight text-muted-foreground transition-colors hover:text-foreground cursor-default">
                 {name}
               </span>
               <span className="h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full bg-primary/50" />

@@ -43,7 +43,7 @@ const supportLinks = [
 
 export const Footer = () => {
   return (
-    <footer className="group/footer relative w-full overflow-hidden border-t border-border bg-card dark:bg-[#050504] text-card-foreground text-sm transition-colors">
+    <footer className="group/footer relative w-full overflow-hidden border-t border-border bg-card dark:bg-[#111111] text-card-foreground text-sm transition-colors">
       {/* Emergency Ribbon */}
       <div className="relative z-30 border-b border-primary/15 bg-primary/[0.07] dark:bg-primary/[0.09]">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-2.5 text-center sm:flex-row sm:gap-4 sm:px-6 sm:text-left lg:px-8 xl:px-12">
@@ -85,7 +85,7 @@ export const Footer = () => {
               className="object-cover object-bottom opacity-35 contrast-125 brightness-95 transition-all duration-500 sm:opacity-40 dark:opacity-45 dark:sm:opacity-50 dark:invert dark:brightness-125 dark:contrast-150"
               style={{ imageRendering: "-webkit-optimize-contrast" }}
             />
-            <div className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-card to-transparent dark:from-[#050504]" />
+            <div className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-card to-transparent dark:from-[#111111]" />
           </div>
         </div>
 
@@ -204,7 +204,7 @@ export const Footer = () => {
       </div>
 
       {/* Bottom Sub-Footer */}
-      <div className="relative z-30 border-t border-border bg-background/95 dark:bg-[#080807]">
+      <div className="relative z-30 border-t border-border bg-background/95 dark:bg-[#111111]">
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-2.5 px-4 py-4 text-center text-[11px] text-muted-foreground sm:px-6 md:flex-row md:items-center md:justify-between md:text-left lg:px-8 xl:px-12">
           <span>
             © 2026 GEC Kishanganj. All rights reserved.

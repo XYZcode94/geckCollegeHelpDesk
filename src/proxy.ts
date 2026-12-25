@@ -1,9 +1,16 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
-import { getJwtSecret, verifyStudentSession, verifyStaffSession, type StaffRoleType } from "@/lib/auth";
+import {
+  getJwtSecret,
+  verifyAdminJwtToken,
+  verifyStudentSession,
+  verifyStaffSession,
+  type StaffRoleType,
+} from "@/lib/auth";
 
 const ROLE_ROUTE_MAP: Partial<Record<StaffRoleType | "WEBMASTER" | "FACILITY_MANAGER" | "ESTATE_INCHARGE", string>> = {
+  SUPER_ADMIN: "/admin",
   ADMIN: "/admin",
   WEBMASTER: "/staff/webmaster/dashboard",
   HOD: "/staff/hod/dashboard",
@@ -59,17 +66,8 @@ export async function proxy(request: NextRequest) {
       pathname === "/admin/forgot-password" ||
       pathname === "/admin/reset-password";
 
-    let isValidAdmin = false;
-    if (adminToken) {
-      try {
-        const { payload } = await jwtVerify(adminToken, getJwtSecret());
-        if (payload.role === "ADMIN") {
-          isValidAdmin = true;
-        }
-      } catch {
-        isValidAdmin = false;
-      }
-    }
+    const adminSession = adminToken ? await verifyAdminJwtToken(adminToken) : null;
+    const isValidAdmin = Boolean(adminSession);
 
     if (!isValidAdmin && !isAdminLogin && !isAdminRecovery) {
       const loginUrl = new URL("/admin/login", request.url);
@@ -184,9 +182,12 @@ export async function proxy(request: NextRequest) {
     const defaultDashboard =
       ROLE_ROUTE_MAP[userRole as keyof typeof ROLE_ROUTE_MAP] || "/staff/dashboard";
 
+    const isAdminRole = userRole === "ADMIN" || userRole === "SUPER_ADMIN";
+
     if (
       pathname.startsWith("/staff/estate") &&
-      !["FACILITY_MANAGER", "ESTATE_INCHARGE", "ADMIN"].includes(userRole)
+      !isAdminRole &&
+      !["FACILITY_MANAGER", "ESTATE_INCHARGE"].includes(userRole)
     ) {
       return applyNoCacheHeaders(NextResponse.redirect(new URL(defaultDashboard, request.url)));
     }
@@ -194,60 +195,63 @@ export async function proxy(request: NextRequest) {
     if (
       pathname.startsWith("/staff/webmaster") &&
       userRole !== "WEBMASTER" &&
-      userRole !== "ADMIN" &&
-      userRole !== "SUPER_ADMIN"
+      !isAdminRole
     ) {
       return applyNoCacheHeaders(NextResponse.redirect(new URL(defaultDashboard, request.url)));
     }
 
-    if (pathname.startsWith("/staff/hod") && userRole !== "HOD" && userRole !== "ADMIN") {
+    if (pathname.startsWith("/staff/hod") && userRole !== "HOD" && !isAdminRole) {
       return applyNoCacheHeaders(NextResponse.redirect(new URL(defaultDashboard, request.url)));
     }
 
-    if (pathname.startsWith("/staff/faculty") && userRole !== "FACULTY" && userRole !== "ADMIN") {
+    if (pathname.startsWith("/staff/faculty") && userRole !== "FACULTY" && !isAdminRole) {
       return applyNoCacheHeaders(NextResponse.redirect(new URL(defaultDashboard, request.url)));
     }
 
     if (
       pathname.startsWith("/staff/librarian") &&
       userRole !== "LIBRARIAN" &&
-      userRole !== "ADMIN"
+      !isAdminRole
     ) {
       return applyNoCacheHeaders(NextResponse.redirect(new URL(defaultDashboard, request.url)));
     }
 
     if (
       pathname.startsWith("/staff/hostel") &&
-      !["WARDEN", "HOSTEL_INCHARGE", "MESS_INCHARGE", "ADMIN"].includes(userRole)
+      !isAdminRole &&
+      !["WARDEN", "HOSTEL_INCHARGE", "MESS_INCHARGE"].includes(userRole)
     ) {
       return applyNoCacheHeaders(NextResponse.redirect(new URL(defaultDashboard, request.url)));
     }
 
-    if (pathname.startsWith("/staff/lab") && userRole !== "LAB_ASSISTANT" && userRole !== "ADMIN") {
+    if (pathname.startsWith("/staff/lab") && userRole !== "LAB_ASSISTANT" && !isAdminRole) {
       return applyNoCacheHeaders(NextResponse.redirect(new URL(defaultDashboard, request.url)));
     }
 
     if (
       pathname.startsWith("/staff/accounts") &&
-      !["ACCOUNTANT", "ACCOUNTANT_CLERK", "CLERK", "REGISTRAR", "ADMIN"].includes(userRole)
+      !isAdminRole &&
+      !["ACCOUNTANT", "ACCOUNTANT_CLERK", "CLERK", "REGISTRAR"].includes(userRole)
     ) {
       return applyNoCacheHeaders(NextResponse.redirect(new URL(defaultDashboard, request.url)));
     }
 
-    if (pathname.startsWith("/staff/dean") && !["DEAN", "ADMIN"].includes(userRole)) {
+    if (pathname.startsWith("/staff/dean") && userRole !== "DEAN" && !isAdminRole) {
       return applyNoCacheHeaders(NextResponse.redirect(new URL(defaultDashboard, request.url)));
     }
 
     if (
       pathname.startsWith("/staff/security") &&
-      !["GUARD", "OTHER", "STAFF", "REGISTRAR", "ADMIN"].includes(userRole)
+      !isAdminRole &&
+      !["GUARD", "OTHER", "STAFF", "REGISTRAR"].includes(userRole)
     ) {
       return applyNoCacheHeaders(NextResponse.redirect(new URL(defaultDashboard, request.url)));
     }
 
     if (
       pathname.startsWith("/staff/registrar") &&
-      !["REGISTRAR", "DEAN", "CLERK", "ADMIN"].includes(userRole)
+      !isAdminRole &&
+      !["REGISTRAR", "DEAN", "CLERK"].includes(userRole)
     ) {
       return applyNoCacheHeaders(NextResponse.redirect(new URL(defaultDashboard, request.url)));
     }

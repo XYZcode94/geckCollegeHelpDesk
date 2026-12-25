@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { v2 as cloudinary } from "cloudinary";
 import { getAuthorizedStaff } from "@/lib/authorization";
+import { getStudentSession } from "@/lib/auth";
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -26,9 +27,12 @@ export async function POST(request: Request) {
   try {
     const formData = await request.formData();
     const file = formData.get("file") as File | null;
-    const rawFolder = (formData.get("folder") as string) || "avatars";
+    const rawFolder = typeof formData.get("folder") === "string" ? String(formData.get("folder")) : "avatars";
 
-    const uploadFolder = rawFolder.trim().toLowerCase();
+    // Normalize BEFORE checking authorization so crafted values like "gallery/"
+    // cannot bypass per-folder permission gates.
+    const uploadFolder = rawFolder.toLowerCase().replace(/[^a-z0-9_-]/g, "") || "avatars";
+
     if (uploadFolder === "academic-repository") {
       const auth = await getAuthorizedStaff();
       if (!auth || !["WEBMASTER", "ADMIN", "SUPER_ADMIN"].includes(auth.session.role)) {
@@ -67,6 +71,25 @@ export async function POST(request: Request) {
           { status: 400 }
         );
       }
+    } else if (uploadFolder === "avatars") {
+      const [staffAuth, studentSession] = await Promise.all([
+        getAuthorizedStaff(),
+        getStudentSession(request),
+      ]);
+      if (!staffAuth && !studentSession) {
+        return NextResponse.json({ success: false, message: "Authentication required." }, { status: 401 });
+      }
+      if (file && !file.type.startsWith("image/")) {
+        return NextResponse.json(
+          { success: false, message: "Avatar uploads must be image files." },
+          { status: 400 }
+        );
+      }
+    } else {
+      const auth = await getAuthorizedStaff();
+      if (!auth) {
+        return NextResponse.json({ success: false, message: "Authentication required." }, { status: 401 });
+      }
     }
 
     if (!file) {
@@ -87,8 +110,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const subFolder = rawFolder.replace(/[^a-zA-Z0-9_-]/g, "");
-    const cloudFolderPath = `${PROJECT_ROOT_FOLDER}/${subFolder}`;
+    const cloudFolderPath = `${PROJECT_ROOT_FOLDER}/${uploadFolder}`;
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
@@ -101,16 +123,17 @@ export async function POST(request: Request) {
       file.type === "text/plain";
 
     const resourceType: "raw" | "image" = isDoc ? "raw" : "image";
-    const extension = file.name.split(".").pop() || (isDoc ? "pdf" : "jpg");
+    const rawExt = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "";
+    const extension = rawExt || (isDoc ? "pdf" : "jpg");
     const safeBaseName = file.name.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9_-]/g, "_");
-    
+
     // For raw files, explicitly preserve the filename with extension
     const publicId = isDoc
       ? `${cloudFolderPath}/${Date.now()}_${safeBaseName}.${extension}`
       : `${cloudFolderPath}/${Date.now()}_${safeBaseName}`;
 
-    const uploadResult = await new Promise<any>((resolve, reject) => {
-      const options: Record<string, any> = {
+    const uploadResult = await new Promise<{ secure_url: string }>((resolve, reject) => {
+      const options: Record<string, unknown> = {
         resource_type: resourceType,
         public_id: publicId,
       };
@@ -136,10 +159,10 @@ export async function POST(request: Request) {
       fileType: extension.toUpperCase(),
       sizeKB: Math.round(file.size / 1024),
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Cloudinary upload failed:", error);
     return NextResponse.json(
-      { success: false, message: error?.message || "Upload failed." },
+      { success: false, message: "Upload failed. Please try again." },
       { status: 500 }
     );
   }

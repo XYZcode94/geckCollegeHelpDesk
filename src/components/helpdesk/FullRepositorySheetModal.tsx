@@ -152,7 +152,7 @@ export const FullRepositorySheetModal: React.FC<Props> = ({
                 placeholder="Search subject, code (CS301), branch..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full min-h-10 sm:min-h-8 rounded-xl border border-border bg-background pl-9 pr-3 py-1.5 text-base sm:text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="w-full min-h-10 sm:min-h-8 rounded-xl border border-border bg-background pl-9 pr-3 py-1.5 text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
               />
             </div>
 

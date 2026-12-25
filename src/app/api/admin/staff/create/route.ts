@@ -381,21 +381,21 @@ export async function POST(req: Request) {
           to: cleanEmail,
           subject: "Staff Portal Account Provisioned — College ERP",
           html: `
-            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 520px; margin: auto; padding: 24px; border: 1px solid #e6e1da; border-radius: 16px; background-color: #ffffff;">
-              <h2 style="color: #e9680b; margin-top: 0; font-size: 20px;">Welcome to Staff Portal</h2>
-              <p style="color: #1d1a17; font-size: 14px; line-height: 1.6;">
-                Hello <strong>${newStaff.fullName}</strong>,<br/>
-                An institutional account has been provisioned for you in <strong>${newStaff.department}</strong> as <strong>${newStaff.designation}</strong>.
+            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 520px; margin: auto; padding: 24px; border: 1px solid #cfc6b4; border-radius: 16px; background-color: #faf7f0;">
+              <h2 style="color: #d9541e; margin-top: 0; font-size: 20px;">Welcome to Staff Portal</h2>
+              <p style="color: #111111; font-size: 14px; line-height: 1.6;">
+                Hello <strong>${escapeHtml(newStaff.fullName)}</strong>,<br/>
+                An institutional account has been provisioned for you in <strong>${escapeHtml(newStaff.department)}</strong> as <strong>${escapeHtml(newStaff.designation)}</strong>.
               </p>
-              <div style="background-color: #fbfaf8; border: 1px solid #e6e1da; border-radius: 12px; padding: 16px; margin: 16px 0;">
-                <p style="margin: 0 0 8px; font-size: 13px; color: #1d1a17;"><strong>Employee ID:</strong> ${newStaff.employeeId}</p>
-                <p style="margin: 0 0 8px; font-size: 13px; color: #1d1a17;"><strong>Login Email:</strong> ${cleanEmail}</p>
-                <p style="margin: 0; font-size: 13px; color: #1d1a17;"><strong>Temporary Access Key:</strong> <code style="font-weight: bold; background: #fff0e4; color: #e9680b; padding: 2px 6px; border-radius: 4px;">${rawPassword}</code></p>
+              <div style="background-color: #f3eee3; border: 1px solid #cfc6b4; border-radius: 12px; padding: 16px; margin: 16px 0;">
+                <p style="margin: 0 0 8px; font-size: 13px; color: #111111;"><strong>Employee ID:</strong> ${escapeHtml(newStaff.employeeId)}</p>
+                <p style="margin: 0 0 8px; font-size: 13px; color: #111111;"><strong>Login Email:</strong> ${escapeHtml(cleanEmail)}</p>
+                <p style="margin: 0; font-size: 13px; color: #111111;"><strong>Temporary Access Key:</strong> <code style="font-weight: bold; background: #f2dfd3; color: #d9541e; padding: 2px 6px; border-radius: 4px;">${escapeHtml(rawPassword)}</code></p>
               </div>
               <p style="text-align: center; margin: 24px 0 12px;">
-                <a href="${loginLink}" style="background-color: #e9680b; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 10px; font-weight: bold; font-size: 13px; display: inline-block;">Access Staff Console</a>
+                <a href="${loginLink}" style="background-color: #d9541e; color: #111111; text-decoration: none; padding: 12px 24px; border-radius: 10px; font-weight: bold; font-size: 13px; display: inline-block;">Access Staff Console</a>
               </p>
-              <p style="color: #746d64; font-size: 11px; text-align: center; margin-top: 16px;">
+              <p style="color: #57524a; font-size: 11px; text-align: center; margin-top: 16px;">
                 You will be required to set a new permanent password on your first login.
               </p>
             </div>
@@ -415,11 +415,20 @@ export async function POST(req: Request) {
       },
       { status: 201 }
     );
-  } catch (error: any) {
+  } catch (error) {
     console.error("Staff creation error:", error);
     return NextResponse.json(
-      { success: false, message: error.message || "Internal server error during staff creation." },
+      { success: false, message: "Internal server error during staff creation." },
       { status: 500 }
     );
   }
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }

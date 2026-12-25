@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import prisma from "@/lib/prisma";
-
-export const dynamic = "force-dynamic";
+import { unstable_cache } from "next/cache";
+import prisma, { isDatabaseConfigured } from "@/lib/prisma";
 
 const DEFAULT_FACILITIES = [
   {
@@ -38,14 +37,22 @@ const DEFAULT_FACILITIES = [
   },
 ];
 
-export async function GET() {
-  try {
-    // Attempt to query PostgreSQL with a fast timeout
-    let items = await prisma.campusFacilityStatus.findMany({
-      orderBy: { order: "asc" },
-    }).catch(() => []);
+const getCachedFacilityStatus = unstable_cache(
+  async () => {
+    let items = await prisma.campusFacilityStatus
+      .findMany({
+        select: {
+          id: true,
+          facilityName: true,
+          currentDetail: true,
+          status: true,
+          route: true,
+        },
+        orderBy: { order: "asc" },
+      })
+      .catch(() => []);
 
-    // If table exists but is empty, try seeding defaults
+    // If table exists but is empty, seed defaults once
     if (items.length === 0) {
       try {
         await prisma.$transaction(
@@ -58,13 +65,32 @@ export async function GET() {
           )
         );
         items = await prisma.campusFacilityStatus.findMany({
+          select: {
+            id: true,
+            facilityName: true,
+            currentDetail: true,
+            status: true,
+            route: true,
+          },
           orderBy: { order: "asc" },
         });
       } catch {
         // If DB is unreachable/sleeping, use in-memory defaults
-        items = DEFAULT_FACILITIES as any;
+        items = DEFAULT_FACILITIES;
       }
     }
+
+    return items;
+  },
+  ["campus-facility-status"],
+  { revalidate: 30, tags: ["campus-status"] }
+);
+
+export async function GET() {
+  try {
+    const items = isDatabaseConfigured()
+      ? await getCachedFacilityStatus()
+      : DEFAULT_FACILITIES;
 
     const payload = items.map((i) => ({
       id: i.id,
@@ -90,7 +116,12 @@ export async function GET() {
           lastUpdated: new Date().toISOString(),
         },
       },
-      { status: 200 }
+      {
+        status: 200,
+        headers: {
+          "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60",
+        },
+      }
     );
   } catch (error) {
     console.error("Campus Status API Fallback Triggered:", error);
@@ -110,7 +141,12 @@ export async function GET() {
         })),
         fallback: true,
       },
-      { status: 200 }
+      {
+        status: 200,
+        headers: {
+          "Cache-Control": "public, s-maxage=15, stale-while-revalidate=30",
+        },
+      }
     );
   }
 }

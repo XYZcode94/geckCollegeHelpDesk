@@ -1,7 +1,15 @@
 import { NextResponse } from "next/server";
-import prisma from "@/lib/prisma";
+import prisma, { isDatabaseConfigured } from "@/lib/prisma";
 
 export async function GET() {
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json({
+      success: false,
+      unavailable: true,
+      message: "Database not configured.",
+    });
+  }
+
   try {
     const track = await prisma.siteAnalytics.findUnique({
       where: { id: "global_tracker" },
@@ -22,6 +30,14 @@ export async function GET() {
 }
 
 export async function POST() {
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json({
+      success: false,
+      unavailable: true,
+      message: "Database not configured.",
+    });
+  }
+
   try {
     const updatedTrack = await prisma.siteAnalytics.upsert({
       where: { id: "global_tracker" },

@@ -2,11 +2,17 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { createStudentSession, isMobileBearerRequested } from "@/lib/auth";
+import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
+    const ipLimit = await enforceRateLimit("loginIp", getClientIp(request));
+    if (!ipLimit.success) {
+      return rateLimitResponse(ipLimit, "Too many login attempts. Please try again later.");
+    }
+
     const body = await request.json();
     const { identifier, password } = body;
 
@@ -18,6 +24,14 @@ export async function POST(request: Request) {
     }
 
     const cleanId = identifier.trim();
+
+    const accountLimit = await enforceRateLimit("loginAccount", cleanId.toLowerCase());
+    if (!accountLimit.success) {
+      return rateLimitResponse(
+        accountLimit,
+        "Too many login attempts for this account. Please try again later."
+      );
+    }
 
     // 1. Find Student by Reg No, Roll No, OR Email
     const student = await prisma.student.findFirst({

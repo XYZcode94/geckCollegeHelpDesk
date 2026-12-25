@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 
@@ -42,8 +43,22 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const { fullName, email, department, subject, message } = body;
+    const ipLimit = await enforceRateLimit("contactSubmitIp", getClientIp(req));
+    if (!ipLimit.success) {
+      return rateLimitResponse(
+        ipLimit,
+        "Too many inquiries submitted. Please wait before submitting another."
+      );
+    }
+
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json(
+        { success: false, message: "Invalid JSON payload." },
+        { status: 400 }
+      );
+    }
+    const { fullName, email, department, subject, message } = body as Record<string, unknown>;
 
     const trimmedName = typeof fullName === "string" ? fullName.trim() : "";
     const trimmedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
@@ -54,6 +69,13 @@ export async function POST(req: Request) {
     if (!trimmedName || !trimmedEmail || !trimmedDept || !trimmedSubject || !trimmedMessage) {
       return NextResponse.json(
         { success: false, message: "All fields are required." },
+        { status: 400 }
+      );
+    }
+
+    if (trimmedName.length > 100 || trimmedDept.length > 100 || trimmedSubject.length > 200 || trimmedMessage.length > 2000) {
+      return NextResponse.json(
+        { success: false, message: "One or more fields exceed maximum allowed length." },
         { status: 400 }
       );
     }

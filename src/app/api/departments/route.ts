@@ -59,9 +59,17 @@ export async function GET() {
       };
     });
 
-    return NextResponse.json({ success: true, departments }, { status: 200 });
+    return NextResponse.json(
+      { success: true, departments },
+      {
+        status: 200,
+        headers: {
+          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+        },
+      }
+    );
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Failed to fetch departments";
-    return NextResponse.json({ success: false, message }, { status: 500 });
+    console.error("Departments GET Error:", error);
+    return NextResponse.json({ success: false, message: "Failed to fetch departments." }, { status: 500 });
   }
 }

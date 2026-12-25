@@ -260,7 +260,7 @@ export function ContactClientView({
                   <input
                     {...register("fullName")}
                     placeholder="e.g., Rohit Kumar"
-                    className="w-full min-h-11 sm:min-h-10 rounded-xl border border-border bg-background px-3.5 py-2.5 text-base sm:text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none transition-colors"
+                    className="w-full min-h-11 sm:min-h-10 rounded-xl border border-border bg-background px-3.5 py-2.5 text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors"
                   />
                   {errors.fullName && (
                     <p className="text-[11px] text-destructive">{errors.fullName.message}</p>
@@ -275,7 +275,7 @@ export function ContactClientView({
                     {...register("email")}
                     type="email"
                     placeholder="rohit@example.com"
-                    className="w-full min-h-11 sm:min-h-10 rounded-xl border border-border bg-background px-3.5 py-2.5 text-base sm:text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none transition-colors"
+                    className="w-full min-h-11 sm:min-h-10 rounded-xl border border-border bg-background px-3.5 py-2.5 text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors"
                   />
                   {errors.email && (
                     <p className="text-[11px] text-destructive">{errors.email.message}</p>
@@ -336,7 +336,7 @@ export function ContactClientView({
                   <input
                     {...register("subject")}
                     placeholder="e.g., 1st Year Boys Hostel allotment status"
-                    className="w-full min-h-11 sm:min-h-10 rounded-xl border border-border bg-background px-3.5 py-2.5 text-base sm:text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none transition-colors"
+                    className="w-full min-h-11 sm:min-h-10 rounded-xl border border-border bg-background px-3.5 py-2.5 text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors"
                   />
                   {errors.subject && (
                     <p className="text-[11px] text-destructive">{errors.subject.message}</p>
@@ -352,7 +352,7 @@ export function ContactClientView({
                   {...register("message")}
                   rows={4}
                   placeholder="State your query clearly. If asking about admission, hostel allotment, or fees, mention your application or roll number if available..."
-                  className="w-full rounded-xl border border-border bg-background p-3 text-base sm:text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none transition-colors resize-none"
+                  className="w-full rounded-xl border border-border bg-background p-3 text-base sm:text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none transition-colors resize-none"
                 />
                 {errors.message && (
                   <p className="text-[11px] text-destructive">{errors.message.message}</p>

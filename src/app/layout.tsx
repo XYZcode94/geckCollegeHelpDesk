@@ -7,7 +7,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import SiteShell from "@/components/SiteShell";
 import ScrollTransitions from "@/components/ScrollTransitions";
-import prisma from "@/lib/prisma";
+import prisma, { isDatabaseConfigured } from "@/lib/prisma";
 import { absoluteUrl, SITE_URL } from "@/lib/seo";
 
 const manrope = Manrope({
@@ -17,8 +17,8 @@ const manrope = Manrope({
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+    { media: "(prefers-color-scheme: light)", color: "#f3eee3" },
+    { media: "(prefers-color-scheme: dark)", color: "#111111" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -196,15 +196,17 @@ export default async function RootLayout({
     href: string;
   }[] = [];
 
-  try {
-    departments = await getCachedDepartments();
-  } catch (error) {
-    console.error(
-      "Failed to prefetch departments in RootLayout:",
-      error
-    );
+  if (isDatabaseConfigured()) {
+    try {
+      departments = await getCachedDepartments();
+    } catch (error) {
+      console.error(
+        "Failed to prefetch departments in RootLayout:",
+        error
+      );
 
-    departments = [];
+      departments = [];
+    }
   }
 
   return (
@@ -235,9 +237,10 @@ export default async function RootLayout({
         </noscript>
 
         <ThemeProvider
-          attribute="class"
+          attribute={["class", "data-theme"]}
           defaultTheme="system"
           enableSystem
+          enableColorScheme
           disableTransitionOnChange
         >
           <SiteShell initialDepartments={departments}>

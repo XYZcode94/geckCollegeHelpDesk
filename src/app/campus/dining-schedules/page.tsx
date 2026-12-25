@@ -242,7 +242,7 @@ export default function MessSchedulePage() {
                           <span className="font-mono text-xs font-bold">{h.code}</span>
                           <span className="text-xs truncate">{h.name}</span>
                         </div>
-                        <span className={`text-[10px] block mt-0.5 ${isSelected ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
+                        <span className={`text-[10px] block mt-0.5 ${isSelected ? "text-primary-foreground" : "text-muted-foreground"}`}>
                           {h.gender === "MALE" ? "Boys Resident Wing" : "Girls Resident Wing"}
                         </span>
                       </div>

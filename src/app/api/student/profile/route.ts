@@ -2,6 +2,52 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getStudentSession } from "@/lib/auth";
 
+const SAFE_STUDENT_SELECT = {
+  id: true,
+  fullName: true,
+  regNo: true,
+  rollNo: true,
+  email: true,
+  phone: true,
+  gender: true, // Selected for immutable profile view
+  profileImage: true,
+  department: true,
+  branch: true,
+  admissionType: true,
+  admissionYear: true,
+  currentSemester: true,
+  academicYear: true,
+  residenceType: true,
+  hostelName: true,
+  roomNumber: true,
+  currentAddress: true,
+  permanentAddress: true,
+  guardianName: true,
+  guardianPhone: true,
+  bloodGroup: true,
+  medicalIssues: true,
+  emergencyContact: true,
+} as const;
+
+function sanitizeProfileImageUrl(value: unknown): { valid: boolean; value: string | null } {
+  if (value === null || value === "") return { valid: true, value: null };
+  if (typeof value !== "string") return { valid: false, value: null };
+  const trimmed = value.trim();
+  if (!trimmed) return { valid: true, value: null };
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+    return { valid: true, value: trimmed };
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return { valid: true, value: trimmed };
+    }
+  } catch {
+    return { valid: false, value: null };
+  }
+  return { valid: false, value: null };
+}
+
 export async function GET(request: Request) {
   try {
     const session = await getStudentSession(request);
@@ -15,32 +61,7 @@ export async function GET(request: Request) {
 
     const student = await prisma.student.findUnique({
       where: { id: session.studentId },
-      select: {
-        id: true,
-        fullName: true,
-        regNo: true,
-        rollNo: true,
-        email: true,
-        phone: true,
-        gender: true, // Selected for immutable profile view
-        profileImage: true,
-        department: true,
-        branch: true,
-        admissionType: true,
-        admissionYear: true,
-        currentSemester: true,
-        academicYear: true,
-        residenceType: true,
-        hostelName: true,
-        roomNumber: true,
-        currentAddress: true,
-        permanentAddress: true,
-        guardianName: true,
-        guardianPhone: true,
-        bloodGroup: true,
-        medicalIssues: true,
-        emergencyContact: true,
-      },
+      select: SAFE_STUDENT_SELECT,
     });
 
     if (!student) {
@@ -87,7 +108,14 @@ export async function PUT(request: Request) {
       );
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json(
+        { success: false, message: "Invalid JSON payload." },
+        { status: 400 }
+      );
+    }
+
     const {
       phone,
       profileImage,
@@ -99,23 +127,39 @@ export async function PUT(request: Request) {
       bloodGroup,
       medicalIssues,
       emergencyContact,
-    } = body;
+    } = body as Record<string, unknown>;
 
-    // Notice: gender, residenceType, and hostelName are strictly excluded from mutation.
+    let nextProfileImage: string | null | undefined = undefined;
+    if (profileImage !== undefined) {
+      const sanitized = sanitizeProfileImageUrl(profileImage);
+      if (!sanitized.valid) {
+        return NextResponse.json(
+          { success: false, message: "Invalid profile image URL." },
+          { status: 400 }
+        );
+      }
+      nextProfileImage = sanitized.value;
+    }
+
+    const toNullableString = (val: unknown) =>
+      typeof val === "string" ? val.trim() || null : val === null ? null : undefined;
+
+    // Notice: gender, residenceType, hostelName, passwordHash, and resetToken are strictly excluded from mutation and response.
     const updated = await prisma.student.update({
       where: { id: session.studentId },
       data: {
-        ...(profileImage !== undefined && { profileImage }),
-        ...(phone !== undefined && { phone: phone?.trim() || null }),
-        ...(roomNumber !== undefined && { roomNumber: roomNumber?.trim() || null }),
-        ...(currentAddress !== undefined && { currentAddress: currentAddress?.trim() || null }),
-        ...(permanentAddress !== undefined && { permanentAddress: permanentAddress?.trim() || null }),
-        ...(guardianName !== undefined && { guardianName: guardianName?.trim() || null }),
-        ...(guardianPhone !== undefined && { guardianPhone: guardianPhone?.trim() || null }),
-        ...(bloodGroup !== undefined && { bloodGroup: bloodGroup?.trim() || null }),
-        ...(medicalIssues !== undefined && { medicalIssues: medicalIssues?.trim() || null }),
-        ...(emergencyContact !== undefined && { emergencyContact: emergencyContact?.trim() || null }),
+        ...(nextProfileImage !== undefined && { profileImage: nextProfileImage }),
+        ...(phone !== undefined && { phone: toNullableString(phone) }),
+        ...(roomNumber !== undefined && { roomNumber: toNullableString(roomNumber) }),
+        ...(currentAddress !== undefined && { currentAddress: toNullableString(currentAddress) }),
+        ...(permanentAddress !== undefined && { permanentAddress: toNullableString(permanentAddress) }),
+        ...(guardianName !== undefined && { guardianName: toNullableString(guardianName) }),
+        ...(guardianPhone !== undefined && { guardianPhone: toNullableString(guardianPhone) }),
+        ...(bloodGroup !== undefined && { bloodGroup: toNullableString(bloodGroup) }),
+        ...(medicalIssues !== undefined && { medicalIssues: toNullableString(medicalIssues) }),
+        ...(emergencyContact !== undefined && { emergencyContact: toNullableString(emergencyContact) }),
       },
+      select: SAFE_STUDENT_SELECT,
     });
 
     return NextResponse.json({

@@ -196,7 +196,7 @@ export function NoticesClientView({ initialNotices }: Props) {
             <button
               onClick={fetchNotices}
               disabled={loading}
-              className="inline-flex items-center gap-2 self-start md:self-auto rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground shadow-xs hover:bg-muted hover:border-primary/40 transition-all disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-2 self-start md:self-auto rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground shadow-xs hover:bg-muted hover:border-primary/40 active:scale-[0.97] transition-[background-color,border-color,transform] disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-primary" : ""}`} />
               <span>Refresh Feed</span>
@@ -216,7 +216,7 @@ export function NoticesClientView({ initialNotices }: Props) {
               placeholder="Search circulars by order no., keyword, topic..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full min-h-11 sm:min-h-10 rounded-xl border border-border bg-background pl-10 pr-4 py-2 text-base sm:text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-muted-foreground/60 text-foreground"
+              className="w-full min-h-11 sm:min-h-10 rounded-xl border border-border bg-background pl-10 pr-4 py-2 text-base sm:text-sm outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-muted-foreground text-foreground"
             />
           </div>
 
@@ -228,7 +228,7 @@ export function NoticesClientView({ initialNotices }: Props) {
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`min-h-11 sm:min-h-9 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+                  className={`min-h-11 sm:min-h-9 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-[color,background-color,border-color,transform] active:scale-[0.97] shrink-0 cursor-pointer ${
                     active
                       ? "bg-primary text-primary-foreground shadow-xs"
                       : "bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground border border-transparent"

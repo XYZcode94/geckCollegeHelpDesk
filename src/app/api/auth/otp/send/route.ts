@@ -1,9 +1,18 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { generateSecureOTP, saveOTP, sendOTPEmail } from "@/lib/otpUtils";
+import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
 
 export async function POST(request: Request) {
   try {
+    const ipLimit = await enforceRateLimit("otpSendIp", getClientIp(request));
+    if (!ipLimit.success) {
+      return rateLimitResponse(
+        ipLimit,
+        "Too many verification code requests from this IP. Please try again later."
+      );
+    }
+
     const { email, fullName, regNo, rollNo } = await request.json();
 
     if (!email || !fullName) {
@@ -14,6 +23,14 @@ export async function POST(request: Request) {
     }
 
     const cleanEmail = String(email).toLowerCase().trim();
+
+    const emailLimit = await enforceRateLimit("otpSendEmail", cleanEmail);
+    if (!emailLimit.success) {
+      return rateLimitResponse(
+        emailLimit,
+        "Too many verification codes requested for this email. Please wait before requesting another."
+      );
+    }
     const cleanRegNo = regNo ? String(regNo).trim().toUpperCase() : undefined;
     const cleanRollNo = rollNo ? String(rollNo).trim().toUpperCase() : undefined;
 
@@ -62,7 +79,7 @@ export async function POST(request: Request) {
     }
 
     // Only save OTP if email was successfully accepted by mail servers
-    saveOTP(cleanEmail, otp, 10);
+    await saveOTP(cleanEmail, otp, 10);
 
     return NextResponse.json({
       success: true,

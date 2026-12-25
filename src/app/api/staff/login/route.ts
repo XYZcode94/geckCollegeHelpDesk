@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { SignJWT } from "jose";
 import prisma from "@/lib/prisma";
 import { createStaffSession, getJwtSecret, isMobileBearerRequested, type StaffRoleType } from "@/lib/auth";
+import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +47,11 @@ function resolveStaffDashboard(role: string, department?: string | null): string
 
 export async function POST(req: Request) {
   try {
+    const ipLimit = await enforceRateLimit("staffLoginIp", getClientIp(req));
+    if (!ipLimit.success) {
+      return rateLimitResponse(ipLimit, "Too many login attempts. Please try again later.");
+    }
+
     const body = await req.json().catch(() => null);
 
     if (!body?.identifier || !body?.password) {
@@ -57,6 +63,14 @@ export async function POST(req: Request) {
 
     const { identifier, password } = body;
     const cleanIdentifier = String(identifier).trim();
+
+    const accountLimit = await enforceRateLimit("staffLoginAccount", cleanIdentifier.toLowerCase());
+    if (!accountLimit.success) {
+      return rateLimitResponse(
+        accountLimit,
+        "Too many login attempts for this account. Please try again later."
+      );
+    }
 
     // 1. Locate staff by exact Employee ID or Email
     const staff = await prisma.staff.findFirst({

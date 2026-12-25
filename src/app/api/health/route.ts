@@ -3,7 +3,7 @@ import prisma from "@/lib/prisma";
 
 export async function GET() {
   const startTime = Date.now();
-  const checks: Record<string, any> = {
+  const checks: Record<string, unknown> = {
     database: "UNKNOWN",
     secrets: "UNKNOWN",
     entities: {},
@@ -57,13 +57,13 @@ export async function GET() {
       },
       { status: 200 }
     );
-  } catch (error: any) {
+  } catch (error) {
     console.error("Health Check Error:", error);
     return NextResponse.json(
       {
         status: "DEGRADED",
         timestamp: new Date().toISOString(),
-        error: error.message || "Database connectivity issue",
+        error: "Database connectivity issue",
         checks: {
           ...checks,
           database: "FAILED",

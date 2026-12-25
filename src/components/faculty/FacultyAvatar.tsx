@@ -79,6 +79,8 @@ export function FacultyAvatar({
       <img
         src={currentSrc}
         alt={fullName}
+        loading="lazy"
+        decoding="async"
         onError={handleError}
         className="h-full w-full object-cover"
       />

@@ -25,6 +25,16 @@ export async function GET(request: Request) {
 
     const notices = await prisma.notice.findMany({
       where,
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        category: true,
+        isImportant: true,
+        fileUrl: true,
+        fileType: true,
+        date: true,
+      },
       orderBy: [
         { isImportant: "desc" },
         { date: "desc" },
@@ -57,11 +67,18 @@ export async function GET(request: Request) {
       };
     });
 
-    return NextResponse.json({
-      success: true,
-      data: normalized,
-      notices: normalized,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        data: normalized,
+        notices: normalized,
+      },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+        },
+      }
+    );
   } catch (error) {
     console.error("Failed to fetch notices:", error);
     return NextResponse.json(
