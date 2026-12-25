@@ -3,7 +3,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import {
-  ArrowRight,
   ArrowUpRight,
   Award,
   BookOpen,
@@ -17,7 +16,6 @@ import {
   MapPin,
   Megaphone,
   Phone,
-  PhoneCall,
   Smartphone,
   UserRound,
 } from "lucide-react";
@@ -43,36 +41,12 @@ const supportLinks = [
 
 export const Footer = () => {
   return (
-    <footer className="group/footer relative w-full overflow-hidden border-t border-border bg-card dark:bg-[#111111] text-card-foreground text-sm transition-colors">
-      {/* Emergency Ribbon */}
-      <div className="relative z-30 border-b border-primary/15 bg-primary/[0.07] dark:bg-primary/[0.09]">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-1.5 px-4 py-1.5 text-center sm:flex-row sm:gap-4 sm:px-6 sm:text-left lg:px-8 xl:px-12">
-          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-xs font-medium text-foreground sm:justify-start">
-            <PhoneCall className="h-3.5 w-3.5 shrink-0 text-primary" />
-            <span>24/7 Campus Emergency</span>
-            <a
-              href="tel:18000019911"
-              className="font-mono font-bold text-primary hover:underline"
-            >
-              1800-001-9911
-            </a>
-          </div>
-
-          <Link
-            href="/student-helpdesk"
-            className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-primary transition-all hover:gap-2 hover:underline"
-          >
-            <span>Student Help Desk</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-      </div>
-
+    <footer className="group/footer relative w-full overflow-hidden border-t border-border bg-card dark:bg-[#050504] text-card-foreground text-sm transition-colors">
       {/* Main Footer Content + Subtle Monument Silhouette */}
       <div className="relative isolate overflow-hidden bg-card dark:bg-[#050504]">
         {/* Monument Silhouette blended directly behind footer content */}
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-36 w-full select-none overflow-hidden sm:h-40 md:h-44"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-40 w-full select-none overflow-hidden sm:h-44 md:h-48"
           aria-hidden="true"
         >
           <div className="relative h-full w-full">
@@ -203,27 +177,26 @@ export const Footer = () => {
             </div>
           </div>
         </div>
-      </div>
+        {/* Bottom Sub-Footer blended directly into the footer & monument */}
+        <div className="relative z-10 border-t border-border/40">
+          <div className="mx-auto flex max-w-7xl flex-col items-center gap-1.5 px-4 py-2.5 text-center text-[11px] text-muted-foreground sm:px-6 md:flex-row md:items-center md:justify-between md:text-left lg:px-8 xl:px-12">
+            <span>
+              © 2026 GEC Kishanganj. All rights reserved.
+            </span>
 
-      {/* Bottom Sub-Footer */}
-      <div className="relative z-30 border-t border-border bg-background/95 dark:bg-[#111111]">
-        <div className="mx-auto flex max-w-7xl flex-col items-center gap-1.5 px-4 py-2.5 text-center text-[11px] text-muted-foreground sm:px-6 md:flex-row md:items-center md:justify-between md:text-left lg:px-8 xl:px-12">
-          <span>
-            © 2026 GEC Kishanganj. All rights reserved.
-          </span>
-
-          <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 md:justify-end">
-            <VisitorCounter />
-            <span aria-hidden="true" className="text-border">•</span>
-            <span>AICTE Approved</span>
-            <span aria-hidden="true" className="hidden sm:inline text-border">•</span>
-            <Link
-              href="/developer"
-              className="inline-flex items-center gap-1 font-bold text-primary transition-colors hover:underline"
-            >
-              <span>Engineering Team</span>
-              <ArrowUpRight className="h-3 w-3" />
-            </Link>
+            <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 md:justify-end">
+              <VisitorCounter />
+              <span aria-hidden="true" className="text-border">•</span>
+              <span>AICTE Approved</span>
+              <span aria-hidden="true" className="hidden sm:inline text-border">•</span>
+              <Link
+                href="/developer"
+                className="inline-flex items-center gap-1 font-bold text-primary transition-colors hover:underline"
+              >
+                <span>Engineering Team</span>
+                <ArrowUpRight className="h-3 w-3" />
+              </Link>
+            </div>
           </div>
         </div>
       </div>
