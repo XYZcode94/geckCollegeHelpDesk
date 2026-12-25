@@ -108,6 +108,7 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
   const loginDropdownRef = useRef<HTMLDivElement>(null);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const mobileMenuCloseRef = useRef<HTMLButtonElement>(null);
+  const lastProfileCheckRef = useRef<number>(0);
 
   const staffDashboardRoute = ROLE_ROUTE_MAP[staff?.role || ""] || "/staff/dashboard";
 
@@ -119,11 +120,13 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
     (pathname.startsWith("/staff") && pathname !== "/staff/login") ||
     (pathname.startsWith("/admin") && pathname !== "/admin/login");
 
-  // Sync Auth Sessions
+  // Sync Auth Sessions (avoid unnecessary 401 calls for guests on every public navigation)
   useEffect(() => {
     let isMounted = true;
+    let activeController: AbortController | null = null;
+    let timeoutId: number | null = null;
 
-    const syncSessions = async () => {
+    const syncSessions = async (forceProfileCheck = false) => {
       const staffStored = localStorage.getItem("staff_session");
       if (staffStored) {
         try {
@@ -142,10 +145,35 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
         } catch {
           if (isMounted) setStudent(null);
         }
+      } else if (isMounted) {
+        setStudent(null);
       }
 
+      const isStudentRoute =
+        pathname.startsWith("/dashboard") || pathname.startsWith("/student/profile");
+
+      // Only hit /api/student/profile when there is an active client session,
+      // on student account routes, or when explicitly triggered by storage sync.
+      if (!studentStored && !isStudentRoute && !forceProfileCheck) {
+        return;
+      }
+
+      const now = Date.now();
+      if (!forceProfileCheck && now - lastProfileCheckRef.current < 60_000) {
+        return;
+      }
+      lastProfileCheckRef.current = now;
+
+      activeController?.abort();
+      activeController = new AbortController();
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+      timeoutId = window.setTimeout(() => activeController?.abort(), 5000);
+
       try {
-        const res = await fetch("/api/student/profile", { cache: "no-store" });
+        const res = await fetch("/api/student/profile", {
+          cache: "no-store",
+          signal: activeController.signal,
+        });
         if (res.ok) {
           const data = await res.json();
           if (data.success && data.student && isMounted) {
@@ -155,21 +183,32 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
             setStudent(null);
             localStorage.removeItem("student_session");
           }
-        } else if (isMounted) {
+        } else if (res.status === 401 && isMounted) {
           setStudent(null);
           localStorage.removeItem("student_session");
         }
       } catch {
-        // Unauthenticated guest
+        // Unauthenticated guest or aborted navigation request
+      } finally {
+        if (timeoutId !== null) {
+          window.clearTimeout(timeoutId);
+          timeoutId = null;
+        }
       }
     };
 
-    syncSessions();
-    window.addEventListener("storage", syncSessions);
+    const handleStorage = () => {
+      syncSessions(true);
+    };
+
+    syncSessions(false);
+    window.addEventListener("storage", handleStorage);
 
     return () => {
       isMounted = false;
-      window.removeEventListener("storage", syncSessions);
+      activeController?.abort();
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+      window.removeEventListener("storage", handleStorage);
     };
   }, [pathname]);
 
@@ -228,10 +267,6 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
   ];
 
   const isActive = (path: string) => (path === "/" ? pathname === "/" : pathname.startsWith(path));
-
-  if (!mounted) {
-    return <div className="w-full border-b border-border bg-background/95 h-16 sm:h-[4.25rem]" />;
-  }
 
   const mobileMenuModal = isMobileMenuOpen && mounted
     ? createPortal(
@@ -292,6 +327,8 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
                   <img
                     src={student.profileImage}
                     alt={student.fullName}
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover"
                   />
                 ) : (
@@ -317,6 +354,8 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
                   <img
                     src={(staff.effectivePhotoUrl || staff.profileImage || staff.avatarUrl) as string}
                     alt={staff.fullName}
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover"
                   />
                 ) : (
@@ -753,6 +792,8 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
                     <img
                       src={student.profileImage}
                       alt={student.fullName}
+                      loading="lazy"
+                      decoding="async"
                       className="h-6 w-6 rounded-full object-cover border border-primary/25 shrink-0"
                     />
                   ) : (
@@ -771,6 +812,8 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
                     <img
                       src={(staff.effectivePhotoUrl || staff.profileImage || staff.avatarUrl) as string}
                       alt={staff.fullName}
+                      loading="lazy"
+                      decoding="async"
                       className="h-6 w-6 rounded-full object-cover border border-primary/25 shrink-0"
                     />
                   ) : (

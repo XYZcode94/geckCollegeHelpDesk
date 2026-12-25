@@ -27,12 +27,24 @@ const securityHeaders = [
   },
 ];
 
+const staticAssetCacheHeaders = [
+  {
+    key: "Cache-Control",
+    value: "public, max-age=86400, stale-while-revalidate=604800",
+  },
+];
+
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["10.210.73.9"],
   poweredByHeader: false,
   reactStrictMode: true,
+  experimental: {
+    optimizePackageImports: ["lucide-react", "framer-motion"],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
+    qualities: [65, 75, 85],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       {
         protocol: "https",
@@ -46,6 +58,16 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      ...[
+        "/campus/:path*",
+        "/faculty/:path*",
+        "/favicon/:path*",
+        "/logo.png",
+        "/footer-monument.png",
+      ].map((source) => ({
+        source,
+        headers: staticAssetCacheHeaders,
+      })),
       ...[
         "/admin/:path*",
         "/staff/:path*",

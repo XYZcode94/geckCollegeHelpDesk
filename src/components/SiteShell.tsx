@@ -6,8 +6,13 @@ import CampusStatusStrip from "@/components/CampusStatusStrip";
 import { Navbar, type DepartmentNav } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import AndroidInstallBanner from "@/components/AndroidInstallBanner";
+import ScrollProgressBar from "@/components/ScrollProgressBar";
+import dynamic from "next/dynamic";
 import { recordRouteVisit } from "@/lib/navHistory";
-import EmblemIntro from "@/components/EmblemIntro";
+
+const EmblemIntro = dynamic(() => import("@/components/EmblemIntro"), {
+  ssr: false,
+});
 
 interface SiteShellProps {
   children: React.ReactNode;
@@ -63,12 +68,13 @@ export default function SiteShell({ children, initialDepartments = [] }: SiteShe
       >
         <CampusStatusStrip />
         <Navbar initialDepartments={initialDepartments} />
+        <ScrollProgressBar />
       </header>
 
       <main className="flex-1">{children}</main>
       <AndroidInstallBanner />
       <Footer />
-      <EmblemIntro />
+      {pathname === "/" ? <EmblemIntro /> : null}
     </div>
   );
 }

@@ -41,13 +41,24 @@ export default function CampusStatusStrip() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const rotateTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const lastFetchedRef = useRef<number>(0);
 
   useEffect(() => {
     let isMounted = true;
+    let inFlight = false;
+    let activeController: AbortController | null = null;
+    let timeoutId: number | null = null;
 
     const fetchLiveUpdates = async () => {
+      if (inFlight || document.hidden) return;
+      inFlight = true;
+      lastFetchedRef.current = Date.now();
+
+      activeController = new AbortController();
+      timeoutId = window.setTimeout(() => activeController?.abort(), 6000);
+
       try {
-        const res = await fetch("/api/status", { cache: "no-store" });
+        const res = await fetch("/api/status", { signal: activeController.signal });
         if (!res.ok) throw new Error("Campus status request failed");
 
         const data: {
@@ -87,26 +98,46 @@ export default function CampusStatusStrip() {
           setLoadError(false);
         }
       } catch {
-        if (isMounted) setLoadError(true);
+        if (isMounted && !activeController?.signal.aborted) setLoadError(true);
       } finally {
+        if (timeoutId !== null) {
+          window.clearTimeout(timeoutId);
+          timeoutId = null;
+        }
+        inFlight = false;
         if (isMounted) setIsLoading(false);
       }
     };
 
+    const handleVisibilityChange = () => {
+      if (!document.hidden && Date.now() - lastFetchedRef.current >= 30_000) {
+        fetchLiveUpdates();
+      }
+    };
+
     fetchLiveUpdates();
-    const syncInterval = setInterval(fetchLiveUpdates, 30000);
+    const syncInterval = setInterval(fetchLiveUpdates, 30_000);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       isMounted = false;
+      activeController?.abort();
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
       clearInterval(syncInterval);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, []);
 
   useEffect(() => {
     if (isPaused || items.length <= 1) return;
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
 
     rotateTimerRef.current = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % items.length);
+      if (!document.hidden) {
+        setCurrentIndex((prev) => (prev + 1) % items.length);
+      }
     }, 4500);
 
     return () => {
