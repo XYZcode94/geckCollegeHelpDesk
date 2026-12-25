@@ -15,7 +15,7 @@ export interface AndroidAppConfig {
 
 export const ANDROID_BLOB_PREFIX = "geck-app/";
 export const DEFAULT_BLOB_APK_URL =
-  "https://pzkl0el2nwtlrzyu.public.blob.vercel-storage.com/geck-app/GECK-College-Helpdesk-v1.3.2.apk";
+  "https://pzkl0el2nwtlrzyu.public.blob.vercel-storage.com/geck-app/GECK-College-Helpdesk-v1.4.0.apk";
 
 export function isValidApkUrl(rawUrl: string | undefined | null): boolean {
   if (!rawUrl) return false;
@@ -69,28 +69,28 @@ export function getAndroidAppConfig(
   const apkUrl = isValidApkUrl(configuredUrl)
     ? configuredUrl!
     : DEFAULT_BLOB_APK_URL;
-  const version = env.ANDROID_APP_VERSION?.trim() || "1.3.2";
+  const version = env.ANDROID_APP_VERSION?.trim() || "1.4.0";
 
   return {
     appName: env.ANDROID_APP_NAME?.trim() || "GECK College Helpdesk",
     packageName: env.ANDROID_APP_PACKAGE?.trim() || "in.ac.geckishanganj.helpdesk",
     version,
-    versionCode: env.ANDROID_APP_VERSION_CODE?.trim() || versionToCode(version, "132"),
-    releaseDate: env.ANDROID_APP_RELEASE_DATE?.trim() || "2026-12-14",
-    fileSizeDisplay: env.ANDROID_APP_FILE_SIZE?.trim() || "28.65 MB",
+    versionCode: env.ANDROID_APP_VERSION_CODE?.trim() || versionToCode(version, "140"),
+    releaseDate: env.ANDROID_APP_RELEASE_DATE?.trim() || "2026-12-20",
+    fileSizeDisplay: env.ANDROID_APP_FILE_SIZE?.trim() || "30.31 MB",
     sha256:
       env.ANDROID_APP_SHA256?.trim() ||
-      "cbd8ce82964d449f93cba57fd2afa533fc8ab436ae6b9d0ee96cb966c0c2e867",
+      "33c93f9430d07607af2e9d9b3418d2aa29c8226fff58d0ce2c3886cb741fde35",
     minAndroid: env.ANDROID_APP_MIN_VERSION?.trim() || "Android 7.0+ (API 24)",
     apkUrl,
     downloadFileName: `GECK-College-Helpdesk-v${version.replace(/[^0-9a-zA-Z._-]/g, "")}.apk`,
     blobPrefix: ANDROID_BLOB_PREFIX,
     releaseNotes: [
-      "Native Android companion connected live to GEC Kishanganj backend & Neon PostgreSQL.",
+      "Redesigned UI/UX across Home, Notices, Academics, Services, Account & Notifications.",
+      "100% live backend API data connected directly to GEC Kishanganj & Neon PostgreSQL.",
       "Direct access to official circulars, BEU exam results, syllabus & PYQs, and class timetables.",
       "Submit & track routed grievances with camera, gallery, and PDF evidence attachments.",
       "Admission helpdesk with downloadable forms, 4-tier fee breakdown, and SBI bank details.",
-      "Smooth hardware Back navigation, offline banners, Light/Dark themes & instant alerts.",
     ],
   };
 }
