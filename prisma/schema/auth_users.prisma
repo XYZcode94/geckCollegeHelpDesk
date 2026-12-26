@@ -113,3 +113,19 @@ model OtpVerification {
 
   @@index([expiresAt])
 }
+
+model UserSession {
+  id           String    @id @default(cuid())
+  userId       String
+  actorType    String
+  deviceName   String
+  platform     String    @default("WEB")
+  userAgent    String?
+  ipAddress    String?
+  createdAt    DateTime  @default(now())
+  lastActiveAt DateTime  @default(now())
+  revokedAt    DateTime?
+
+  @@index([userId, actorType, revokedAt])
+  @@index([revokedAt])
+}

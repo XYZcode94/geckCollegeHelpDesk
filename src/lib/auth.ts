@@ -1,5 +1,6 @@
 import { SignJWT, jwtVerify, type JWTPayload } from "jose";
 import { cookies, headers } from "next/headers";
+import { isSessionActive } from "@/lib/sessionDevices";
 
 // ============================================================
 // Mobile Bearer Helpers (Additive & Web-Safe)
@@ -107,6 +108,7 @@ export type StudentSession = {
   studentId: string;
   id: string; // Alias for studentId
   email: string;
+  sid?: string;
 };
 
 export type StaffSession = {
@@ -120,6 +122,7 @@ export type StaffSession = {
   department?: string;
   hostelScope?: string;
   mustChangePassword: boolean;
+  sid?: string;
 };
 
 // ============================================================
@@ -223,7 +226,11 @@ export async function destroyAdminSession(): Promise<void> {
 // STUDENT SESSION LOGIC
 // ============================================================
 
-export async function createStudentSession(studentId: string, email: string): Promise<string> {
+export async function createStudentSession(
+  studentId: string,
+  email: string,
+  sid?: string | null
+): Promise<string> {
   if (!studentId || !email) {
     throw new Error("Cannot issue student session without valid credentials.");
   }
@@ -232,6 +239,7 @@ export async function createStudentSession(studentId: string, email: string): Pr
     role: "student",
     studentId,
     email: email.toLowerCase().trim(),
+    ...(sid ? { sid } : {}),
   })
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setIssuedAt()
@@ -257,11 +265,17 @@ export async function verifyStudentSession(token: string | undefined): Promise<S
 
     if (!isStudentPayload(payload)) return null;
 
+    const sid = typeof payload.sid === "string" ? payload.sid : undefined;
+    if (sid && !(await isSessionActive(sid))) {
+      return null;
+    }
+
     return {
       role: "student",
       studentId: payload.studentId,
       id: payload.studentId,
       email: payload.email,
+      ...(sid ? { sid } : {}),
     };
   } catch {
     return null;
@@ -302,8 +316,9 @@ export async function createStaffSession(params: {
   department?: string;
   hostelScope?: string;
   mustChangePassword: boolean;
+  sid?: string | null;
 }): Promise<string> {
-  const { staffId, employeeId, email, fullName, role, roles, department, hostelScope, mustChangePassword } = params;
+  const { staffId, employeeId, email, fullName, role, roles, department, hostelScope, mustChangePassword, sid } = params;
 
   if (!staffId || !employeeId || !email) {
     throw new Error("Cannot issue staff session without valid credentials.");
@@ -319,6 +334,7 @@ export async function createStaffSession(params: {
     department,
     hostelScope,
     mustChangePassword,
+    ...(sid ? { sid } : {}),
   })
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setIssuedAt()
@@ -344,6 +360,11 @@ export async function verifyStaffSession(token: string | undefined): Promise<Sta
 
     if (!isStaffPayload(payload)) return null;
 
+    const sid = typeof payload.sid === "string" ? payload.sid : undefined;
+    if (sid && !(await isSessionActive(sid))) {
+      return null;
+    }
+
     return {
       id: payload.staffId,
       staffId: payload.staffId,
@@ -353,6 +374,7 @@ export async function verifyStaffSession(token: string | undefined): Promise<Sta
       role: payload.role as StaffRoleType,
       roles: Array.isArray(payload.roles) ? (payload.roles as StaffRoleType[]) : [payload.role as StaffRoleType],
       department: payload.department,
+      ...(sid ? { sid } : {}),
       hostelScope: payload.hostelScope,
       mustChangePassword: payload.mustChangePassword,
     };

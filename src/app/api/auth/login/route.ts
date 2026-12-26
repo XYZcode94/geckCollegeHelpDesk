@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { createStudentSession, isMobileBearerRequested } from "@/lib/auth";
+import { recordUserSession } from "@/lib/sessionDevices";
 import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
@@ -68,8 +69,9 @@ export async function POST(request: Request) {
       );
     }
 
-    // 4. Create Secure HTTP-Only Cookie Session via jose
-    const sessionToken = await createStudentSession(student.id, student.email);
+    // 4. Record active device session & create HTTP-Only Cookie / Bearer JWT
+    const sid = await recordUserSession(student.id, "STUDENT", request);
+    const sessionToken = await createStudentSession(student.id, student.email, sid);
 
     // 5. Return safe payload (Strictly excluding passwordHash, resetToken, etc.)
     return NextResponse.json(

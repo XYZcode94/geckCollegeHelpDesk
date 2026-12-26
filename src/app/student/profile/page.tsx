@@ -7,6 +7,7 @@ import BackToHome from "@/components/navigation/BackToHome";
 import { ChangeEmailModal } from "@/components/profile/ChangeEmailModal";
 import { ProfileSkeleton } from "@/components/profile/ProfileSkeleton";
 import { SemesterCorrectionCard } from "@/components/student/SemesterCorrectionCard";
+import ActiveDevicesCard from "@/components/ActiveDevicesCard";
 import ImageUploader from "@/components/ImageUploader";
 import {
   GraduationCap,
@@ -713,6 +714,10 @@ export default function StudentProfilePage() {
               </p>
             </div>
           </aside>
+        </div>
+
+        <div className="mt-6">
+          <ActiveDevicesCard redirectOnLogout="/student/login" />
         </div>
       </main>
 
