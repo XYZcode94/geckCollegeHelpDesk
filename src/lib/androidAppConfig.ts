@@ -15,7 +15,7 @@ export interface AndroidAppConfig {
 
 export const ANDROID_BLOB_PREFIX = "geck-app/";
 export const DEFAULT_BLOB_APK_URL =
-  "https://pzkl0el2nwtlrzyu.public.blob.vercel-storage.com/geck-app/GECK-College-Helpdesk-v1.9.0.apk";
+  "https://pzkl0el2nwtlrzyu.public.blob.vercel-storage.com/geck-app/GECK-College-Helpdesk-v1.10.0.apk";
 
 export function isValidApkUrl(rawUrl: string | undefined | null): boolean {
   if (!rawUrl) return false;
@@ -69,27 +69,26 @@ export function getAndroidAppConfig(
   const apkUrl = isValidApkUrl(configuredUrl)
     ? configuredUrl!
     : DEFAULT_BLOB_APK_URL;
-  const version = env.ANDROID_APP_VERSION?.trim() || "1.9.0";
+  const version = env.ANDROID_APP_VERSION?.trim() || "1.10.0";
 
   return {
     appName: env.ANDROID_APP_NAME?.trim() || "GECK College Helpdesk",
     packageName: env.ANDROID_APP_PACKAGE?.trim() || "in.ac.geckishanganj.helpdesk",
     version,
-    versionCode: env.ANDROID_APP_VERSION_CODE?.trim() || versionToCode(version, "190"),
+    versionCode: env.ANDROID_APP_VERSION_CODE?.trim() || versionToCode(version, "200"),
     releaseDate: env.ANDROID_APP_RELEASE_DATE?.trim() || "2026-12-26",
-    fileSizeDisplay: env.ANDROID_APP_FILE_SIZE?.trim() || "30.33 MB",
+    fileSizeDisplay: env.ANDROID_APP_FILE_SIZE?.trim() || "30.34 MB",
     sha256:
       env.ANDROID_APP_SHA256?.trim() ||
-      "f6d621479ddaffa9498f37ed7d105f2b76c789cedb9be556c53e8062637c1e4a",
+      "ef860cb39816a210f91469ff98f790ca58525705cbfa5c37d1db56b86097bca1",
     minAndroid: env.ANDROID_APP_MIN_VERSION?.trim() || "Android 7.0+ (API 24)",
     apkUrl,
     downloadFileName: `GECK-College-Helpdesk-v${version.replace(/[^0-9a-zA-Z._-]/g, "")}.apk`,
     blobPrefix: ANDROID_BLOB_PREFIX,
     releaseNotes: [
-      "Added Account Verification status card in Profile for both Students & Staff showing Pending, Needs Correction (with reviewer note & flagged fields), or Verified/Locked state.",
-      "Added Edit & Resubmit Official Details modal so students and staff can correct typos/wrong selections and resubmit directly from the app.",
-      "Grievance submission is now protected until account verification is approved by the Webmaster or assigned staff.",
-      "Includes redesigned Stitch Home, Academics & Services tabs, live schedule, and Active Devices & Logout from All Devices.",
+      "Redesigned Student Registration into a 4-step wizard matching the website: Academic, Contact & Residence, Security (with strength checklist & show/hide toggle), and Review & Email OTP.",
+      "Removed hardcoded values across Academics & Home (dynamic department count, dynamic Academic Calendar year from API, live routine labels, and live departments in registration).",
+      "Includes Account Verification status card with Edit & Resubmit modal for both Students & Staff, and Active Devices & Logout from All Devices.",
     ],
   };
 }
