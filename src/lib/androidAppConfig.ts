@@ -15,7 +15,7 @@ export interface AndroidAppConfig {
 
 export const ANDROID_BLOB_PREFIX = "geck-app/";
 export const DEFAULT_BLOB_APK_URL =
-  "https://pzkl0el2nwtlrzyu.public.blob.vercel-storage.com/geck-app/GECK-College-Helpdesk-v1.4.0.apk";
+  "https://pzkl0el2nwtlrzyu.public.blob.vercel-storage.com/geck-app/GECK-College-Helpdesk-v1.5.0.apk";
 
 export function isValidApkUrl(rawUrl: string | undefined | null): boolean {
   if (!rawUrl) return false;
@@ -69,28 +69,28 @@ export function getAndroidAppConfig(
   const apkUrl = isValidApkUrl(configuredUrl)
     ? configuredUrl!
     : DEFAULT_BLOB_APK_URL;
-  const version = env.ANDROID_APP_VERSION?.trim() || "1.4.0";
+  const version = env.ANDROID_APP_VERSION?.trim() || "1.5.0";
 
   return {
     appName: env.ANDROID_APP_NAME?.trim() || "GECK College Helpdesk",
     packageName: env.ANDROID_APP_PACKAGE?.trim() || "in.ac.geckishanganj.helpdesk",
     version,
-    versionCode: env.ANDROID_APP_VERSION_CODE?.trim() || versionToCode(version, "140"),
-    releaseDate: env.ANDROID_APP_RELEASE_DATE?.trim() || "2026-12-20",
-    fileSizeDisplay: env.ANDROID_APP_FILE_SIZE?.trim() || "30.31 MB",
+    versionCode: env.ANDROID_APP_VERSION_CODE?.trim() || versionToCode(version, "150"),
+    releaseDate: env.ANDROID_APP_RELEASE_DATE?.trim() || "2026-12-26",
+    fileSizeDisplay: env.ANDROID_APP_FILE_SIZE?.trim() || "30.32 MB",
     sha256:
       env.ANDROID_APP_SHA256?.trim() ||
-      "33c93f9430d07607af2e9d9b3418d2aa29c8226fff58d0ce2c3886cb741fde35",
+      "facc79aea09542137caaea2be7499014e455f56d57bd534fe4a0ac568f6d95e2",
     minAndroid: env.ANDROID_APP_MIN_VERSION?.trim() || "Android 7.0+ (API 24)",
     apkUrl,
     downloadFileName: `GECK-College-Helpdesk-v${version.replace(/[^0-9a-zA-Z._-]/g, "")}.apk`,
     blobPrefix: ANDROID_BLOB_PREFIX,
     releaseNotes: [
-      "Redesigned UI/UX across Home, Notices, Academics, Services, Account & Notifications.",
-      "100% live backend API data connected directly to GEC Kishanganj & Neon PostgreSQL.",
-      "Direct access to official circulars, BEU exam results, syllabus & PYQs, and class timetables.",
-      "Submit & track routed grievances with camera, gallery, and PDF evidence attachments.",
-      "Admission helpdesk with downloadable forms, 4-tier fee breakdown, and SBI bank details.",
+      "Personalized Today's Class Schedule on Home showing Past, Live (with countdown), and Upcoming classes by your branch & semester.",
+      "Streamlined Home Quick Access: Notice, Calendar, Time Table, Result, Syllabus, and Performance.",
+      "Expanded Academics directory with Departments, Faculty, Central Library, Syllabus, Sports, Exams, Health, Alumni, Timetable, Placements, Wellness, Admissions, ICC & Contacts.",
+      "Updated Services tab with Grievance Desk, Raise Ticket, Calendar, Time Table, PYQs, Clubs, Facilities, and Dues & Library Fines.",
+      "Structured Student Profile into Academic, Campus, Residence, and Guardian & Emergency sections with skeleton loading and smart offline/404/server error handling.",
     ],
   };
 }
