@@ -10,8 +10,9 @@ export async function GET(request: Request) {
 
     // 1. Single Ticket Public Lookup (Sanitized View)
     if (ticketNumber) {
+      const normalizedTicket = ticketNumber.trim().replace(/^#+/, "").toUpperCase();
       const ticket = await prisma.grievanceTicket.findUnique({
-        where: { ticketNumber: ticketNumber.trim().toUpperCase() },
+        where: { ticketNumber: normalizedTicket },
         select: {
           id: true,
           ticketNumber: true,

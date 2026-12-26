@@ -105,13 +105,15 @@ export async function resolveGrievanceRecipient(
     }
   }
 
-  // 3. Fallback: If no rule triggered, assign to Registrar / Central Admin
+  // 3. Fallback: If no rule triggered, assign to Registrar / Admin / Webmaster
   const fallbackStaff = await prisma.staff.findFirst({
     where: {
       OR: [
         { designation: { contains: "Registrar", mode: "insensitive" } },
         { designation: { contains: "Admin", mode: "insensitive" } },
         { role: "ADMIN" },
+        { role: "SUPER_ADMIN" },
+        { role: "WEBMASTER" },
       ],
       status: "ACTIVE",
     },
