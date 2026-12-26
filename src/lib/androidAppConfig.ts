@@ -15,7 +15,7 @@ export interface AndroidAppConfig {
 
 export const ANDROID_BLOB_PREFIX = "geck-app/";
 export const DEFAULT_BLOB_APK_URL =
-  "https://pzkl0el2nwtlrzyu.public.blob.vercel-storage.com/geck-app/GECK-College-Helpdesk-v1.6.0.apk";
+  "https://pzkl0el2nwtlrzyu.public.blob.vercel-storage.com/geck-app/GECK-College-Helpdesk-v1.7.0.apk";
 
 export function isValidApkUrl(rawUrl: string | undefined | null): boolean {
   if (!rawUrl) return false;
@@ -69,28 +69,28 @@ export function getAndroidAppConfig(
   const apkUrl = isValidApkUrl(configuredUrl)
     ? configuredUrl!
     : DEFAULT_BLOB_APK_URL;
-  const version = env.ANDROID_APP_VERSION?.trim() || "1.6.0";
+  const version = env.ANDROID_APP_VERSION?.trim() || "1.7.0";
 
   return {
     appName: env.ANDROID_APP_NAME?.trim() || "GECK College Helpdesk",
     packageName: env.ANDROID_APP_PACKAGE?.trim() || "in.ac.geckishanganj.helpdesk",
     version,
-    versionCode: env.ANDROID_APP_VERSION_CODE?.trim() || versionToCode(version, "160"),
+    versionCode: env.ANDROID_APP_VERSION_CODE?.trim() || versionToCode(version, "170"),
     releaseDate: env.ANDROID_APP_RELEASE_DATE?.trim() || "2026-12-26",
     fileSizeDisplay: env.ANDROID_APP_FILE_SIZE?.trim() || "30.33 MB",
     sha256:
       env.ANDROID_APP_SHA256?.trim() ||
-      "025d0bf81bee0c7e0b98c9e6b4f7f136ad583f69ac553295b567d1f9f2c32209",
+      "1d03c2e502f50bcf6cc97bb015880b56f64e8f52b1f8c4bd16a3d3056aa60edf",
     minAndroid: env.ANDROID_APP_MIN_VERSION?.trim() || "Android 7.0+ (API 24)",
     apkUrl,
     downloadFileName: `GECK-College-Helpdesk-v${version.replace(/[^0-9a-zA-Z._-]/g, "")}.apk`,
     blobPrefix: ANDROID_BLOB_PREFIX,
     releaseNotes: [
-      "New Active Devices & Logged-in Sessions manager on Profile — view all active web & Android sessions with device name, IP, and last active time.",
-      "New Logout from All Devices feature — instantly revokes every active session server-side across web browsers and mobile apps.",
-      "Automatic App Update notification & in-app popup when a newer signed APK release is available.",
-      "Personalized Today's Class Schedule on Home (Past, Live with countdown, and Upcoming classes).",
-      "Expanded Academics, Services, and structured Profile sections with skeleton loading & smart offline/404/server error handling.",
+      "Aligned bottom navigation bar & theme tokens with the updated Stitch UI/UX design system (Bell & LayoutGrid icons, warm obsidian/cream palette).",
+      "Verified all 39+ static & dynamic app routes with zero broken links across Home, Notices, Academics, Services, Campus & Account.",
+      "Improved manual update check in Profile to accurately report connection errors instead of 'Up to Date' when offline.",
+      "Full Active Devices & Logout from All Devices support for Student, Staff & Admin accounts.",
+      "Personalized Today's Class Schedule on Home with skeleton loading & smart offline/404/server error handling.",
     ],
   };
 }
