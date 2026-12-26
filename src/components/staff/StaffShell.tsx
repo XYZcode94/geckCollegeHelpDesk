@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ShieldAlert,
+  ShieldCheck,
   Radio,
   LayoutDashboard,
   User,
@@ -70,6 +71,7 @@ function getNavigationForRole(
     case "WEBMASTER":
       return [
         { label: "Control Center", href: "/staff/webmaster/dashboard", icon: LayoutDashboard },
+        { label: "Account Approvals", href: "/staff/webmaster/verifications", icon: ShieldCheck },
         { label: "Campus Status Strip", href: "/staff/webmaster/campus-status", icon: Radio },
         { label: "Anti-Ragging / IC", href: "/staff/webmaster/anti-ragging", icon: ShieldAlert },
         { label: "Department Profiles", href: "/staff/webmaster/departments", icon: Building2 },
@@ -91,6 +93,7 @@ function getNavigationForRole(
     case "HOD":
       return [
         { label: "HOD Dashboard", href: "/staff/hod/dashboard", icon: LayoutDashboard },
+        { label: "Account Approvals", href: "/staff/approvals", icon: ShieldCheck },
         { label: "Department Faculty", href: "/staff/hod/faculty", icon: Users },
         { label: "Students & Batches", href: "/staff/hod/students", icon: Building2 },
         { label: "Timetable", href: "/staff/hod/timetable", icon: FileSpreadsheet },
@@ -101,6 +104,7 @@ function getNavigationForRole(
     case "FACULTY":
       return [
         { label: "Faculty Dashboard", href: "/staff/faculty/dashboard", icon: LayoutDashboard },
+        { label: "Account Approvals", href: "/staff/approvals", icon: ShieldCheck },
         { label: "Assigned Classes", href: "/staff/faculty/classes", icon: BookOpen },
         { label: "Student Tickets", href: "/staff/faculty/complaints", icon: LifeBuoy },
         { label: "My Profile", href: "/staff/profile", icon: User },
@@ -109,6 +113,7 @@ function getNavigationForRole(
     case "DEAN":
       return [
         { label: "Dean Dashboard", href: "/staff/dean/dashboard", icon: LayoutDashboard },
+        { label: "Account Approvals", href: "/staff/approvals", icon: ShieldCheck },
         { label: "Academic Affairs", href: "/staff/dean/academics", icon: GraduationCap },
         { label: "Departments", href: "/staff/dean/departments", icon: Building2 },
         { label: "Faculty Records", href: "/staff/dean/faculty", icon: Users },
@@ -120,6 +125,7 @@ function getNavigationForRole(
     case "CLERK":
       return [
         { label: "Registrar Console", href: "/staff/registrar/dashboard", icon: LayoutDashboard },
+        { label: "Account Approvals", href: "/staff/approvals", icon: ShieldCheck },
         { label: "Student Records", href: "/staff/registrar/students", icon: Users },
         { label: "Official Notices", href: "/staff/registrar/notices", icon: FileText },
         { label: "Verification Requests", href: "/staff/registrar/verification", icon: ClipboardList },
@@ -173,6 +179,7 @@ function getNavigationForRole(
     default:
       return [
         { label: "Workspace Overview", href: "/staff/dashboard", icon: LayoutDashboard },
+        { label: "Account Approvals", href: "/staff/approvals", icon: ShieldCheck },
         { label: "Help & Inquiries", href: "/staff/help", icon: HelpCircle },
         { label: "My Profile", href: "/staff/profile", icon: User },
       ];

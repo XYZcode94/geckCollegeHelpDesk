@@ -95,6 +95,7 @@ export async function proxy(request: NextRequest) {
     const isStaffLogin = pathname === "/staff/login";
     const isSetPassword = pathname === "/staff/set-password";
     const isCommonProfile = pathname === "/staff/profile";
+    const isCommonApprovals = pathname === "/staff/approvals";
 
     const isStaffRecovery =
       pathname.startsWith("/staff/forgot-password") ||
@@ -173,7 +174,7 @@ export async function proxy(request: NextRequest) {
       return applyNoCacheHeaders(NextResponse.redirect(new URL("/staff/set-password", request.url)));
     }
 
-    if (isCommonProfile) {
+    if (isCommonProfile || isCommonApprovals) {
       return applyNoCacheHeaders(NextResponse.next());
     }
 

@@ -263,11 +263,11 @@ export function AccountVerificationConsole() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-border">
         <div className="space-y-1">
           <Link
-            href="/staff/webmaster/dashboard"
+            href={isAdmin ? "/staff/webmaster/dashboard" : "/staff/dashboard"}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition mb-1"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Webmaster Dashboard</span>
+            <span>{isAdmin ? "Webmaster Dashboard" : "Staff Dashboard"}</span>
           </Link>
           <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-primary">
             <ShieldCheck className="h-4 w-4" />
