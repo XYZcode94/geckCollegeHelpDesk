@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { SignJWT } from "jose";
 import prisma from "@/lib/prisma";
 import { createStaffSession, getJwtSecret, isMobileBearerRequested, type StaffRoleType } from "@/lib/auth";
+import { recordUserSession } from "@/lib/sessionDevices";
 import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
@@ -146,6 +147,7 @@ export async function POST(req: Request) {
     // Clear provisional token if present
     cookieStore.delete("staff_temp_token");
 
+    const sid = await recordUserSession(staff.id, "STAFF", req);
     const staffToken = await createStaffSession({
       staffId: staff.id,
       employeeId: staff.employeeId,
@@ -155,6 +157,7 @@ export async function POST(req: Request) {
       department: staff.department,
       hostelScope: staff.hostelScope || undefined,
       mustChangePassword: false,
+      sid,
     });
 
     const targetDashboard = resolveStaffDashboard(staff.role, staff.department);

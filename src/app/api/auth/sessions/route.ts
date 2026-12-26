@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import {
+  destroyAdminSession,
   destroyStaffSession,
   destroyStudentSession,
   getStaffSession,
   getStudentSession,
+  getUnifiedAdminSession,
 } from "@/lib/auth";
 import {
   listActiveSessions,
@@ -21,6 +23,15 @@ async function resolveCurrentUser(request: Request): Promise<{
   actorType: SessionActorType;
   sid?: string;
 } | null> {
+  const admin = await getUnifiedAdminSession(request);
+  if (admin) {
+    return {
+      userId: admin.id,
+      actorType: "ADMIN",
+      sid: admin.sid,
+    };
+  }
+
   const student = await getStudentSession(request);
   if (student) {
     return {
@@ -40,6 +51,12 @@ async function resolveCurrentUser(request: Request): Promise<{
   }
 
   return null;
+}
+
+async function clearCurrentCookie(actorType: SessionActorType) {
+  if (actorType === "ADMIN") await destroyAdminSession();
+  else if (actorType === "STUDENT") await destroyStudentSession();
+  else await destroyStaffSession();
 }
 
 /**
@@ -125,8 +142,7 @@ export async function DELETE(request: Request) {
 
     if (targetId) {
       if (targetId === "current") {
-        if (current.actorType === "STUDENT") await destroyStudentSession();
-        else await destroyStaffSession();
+        await clearCurrentCookie(current.actorType);
         return NextResponse.json({
           success: true,
           revokedCount: 1,
@@ -144,8 +160,7 @@ export async function DELETE(request: Request) {
 
       const loggedOutCurrent = Boolean(current.sid && current.sid === targetId);
       if (loggedOutCurrent) {
-        if (current.actorType === "STUDENT") await destroyStudentSession();
-        else await destroyStaffSession();
+        await clearCurrentCookie(current.actorType);
       }
 
       return NextResponse.json({
@@ -166,8 +181,7 @@ export async function DELETE(request: Request) {
       revokedCount = 0;
     }
 
-    if (current.actorType === "STUDENT") await destroyStudentSession();
-    else await destroyStaffSession();
+    await clearCurrentCookie(current.actorType);
 
     return NextResponse.json({
       success: true,

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { CreateStaffModal } from "@/components/admin/CreateStaffModal";
 import { StaffDirectory } from "@/components/admin/StaffDirectory";
+import ActiveDevicesCard from "@/components/ActiveDevicesCard";
 
 interface AdminMetrics {
   totalStaff: number;
@@ -211,6 +212,11 @@ export default function AdminDashboardPage() {
         {/* Master Staff Directory Module */}
         <section>
           <StaffDirectory refreshKey={refreshKey} />
+        </section>
+
+        {/* Active Admin Devices & Logout All */}
+        <section>
+          <ActiveDevicesCard redirectOnLogout="/admin/login" />
         </section>
       </main>
 

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 import { SignJWT } from "jose";
+import { recordUserSession } from "@/lib/sessionDevices";
 import prisma from "@/lib/prisma";
 import { getJwtSecret, isMobileBearerRequested } from "@/lib/auth";
 import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
@@ -70,13 +71,15 @@ export async function POST(req: Request) {
       );
     }
 
-    // 4. Create cryptographically signed token with standard expiry
+    // 4. Record active device session & create cryptographically signed token
+    const sid = await recordUserSession(admin.id, "ADMIN", req);
     const token = await new SignJWT({
       id: admin.id,
       employeeId: admin.employeeId,
       email: admin.email,
       role: admin.role,
       fullName: admin.fullName,
+      ...(sid ? { sid } : {}),
     })
       .setProtectedHeader({ alg: "HS256" })
       .setIssuedAt()

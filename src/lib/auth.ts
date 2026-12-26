@@ -399,6 +399,7 @@ export type UnifiedAdminSession = {
   email?: string;
   fullName?: string;
   role: "ADMIN" | "SUPER_ADMIN";
+  sid?: string;
 };
 
 export async function verifyAdminJwtToken(
@@ -411,12 +412,17 @@ export async function verifyAdminJwtToken(
     });
     const role = String(payload.role || "").toUpperCase();
     if (role !== "ADMIN" && role !== "SUPER_ADMIN") return null;
+    const sid = typeof payload.sid === "string" ? payload.sid : undefined;
+    if (sid && !(await isSessionActive(sid))) {
+      return null;
+    }
     return {
       id: typeof payload.id === "string" ? payload.id : String(payload.adminId || "ADMIN"),
       employeeId: typeof payload.employeeId === "string" ? payload.employeeId : undefined,
       email: typeof payload.email === "string" ? payload.email : undefined,
       fullName: typeof payload.fullName === "string" ? payload.fullName : undefined,
       role: role as "ADMIN" | "SUPER_ADMIN",
+      ...(sid ? { sid } : {}),
     };
   } catch {
     return null;

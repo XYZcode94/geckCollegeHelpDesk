@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import ImageUploader from "@/components/ImageUploader";
+import ActiveDevicesCard from "@/components/ActiveDevicesCard";
 import {
   Phone,
   Plus,
@@ -565,6 +566,8 @@ export default function StaffProfilePage() {
           </div>
         </div>
       </div>
+
+      <ActiveDevicesCard redirectOnLogout="/staff/login" />
     </div>
   );
 }
