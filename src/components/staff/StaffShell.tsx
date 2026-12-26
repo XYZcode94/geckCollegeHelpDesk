@@ -72,6 +72,7 @@ function getNavigationForRole(
       return [
         { label: "Control Center", href: "/staff/webmaster/dashboard", icon: LayoutDashboard },
         { label: "Account Approvals", href: "/staff/webmaster/verifications", icon: ShieldCheck },
+        { label: "Grievance Complaints", href: "/staff/webmaster/complaints", icon: LifeBuoy },
         { label: "Campus Status Strip", href: "/staff/webmaster/campus-status", icon: Radio },
         { label: "Anti-Ragging / IC", href: "/staff/webmaster/anti-ragging", icon: ShieldAlert },
         { label: "Department Profiles", href: "/staff/webmaster/departments", icon: Building2 },

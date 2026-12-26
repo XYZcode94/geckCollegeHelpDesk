@@ -74,6 +74,11 @@ export async function POST(request: Request) {
       clubName,
     });
 
+    const normalizedUrgency = (() => {
+      const u = String(urgency || "MEDIUM").trim().toUpperCase();
+      return ["LOW", "MEDIUM", "HIGH", "CRITICAL"].includes(u) ? u : "MEDIUM";
+    })() as "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+
     // 4. Create the ticket with server-computed assignments
     const ticket = await prisma.grievanceTicket.create({
       data: {
@@ -92,7 +97,7 @@ export async function POST(request: Request) {
         category: category.trim().toUpperCase(),
         subcategory: subcategory?.trim() || null,
         clubName: clubName?.trim() || null,
-        urgency: urgency || "Medium",
+        urgency: normalizedUrgency,
         description: description.trim(),
         assignedTo: routingResult.assignedStaffId,
         routingTag: routingResult.routingTag,
