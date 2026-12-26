@@ -71,6 +71,14 @@ export async function POST(request: Request) {
           { status: 400 }
         );
       }
+    } else if (uploadFolder === "grievances") {
+      const [staffAuth, studentSession] = await Promise.all([
+        getAuthorizedStaff(),
+        getStudentSession(request),
+      ]);
+      if (!staffAuth && !studentSession) {
+        return NextResponse.json({ success: false, message: "Authentication required." }, { status: 401 });
+      }
     } else if (uploadFolder === "avatars") {
       const [staffAuth, studentSession] = await Promise.all([
         getAuthorizedStaff(),
