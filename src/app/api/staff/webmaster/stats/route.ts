@@ -27,6 +27,7 @@ export async function GET() {
       clubCount,
       featureCount,
       noticeCount,
+      pendingVerifications,
     ] = await Promise.all([
       prisma.department.count().catch(() => 0),
       prisma.staff
@@ -40,6 +41,14 @@ export async function GET() {
       prisma.campusClub.count().catch(() => 0),
       prisma.campusFeature.count().catch(() => 0),
       prisma.notice.count().catch(() => 0),
+      Promise.all([
+        prisma.student
+          .count({ where: { verificationStatus: { in: ["PENDING", "NEEDS_CORRECTION"] } } })
+          .catch(() => 0),
+        prisma.staff
+          .count({ where: { verificationStatus: { in: ["PENDING", "NEEDS_CORRECTION"] } } })
+          .catch(() => 0),
+      ]).then(([st, sf]) => st + sf),
     ]);
 
     return NextResponse.json(
@@ -54,6 +63,7 @@ export async function GET() {
           clubCount,
           featureCount,
           noticeCount,
+          pendingVerifications,
         },
       },
       {

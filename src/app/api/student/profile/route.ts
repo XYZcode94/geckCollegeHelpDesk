@@ -27,6 +27,12 @@ const SAFE_STUDENT_SELECT = {
   bloodGroup: true,
   medicalIssues: true,
   emergencyContact: true,
+  verificationStatus: true,
+  verificationNote: true,
+  verificationFlaggedFields: true,
+  verifiedByName: true,
+  verifiedAt: true,
+  verificationSubmittedAt: true,
 } as const;
 
 function sanitizeProfileImageUrl(value: unknown): { valid: boolean; value: string | null } {

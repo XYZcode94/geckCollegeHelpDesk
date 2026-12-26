@@ -44,6 +44,12 @@ export async function GET(request: Request) {
         medicalIssues: true,
         emergencyContact: true,
         status: true,
+        verificationStatus: true,
+        verificationNote: true,
+        verificationFlaggedFields: true,
+        verifiedByName: true,
+        verifiedAt: true,
+        verificationSubmittedAt: true,
       },
     });
 
@@ -179,6 +185,12 @@ export async function PUT(request: Request) {
         medicalIssues: true,
         emergencyContact: true,
         status: true,
+        verificationStatus: true,
+        verificationNote: true,
+        verificationFlaggedFields: true,
+        verifiedByName: true,
+        verifiedAt: true,
+        verificationSubmittedAt: true,
       },
     });
 

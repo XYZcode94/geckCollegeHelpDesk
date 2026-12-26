@@ -31,6 +31,9 @@ export async function GET(request: Request) {
             roomNumber: true,
             status: true,
             profileImage: true,
+            verificationStatus: true,
+            verificationNote: true,
+            verificationFlaggedFields: true,
           },
         }),
         prisma.grievanceTicket.count({

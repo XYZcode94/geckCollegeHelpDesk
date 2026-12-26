@@ -7,6 +7,7 @@ import BackToHome from "@/components/navigation/BackToHome";
 import { ChangeEmailModal } from "@/components/profile/ChangeEmailModal";
 import { ProfileSkeleton } from "@/components/profile/ProfileSkeleton";
 import { SemesterCorrectionCard } from "@/components/student/SemesterCorrectionCard";
+import { VerificationStatusBanner } from "@/components/profile/VerificationStatusBanner";
 import ActiveDevicesCard from "@/components/ActiveDevicesCard";
 import ImageUploader from "@/components/ImageUploader";
 import {
@@ -80,6 +81,11 @@ interface StudentProfile {
   medicalIssues?: string | null;
   emergencyContact?: string | null;
   profileImage?: string | null;
+  verificationStatus?: "PENDING" | "APPROVED" | "NEEDS_CORRECTION";
+  verificationNote?: string | null;
+  verificationFlaggedFields?: string[];
+  verifiedByName?: string | null;
+  verifiedAt?: string | null;
 }
 
 const PHONE_REGEX = /^\+?[0-9]{10,13}$/;
@@ -298,6 +304,16 @@ export default function StudentProfilePage() {
       {/* Top Header Identity Card */}
       <header className="border-b border-border bg-card/40 backdrop-blur-md pt-5 pb-7">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-4">
+            <VerificationStatusBanner
+              accountType="STUDENT"
+              profile={profile}
+              onUpdated={(updated) => {
+                setProfile(updated as StudentProfile);
+                localStorage.setItem("student_session", JSON.stringify(updated));
+              }}
+            />
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3">
             <BackToHome fallbackHref="/dashboard" currentPage="Profile" className="!mb-0" />
 

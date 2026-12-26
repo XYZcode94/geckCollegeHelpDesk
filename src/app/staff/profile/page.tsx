@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import ImageUploader from "@/components/ImageUploader";
+import { VerificationStatusBanner } from "@/components/profile/VerificationStatusBanner";
 import ActiveDevicesCard from "@/components/ActiveDevicesCard";
 import {
   Phone,
@@ -37,6 +38,11 @@ interface StaffProfile {
   employmentType: string;
   dateOfJoining?: string;
   joiningDate?: string;
+  verificationStatus?: "PENDING" | "APPROVED" | "NEEDS_CORRECTION";
+  verificationNote?: string | null;
+  verificationFlaggedFields?: string[];
+  verifiedByName?: string | null;
+  verifiedAt?: string | null;
 }
 
 export default function StaffProfilePage() {
@@ -226,6 +232,13 @@ export default function StaffProfilePage() {
           <span>{banner.text}</span>
         </div>
       )}
+
+      {/* Account Verification Status Banner */}
+      <VerificationStatusBanner
+        accountType="STAFF"
+        profile={staff}
+        onUpdated={(updated) => setStaff(updated as StaffProfile)}
+      />
 
       {/* Top Institutional ID Card */}
       <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-4 sm:p-6 lg:p-8 shadow-xs">

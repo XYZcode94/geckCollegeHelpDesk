@@ -32,6 +32,12 @@ export async function GET(req: Request) {
         dateOfJoining: true,
         status: true,
         hostelScope: true,
+        verificationStatus: true,
+        verificationNote: true,
+        verificationFlaggedFields: true,
+        verifiedByName: true,
+        verifiedAt: true,
+        verificationSubmittedAt: true,
         facultyProfile: {
           select: {
             id: true,

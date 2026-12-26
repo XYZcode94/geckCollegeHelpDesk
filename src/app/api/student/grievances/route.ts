@@ -34,6 +34,8 @@ export async function POST(request: Request) {
         department: true,
         residenceType: true,
         hostelName: true,
+        verificationStatus: true,
+        verificationNote: true,
       },
     });
 
@@ -41,6 +43,17 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { success: false, message: "Student record not found." },
         { status: 404 }
+      );
+    }
+
+    if (student.verificationStatus !== "APPROVED") {
+      const message =
+        student.verificationStatus === "NEEDS_CORRECTION"
+          ? `Your account requires correction before submitting grievances. ${student.verificationNote ? `Note: ${student.verificationNote}` : "Please update your official details in Profile."}`
+          : "Your account is pending verification by the Webmaster or assigned staff. You can submit grievances once approved.";
+      return NextResponse.json(
+        { success: false, message, code: "VERIFICATION_REQUIRED", verificationStatus: student.verificationStatus },
+        { status: 403 }
       );
     }
 

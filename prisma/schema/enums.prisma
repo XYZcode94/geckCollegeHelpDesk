@@ -19,6 +19,12 @@ enum StudentStatus {
   DROPOUT
 }
 
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  NEEDS_CORRECTION
+}
+
 enum StaffRole {
   SUPER_ADMIN
   HOD

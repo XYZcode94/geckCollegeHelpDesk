@@ -27,6 +27,17 @@ model Student {
   profileImage     String?
   resetToken       String?       @unique
   resetTokenExpiry DateTime?
+
+  // Account verification workflow (Webmaster / assigned verifier staff)
+  verificationStatus        VerificationStatus @default(PENDING)
+  verificationNote          String?            @db.Text
+  verificationFlaggedFields String[]           @default([])
+  assignedVerifierId        String?
+  verifiedById              String?
+  verifiedByName            String?
+  verifiedAt                DateTime?
+  verificationSubmittedAt   DateTime?
+
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 
@@ -40,6 +51,8 @@ model Student {
   @@index([department, currentSemester, status])
   @@index([hostelName, status, roomNumber])
   @@index([status, rollNo])
+  @@index([verificationStatus, department])
+  @@index([verificationStatus, assignedVerifierId])
 }
 
 model Staff {
@@ -72,6 +85,16 @@ model Staff {
   hostelScope         String?
   clubScope           String?
 
+  // Account verification workflow (Webmaster / assigned verifier staff)
+  verificationStatus        VerificationStatus @default(PENDING)
+  verificationNote          String?            @db.Text
+  verificationFlaggedFields String[]           @default([])
+  assignedVerifierId        String?
+  verifiedById              String?
+  verifiedByName            String?
+  verifiedAt                DateTime?
+  verificationSubmittedAt   DateTime?
+
   createdAt           DateTime       @default(now())
   updatedAt           DateTime       @updatedAt
 
@@ -90,6 +113,7 @@ model Staff {
   @@index([email])
   @@index([employeeId])
   @@index([resetToken])
+  @@index([verificationStatus])
 }
 
 model EmailChangeRequest {

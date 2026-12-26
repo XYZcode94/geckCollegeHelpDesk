@@ -20,6 +20,7 @@ import {
   Activity,
   Layers,
   CheckCircle2,
+  ShieldCheck,
   Trophy,
   UserCog,
 } from "lucide-react";
@@ -33,6 +34,7 @@ interface WebmasterStats {
   clubCount: number;
   featureCount: number;
   noticeCount: number;
+  pendingVerifications?: number;
 }
 
 export default function WebmasterDashboard() {
@@ -72,6 +74,7 @@ export default function WebmasterDashboard() {
           clubCount: data.stats.clubCount ?? 0,
           featureCount: data.stats.featureCount ?? 0,
           noticeCount: data.stats.noticeCount ?? 0,
+          pendingVerifications: data.stats.pendingVerifications ?? 0,
         });
         setLastSync(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
       }
@@ -275,6 +278,14 @@ export default function WebmasterDashboard() {
       icon: FileText,
       tag: "Broadcast",
       highlights: ["Homepage ticker alerts", "Departmental circulars", "PDF document attachments"],
+    },
+    {
+      title: "Account Verification",
+      desc: "Verify student and staff accounts, flag incorrect details with a correction note, and optionally assign staff verifiers.",
+      href: "/staff/webmaster/verifications",
+      icon: ShieldCheck,
+      tag: `${stats.pendingVerifications ?? 0} Pending`,
+      highlights: ["Students & staff queues", "Flag fields with correction note", "Optional verifier assignment"],
     },
     {
       title: "Academic Management · Semester Progression",
