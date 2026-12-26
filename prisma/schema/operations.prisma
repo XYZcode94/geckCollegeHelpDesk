@@ -58,7 +58,7 @@ model GrievanceTicket {
   ticketNumber String          @unique
 
   studentId    String?
-  student      Student?        @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  student      Student?        @relation(fields: [studentId], references: [id], onDelete: Cascade)
   studentName  String
   rollNumber   String
   studentEmail String
