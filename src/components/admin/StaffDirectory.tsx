@@ -18,6 +18,7 @@ import {
   Shield,
   Phone,
 } from "lucide-react";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 export interface StaffItem {
   id: string;
@@ -34,6 +35,7 @@ export interface StaffItem {
 }
 
 export function StaffDirectory({ refreshKey }: { refreshKey?: number }) {
+  const confirm = useConfirm();
   const [staffList, setStaffList] = useState<StaffItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -109,7 +111,13 @@ export function StaffDirectory({ refreshKey }: { refreshKey?: number }) {
       return;
     }
 
-    if (!confirm(`Are you sure you want to permanently delete ${name} (${email})?`)) return;
+    const ok = await confirm({
+      title: "Permanently delete staff record?",
+      description: `Are you sure you want to permanently delete ${name} (${email})?`,
+      confirmLabel: "Delete Permanently",
+      variant: "danger",
+    });
+    if (!ok) return;
 
     setActionId(id);
     setActionError(null);

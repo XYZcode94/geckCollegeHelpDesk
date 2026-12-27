@@ -1,5 +1,6 @@
 "use client";
 
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -123,7 +124,9 @@ function emptyTeam(index: number): SportsSocietyTeam {
   };
 }
 
+
 export default function SportsSocietyManager() {
+  const confirm = useConfirm();
   const router = useRouter();
   const [content, setContent] = useState<SportsSocietyContent | null>(null);
   const [savedContent, setSavedContent] = useState<SportsSocietyContent | null>(null);
@@ -224,9 +227,15 @@ export default function SportsSocietyManager() {
     }
   };
 
-  const discardChanges = () => {
+  const discardChanges = async () => {
     if (!savedContent || !isDirty) return;
-    if (!window.confirm("Discard your unsaved changes?")) return;
+    const ok = await confirm({
+      title: "Discard unsaved changes?",
+      description: "Your unsaved edits will be lost.",
+      confirmLabel: "Discard",
+      variant: "danger",
+    });
+    if (!ok) return;
     setContent(savedContent);
     setSelectedHouseId(savedContent.houses[0]?.id || "");
     setError("");

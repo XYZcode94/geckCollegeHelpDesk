@@ -15,6 +15,7 @@ import {
   X,
   XCircle,
 } from "lucide-react";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import {
   ACADEMIC_BRANCHES,
   ACADEMIC_SEMESTERS,
@@ -100,6 +101,7 @@ function getYearSummary(document: ManagedDocument) {
 }
 
 export default function AcademicRepositoryManager() {
+  const confirm = useConfirm();
   const [documents, setDocuments] = useState<ManagedDocument[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -285,7 +287,13 @@ export default function AcademicRepositoryManager() {
   };
 
   const deleteDocument = async (document: ManagedDocument) => {
-    if (!window.confirm(`Delete "${document.title}"? This removes its database record.`)) return;
+    const ok = await confirm({
+      title: "Delete document?",
+      description: `Delete "${document.title}"? This removes its database record.`,
+      confirmLabel: "Delete Document",
+      variant: "danger",
+    });
+    if (!ok) return;
     setError(null);
     try {
       const response = await fetch(

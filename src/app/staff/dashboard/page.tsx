@@ -1,5 +1,6 @@
 "use client";
 
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import React, { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -69,7 +70,9 @@ interface StaffSession {
   role: string;
 }
 
+
 export default function StaffDashboardPage() {
+  const confirm = useConfirm();
   const router = useRouter();
   const [staff, setStaff] = useState<StaffSession | null>(null);
 
@@ -208,7 +211,13 @@ export default function StaffDashboardPage() {
   };
 
   const handleDeleteNotice = async (id: string) => {
-    if (!confirm("Are you sure you want to remove this notice?")) return;
+    const ok = await confirm({
+      title: "Remove notice?",
+      description: "Are you sure you want to remove this notice?",
+      confirmLabel: "Remove",
+      variant: "danger",
+    });
+    if (!ok) return;
     setDeletingNoticeId(id);
     try {
       const res = await fetch(`/api/notices/${id}`, { method: "DELETE" });

@@ -2,8 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import { Plus, Edit, Trash2, Shield, UserCheck, Building } from "lucide-react";
+import { useToast } from "@/components/ui/ToastProvider";
 
 export default function AdminFacultyManager() {
+  const toast = useToast();
   const [facultyList, setFacultyList] = useState<any[]>([]);
   const [departments, setDepartments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -53,14 +55,16 @@ export default function AdminFacultyManager() {
 
     if (res.ok) {
       const initialCredentials = result?.initialPassword
-        ? `\n\nEmployee ID: ${result.faculty.employeeId}\nTemporary password: ${result.initialPassword}\nThe faculty member must change this password after signing in.`
+        ? ` Employee ID: ${result.faculty.employeeId} · Temporary password: ${result.initialPassword}`
         : "";
-      alert(`Faculty details saved successfully.${initialCredentials}`);
+      toast.success(`Faculty details saved successfully.${initialCredentials}`, {
+        durationMs: initialCredentials ? 12000 : 4000,
+      });
       setIsModalOpen(false);
       setEditingFaculty(null);
       window.location.reload();
     } else {
-      alert(result?.error || "Failed to save record.");
+      toast.error(result?.error || "Failed to save record.");
     }
   };
 

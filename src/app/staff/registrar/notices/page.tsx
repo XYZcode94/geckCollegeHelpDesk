@@ -20,6 +20,7 @@ import {
   AlertCircle,
   ExternalLink,
 } from "lucide-react";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 interface Notice {
   id: string;
@@ -43,6 +44,7 @@ const CATEGORIES = [
 ];
 
 export default function RegistrarNoticesPage() {
+  const confirm = useConfirm();
   const [notices, setNotices] = useState<Notice[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -195,7 +197,13 @@ export default function RegistrarNoticesPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm("Are you sure you want to retract and delete this official notice?")) {
+    const ok = await confirm({
+      title: "Delete official notice?",
+      description: "Are you sure you want to retract and delete this official notice?",
+      confirmLabel: "Delete Notice",
+      variant: "danger",
+    });
+    if (!ok) {
       return;
     }
 

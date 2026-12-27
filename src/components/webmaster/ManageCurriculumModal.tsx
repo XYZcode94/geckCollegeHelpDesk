@@ -11,6 +11,8 @@ import {
   GraduationCap,
   Sparkles,
 } from "lucide-react";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { useToast } from "@/components/ui/ToastProvider";
 
 interface Course {
   id: string;
@@ -48,6 +50,8 @@ export function ManageCurriculumModal({
   departmentName,
   departmentCode,
 }: ManageCurriculumModalProps) {
+  const confirm = useConfirm();
+  const toast = useToast();
   const [semesters, setSemesters] = useState<Semester[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -124,7 +128,13 @@ export function ManageCurriculumModal({
   };
 
   const handleDeleteSemester = async (semesterId: string, semTitle: string) => {
-    if (!confirm(`Delete '${semTitle}' and all of its courses? This cannot be undone.`)) return;
+    const ok = await confirm({
+      title: "Delete semester?",
+      description: `Delete '${semTitle}' and all of its courses? This cannot be undone.`,
+      confirmLabel: "Delete Semester",
+      variant: "danger",
+    });
+    if (!ok) return;
 
     try {
       const res = await fetch(`/api/staff/webmaster/curriculum?semesterId=${semesterId}`, {
@@ -134,15 +144,16 @@ export function ManageCurriculumModal({
       if (!res.ok || !data.success) {
         throw new Error(data.message || "Failed to delete semester.");
       }
+      toast.success(`Deleted semester "${semTitle}".`);
       fetchCurriculum();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Error deleting semester.");
+      toast.error(err instanceof Error ? err.message : "Error deleting semester.");
     }
   };
 
   const handleCreateCourse = async (semesterId: string) => {
     if (!courseForm.code.trim() || !courseForm.title.trim()) {
-      alert("Please provide both Course Code and Title.");
+      toast.warning("Please provide both Course Code and Title.");
       return;
     }
 
@@ -186,9 +197,10 @@ export function ManageCurriculumModal({
       if (!res.ok || !data.success) {
         throw new Error(data.message || "Failed to delete course.");
       }
+      toast.success("Course removed.");
       fetchCurriculum();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Error deleting course.");
+      toast.error(err instanceof Error ? err.message : "Error deleting course.");
     }
   };
 

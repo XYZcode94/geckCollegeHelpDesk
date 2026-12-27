@@ -1,5 +1,6 @@
 "use client";
 
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import React, { useEffect, useState } from "react";
 import {
   BellRing,
@@ -28,7 +29,9 @@ interface Notice {
   date: string;
 }
 
+
 export default function RegistrarNoticesPage() {
+  const confirm = useConfirm();
   const [notices, setNotices] = useState<Notice[]>([]);
   const [loading, setLoading] = useState(true);
   const [publishing, setPublishing] = useState(false);
@@ -89,7 +92,13 @@ export default function RegistrarNoticesPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this notice?")) return;
+    const ok = await confirm({
+      title: "Delete notice?",
+      description: "Are you sure you want to delete this notice?",
+      confirmLabel: "Delete",
+      variant: "danger",
+    });
+    if (!ok) return;
     setDeletingId(id);
     setNotification(null);
 

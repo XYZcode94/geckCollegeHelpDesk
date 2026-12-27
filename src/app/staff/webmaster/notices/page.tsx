@@ -20,6 +20,7 @@ import {
   ShieldAlert,
   ArrowLeft,
 } from "lucide-react";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 interface NoticeItem {
   id: string;
@@ -43,6 +44,7 @@ const NOTICE_CATEGORIES = [
 ];
 
 export default function WebmasterNoticesPage() {
+  const confirm = useConfirm();
   const [notices, setNotices] = useState<NoticeItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -217,7 +219,13 @@ export default function WebmasterNoticesPage() {
   };
 
   const handleDelete = async (id: string, title: string) => {
-    if (!confirm(`Are you sure you want to delete "${title}"?`)) return;
+    const ok = await confirm({
+      title: "Delete notice?",
+      description: `Are you sure you want to delete "${title}"?`,
+      confirmLabel: "Delete Notice",
+      variant: "danger",
+    });
+    if (!ok) return;
 
     try {
       const res = await fetch(`/api/staff/webmaster/notices?id=${id}`, {

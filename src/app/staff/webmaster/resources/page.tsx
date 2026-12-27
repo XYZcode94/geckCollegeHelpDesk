@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useMemo } from "react";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import {
   BookOpen,
   Plus,
@@ -89,6 +90,7 @@ const RESOURCE_CATEGORIES = [
 ];
 
 export default function StudentResourcesManager() {
+  const confirm = useConfirm();
   const [resources, setResources] = useState<StudentResourceItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -433,7 +435,13 @@ export default function StudentResourcesManager() {
   };
 
   const handleDelete = async (id: string, title: string) => {
-    if (!confirm(`Are you sure you want to delete "${title}"?`)) return;
+    const ok = await confirm({
+      title: "Delete resource?",
+      description: `Are you sure you want to delete "${title}"?`,
+      confirmLabel: "Delete Resource",
+      variant: "danger",
+    });
+    if (!ok) return;
 
     try {
       const res = await fetch(`/api/staff/webmaster/resources?id=${id}`, {

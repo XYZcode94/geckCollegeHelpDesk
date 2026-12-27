@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import { fetcher } from "@/lib/api-client";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { useToast } from "@/components/ui/ToastProvider";
 import { StaffOnboardingModal } from "@/components/admin/StaffOnboardingModal";
 import { CredentialBannerDialog } from "@/components/admin/CredentialBannerDialog";
 import {
@@ -40,6 +42,8 @@ export const STAFF_HIERARCHY_MAP: Record<string, number> = {
 };
 
 export function StaffConsoleView({ initialStaff }: Props) {
+  const confirm = useConfirm();
+  const toast = useToast();
   const [staffList, setStaffList] = useState<StaffMember[]>(initialStaff);
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("ALL");
@@ -86,15 +90,17 @@ export function StaffConsoleView({ initialStaff }: Props) {
 
   const handleDeleteStaff = async (staffId: string, email: string) => {
     if (email === "admin@gec.ac.in") {
-      alert("Action Denied: The master institutional root account cannot be removed.");
+      toast.error("Action Denied: The master institutional root account cannot be removed.");
       return;
     }
 
-    if (
-      !window.confirm(
-        `Are you sure you want to delete account ${email}? If this staff has existing records, consider setting them to SUSPENDED instead.`
-      )
-    ) {
+    const ok = await confirm({
+      title: "Delete staff account?",
+      description: `Are you sure you want to delete account ${email}? If this staff has existing records, consider setting them to SUSPENDED instead.`,
+      confirmLabel: "Delete Account",
+      variant: "danger",
+    });
+    if (!ok) {
       return;
     }
 

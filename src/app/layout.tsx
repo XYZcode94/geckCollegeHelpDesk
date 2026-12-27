@@ -5,6 +5,9 @@ import { Analytics } from "@vercel/analytics/react";
 import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { ToastProvider } from "@/components/ui/ToastProvider";
+import { ConfirmProvider } from "@/components/ui/ConfirmDialog";
+import { NetworkStatusBanner } from "@/components/ui/NetworkStatusBanner";
 import SiteShell from "@/components/SiteShell";
 import ScrollTransitions from "@/components/ScrollTransitions";
 import IconDrawMotion from "@/components/IconDrawMotion";
@@ -244,9 +247,14 @@ export default async function RootLayout({
           enableColorScheme
           disableTransitionOnChange
         >
-          <SiteShell initialDepartments={departments}>
-            {children}
-          </SiteShell>
+          <ToastProvider>
+            <ConfirmProvider>
+              <NetworkStatusBanner />
+              <SiteShell initialDepartments={departments}>
+                {children}
+              </SiteShell>
+            </ConfirmProvider>
+          </ToastProvider>
 
           <ScrollTransitions />
           <IconDrawMotion />

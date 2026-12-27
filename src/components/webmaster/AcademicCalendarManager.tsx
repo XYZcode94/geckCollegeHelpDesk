@@ -1,5 +1,6 @@
 "use client";
 
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -92,7 +93,9 @@ function toForm(calendar: AcademicCalendarRecord): CalendarForm {
   };
 }
 
+
 export default function AcademicCalendarManager() {
+  const confirm = useConfirm();
   const router = useRouter();
   const [calendars, setCalendars] = useState<AcademicCalendarRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -270,7 +273,13 @@ export default function AcademicCalendarManager() {
   };
 
   const deleteCalendar = async (calendar: AcademicCalendarRecord) => {
-    if (!window.confirm(`Delete the ${calendar.calendarYear} academic calendar?`)) return;
+    const ok = await confirm({
+      title: "Delete academic calendar?",
+      description: `Delete the ${calendar.calendarYear} academic calendar?`,
+      confirmLabel: "Delete Calendar",
+      variant: "danger",
+    });
+    if (!ok) return;
     setError(null);
     try {
       const response = await fetch(

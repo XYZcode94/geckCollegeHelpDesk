@@ -3,6 +3,7 @@ import { v2 as cloudinary } from "cloudinary";
 import { getAuthorizedStaff } from "@/lib/authorization";
 import { getStudentSession } from "@/lib/auth";
 import { getDirectoryActor } from "@/lib/faculty-authorization";
+import { optimizeUploadedMedia } from "@/lib/mediaOptimizer";
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -150,18 +151,26 @@ export async function POST(request: Request) {
     const cloudFolderPath = `${PROJECT_ROOT_FOLDER}/${uploadFolder}`;
 
     const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
+    const rawBuffer = Buffer.from(bytes);
 
-    const isImage = file.type.startsWith("image/");
+    // Centralized backend optimization (images -> sharp resize+WebP, PDFs -> pdf-lib object streams)
+    const optimized = await optimizeUploadedMedia(
+      rawBuffer,
+      file.type,
+      uploadFolder,
+      file.name
+    );
+    const buffer = optimized.buffer;
+
+    const isImage = optimized.mimeType.startsWith("image/");
     const isDoc =
-      file.type === "application/pdf" ||
-      file.type === "application/msword" ||
-      file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
-      file.type === "text/plain";
+      optimized.mimeType === "application/pdf" ||
+      optimized.mimeType === "application/msword" ||
+      optimized.mimeType === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+      optimized.mimeType === "text/plain";
 
     const resourceType: "raw" | "image" = isDoc ? "raw" : "image";
-    const rawExt = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "";
-    const extension = rawExt || (isDoc ? "pdf" : "jpg");
+    const extension = optimized.extension || (isDoc ? "pdf" : "jpg");
     const safeBaseName = file.name.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9_-]/g, "_");
 
     // For raw files, explicitly preserve the filename with extension
@@ -194,7 +203,10 @@ export async function POST(request: Request) {
       url: uploadResult.secure_url,
       fileUrl: uploadResult.secure_url,
       fileType: extension.toUpperCase(),
-      sizeKB: Math.round(file.size / 1024),
+      sizeKB: Math.round(optimized.optimizedBytes / 1024),
+      originalSizeKB: Math.round(optimized.originalBytes / 1024),
+      savedPercent: optimized.savedPercent,
+      optimized: optimized.optimized,
     });
   } catch (error) {
     console.error("Cloudinary upload failed:", error);

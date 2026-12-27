@@ -1,5 +1,6 @@
 "use client";
 
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -64,7 +65,9 @@ function toForm(album: GalleryAlbum): GalleryForm {
   };
 }
 
+
 export default function GalleryManager() {
+  const confirm = useConfirm();
   const router = useRouter();
   const [albums, setAlbums] = useState<GalleryAlbum[]>([]);
   const [loading, setLoading] = useState(true);
@@ -208,7 +211,13 @@ export default function GalleryManager() {
   };
 
   const deleteAlbum = async (album: GalleryAlbum) => {
-    if (!window.confirm(`Delete "${album.title}"?`)) return;
+    const ok = await confirm({
+      title: "Delete gallery album?",
+      description: `Delete "${album.title}"?`,
+      confirmLabel: "Delete Album",
+      variant: "danger",
+    });
+    if (!ok) return;
     setError(null);
     try {
       const response = await fetch(

@@ -1,5 +1,6 @@
 "use client";
 
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -100,7 +101,9 @@ function toForm(timetable: TimetableRecord): TimetableForm {
   };
 }
 
+
 export default function TimetableManager() {
+  const confirm = useConfirm();
   const router = useRouter();
   const [timetables, setTimetables] = useState<TimetableRecord[]>([]);
   const [departments, setDepartments] = useState<DepartmentOption[]>([]);
@@ -278,7 +281,13 @@ export default function TimetableManager() {
   };
 
   const deleteTimetable = async (timetable: TimetableRecord) => {
-    if (!window.confirm(`Delete the ${timetable.department.code} semester ${timetable.semester} timetable?`)) return;
+    const ok = await confirm({
+      title: "Delete timetable?",
+      description: `Delete the ${timetable.department.code} semester ${timetable.semester} timetable?`,
+      confirmLabel: "Delete Timetable",
+      variant: "danger",
+    });
+    if (!ok) return;
     setError(null);
     try {
       const response = await fetch(

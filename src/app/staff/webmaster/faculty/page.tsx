@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { FacultyGridAvatar } from "@/components/faculty/FacultyGridAvatar";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import {
   FACULTY_DESIGNATION_SUGGESTIONS,
   FACULTY_ROLE_OPTIONS,
@@ -80,6 +81,7 @@ const INITIAL_FORM = {
 
 export default function WebmasterFacultyPage() {
   const router = useRouter();
+  const confirm = useConfirm();
   const [facultyList, setFacultyList] = useState<FacultyRosterItem[]>([]);
   const [departments, setDepartments] = useState<DepartmentOption[]>([]);
   const [loading, setLoading] = useState(true);
@@ -351,11 +353,13 @@ export default function WebmasterFacultyPage() {
   };
 
   const handleDelete = async (member: FacultyRosterItem) => {
-    if (
-      !window.confirm(
-        `Remove faculty profile for ${member.fullName} (${member.employeeId})? If they have active tickets, suspend the profile instead.`
-      )
-    ) {
+    const ok = await confirm({
+      title: "Remove faculty profile?",
+      description: `Remove faculty profile for ${member.fullName} (${member.employeeId})? If they have active tickets, suspend the profile instead.`,
+      confirmLabel: "Remove Profile",
+      variant: "danger",
+    });
+    if (!ok) {
       return;
     }
 

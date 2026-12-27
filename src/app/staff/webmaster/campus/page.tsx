@@ -23,6 +23,7 @@ import {
   Clock,
   Link as LinkIcon,
 } from "lucide-react";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 interface CampusFeatureItem {
   id: string;
@@ -92,6 +93,7 @@ const DAYS_OF_WEEK = [
 ];
 
 export default function CampusFacilitiesManager() {
+  const confirm = useConfirm();
   const [activeTab, setActiveTab] = useState<"FEATURES" | "HOSTELS" | "MESS">("FEATURES");
   const [loading, setLoading] = useState(true);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -341,7 +343,13 @@ export default function CampusFacilitiesManager() {
   };
 
   const handleDeleteFeature = async (id: string, name: string) => {
-    if (!confirm(`Delete "${name}"? This removes its dedicated public page.`)) return;
+    const ok = await confirm({
+      title: "Delete campus feature?",
+      description: `Delete "${name}"? This removes its dedicated public page.`,
+      confirmLabel: "Delete",
+      variant: "danger",
+    });
+    if (!ok) return;
 
     try {
       const res = await fetch(`/api/staff/webmaster/campus?type=feature&id=${id}`, {

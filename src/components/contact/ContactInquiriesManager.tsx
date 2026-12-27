@@ -22,6 +22,7 @@ import {
   Phone,
   Save,
 } from "lucide-react";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 interface InquiryRecord {
   id: string;
@@ -42,6 +43,7 @@ interface HelplineItem {
 }
 
 export default function ContactInquiriesManager() {
+  const confirm = useConfirm();
   const [activeTab, setActiveTab] = useState<"inquiries" | "settings">("inquiries");
   const [inquiries, setInquiries] = useState<InquiryRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -165,7 +167,13 @@ export default function ContactInquiriesManager() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to remove this inquiry?")) return;
+    const ok = await confirm({
+      title: "Remove inquiry?",
+      description: "Are you sure you want to remove this inquiry?",
+      confirmLabel: "Remove",
+      variant: "danger",
+    });
+    if (!ok) return;
 
     try {
       const res = await fetch(`/api/staff/webmaster/contact?id=${id}`, {

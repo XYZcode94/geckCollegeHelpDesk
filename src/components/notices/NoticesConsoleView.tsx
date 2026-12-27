@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import { fetcher } from "@/lib/api-client";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { useToast } from "@/components/ui/ToastProvider";
 import { NoticeComposerModal } from "@/components/notices/NoticeComposerModal";
 import {
   BellRing,
@@ -25,6 +27,8 @@ interface Props {
 }
 
 export function NoticesConsoleView({ initialMetrics, initialNotices }: Props) {
+  const confirm = useConfirm();
+  const toast = useToast();
   const [metrics, setMetrics] = useState<NoticeMetrics>(initialMetrics);
   const [notices, setNotices] = useState<CampusNoticeItem[]>(initialNotices);
   const [searchQuery, setSearchQuery] = useState("");
@@ -53,7 +57,13 @@ export function NoticesConsoleView({ initialMetrics, initialNotices }: Props) {
   };
 
   const handleDeleteNotice = async (noticeId: string, title: string) => {
-    if (!window.confirm(`Delete circular "${title}"? This will purge edge cache immediately.`)) {
+    const ok = await confirm({
+      title: "Delete notice circular?",
+      description: `Delete circular "${title}"? This will purge edge cache immediately.`,
+      confirmLabel: "Delete Notice",
+      variant: "danger",
+    });
+    if (!ok) {
       return;
     }
 
@@ -71,8 +81,9 @@ export function NoticesConsoleView({ initialMetrics, initialNotices }: Props) {
         totalNotices: Math.max(0, prev.totalNotices - 1),
         activeNotices: Math.max(0, prev.activeNotices - 1),
       }));
+      toast.success(`Deleted circular "${title}".`);
     } catch (err: any) {
-      alert(err.message || "Failed to delete notice.");
+      toast.error(err.message || "Failed to delete notice.");
     } finally {
       setDeletingId(null);
     }

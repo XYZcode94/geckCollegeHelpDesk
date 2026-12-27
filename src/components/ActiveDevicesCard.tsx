@@ -12,6 +12,8 @@ import {
   Smartphone,
   Trash2,
 } from "lucide-react";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { useToast } from "@/components/ui/ToastProvider";
 
 interface ActiveDevice {
   id: string;
@@ -45,6 +47,8 @@ export default function ActiveDevicesCard({
   redirectOnLogout?: string;
 }) {
   const router = useRouter();
+  const confirm = useConfirm();
+  const toast = useToast();
   const [devices, setDevices] = useState<ActiveDevice[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -76,11 +80,14 @@ export default function ActiveDevicesCard({
   }, [loadDevices]);
 
   const handleRevokeOne = async (device: ActiveDevice) => {
-    const ok = window.confirm(
-      device.isCurrent
-        ? "Sign out of this device?"
-        : `Remove "${device.deviceName}" from active sessions?`
-    );
+    const ok = await confirm({
+      title: device.isCurrent ? "Sign out of this device?" : "Remove active session?",
+      description: device.isCurrent
+        ? "You will be signed out of this browser and redirected to login."
+        : `Remove "${device.deviceName}" from active sessions?`,
+      confirmLabel: device.isCurrent ? "Sign Out" : "Remove",
+      variant: "danger",
+    });
     if (!ok) return;
 
     setBusyId(device.id);
@@ -94,11 +101,13 @@ export default function ActiveDevicesCard({
         throw new Error(data.message || "Could not sign out device.");
       }
       if (data.loggedOutCurrent) {
+        toast.info("Signed out of this device.");
         router.push(redirectOnLogout);
         router.refresh();
         return;
       }
       setDevices((prev) => prev.filter((d) => d.id !== device.id));
+      toast.success(`Removed "${device.deviceName}" from active sessions.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to remove device.");
     } finally {
@@ -107,9 +116,13 @@ export default function ActiveDevicesCard({
   };
 
   const handleLogoutAll = async () => {
-    const ok = window.confirm(
-      "Log out from ALL active devices (web browsers and mobile apps)? You will need to sign in again everywhere."
-    );
+    const ok = await confirm({
+      title: "Log out from all devices?",
+      description:
+        "Log out from ALL active devices (web browsers and mobile apps)? You will need to sign in again everywhere.",
+      confirmLabel: "Log Out Everywhere",
+      variant: "danger",
+    });
     if (!ok) return;
 
     setLoggingOutAll(true);
@@ -119,6 +132,7 @@ export default function ActiveDevicesCard({
       if (!res.ok || !data.success) {
         throw new Error(data.message || "Failed to log out from all devices.");
       }
+      toast.success("Logged out from all active devices.");
       router.push(redirectOnLogout);
       router.refresh();
     } catch (err) {

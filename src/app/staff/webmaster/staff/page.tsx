@@ -23,6 +23,7 @@ import {
   UserCog,
   X,
 } from "lucide-react";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import {
   STAFF_CATEGORY_PRESETS,
   type EmploymentTypeOption,
@@ -66,6 +67,7 @@ const INITIAL_FORM = {
 };
 
 export default function WebmasterStaffPage() {
+  const confirm = useConfirm();
   const router = useRouter();
   const [staffList, setStaffList] = useState<StaffRosterItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -299,7 +301,13 @@ export default function WebmasterStaffPage() {
       setBanner({ type: "error", text: "Root administrator cannot be deleted." });
       return;
     }
-    if (!window.confirm(`Permanently remove ${member.fullName} (${member.employeeId})?`)) {
+    const ok = await confirm({
+      title: "Remove staff account?",
+      description: `Permanently remove ${member.fullName} (${member.employeeId})?`,
+      confirmLabel: "Remove Account",
+      variant: "danger",
+    });
+    if (!ok) {
       return;
     }
     setMutatingId(member.id);
