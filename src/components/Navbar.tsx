@@ -32,7 +32,48 @@ import {
   Info,
   Images,
   Smartphone,
+  History,
+  MapPin,
+  Award,
+  Cpu,
+  Zap,
+  Cog,
+  Radio,
 } from "lucide-react";
+
+function getAboutIcon(href: string) {
+  switch (href) {
+    case "/about/history":
+      return History;
+    case "/about/principals-message":
+      return User;
+    case "/about/vision-mission":
+      return Compass;
+    case "/about/administration":
+      return ShieldCheck;
+    case "/about/affiliation":
+      return Award;
+    case "/about/allotment-surrender":
+      return FileSpreadsheet;
+    case "/about/visit-us":
+      return MapPin;
+    case "/about/contact-us":
+      return Phone;
+    case "/about/about-logo":
+      return Images;
+    default:
+      return Info;
+  }
+}
+
+function getDeptIcon(code?: string) {
+  const c = (code || "").toUpperCase();
+  if (c.includes("CSE") || c.includes("AI") || c.includes("IT")) return Cpu;
+  if (c.includes("ECE") || c.includes("ETC")) return Radio;
+  if (c.includes("EE") || c.includes("ELE")) return Zap;
+  if (c.includes("ME")) return Cog;
+  return Building2;
+}
 
 interface StudentSession {
   id: string;
@@ -478,17 +519,23 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
 
             {mobileAboutOpen && (
               <div className="border-t border-border px-2 py-1.5 space-y-1 bg-muted/20">
-                {ABOUT_LINKS.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={closeMobileMenu}
-                    className="flex min-h-11 items-center justify-between px-3 py-2.5 rounded-xl text-xs hover:bg-muted/60 text-foreground transition-colors"
-                  >
-                    <span>{link.name}</span>
-                    <ArrowRight className="h-3 w-3 text-muted-foreground opacity-60" />
-                  </Link>
-                ))}
+                {ABOUT_LINKS.map((link) => {
+                  const Icon = getAboutIcon(link.href);
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={closeMobileMenu}
+                      className="flex min-h-11 items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-xs hover:bg-muted/60 text-foreground transition-colors"
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
+                        <span className="truncate">{link.name}</span>
+                      </span>
+                      <ArrowRight className="h-3 w-3 shrink-0 text-muted-foreground opacity-60" />
+                    </Link>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -510,19 +557,25 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
 
               {mobileDeptOpen && (
                 <div className="border-t border-border px-2 py-1.5 space-y-1 bg-muted/20">
-                  {departments.map((dept) => (
-                    <Link
-                      key={dept.href}
-                      href={dept.href}
-                      onClick={closeMobileMenu}
-                      className="flex min-h-11 items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs hover:bg-muted/60 text-foreground transition-colors"
-                    >
-                      <span className="min-w-0 truncate">{dept.name}</span>
-                      <span className="font-mono text-[9px] bg-background px-1.5 py-0.5 rounded border border-border font-bold text-muted-foreground shrink-0">
-                        {dept.code}
-                      </span>
-                    </Link>
-                  ))}
+                  {departments.map((dept) => {
+                    const Icon = getDeptIcon(dept.code);
+                    return (
+                      <Link
+                        key={dept.href}
+                        href={dept.href}
+                        onClick={closeMobileMenu}
+                        className="flex min-h-11 items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs hover:bg-muted/60 text-foreground transition-colors"
+                      >
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
+                          <span className="min-w-0 truncate">{dept.name}</span>
+                        </span>
+                        <span className="font-mono text-[9px] bg-background px-1.5 py-0.5 rounded border border-border font-bold text-muted-foreground shrink-0">
+                          {dept.code}
+                        </span>
+                      </Link>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -620,21 +673,27 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
               {aboutDropdownOpen && (
                 <div className="absolute left-0 top-full pt-1.5 w-64 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
                   <div className="rounded-2xl border border-border bg-card p-1.5 shadow-xl max-h-96 overflow-y-auto">
-                    {ABOUT_LINKS.map((item) => (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => setAboutDropdownOpen(false)}
-                        className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors ${
-                          pathname === item.href
-                            ? "bg-primary/10 text-primary font-semibold"
-                            : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                        }`}
-                      >
-                        <span>{item.name}</span>
-                        <span className="text-xs opacity-60">»</span>
-                      </Link>
-                    ))}
+                    {ABOUT_LINKS.map((item) => {
+                      const Icon = getAboutIcon(item.href);
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setAboutDropdownOpen(false)}
+                          className={`flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-xs transition-colors ${
+                            pathname === item.href
+                              ? "bg-primary/10 text-primary font-semibold"
+                              : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
+                            <span className="truncate">{item.name}</span>
+                          </span>
+                          <span className="text-xs opacity-60 shrink-0">»</span>
+                        </Link>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -693,19 +752,25 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
                 {deptDropdownOpen && (
                   <div className="absolute left-0 top-full pt-1.5 w-64 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
                     <div className="rounded-2xl border border-border bg-card p-1.5 shadow-xl max-h-80 overflow-y-auto">
-                      {departments.map((dept) => (
-                        <Link
-                          key={dept.href}
-                          href={dept.href}
-                          onClick={() => setDeptDropdownOpen(false)}
-                          className="flex items-center justify-between px-3 py-2 rounded-xl text-xs text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-                        >
-                          <span className="font-medium">{dept.name}</span>
-                          <span className="font-mono text-[9px] font-bold bg-muted px-1.5 py-0.5 rounded border border-border text-foreground">
-                            {dept.code}
-                          </span>
-                        </Link>
-                      ))}
+                      {departments.map((dept) => {
+                        const Icon = getDeptIcon(dept.code);
+                        return (
+                          <Link
+                            key={dept.href}
+                            href={dept.href}
+                            onClick={() => setDeptDropdownOpen(false)}
+                            className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+                          >
+                            <span className="flex items-center gap-2.5 min-w-0">
+                              <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
+                              <span className="font-medium truncate">{dept.name}</span>
+                            </span>
+                            <span className="font-mono text-[9px] font-bold bg-muted px-1.5 py-0.5 rounded border border-border text-foreground shrink-0">
+                              {dept.code}
+                            </span>
+                          </Link>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
