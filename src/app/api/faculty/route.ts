@@ -41,6 +41,8 @@ export async function GET(request: Request) {
         office: item.office,
         bio: item.bio,
         isRegistered: item.isRegistered,
+        verificationStatus: item.verificationStatus,
+        accountStatus: item.accountStatus,
         department: item.department,
         photoUrl: item.photoUrl,
       }));

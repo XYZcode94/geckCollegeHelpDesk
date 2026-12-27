@@ -41,6 +41,8 @@ export interface CanonicalFacultyRecord {
   office: string | null;
   bio: string | null;
   isRegistered: boolean;
+  verificationStatus: string;
+  accountStatus: string;
   department: {
     id: string;
     code: string;
@@ -141,7 +143,9 @@ export async function getCanonicalFacultyDirectory(): Promise<CanonicalFacultyRe
       phone,
       office,
       bio,
-      isRegistered: true,
+      isRegistered: s.verificationStatus === "APPROVED" && s.status === "ACTIVE",
+      verificationStatus: s.verificationStatus,
+      accountStatus: s.status,
       department: dept,
       photoUrl: effectivePhotoUrl,
     };
