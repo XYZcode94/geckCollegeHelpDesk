@@ -296,6 +296,11 @@ export default function WebmasterFacultyPage() {
     setModalError(null);
     setBanner(null);
 
+    if (photoUploading) {
+      setModalError("Please wait for the photo upload to finish before saving.");
+      return;
+    }
+
     if (!formData.fullName.trim() || !formData.email.trim() || !formData.departmentId) {
       setModalError("Full Name, Official Email, and Assigned Department are required.");
       return;
@@ -915,19 +920,25 @@ export default function WebmasterFacultyPage() {
               <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 pt-4 border-t border-border">
                 <button
                   type="button"
-                  disabled={saving}
+                  disabled={saving || photoUploading}
                   onClick={() => setIsModalOpen(false)}
-                  className="w-full sm:w-auto min-h-11 sm:min-h-0 rounded-xl px-4 py-2 bg-muted text-muted-foreground hover:text-foreground font-bold cursor-pointer disabled:opacity-50"
+                  className="w-full sm:w-auto min-h-11 sm:min-h-0 rounded-xl px-4 py-2 bg-muted text-muted-foreground hover:text-foreground font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={saving}
-                  className="w-full sm:w-auto min-h-11 sm:min-h-0 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2 bg-primary text-primary-foreground font-bold shadow-xs hover:opacity-90 cursor-pointer disabled:opacity-60"
+                  disabled={saving || photoUploading}
+                  className="w-full sm:w-auto min-h-11 sm:min-h-0 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2 bg-primary text-primary-foreground font-bold shadow-xs hover:opacity-90 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  <span>{saving ? "Saving to Database..." : "Save Faculty Profile"}</span>
+                  {(saving || photoUploading) && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  <span>
+                    {photoUploading
+                      ? "Uploading Photo..."
+                      : saving
+                        ? "Saving to Database..."
+                        : "Save Faculty Profile"}
+                  </span>
                 </button>
               </div>
             </form>

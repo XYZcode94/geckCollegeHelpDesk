@@ -1,8 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { resolveFacultyPhoto } from "@/lib/facultyPhotoResolver";
-import { getLegacyFacultyPhoto } from "@/data/facultyPhotoRegistry";
 
 interface FacultyAvatarProps {
   personalPhotoUrl?: string | null;
@@ -12,49 +10,44 @@ interface FacultyAvatarProps {
   className?: string;
 }
 
+function resolveAuthoritativePhoto(
+  personalPhotoUrl?: string | null,
+  defaultPhotoUrl?: string | null
+): string | null {
+  const personal = personalPhotoUrl?.trim();
+  if (personal) return personal;
+  const institutional = defaultPhotoUrl?.trim();
+  if (institutional) return institutional;
+  return null;
+}
+
 export function FacultyAvatar({
   personalPhotoUrl,
   defaultPhotoUrl,
-  stableId,
   fullName,
   className = "h-20 w-20 sm:h-24 sm:w-24",
 }: FacultyAvatarProps) {
-  const resolved = resolveFacultyPhoto({
-    personalPhotoUrl,
-    defaultPhotoUrl,
-    stableId,
-  });
+  const initialSrc = resolveAuthoritativePhoto(personalPhotoUrl, defaultPhotoUrl);
 
-  const [currentSrc, setCurrentSrc] = useState<string | null>(resolved.effectivePhotoUrl);
+  const [currentSrc, setCurrentSrc] = useState<string | null>(initialSrc);
   const [hasFailed, setHasFailed] = useState(false);
 
   useEffect(() => {
-    const updated = resolveFacultyPhoto({
-      personalPhotoUrl,
-      defaultPhotoUrl,
-      stableId,
-    });
-    setCurrentSrc(updated.effectivePhotoUrl);
+    setCurrentSrc(resolveAuthoritativePhoto(personalPhotoUrl, defaultPhotoUrl));
     setHasFailed(false);
-  }, [personalPhotoUrl, defaultPhotoUrl, stableId]);
+  }, [personalPhotoUrl, defaultPhotoUrl]);
 
   const handleError = () => {
-    const legacyPhoto = getLegacyFacultyPhoto(stableId);
+    const cleanPersonal = personalPhotoUrl?.trim() || null;
+    const cleanDefault = defaultPhotoUrl?.trim() || null;
 
-    // Cascading failure steps:
-    // 1. Personal failed -> try institutional default
-    if (currentSrc === personalPhotoUrl && defaultPhotoUrl) {
-      setCurrentSrc(defaultPhotoUrl);
+    // 1. Personal failed -> try institutional default if distinct
+    if (currentSrc === cleanPersonal && cleanDefault && cleanDefault !== cleanPersonal) {
+      setCurrentSrc(cleanDefault);
       return;
     }
 
-    // 2. Default failed (or personal failed without a default) -> try legacy mapping
-    if (currentSrc !== legacyPhoto && legacyPhoto) {
-      setCurrentSrc(legacyPhoto);
-      return;
-    }
-
-    // 3. All sources exhausted or failed -> display initial badge
+    // 2. All database photo sources exhausted or failed -> display initial badge
     setHasFailed(true);
   };
 

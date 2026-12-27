@@ -1,5 +1,4 @@
 import prisma from "@/lib/prisma";
-import { resolveFacultyPhoto } from "@/lib/facultyPhotoResolver";
 
 const GENERIC_PLACEHOLDER_SPECS = new Set([
   "engineering instruction & research",
@@ -116,12 +115,10 @@ export async function getCanonicalFacultyDirectory(): Promise<CanonicalFacultyRe
     const bio = matchedFm?.bio?.trim() || null;
     const phone = s.phone?.trim() || matchedFm?.phone?.trim() || null;
 
-    const { effectivePhotoUrl } = resolveFacultyPhoto({
-      personalPhotoUrl: s.avatarUrl || null,
-      defaultPhotoUrl: matchedFm?.defaultPhotoUrl || null,
-      stableId: s.employeeId || matchedFm?.facultyCode || null,
-      email: emailLower,
-    });
+    const effectivePhotoUrl =
+      s.avatarUrl?.trim() ||
+      matchedFm?.defaultPhotoUrl?.trim() ||
+      null;
 
     const aliases = new Set<string>(
       [

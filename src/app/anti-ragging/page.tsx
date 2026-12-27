@@ -1,7 +1,6 @@
 import React from "react";
 import prisma from "@/lib/prisma";
 import { BackToHome } from "@/components/navigation/BackToHome";
-import { resolveFacultyPhoto } from "@/lib/facultyPhotoResolver";
 import { MemberAvatar } from "@/components/anti-ragging/MemberAvatar";
 import { createPageMetadata } from "@/lib/seo";
 import {
@@ -85,12 +84,11 @@ export default async function AntiRaggingPage() {
       item.id ||
       (cleanEmail ? cleanEmail.split("@")[0] : `IC-FAC-${idx + 1}`);
 
-    const { effectivePhotoUrl } = resolveFacultyPhoto({
-      personalPhotoUrl: registeredUser?.avatarUrl || fac?.staff?.avatarUrl || null,
-      defaultPhotoUrl: fac?.defaultPhotoUrl || null,
-      stableId,
-      email: cleanEmail,
-    });
+    const effectivePhotoUrl =
+      registeredUser?.avatarUrl?.trim() ||
+      fac?.staff?.avatarUrl?.trim() ||
+      fac?.defaultPhotoUrl?.trim() ||
+      null;
 
     return {
       id: item.id,

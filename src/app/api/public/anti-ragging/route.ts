@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { resolveFacultyPhoto } from "@/lib/facultyPhotoResolver";
 
 export const dynamic = "force-dynamic";
 
@@ -37,12 +36,11 @@ export async function GET() {
       const fac = item.faculty;
       const cleanEmail = (item.email || fac?.email || "").toLowerCase().trim();
       const matched = cleanEmail ? staffByEmail.get(cleanEmail) : undefined;
-      const { effectivePhotoUrl } = resolveFacultyPhoto({
-        personalPhotoUrl: matched?.avatarUrl || fac?.staff?.avatarUrl || null,
-        defaultPhotoUrl: fac?.defaultPhotoUrl || null,
-        stableId: fac?.facultyCode || matched?.employeeId || item.id,
-        email: cleanEmail,
-      });
+      const effectivePhotoUrl =
+        matched?.avatarUrl?.trim() ||
+        fac?.staff?.avatarUrl?.trim() ||
+        fac?.defaultPhotoUrl?.trim() ||
+        null;
 
       return {
         id: item.id,

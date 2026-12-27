@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { canManageFaculty } from "@/lib/faculty-authorization";
 import { ACADEMIC_FACULTY_ROLES } from "@/lib/directoryRoles";
-import { resolveFacultyPhoto } from "@/lib/facultyPhotoResolver";
 
 export const dynamic = "force-dynamic";
 
@@ -70,12 +69,14 @@ export async function GET(req: Request) {
     ]);
 
     const faculty = staffRows.map((row) => {
-      const resolved = resolveFacultyPhoto({
-        personalPhotoUrl: row.avatarUrl || null,
-        defaultPhotoUrl: row.facultyProfile?.defaultPhotoUrl || null,
-        stableId: row.employeeId || row.facultyProfile?.facultyCode || null,
-        email: row.email.trim().toLowerCase(),
-      });
+      const personalPhotoUrl = row.avatarUrl?.trim() || null;
+      const defaultPhotoUrl = row.facultyProfile?.defaultPhotoUrl?.trim() || null;
+      const effectivePhotoUrl = personalPhotoUrl || defaultPhotoUrl || null;
+      const photoSource: "PERSONAL" | "INSTITUTIONAL" | "INITIAL" = personalPhotoUrl
+        ? "PERSONAL"
+        : defaultPhotoUrl
+          ? "INSTITUTIONAL"
+          : "INITIAL";
 
       return {
         id: row.id,
@@ -89,9 +90,9 @@ export async function GET(req: Request) {
         employmentType: row.employmentType,
         phone: row.phone || row.facultyProfile?.phone || null,
         // Authoritative Staff.avatarUrl + resolved preview & source metadata
-        avatarUrl: row.avatarUrl || null,
-        effectivePhotoUrl: resolved.effectivePhotoUrl,
-        photoSource: resolved.source,
+        avatarUrl: personalPhotoUrl,
+        effectivePhotoUrl,
+        photoSource,
         primaryDepartmentId: row.primaryDepartmentId,
         primaryDepartment: row.primaryDepartment,
         isHeadOfDepartment: Boolean(row.headedDepartment) || row.role === "HOD",
