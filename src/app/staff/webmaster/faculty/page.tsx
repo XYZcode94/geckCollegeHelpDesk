@@ -18,8 +18,10 @@ import {
   Search,
   Shield,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
+import { FacultyGridAvatar } from "@/components/faculty/FacultyGridAvatar";
 import {
   FACULTY_DESIGNATION_SUGGESTIONS,
   FACULTY_ROLE_OPTIONS,
@@ -45,6 +47,9 @@ interface FacultyRosterItem {
   status: StaffStatusOption;
   employmentType?: string;
   phone: string | null;
+  avatarUrl?: string | null;
+  effectivePhotoUrl?: string | null;
+  photoSource?: "PERSONAL" | "INSTITUTIONAL" | "LEGACY" | "INITIAL";
   primaryDepartmentId: string | null;
   primaryDepartment: DepartmentOption | null;
   facultyCode?: string;
@@ -53,6 +58,9 @@ interface FacultyRosterItem {
   office?: string;
   bio?: string;
 }
+
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+const ALLOWED_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
 
 const INITIAL_FORM = {
   id: "",
@@ -67,6 +75,7 @@ const INITIAL_FORM = {
   bio: "",
   role: "FACULTY" as AcademicFacultyRole,
   status: "ACTIVE" as StaffStatusOption,
+  avatarUrl: null as string | null,
 };
 
 export default function WebmasterFacultyPage() {
@@ -87,6 +96,12 @@ export default function WebmasterFacultyPage() {
   const [selectedRole, setSelectedRole] = useState<"ALL" | AcademicFacultyRole>("ALL");
 
   const [formData, setFormData] = useState(INITIAL_FORM);
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const [photoMessage, setPhotoMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
+  const [photoSourceLabel, setPhotoSourceLabel] = useState<"PERSONAL" | "INSTITUTIONAL" | "LEGACY" | "INITIAL">("INITIAL");
+  const [avatarTouched, setAvatarTouched] = useState(false);
+  const fileInputRef = React.useRef<HTMLInputElement | null>(null);
 
   const loadFaculty = useCallback(async () => {
     try {
@@ -164,6 +179,10 @@ export default function WebmasterFacultyPage() {
 
   const openCreateModal = () => {
     setModalError(null);
+    setPhotoMessage(null);
+    setAvatarTouched(false);
+    setPhotoPreviewUrl(null);
+    setPhotoSourceLabel("INITIAL");
     setFormData({
       ...INITIAL_FORM,
       departmentId: departments[0]?.id || "",
@@ -173,6 +192,10 @@ export default function WebmasterFacultyPage() {
 
   const openEditModal = (member: FacultyRosterItem) => {
     setModalError(null);
+    setPhotoMessage(null);
+    setAvatarTouched(false);
+    setPhotoPreviewUrl(member.avatarUrl || member.effectivePhotoUrl || null);
+    setPhotoSourceLabel(member.photoSource || (member.avatarUrl ? "PERSONAL" : "INITIAL"));
     setFormData({
       id: member.id,
       fullName: member.fullName || "",
@@ -186,8 +209,84 @@ export default function WebmasterFacultyPage() {
       bio: member.bio || "",
       role: member.role === "HOD" ? "HOD" : "FACULTY",
       status: member.status === "SUSPENDED" ? "SUSPENDED" : "ACTIVE",
+      avatarUrl: member.avatarUrl || null,
     });
     setIsModalOpen(true);
+  };
+
+  const handlePhotoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setPhotoMessage(null);
+    if (!ALLOWED_PHOTO_TYPES.includes(file.type)) {
+      setPhotoMessage({
+        type: "error",
+        text: "Please select a JPEG, PNG, or WebP image file.",
+      });
+      return;
+    }
+    if (file.size > MAX_PHOTO_BYTES) {
+      setPhotoMessage({
+        type: "error",
+        text: "Photo exceeds the 5MB limit. Please choose a smaller image.",
+      });
+      return;
+    }
+
+    const localPreview = URL.createObjectURL(file);
+    setPhotoPreviewUrl(localPreview);
+    setPhotoUploading(true);
+
+    try {
+      const uploadForm = new FormData();
+      uploadForm.append("file", file);
+      uploadForm.append("folder", "faculty-avatars");
+
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: uploadForm,
+      });
+      const result = await res.json().catch(() => null);
+      if (!res.ok || !result?.success || !result?.url) {
+        setPhotoMessage({
+          type: "error",
+          text: result?.message || "Photo upload failed. Please try again.",
+        });
+        setPhotoPreviewUrl(formData.avatarUrl || null);
+        return;
+      }
+
+      setFormData((prev) => ({ ...prev, avatarUrl: String(result.url) }));
+      setPhotoPreviewUrl(String(result.url));
+      setPhotoSourceLabel("PERSONAL");
+      setAvatarTouched(true);
+      setPhotoMessage({
+        type: "success",
+        text: `Uploaded (${result.sizeKB} KB). Click "Save Faculty Profile" to apply.`,
+      });
+    } catch {
+      setPhotoMessage({
+        type: "error",
+        text: "Network error while uploading photo.",
+      });
+      setPhotoPreviewUrl(formData.avatarUrl || null);
+    } finally {
+      setPhotoUploading(false);
+      URL.revokeObjectURL(localPreview);
+    }
+  };
+
+  const handleRemovePhoto = () => {
+    setFormData((prev) => ({ ...prev, avatarUrl: null }));
+    setPhotoPreviewUrl(null);
+    setPhotoSourceLabel("INITIAL");
+    setAvatarTouched(true);
+    setPhotoMessage({
+      type: "success",
+      text: "Photo marked for removal. Click \"Save Faculty Profile\" to confirm.",
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -202,11 +301,29 @@ export default function WebmasterFacultyPage() {
 
     setSaving(true);
     try {
+      const payload: Record<string, unknown> = {
+        id: formData.id,
+        fullName: formData.fullName,
+        email: formData.email,
+        designation: formData.designation,
+        departmentId: formData.departmentId,
+        phone: formData.phone,
+        office: formData.office,
+        qualification: formData.qualification,
+        specialization: formData.specialization,
+        bio: formData.bio,
+        role: formData.role,
+        status: formData.status,
+      };
+      if (avatarTouched) {
+        payload.avatarUrl = formData.avatarUrl;
+      }
+
       const res = await fetch("/api/admin/faculty", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         cache: "no-store",
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
       const result = await res.json().catch(() => null);
 
@@ -425,11 +542,24 @@ export default function WebmasterFacultyPage() {
                   </div>
                 </div>
 
-                <div>
-                  <h3 className="text-base font-bold text-foreground">{member.fullName}</h3>
-                  <p className="text-[11px] font-mono text-muted-foreground mt-0.5">
-                    {member.employeeId} · <span className="break-all">{member.email}</span>
-                  </p>
+                <div className="flex items-start gap-3">
+                  <FacultyGridAvatar
+                    avatarUrl={member.effectivePhotoUrl || member.avatarUrl || null}
+                    name={member.fullName}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-base font-bold text-foreground truncate">{member.fullName}</h3>
+                    <p className="text-[11px] font-mono text-muted-foreground mt-0.5 break-all">
+                      {member.employeeId} · {member.email}
+                    </p>
+                    <span className="inline-block mt-1 text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                      {member.photoSource === "PERSONAL"
+                        ? "Photo: Uploaded"
+                        : member.photoSource === "LEGACY" || member.photoSource === "INSTITUTIONAL"
+                          ? "Photo: Legacy"
+                          : "Photo: None"}
+                    </span>
+                  </div>
                 </div>
 
                 {member.primaryDepartment && (
@@ -541,6 +671,81 @@ export default function WebmasterFacultyPage() {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+              {/* Authoritative Faculty Photo Upload (Staff.avatarUrl) */}
+              <div className="rounded-2xl border border-border bg-muted/30 p-4 flex flex-col sm:flex-row sm:items-center gap-4">
+                <FacultyGridAvatar
+                  avatarUrl={photoPreviewUrl}
+                  name={formData.fullName || "Faculty"}
+                />
+                <div className="flex-1 min-w-0 space-y-1.5">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-bold text-foreground">Official Faculty Photo</span>
+                    <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-background border border-border text-muted-foreground">
+                      {photoUploading
+                        ? "Uploading..."
+                        : photoSourceLabel === "PERSONAL"
+                          ? "Staff.avatarUrl"
+                          : photoSourceLabel === "LEGACY" || photoSourceLabel === "INSTITUTIONAL"
+                            ? "Legacy Photo"
+                            : "No Photo"}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">
+                    JPEG, PNG, or WebP · Max 5 MB. Stored strictly against this Staff account ID.
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handlePhotoSelect}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      disabled={photoUploading || saving}
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-primary/10 border border-primary/25 px-3 py-1.5 text-[11px] font-bold text-primary hover:bg-primary/15 cursor-pointer disabled:opacity-50"
+                    >
+                      {photoUploading ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Upload className="h-3.5 w-3.5" />
+                      )}
+                      <span>
+                        {photoUploading
+                          ? "Uploading..."
+                          : photoPreviewUrl
+                            ? "Replace Photo"
+                            : "Upload Photo"}
+                      </span>
+                    </button>
+                    {(photoPreviewUrl || formData.avatarUrl) && (
+                      <button
+                        type="button"
+                        disabled={photoUploading || saving}
+                        onClick={handleRemovePhoto}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500/10 border border-rose-500/25 px-3 py-1.5 text-[11px] font-bold text-rose-600 hover:bg-rose-500/15 cursor-pointer disabled:opacity-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>Remove Photo</span>
+                      </button>
+                    )}
+                  </div>
+                  {photoMessage && (
+                    <p
+                      className={`text-[11px] font-medium pt-0.5 ${
+                        photoMessage.type === "success"
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-rose-600 dark:text-rose-400"
+                      }`}
+                    >
+                      {photoMessage.text}
+                    </p>
+                  )}
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="font-bold block mb-1">Full Name *</label>

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { v2 as cloudinary } from "cloudinary";
 import { getAuthorizedStaff } from "@/lib/authorization";
 import { getStudentSession } from "@/lib/auth";
+import { getDirectoryActor } from "@/lib/faculty-authorization";
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -20,7 +21,15 @@ const ALLOWED_MIMES = [
   "text/plain",
 ];
 
+const ALLOWED_IMAGE_MIMES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/jpg",
+];
+
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
+const MAX_FACULTY_AVATAR_BYTES = 5 * 1024 * 1024;
 const PROJECT_ROOT_FOLDER = "college-portal";
 
 export async function POST(request: Request) {
@@ -78,6 +87,26 @@ export async function POST(request: Request) {
       ]);
       if (!staffAuth && !studentSession) {
         return NextResponse.json({ success: false, message: "Authentication required." }, { status: 401 });
+      }
+    } else if (uploadFolder === "faculty-avatars") {
+      const actor = await getDirectoryActor(request);
+      if (!actor) {
+        return NextResponse.json(
+          { success: false, message: "Administrative or Webmaster authorization required." },
+          { status: 403 }
+        );
+      }
+      if (file && !ALLOWED_IMAGE_MIMES.includes(file.type)) {
+        return NextResponse.json(
+          { success: false, message: "Faculty photos must be JPEG, PNG, or WebP images." },
+          { status: 400 }
+        );
+      }
+      if (file && file.size > MAX_FACULTY_AVATAR_BYTES) {
+        return NextResponse.json(
+          { success: false, message: "Faculty photo exceeds the 5MB size limit." },
+          { status: 400 }
+        );
       }
     } else if (uploadFolder === "avatars") {
       const [staffAuth, studentSession] = await Promise.all([

@@ -42,7 +42,6 @@ export async function GET() {
         defaultPhotoUrl: fac?.defaultPhotoUrl || null,
         stableId: fac?.facultyCode || matched?.employeeId || item.id,
         email: cleanEmail,
-        fullName: fac?.fullName || `Committee Member ${idx + 1}`,
       });
 
       return {

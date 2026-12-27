@@ -90,7 +90,6 @@ export default async function AntiRaggingPage() {
       defaultPhotoUrl: fac?.defaultPhotoUrl || null,
       stableId,
       email: cleanEmail,
-      fullName: facultyName,
     });
 
     return {

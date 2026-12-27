@@ -78,14 +78,12 @@ export async function getCanonicalFacultyDirectory(): Promise<CanonicalFacultyRe
   ]);
 
   const fmByEmail = new Map<string, (typeof facultyMembers)[number]>();
-  const fmByName = new Map<string, (typeof facultyMembers)[number]>();
   const allFmAliasesByName = new Map<string, string[]>();
   for (const fm of facultyMembers) {
     const eKey = fm.email.trim().toLowerCase();
     if (eKey && !fmByEmail.has(eKey)) fmByEmail.set(eKey, fm);
     const nKey = normalizeKey(fm.fullName);
     if (nKey) {
-      if (!fmByName.has(nKey)) fmByName.set(nKey, fm);
       const list = allFmAliasesByName.get(nKey) || [];
       list.push(fm.id, fm.facultyCode, eKey);
       allFmAliasesByName.set(nKey, list);
@@ -100,10 +98,10 @@ export async function getCanonicalFacultyDirectory(): Promise<CanonicalFacultyRe
 
   const records: CanonicalFacultyRecord[] = staffRows.map((s) => {
     const emailLower = s.email.trim().toLowerCase();
+    // Match strictly by relational link or unique email — never by name alone
     const matchedFm =
       s.facultyProfile ||
       fmByEmail.get(emailLower) ||
-      fmByName.get(normalizeKey(s.fullName)) ||
       null;
 
     const dept =
@@ -123,7 +121,6 @@ export async function getCanonicalFacultyDirectory(): Promise<CanonicalFacultyRe
       defaultPhotoUrl: matchedFm?.defaultPhotoUrl || null,
       stableId: s.employeeId || matchedFm?.facultyCode || null,
       email: emailLower,
-      fullName: s.fullName,
     });
 
     const aliases = new Set<string>(

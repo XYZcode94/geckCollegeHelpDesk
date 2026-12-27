@@ -30,6 +30,42 @@ function normalizeStringArrayField(value: unknown): string {
   return "";
 }
 
+function sanitizeAvatarUrl(value: unknown): {
+  provided: boolean;
+  value: string | null;
+  error?: string;
+} {
+  if (value === undefined) {
+    return { provided: false, value: null };
+  }
+  if (value === null) {
+    return { provided: true, value: null };
+  }
+  if (typeof value !== "string") {
+    return { provided: true, value: null, error: "Invalid avatarUrl value." };
+  }
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return { provided: true, value: null };
+  }
+  const isLocalFacultyPath = /^\/faculty\/[a-zA-Z0-9._\-\s()%]+\.(jpg|jpeg|png|webp)$/i.test(trimmed);
+  let isSafeHttps = false;
+  try {
+    const parsed = new URL(trimmed);
+    isSafeHttps = parsed.protocol === "https:";
+  } catch {
+    isSafeHttps = false;
+  }
+  if (!isLocalFacultyPath && !isSafeHttps) {
+    return {
+      provided: true,
+      value: null,
+      error: "Faculty photo URL must be a valid HTTPS image URL or /faculty/ path.",
+    };
+  }
+  return { provided: true, value: trimmed };
+}
+
 async function generateUniqueEmployeeId(): Promise<string> {
   const year = new Date().getFullYear();
   const prefix = `EMP${year}-`;
@@ -82,7 +118,13 @@ async function saveFacultyProfile(req: Request) {
     role,
     status,
     employmentType,
+    avatarUrl,
   } = body as Record<string, unknown>;
+
+  const avatarCheck = sanitizeAvatarUrl(avatarUrl);
+  if (avatarCheck.error) {
+    return NextResponse.json({ success: false, error: avatarCheck.error }, { status: 400 });
+  }
 
   if (
     typeof fullName !== "string" ||
@@ -232,6 +274,7 @@ async function saveFacultyProfile(req: Request) {
             primaryDepartmentId: targetDept.id,
             phone: cleanPhone,
             role: cleanRole,
+            ...(avatarCheck.provided ? { avatarUrl: avatarCheck.value } : {}),
             ...(cleanStatus ? { status: cleanStatus } : {}),
             ...(cleanEmploymentType ? { employmentType: cleanEmploymentType } : {}),
           },
@@ -246,6 +289,7 @@ async function saveFacultyProfile(req: Request) {
             status: true,
             employmentType: true,
             phone: true,
+            avatarUrl: true,
             primaryDepartmentId: true,
           },
         })
@@ -258,6 +302,7 @@ async function saveFacultyProfile(req: Request) {
             department: targetDept.name,
             primaryDepartmentId: targetDept.id,
             phone: cleanPhone,
+            ...(avatarCheck.provided ? { avatarUrl: avatarCheck.value } : {}),
             passwordHash: passwordHash!,
             role: cleanRole,
             status: cleanStatus || "ACTIVE",
@@ -275,6 +320,7 @@ async function saveFacultyProfile(req: Request) {
             status: true,
             employmentType: true,
             phone: true,
+            avatarUrl: true,
             primaryDepartmentId: true,
           },
         });
@@ -426,6 +472,7 @@ async function saveFacultyProfile(req: Request) {
     revalidatePath(`/faculty/${saved.staffRecord.employeeId}`);
     revalidatePath(`/faculty/${saved.facultyMember.facultyCode}`);
     revalidatePath("/staff/webmaster/faculty");
+    revalidatePath("/anti-ragging");
     revalidatePath("/about");
   } catch {
     // Non-fatal outside request cache lifecycle

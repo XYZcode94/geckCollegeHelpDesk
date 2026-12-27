@@ -34,7 +34,7 @@ export function resolveFacultyPhoto(input: PhotoResolutionInput): ResolvedFacult
     };
   }
 
-  // 3. Match by stableId or email in the photo registry
+  // 3. Match strictly by stableId or email in the verified legacy photo registry
   const legacyPath =
     getLegacyFacultyPhoto(input.stableId) ||
     getLegacyFacultyPhoto(input.email?.toLowerCase().trim());
@@ -45,14 +45,7 @@ export function resolveFacultyPhoto(input: PhotoResolutionInput): ResolvedFacult
     };
   }
 
-  // 4. Fallback to public directory matching the faculty member's name
-  if (input.fullName && input.fullName.trim().length > 0) {
-    return {
-      effectivePhotoUrl: `/faculty/${input.fullName.trim()}.jpg`,
-      source: "LEGACY",
-    };
-  }
-
+  // Name-based filesystem guessing removed to prevent 404s and cross-faculty collisions.
   return {
     effectivePhotoUrl: null,
     source: "INITIAL",

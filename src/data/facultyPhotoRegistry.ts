@@ -217,11 +217,11 @@ export const LEGACY_FACULTY_PHOTO_MAP: Record<string, string> = {
   // =========================================================================
   // 6. BASIC SCIENCE & HUMANITIES (BSH)
   // =========================================================================
-  // Dr. Sandeep Agarwal
-  "emp-bsh-sande-1": "/faculty/Dr. Sandeep Agarwal.jpg",
-  "sandeepxag@yahoo.co.in": "/faculty/Dr. Sandeep Agarwal.jpg",
-  "sandeep.bsh@geckishanganj.ac.in": "/faculty/Dr. Sandeep Agarwal.jpg",
-  "dr-sandeep-agarwal": "/faculty/Dr. Sandeep Agarwal.jpg",
+  // Dr. Sandeep Agarwal (verified .png file on disk)
+  "emp-bsh-sande-1": "/faculty/Dr. Sandeep Agarwal.png",
+  "sandeepxag@yahoo.co.in": "/faculty/Dr. Sandeep Agarwal.png",
+  "sandeep.bsh@geckishanganj.ac.in": "/faculty/Dr. Sandeep Agarwal.png",
+  "dr-sandeep-agarwal": "/faculty/Dr. Sandeep Agarwal.png",
 
   // Dr. Shachi Ranjan Kumar
   "emp-bsh-shach-2": "/faculty/Dr. Shachi Ranjan Kumar.jpg",
@@ -233,7 +233,7 @@ export const LEGACY_FACULTY_PHOTO_MAP: Record<string, string> = {
   "emp-bsh-nilay-3": "/faculty/Prof. Nilay Das.jpeg",
   "nilay00061@gmail.com": "/faculty/Prof. Nilay Das.jpeg",
   "nilay.bsh@geckishanganj.ac.in": "/faculty/Prof. Nilay Das.jpeg",
-  "prof-nilay-das": "/faculty/Prof. Nilay Das.jpg",
+  "prof-nilay-das": "/faculty/Prof. Nilay Das.jpeg",
 
   // Dr. Md Ataur Rahman
   "emp-bsh-mdata-4": "/faculty/Dr. Md Ataur Rahman.jpg",
