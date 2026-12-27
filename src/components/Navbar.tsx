@@ -433,6 +433,19 @@ export const Navbar: React.FC<NavbarProps> = ({ initialDepartments = [] }) => {
               <FileSpreadsheet className="h-4 w-4 shrink-0" />
               <span>Exam Results</span>
             </Link>
+            <Link
+              href="/admission-help"
+              onClick={closeMobileMenu}
+              className={`col-span-2 flex min-h-11 items-center justify-between gap-2.5 p-3 rounded-xl border text-xs font-bold transition-colors ${
+                isActive("/admission-help") ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-foreground"
+              }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <FileCheck className="h-4 w-4 shrink-0 text-primary" />
+                <span>Admissions &amp; Verification Help</span>
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+            </Link>
           </div>
 
           <Link
