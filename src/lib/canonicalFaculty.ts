@@ -77,16 +77,9 @@ export async function getCanonicalFacultyDirectory(): Promise<CanonicalFacultyRe
   ]);
 
   const fmByEmail = new Map<string, (typeof facultyMembers)[number]>();
-  const allFmAliasesByName = new Map<string, string[]>();
   for (const fm of facultyMembers) {
     const eKey = fm.email.trim().toLowerCase();
     if (eKey && !fmByEmail.has(eKey)) fmByEmail.set(eKey, fm);
-    const nKey = normalizeKey(fm.fullName);
-    if (nKey) {
-      const list = allFmAliasesByName.get(nKey) || [];
-      list.push(fm.id, fm.facultyCode, eKey);
-      allFmAliasesByName.set(nKey, list);
-    }
   }
 
   const deptByName = new Map<string, (typeof departments)[number]>();
@@ -120,6 +113,7 @@ export async function getCanonicalFacultyDirectory(): Promise<CanonicalFacultyRe
       matchedFm?.defaultPhotoUrl?.trim() ||
       null;
 
+    // Strictly own relational identifiers only — never merge aliases across same-name faculty
     const aliases = new Set<string>(
       [
         s.id,
@@ -128,8 +122,6 @@ export async function getCanonicalFacultyDirectory(): Promise<CanonicalFacultyRe
         matchedFm?.id,
         matchedFm?.facultyCode,
         matchedFm?.email?.trim().toLowerCase(),
-        ...(allFmAliasesByName.get(normalizeKey(s.fullName)) || []),
-        normalizeKey(s.fullName),
       ].filter((v): v is string => Boolean(v && v.trim()))
     );
 
@@ -172,26 +164,37 @@ export async function findCanonicalFacultyByIdentifier(
   const normalized = normalizeKey(raw);
   const directory = await getCanonicalFacultyDirectory();
 
+  // Pass 1: Strict exact primary identifiers (id, staffId, facultyCode, email)
   for (const item of directory) {
     if (
       item.id.toLowerCase() === lower ||
       item.staffId.toLowerCase() === lower ||
       item.facultyCode.toLowerCase() === lower ||
-      item.email.toLowerCase() === lower ||
-      item.aliasIds.some((a) => a.toLowerCase() === lower || normalizeKey(a) === normalized)
+      item.email.toLowerCase() === lower
     ) {
       return item;
     }
   }
 
-  // Match slug forms like "prof-niraj-kumar" or email prefix before "@"
+  // Pass 2: Own relational alias IDs only (FacultyMember id / facultyCode / email)
+  for (const item of directory) {
+    if (item.aliasIds.some((a) => a.toLowerCase() === lower)) {
+      return item;
+    }
+  }
+
+  // Pass 3: Fallback slug, email prefix, or normalized full name match
   for (const item of directory) {
     const emailPrefix = item.email.split("@")[0]?.toLowerCase() || "";
     const slug = item.fullName
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
-    if (slug === lower || (emailPrefix && emailPrefix === lower)) {
+    if (
+      slug === lower ||
+      (emailPrefix && emailPrefix === lower) ||
+      (normalized && normalizeKey(item.fullName) === normalized)
+    ) {
       return item;
     }
   }
