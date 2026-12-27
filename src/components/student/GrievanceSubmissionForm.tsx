@@ -59,7 +59,7 @@ export function GrievanceSubmissionForm({ studentProfile }: Props) {
       if (category === "CLUBS") {
         params.append("clubName", clubName);
       }
-      const res = await fetch(`/api/grievances/resolve-routing?${params.toString()}`);
+      const res = await fetch(`/api/grievance/resolve-routing?${params.toString()}`);
       const data = await res.json();
       if (data.success && data.routing) {
         setRouting(data.routing);
