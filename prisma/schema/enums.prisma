@@ -21,8 +21,29 @@ enum StudentStatus {
 
 enum VerificationStatus {
   PENDING
+  UNDER_REVIEW
   APPROVED
   NEEDS_CORRECTION
+  REJECTED
+  CANCELLED
+}
+
+enum ApplicationAuditAction {
+  SUBMITTED
+  STUDENT_EDITED
+  UNDER_REVIEW
+  NEEDS_CORRECTION
+  APPROVED
+  ACCOUNT_CREATED
+  REJECTED
+  CANCELLED
+  RESTRICTION_CLEARED
+  ASSIGN_VERIFIER
+}
+
+enum EmailDeliveryStatus {
+  SENT
+  FAILED
 }
 
 enum StaffRole {

@@ -4,6 +4,7 @@ import { getAuthorizedStaff } from "@/lib/authorization";
 import { getStudentSession } from "@/lib/auth";
 import { getDirectoryActor } from "@/lib/faculty-authorization";
 import { optimizeUploadedMedia } from "@/lib/mediaOptimizer";
+import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -31,6 +32,11 @@ const ALLOWED_IMAGE_MIMES = [
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
 const MAX_FACULTY_AVATAR_BYTES = 5 * 1024 * 1024;
+const MAX_REGISTRATION_UPLOAD_BYTES = 5 * 1024 * 1024;
+const ALLOWED_REGISTRATION_DOC_MIMES = [
+  ...ALLOWED_IMAGE_MIMES,
+  "application/pdf",
+];
 const PROJECT_ROOT_FOLDER = "college-portal";
 
 export async function POST(request: Request) {
@@ -106,6 +112,40 @@ export async function POST(request: Request) {
       if (file && file.size > MAX_FACULTY_AVATAR_BYTES) {
         return NextResponse.json(
           { success: false, message: "Faculty photo exceeds the 5MB size limit." },
+          { status: 400 }
+        );
+      }
+    } else if (uploadFolder === "registration-photos") {
+      const ipLimit = await enforceRateLimit("otpVerifyIp", getClientIp(request));
+      if (!ipLimit.success) {
+        return rateLimitResponse(ipLimit, "Too many upload attempts. Please try again shortly.");
+      }
+      if (file && !ALLOWED_IMAGE_MIMES.includes(file.type)) {
+        return NextResponse.json(
+          { success: false, message: "Profile photo must be a JPEG, PNG, or WebP image." },
+          { status: 400 }
+        );
+      }
+      if (file && file.size > MAX_REGISTRATION_UPLOAD_BYTES) {
+        return NextResponse.json(
+          { success: false, message: "Profile photo exceeds the 5MB size limit." },
+          { status: 400 }
+        );
+      }
+    } else if (uploadFolder === "registration-docs") {
+      const ipLimit = await enforceRateLimit("otpVerifyIp", getClientIp(request));
+      if (!ipLimit.success) {
+        return rateLimitResponse(ipLimit, "Too many upload attempts. Please try again shortly.");
+      }
+      if (file && !ALLOWED_REGISTRATION_DOC_MIMES.includes(file.type)) {
+        return NextResponse.json(
+          { success: false, message: "Registration documents must be JPEG, PNG, WebP, or PDF files." },
+          { status: 400 }
+        );
+      }
+      if (file && file.size > MAX_REGISTRATION_UPLOAD_BYTES) {
+        return NextResponse.json(
+          { success: false, message: "Document exceeds the 5MB size limit." },
           { status: 400 }
         );
       }

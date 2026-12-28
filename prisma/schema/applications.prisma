@@ -1,0 +1,97 @@
+// Additive schema for the new Student Registration & Verification workflow.
+// Existing Student and Staff models remain completely unchanged.
+
+model PendingApplication {
+  id                    String             @id @default(cuid())
+  applicationRef        String             @unique
+  regNo                 String             @unique
+  rollNo                String             @unique
+  fullName              String
+  email                 String             @unique
+  // Non-unique so legitimate family-shared numbers (e.g. siblings) are never blocked
+  phone                 String?
+  gender                Gender
+  passwordHash          String
+  department            String
+  branch                String
+  admissionType         AdmissionType      @default(REGULAR)
+  admissionYear         Int
+  currentSemester       Int                @default(1)
+  academicYear          String
+  residenceType         ResidenceType      @default(DAY_SCHOLAR)
+  hostelName            String?
+  roomNumber            String?
+  currentAddress        String?
+  permanentAddress      String?
+  guardianName          String?
+  guardianPhone         String?
+  bloodGroup            String?
+  medicalIssues         String?
+  emergencyContact      String?
+  profileImage          String?
+  documents             Json?
+
+  status                VerificationStatus @default(PENDING)
+  flaggedFields         String[]           @default([])
+  staffRemarks          String?            @db.Text
+  rejectionReason       String?            @db.Text
+  reRegistrationBlocked Boolean            @default(false)
+
+  assignedVerifierId    String?
+  reviewedById          String?
+  reviewedByName        String?
+  reviewedAt            DateTime?
+
+  // Idempotent 1-to-1 link to the Student row created ONLY after staff approval
+  approvedStudentId     String?            @unique
+  accountCreatedAt      DateTime?
+
+  submittedAt           DateTime           @default(now())
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  auditLogs             VerificationAuditLog[]
+
+  @@index([status, department])
+  @@index([status, assignedVerifierId])
+  @@index([reRegistrationBlocked, rollNo])
+  @@index([reRegistrationBlocked, email])
+  @@index([phone])
+  @@index([submittedAt])
+}
+
+model VerificationAuditLog {
+  id            String                 @id @default(cuid())
+  applicationId String?
+  application   PendingApplication?    @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  targetType    String                 @default("APPLICATION")
+  targetId      String
+  action        ApplicationAuditAction
+  actorId       String?
+  actorName     String?
+  actorRole     String?
+  note          String?                @db.Text
+  changedFields String[]               @default([])
+  metadata      Json?
+  createdAt     DateTime               @default(now())
+
+  @@index([targetType, targetId, createdAt])
+  @@index([applicationId, createdAt])
+}
+
+model EmailNotificationLog {
+  id             String              @id @default(cuid())
+  dedupeKey      String              @unique
+  recipientEmail String
+  templateType   String
+  referenceId    String?
+  status         EmailDeliveryStatus
+  errorMessage   String?             @db.Text
+  attempts       Int                 @default(1)
+  sentAt         DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([referenceId, templateType])
+  @@index([status, createdAt])
+}

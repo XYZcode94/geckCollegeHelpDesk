@@ -101,6 +101,9 @@ export default function StudentSignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [profileImage, setProfileImage] = useState<string | null>(null);
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
   const [form, setForm] = useState<FormData>({
     fullName: "",
@@ -336,8 +339,47 @@ export default function StudentSignupPage() {
     }
   };
 
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setMessage({ type: "error", text: "Profile photo must be a JPEG, PNG, or WebP image." });
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setMessage({ type: "error", text: "Profile photo must be 5MB or smaller." });
+      return;
+    }
+    setPhotoUploading(true);
+    setMessage(null);
+    try {
+      const fd = new FormData();
+      fd.append("folder", "registration-photos");
+      fd.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Photo upload failed.");
+      }
+      setProfileImage(data.fileUrl || data.url);
+      setMessage({ type: "success", text: "Profile photo uploaded successfully." });
+    } catch (err) {
+      setMessage({
+        type: "error",
+        text: err instanceof Error ? err.message : "Could not upload profile photo.",
+      });
+    } finally {
+      setPhotoUploading(false);
+    }
+  };
+
   const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (photoUploading) {
+      setMessage({ type: "error", text: "Please wait for your profile photo upload to finish." });
+      return;
+    }
     if (!enteredOtp || enteredOtp.length !== 6) {
       setMessage({ type: "error", text: "Please enter the 6-digit confirmation code." });
       return;
@@ -348,27 +390,49 @@ export default function StudentSignupPage() {
 
     try {
       const { confirmPassword, ...submissionPayload } = form;
-      const res = await fetch("/api/auth/student", {
+      void confirmPassword;
+      const res = await fetch("/api/student/applications", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: "signup",
           ...submissionPayload,
+          profileImage: profileImage || undefined,
           otp: enteredOtp,
         }),
       });
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "Enrollment could not be completed.");
+        // Automatically jump to the failing step while preserving all entered values
+        if (
+          data.firstErrorStep &&
+          [1, 2, 3, 4].includes(Number(data.firstErrorStep))
+        ) {
+          setStep(Number(data.firstErrorStep) as SignupStep);
+        }
+        setMessage({
+          type: "error",
+          text: data.message || "Application could not be submitted.",
+        });
+        return;
       }
 
-      setMessage({ type: "success", text: "Verification successful! Account created. Redirecting to login..." });
+      const ref = data.application?.applicationRef;
+      setSubmittedRef(ref || "SUBMITTED");
+      setMessage({
+        type: "success",
+        text: `Application ${ref || ""} submitted for staff verification. Redirecting to status tracker...`,
+      });
       setTimeout(() => {
-        router.push("/student/login");
-      }, 1500);
-    } catch (err: any) {
-      setMessage({ type: "error", text: err.message });
+        router.push(
+          `/student/application-status?ref=${encodeURIComponent(ref || "")}&email=${encodeURIComponent(form.email.trim().toLowerCase())}`
+        );
+      }, 1400);
+    } catch (err) {
+      setMessage({
+        type: "error",
+        text: err instanceof Error ? err.message : "Network error while submitting application.",
+      });
     } finally {
       setLoading(false);
     }
@@ -387,9 +451,17 @@ export default function StudentSignupPage() {
             </span>
             Return to Login
           </Link>
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/20 bg-primary/10 text-primary text-xs font-bold tracking-wide uppercase font-mono">
-            <Sparkles className="h-3.5 w-3.5" />
-            Session: {form.academicYear}
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/student/application-status"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card text-foreground text-xs font-bold hover:border-primary/40 transition-colors"
+            >
+              Track Application →
+            </Link>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/20 bg-primary/10 text-primary text-xs font-bold tracking-wide uppercase font-mono">
+              <Sparkles className="h-3.5 w-3.5" />
+              Session: {form.academicYear}
+            </div>
           </div>
         </div>
 
@@ -468,10 +540,63 @@ export default function StudentSignupPage() {
                 className="space-y-6"
               >
                 <div className="border-b border-border/50 pb-3">
-                  <h2 className="text-sm font-bold text-foreground">Academic Identification & Degree</h2>
+                  <h2 className="text-sm font-bold text-foreground">Academic Identification &amp; Degree</h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
                     Enter credentials as allotted by BCECEB or State Technical Board.
                   </p>
+                </div>
+
+                {/* Profile Photo Upload (Optional, optimized to WebP via centralized uploader) */}
+                <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-muted/30 p-4">
+                  {profileImage ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={profileImage}
+                      alt="Profile preview"
+                      className="h-16 w-16 rounded-2xl object-cover border border-border shrink-0"
+                    />
+                  ) : (
+                    <div className="h-16 w-16 rounded-2xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
+                      <User className="h-6 w-6" />
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-[180px] space-y-1">
+                    <div className="text-xs font-bold text-foreground">
+                      Profile Photo (Optional)
+                    </div>
+                    <p className="text-[11px] text-muted-foreground">
+                      JPEG, PNG, or WebP · Max 5MB. Preserved through review and attached to your account upon approval.
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <label className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground cursor-pointer hover:opacity-90">
+                        {photoUploading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                        <span>
+                          {photoUploading
+                            ? "Uploading..."
+                            : profileImage
+                              ? "Replace Photo"
+                              : "Upload Photo"}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          disabled={photoUploading}
+                          onChange={handlePhotoUpload}
+                          className="sr-only"
+                        />
+                      </label>
+                      {profileImage && (
+                        <button
+                          type="button"
+                          disabled={photoUploading}
+                          onClick={() => setProfileImage(null)}
+                          className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/10 cursor-pointer"
+                        >
+                          <X className="h-3.5 w-3.5" /> Remove
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
 
                 <div className="grid sm:grid-cols-2 gap-4">
