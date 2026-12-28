@@ -65,7 +65,7 @@ const houseSchema = z.object({
   color: z.enum(HOUSE_COLORS),
   motto: z.string().trim().min(1).max(300),
   rosterPdfUrl: z.union([z.literal(""), safeLinkSchema]).nullable(),
-  galleryRedirectUrl: safeLinkSchema,
+  galleryRedirectUrl: z.union([z.literal(""), safeLinkSchema]),
   championshipHistory: z.array(historySchema).max(30),
 });
 

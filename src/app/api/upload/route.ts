@@ -76,6 +76,17 @@ export async function POST(request: Request) {
           { status: 400 }
         );
       }
+    } else if (uploadFolder === "sports-rosters") {
+      const auth = await getAuthorizedStaff();
+      if (!auth?.permissions.includes("sports-society.manage")) {
+        return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 403 });
+      }
+      if (file && (file.type !== "application/pdf" || !file.name.toLowerCase().endsWith(".pdf"))) {
+        return NextResponse.json(
+          { success: false, message: "House rosters must be uploaded as PDF files." },
+          { status: 400 }
+        );
+      }
     } else if (uploadFolder === "gallery") {
       const auth = await getAuthorizedStaff();
       if (!auth?.permissions.includes("gallery.manage")) {
