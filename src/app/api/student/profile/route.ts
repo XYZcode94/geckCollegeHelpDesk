@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getStudentSession } from "@/lib/auth";
+import { normalizeHouseSelection } from "@/lib/studentRegistration";
 
 const SAFE_STUDENT_SELECT = {
   id: true,
@@ -20,6 +21,7 @@ const SAFE_STUDENT_SELECT = {
   residenceType: true,
   hostelName: true,
   roomNumber: true,
+  house: true,
   currentAddress: true,
   permanentAddress: true,
   guardianName: true,
@@ -126,6 +128,7 @@ export async function PUT(request: Request) {
       phone,
       profileImage,
       roomNumber,
+      house,
       currentAddress,
       permanentAddress,
       guardianName,
@@ -147,6 +150,18 @@ export async function PUT(request: Request) {
       nextProfileImage = sanitized.value;
     }
 
+    let nextHouse: string | null | undefined = undefined;
+    if (house !== undefined) {
+      const checked = normalizeHouseSelection(house);
+      if (!checked.valid) {
+        return NextResponse.json(
+          { success: false, message: "Invalid house selection. Choose RED, BLUE, GREEN, YELLOW, or clear." },
+          { status: 400 }
+        );
+      }
+      nextHouse = checked.value;
+    }
+
     const toNullableString = (val: unknown) =>
       typeof val === "string" ? val.trim() || null : val === null ? null : undefined;
 
@@ -157,6 +172,7 @@ export async function PUT(request: Request) {
         ...(nextProfileImage !== undefined && { profileImage: nextProfileImage }),
         ...(phone !== undefined && { phone: toNullableString(phone) }),
         ...(roomNumber !== undefined && { roomNumber: toNullableString(roomNumber) }),
+        ...(nextHouse !== undefined && { house: nextHouse }),
         ...(currentAddress !== undefined && { currentAddress: toNullableString(currentAddress) }),
         ...(permanentAddress !== undefined && { permanentAddress: toNullableString(permanentAddress) }),
         ...(guardianName !== undefined && { guardianName: toNullableString(guardianName) }),

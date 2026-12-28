@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getStudentSession } from "@/lib/auth";
 import { ResidenceType } from "@prisma/client";
+import { normalizeHouseSelection } from "@/lib/studentRegistration";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,7 @@ export async function GET(request: Request) {
         residenceType: true,
         hostelName: true,
         roomNumber: true,
+        house: true,
         currentAddress: true,
         permanentAddress: true,
         guardianName: true,
@@ -124,6 +126,7 @@ export async function PUT(request: Request) {
       residenceType,
       hostelName,
       roomNumber,
+      house,
       currentAddress,
       permanentAddress,
       guardianName,
@@ -143,6 +146,18 @@ export async function PUT(request: Request) {
       resolvedResidence = cleanResidence as ResidenceType;
     }
 
+    let nextHouse: string | null | undefined = undefined;
+    if (house !== undefined) {
+      const checked = normalizeHouseSelection(house);
+      if (!checked.valid) {
+        return NextResponse.json(
+          { success: false, message: "Invalid house selection. Choose RED, BLUE, GREEN, YELLOW, or clear." },
+          { status: 400 }
+        );
+      }
+      nextHouse = checked.value;
+    }
+
     const updated = await prisma.student.update({
       where: { id: session.studentId },
       data: {
@@ -151,6 +166,7 @@ export async function PUT(request: Request) {
         residenceType: resolvedResidence,
         hostelName: sanitize(hostelName),
         roomNumber: sanitize(roomNumber),
+        ...(nextHouse !== undefined && { house: nextHouse }),
         currentAddress: sanitize(currentAddress),
         permanentAddress: sanitize(permanentAddress),
         guardianName: sanitize(guardianName),
@@ -177,6 +193,7 @@ export async function PUT(request: Request) {
         residenceType: true,
         hostelName: true,
         roomNumber: true,
+        house: true,
         currentAddress: true,
         permanentAddress: true,
         guardianName: true,

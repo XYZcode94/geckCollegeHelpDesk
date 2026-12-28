@@ -7,6 +7,7 @@ import BackToHome from "@/components/navigation/BackToHome";
 import { ChangeEmailModal } from "@/components/profile/ChangeEmailModal";
 import { ProfileSkeleton } from "@/components/profile/ProfileSkeleton";
 import { SemesterCorrectionCard } from "@/components/student/SemesterCorrectionCard";
+import { HouseSelector, HOUSE_OPTIONS } from "@/components/student/HouseSelector";
 import { VerificationStatusBanner } from "@/components/profile/VerificationStatusBanner";
 import ActiveDevicesCard from "@/components/ActiveDevicesCard";
 import ImageUploader from "@/components/ImageUploader";
@@ -73,6 +74,7 @@ interface StudentProfile {
   residenceType?: "HOSTELLER" | "DAY_SCHOLAR" | string;
   hostelName?: string | null;
   roomNumber?: string | null;
+  house?: string | null;
   guardianName?: string | null;
   guardianPhone?: string | null;
   currentAddress?: string | null;
@@ -244,6 +246,7 @@ export default function StudentProfilePage() {
         residenceType: editForm.residenceType || "DAY_SCHOLAR",
         hostelName: isHosteller ? editForm.hostelName?.trim() || null : null,
         roomNumber: isHosteller ? editForm.roomNumber?.trim() || null : null,
+        house: editForm.house || null,
         currentAddress: editForm.currentAddress?.trim() || null,
         permanentAddress: editForm.permanentAddress?.trim() || null,
         guardianName: editForm.guardianName?.trim() || null,
@@ -489,6 +492,32 @@ export default function StudentProfilePage() {
                     {profile.academicYear || "Current Academic Session"}
                   </span>
                 </div>
+
+                {/* Competition House */}
+                {(() => {
+                  const matchedHouse = HOUSE_OPTIONS.find(
+                    (h) => h.value === String(profile.house || "").toUpperCase()
+                  );
+                  return (
+                    <div className="sm:col-span-2 rounded-xl border border-border/80 bg-muted/20 p-3.5 flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                        <ShieldCheck className="h-3 w-3 text-primary" /> Competition House
+                      </span>
+                      {matchedHouse ? (
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${matchedHouse.activeClass}`}
+                        >
+                          <span className={`h-2 w-2 rounded-full ${matchedHouse.dotClass}`} />
+                          {matchedHouse.label}
+                        </span>
+                      ) : (
+                        <span className="text-xs font-medium text-muted-foreground">
+                          Not selected
+                        </span>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 {/* Campus Housing Assignment */}
                 <div className="sm:col-span-2 rounded-xl border border-border/80 bg-muted/20 p-3.5 space-y-1.5">
@@ -792,6 +821,15 @@ export default function StudentProfilePage() {
                     ))}
                   </select>
                 </div>
+              </div>
+
+              {/* Competition House Selector (Optional) */}
+              <div className="border-t border-border pt-3">
+                <HouseSelector
+                  value={editForm.house}
+                  onChange={(next) => setEditForm({ ...editForm, house: next })}
+                  compact
+                />
               </div>
 
               {/* Campus Residence Mode Switcher */}

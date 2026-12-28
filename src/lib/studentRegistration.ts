@@ -2,6 +2,23 @@ import crypto from "crypto";
 
 export type RegistrationStep = 1 | 2 | 3 | 4;
 
+export const STUDENT_HOUSES = ["RED", "BLUE", "GREEN", "YELLOW"] as const;
+export type StudentHouse = (typeof STUDENT_HOUSES)[number];
+
+export function normalizeHouseSelection(
+  value: unknown
+): { valid: boolean; value: StudentHouse | null } {
+  if (value === undefined || value === null || value === "") {
+    return { valid: true, value: null };
+  }
+  const normalized = String(value).trim().toUpperCase().replace(/\s+HOUSE$/, "");
+  if (!normalized) return { valid: true, value: null };
+  if ((STUDENT_HOUSES as readonly string[]).includes(normalized)) {
+    return { valid: true, value: normalized as StudentHouse };
+  }
+  return { valid: false, value: null };
+}
+
 export interface RegistrationDocument {
   label: string;
   url: string;
@@ -25,6 +42,7 @@ export interface NormalizedRegistrationInput {
   residenceType: "DAY_SCHOLAR" | "HOSTELLER";
   hostelName: string | null;
   roomNumber: string | null;
+  house: StudentHouse | null;
   currentAddress: string | null;
   permanentAddress: string | null;
   guardianName: string | null;
@@ -71,6 +89,7 @@ export const FIELD_STEP_MAP: Record<string, RegistrationStep> = {
   admissionYear: 1,
   currentSemester: 1,
   academicYear: 1,
+  house: 1,
   documents: 1,
 
   email: 2,
@@ -167,6 +186,7 @@ export function validateRegistrationInput(
   const residenceTypeRaw = String(raw.residenceType ?? "DAY_SCHOLAR").trim().toUpperCase();
   const hostelName = cleanOptional(raw.hostelName);
   const roomNumber = cleanOptional(raw.roomNumber);
+  const houseCheck = normalizeHouseSelection(raw.house);
   const currentAddress = cleanOptional(raw.currentAddress);
   const permanentAddress = cleanOptional(raw.permanentAddress);
   const guardianName = cleanOptional(raw.guardianName);
@@ -215,6 +235,10 @@ export function validateRegistrationInput(
 
   if (profileImage && !isSafeAssetUrl(profileImage)) {
     fieldErrors.profileImage = "Invalid profile photo URL.";
+  }
+
+  if (!houseCheck.valid) {
+    fieldErrors.house = "Please select Red, Blue, Green, or Yellow House — or leave it unselected.";
   }
 
   const rawDocs = Array.isArray(raw.documents) ? raw.documents : [];
@@ -322,6 +346,7 @@ export function validateRegistrationInput(
       residenceType: finalResidenceType,
       hostelName: finalResidenceType === "HOSTELLER" ? hostelName : null,
       roomNumber: finalResidenceType === "HOSTELLER" ? roomNumber : null,
+      house: houseCheck.value,
       currentAddress,
       permanentAddress,
       guardianName,

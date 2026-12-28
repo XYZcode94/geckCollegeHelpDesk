@@ -17,6 +17,7 @@ model Student {
   residenceType    ResidenceType @default(DAY_SCHOLAR)
   hostelName       String?
   roomNumber       String?
+  house            String?
   currentAddress   String?
   permanentAddress String?
   guardianName     String?

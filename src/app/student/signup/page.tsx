@@ -35,6 +35,7 @@ import {
 } from "lucide-react";
 import { validatePassword } from "@/lib/passwordValidator";
 import { getEligibleSemester, AdmissionType } from "@/lib/academicRules";
+import { HouseSelector, formatHouseLabel, type StudentHouseValue } from "@/components/student/HouseSelector";
 import {
   DEFAULT_PROGRESSION_POLICY,
   resolveSignupSemester,
@@ -59,6 +60,7 @@ type FormData = {
   residenceType: "DAY_SCHOLAR" | "HOSTELLER";
   hostelName: string;
   roomNumber: string;
+  house: StudentHouseValue | "";
   currentAddress: string;
   permanentAddress: string;
   guardianName: string;
@@ -121,6 +123,7 @@ export default function StudentSignupPage() {
     residenceType: "DAY_SCHOLAR",
     hostelName: "",
     roomNumber: "",
+    house: "",
     currentAddress: "",
     permanentAddress: "",
     guardianName: "",
@@ -396,6 +399,7 @@ export default function StudentSignupPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...submissionPayload,
+          house: form.house || null,
           profileImage: profileImage || undefined,
           otp: enteredOtp,
         }),
@@ -809,6 +813,14 @@ export default function StudentSignupPage() {
                       </div>
                     )}
                   </div>
+                </div>
+
+                {/* Optional House Selection */}
+                <div className="pt-2">
+                  <HouseSelector
+                    value={form.house}
+                    onChange={(next) => updateForm("house", next ?? "")}
+                  />
                 </div>
 
                 <div className="pt-3">
@@ -1266,6 +1278,7 @@ export default function StudentSignupPage() {
                       <div className="min-w-0"><span className="text-[10px] text-muted-foreground font-mono uppercase block">Class Roll No</span><strong className="font-mono break-all">{form.rollNo}</strong></div>
                       <div className="min-w-0"><span className="text-[10px] text-muted-foreground font-mono uppercase block">Department</span><strong className="break-words">{form.department}</strong></div>
                       <div className="min-w-0"><span className="text-[10px] text-muted-foreground font-mono uppercase block">Admission Allotment</span><strong className="break-words">{form.admissionYear} · {form.admissionType} (Sem {form.currentSemester})</strong></div>
+                      <div className="min-w-0"><span className="text-[10px] text-muted-foreground font-mono uppercase block">Sports House</span><strong className="break-words">{formatHouseLabel(form.house)}</strong></div>
                     </div>
                   </div>
 

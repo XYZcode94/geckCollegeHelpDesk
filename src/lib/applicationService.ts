@@ -117,6 +117,7 @@ export function formatApplicationStatusPayload(app: {
   residenceType: string;
   hostelName: string | null;
   roomNumber: string | null;
+  house?: string | null;
   profileImage: string | null;
   documents: Prisma.JsonValue | null;
   status: VerificationStatus;
@@ -161,6 +162,7 @@ export function formatApplicationStatusPayload(app: {
     residenceType: app.residenceType,
     hostelName: app.hostelName,
     roomNumber: app.roomNumber,
+    house: app.house ?? null,
     profileImage: app.profileImage,
     documents: Array.isArray(app.documents) ? app.documents : [],
     status: app.status,
@@ -338,6 +340,7 @@ export async function createPendingApplication(
         residenceType: input.residenceType,
         hostelName: input.hostelName,
         roomNumber: input.roomNumber,
+        house: input.house,
         currentAddress: input.currentAddress,
         permanentAddress: input.permanentAddress,
         guardianName: input.guardianName,
@@ -564,6 +567,7 @@ export async function executeStaffApplicationTransition(params: {
           residenceType: existing.residenceType,
           hostelName: existing.hostelName,
           roomNumber: existing.roomNumber,
+          house: existing.house,
           currentAddress: existing.currentAddress,
           permanentAddress: existing.permanentAddress,
           guardianName: existing.guardianName,
