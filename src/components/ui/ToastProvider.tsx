@@ -51,10 +51,10 @@ interface ToastContextValue {
 }
 
 const DEFAULT_DURATION: Record<ToastVariant, number> = {
-  success: 3800,
+  success: 3000,
   info: 4000,
-  warning: 5500,
-  error: 6500,
+  warning: 5000,
+  error: 7000,
   loading: 0, // Persistent until updated or dismissed
 };
 
@@ -64,8 +64,13 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const toastsRef = useRef<ToastItem[]>([]);
   const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const counterRef = useRef(0);
+
+  useEffect(() => {
+    toastsRef.current = toasts;
+  }, [toasts]);
 
   const clearTimer = useCallback((id: string) => {
     const existing = timersRef.current.get(id);
@@ -115,32 +120,32 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       if (!message) return "";
 
       const explicitId = input.id?.trim();
-      let resolvedId = explicitId || `toast_${++counterRef.current}`;
+      const existingById = explicitId
+        ? toastsRef.current.find((t) => t.id === explicitId)
+        : undefined;
+      const existingDup = !explicitId
+        ? toastsRef.current.find((t) => t.variant === variant && t.message === message)
+        : undefined;
+
+      const resolvedId =
+        existingById?.id || existingDup?.id || explicitId || `toast_${++counterRef.current}`;
 
       setToasts((prev) => {
-        // Deduplicate by explicit ID (replace in place)
-        if (explicitId) {
-          const idx = prev.findIndex((t) => t.id === explicitId);
-          if (idx !== -1) {
-            const copy = [...prev];
-            copy[idx] = {
-              id: explicitId,
-              title: input.title,
-              message,
-              variant,
-              durationMs,
-              action: input.action,
-            };
-            return copy;
-          }
+        if (existingById) {
+          return prev.map((t) =>
+            t.id === resolvedId
+              ? {
+                  id: resolvedId,
+                  title: input.title,
+                  message,
+                  variant,
+                  durationMs,
+                  action: input.action,
+                }
+              : t
+          );
         }
-
-        // Deduplicate identical active (variant + message) toast
-        const dup = prev.find((t) => t.variant === variant && t.message === message);
-        if (dup) {
-          resolvedId = dup.id;
-          return prev;
-        }
+        if (existingDup) return prev;
 
         const next: ToastItem = {
           id: resolvedId,
@@ -275,7 +280,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               key={toast.id}
               role={isAssertive ? "alert" : "status"}
               aria-live={isAssertive ? "assertive" : "polite"}
-              className={`pointer-events-auto flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-xs transition-opacity motion-reduce:transition-none ${styleMap[toast.variant]}`}
+              onMouseEnter={() => clearTimer(toast.id)}
+              onMouseLeave={() => scheduleAutoDismiss(toast.id, toast.durationMs)}
+              onFocus={() => clearTimer(toast.id)}
+              onBlur={() => scheduleAutoDismiss(toast.id, toast.durationMs)}
+              className={`pointer-events-auto flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-xs transition-all duration-200 animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none motion-reduce:transition-none ${styleMap[toast.variant]}`}
             >
               {iconMap[toast.variant]}
               <div className="min-w-0 flex-1 space-y-0.5">

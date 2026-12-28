@@ -105,6 +105,12 @@ export default function AntiRaggingManager() {
     fetchData();
   }, []);
 
+  useEffect(() => {
+    if (!successMsg) return;
+    const id = setTimeout(() => setSuccessMsg(null), 3000);
+    return () => clearTimeout(id);
+  }, [successMsg]);
+
   const updateMember = (index: number, field: keyof MemberItem, val: any) => {
     const next = [...members];
     next[index] = { ...next[index], [field]: val };

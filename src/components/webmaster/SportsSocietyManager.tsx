@@ -142,6 +142,12 @@ export default function SportsSocietyManager() {
   const [galleryAlbums, setGalleryAlbums] = useState<Array<{ id: string; title: string; category: string }>>([]);
   const [uploadingRosterId, setUploadingRosterId] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!message) return;
+    const id = setTimeout(() => setMessage(""), 3000);
+    return () => clearTimeout(id);
+  }, [message]);
+
   const isDirty = useMemo(
     () => Boolean(content && savedContent && JSON.stringify(content) !== JSON.stringify(savedContent)),
     [content, savedContent]

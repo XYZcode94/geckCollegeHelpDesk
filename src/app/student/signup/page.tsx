@@ -107,6 +107,13 @@ export default function StudentSignupPage() {
   const [photoUploading, setPhotoUploading] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
+  // Auto-dismiss transient success feedback (e.g. "Profile photo uploaded successfully.")
+  useEffect(() => {
+    if (message?.type !== "success" || submittedRef) return;
+    const id = setTimeout(() => setMessage(null), 3000);
+    return () => clearTimeout(id);
+  }, [message, submittedRef]);
+
   const [form, setForm] = useState<FormData>({
     fullName: "",
     regNo: "",
