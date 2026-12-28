@@ -119,6 +119,7 @@ export async function GET(request: Request) {
           residenceType: true,
           hostelName: true,
           roomNumber: true,
+          house: true,
           currentAddress: true,
           permanentAddress: true,
           guardianName: true,
