@@ -24,6 +24,7 @@ const SAFE_STUDENT_SELECT = {
   house: true,
   currentAddress: true,
   permanentAddress: true,
+  pincode: true,
   guardianName: true,
   guardianPhone: true,
   bloodGroup: true,
@@ -131,6 +132,7 @@ export async function PUT(request: Request) {
       house,
       currentAddress,
       permanentAddress,
+      pincode,
       guardianName,
       guardianPhone,
       bloodGroup,
@@ -162,6 +164,20 @@ export async function PUT(request: Request) {
       nextHouse = checked.value;
     }
 
+    let nextPincode: string | null | undefined = undefined;
+    if (pincode !== undefined) {
+      if (pincode === null || pincode === "") {
+        nextPincode = null;
+      } else if (typeof pincode === "string" && /^[1-9][0-9]{5}$/.test(pincode.trim())) {
+        nextPincode = pincode.trim();
+      } else {
+        return NextResponse.json(
+          { success: false, message: "Invalid pincode. Enter a valid 6-digit PIN code." },
+          { status: 400 }
+        );
+      }
+    }
+
     const toNullableString = (val: unknown) =>
       typeof val === "string" ? val.trim() || null : val === null ? null : undefined;
 
@@ -175,6 +191,7 @@ export async function PUT(request: Request) {
         ...(nextHouse !== undefined && { house: nextHouse }),
         ...(currentAddress !== undefined && { currentAddress: toNullableString(currentAddress) }),
         ...(permanentAddress !== undefined && { permanentAddress: toNullableString(permanentAddress) }),
+        ...(nextPincode !== undefined && { pincode: nextPincode }),
         ...(guardianName !== undefined && { guardianName: toNullableString(guardianName) }),
         ...(guardianPhone !== undefined && { guardianPhone: toNullableString(guardianPhone) }),
         ...(bloodGroup !== undefined && { bloodGroup: toNullableString(bloodGroup) }),

@@ -493,7 +493,7 @@ export default function StudentProfilePage() {
                   </span>
                 </div>
 
-                {/* Competition House */}
+                {/* Campus House */}
                 {(() => {
                   const matchedHouse = HOUSE_OPTIONS.find(
                     (h) => h.value === String(profile.house || "").toUpperCase()
@@ -501,7 +501,7 @@ export default function StudentProfilePage() {
                   return (
                     <div className="sm:col-span-2 rounded-xl border border-border/80 bg-muted/20 p-3.5 flex flex-wrap items-center justify-between gap-2">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                        <ShieldCheck className="h-3 w-3 text-primary" /> Competition House
+                        <ShieldCheck className="h-3 w-3 text-primary" /> Campus House
                       </span>
                       {matchedHouse ? (
                         <span

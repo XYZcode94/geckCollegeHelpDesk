@@ -122,6 +122,7 @@ export async function GET(request: Request) {
           house: true,
           currentAddress: true,
           permanentAddress: true,
+          pincode: true,
           guardianName: true,
           guardianPhone: true,
           bloodGroup: true,

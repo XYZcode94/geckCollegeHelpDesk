@@ -40,6 +40,7 @@ export async function GET(request: Request) {
         house: true,
         currentAddress: true,
         permanentAddress: true,
+        pincode: true,
         guardianName: true,
         guardianPhone: true,
         bloodGroup: true,
@@ -129,6 +130,7 @@ export async function PUT(request: Request) {
       house,
       currentAddress,
       permanentAddress,
+      pincode,
       guardianName,
       guardianPhone,
       bloodGroup,
@@ -158,6 +160,21 @@ export async function PUT(request: Request) {
       nextHouse = checked.value;
     }
 
+    let nextPincode: string | null | undefined = undefined;
+    if (pincode !== undefined) {
+      const cleaned = pincode === null ? "" : String(pincode).trim();
+      if (!cleaned) {
+        nextPincode = null;
+      } else if (/^[1-9][0-9]{5}$/.test(cleaned)) {
+        nextPincode = cleaned;
+      } else {
+        return NextResponse.json(
+          { success: false, message: "Invalid pincode. Enter a valid 6-digit PIN code." },
+          { status: 400 }
+        );
+      }
+    }
+
     const updated = await prisma.student.update({
       where: { id: session.studentId },
       data: {
@@ -169,6 +186,7 @@ export async function PUT(request: Request) {
         ...(nextHouse !== undefined && { house: nextHouse }),
         currentAddress: sanitize(currentAddress),
         permanentAddress: sanitize(permanentAddress),
+        ...(nextPincode !== undefined && { pincode: nextPincode }),
         guardianName: sanitize(guardianName),
         guardianPhone: sanitize(guardianPhone),
         bloodGroup: sanitize(bloodGroup),
@@ -196,6 +214,7 @@ export async function PUT(request: Request) {
         house: true,
         currentAddress: true,
         permanentAddress: true,
+        pincode: true,
         guardianName: true,
         guardianPhone: true,
         bloodGroup: true,
