@@ -15,7 +15,7 @@ export interface AndroidAppConfig {
 
 export const ANDROID_BLOB_PREFIX = "geck-app/";
 export const DEFAULT_BLOB_APK_URL =
-  "https://pzkl0el2nwtlrzyu.public.blob.vercel-storage.com/geck-app/GECK-College-Helpdesk-v1.11.1.apk";
+  "https://pzkl0el2nwtlrzyu.public.blob.vercel-storage.com/geck-app/GECK-College-Helpdesk-v1.11.2.apk";
 
 export function isValidApkUrl(rawUrl: string | undefined | null): boolean {
   if (!rawUrl) return false;
@@ -69,26 +69,26 @@ export function getAndroidAppConfig(
   const apkUrl = isValidApkUrl(configuredUrl)
     ? configuredUrl!
     : DEFAULT_BLOB_APK_URL;
-  const version = env.ANDROID_APP_VERSION?.trim() || "1.11.1";
+  const version = env.ANDROID_APP_VERSION?.trim() || "1.11.2";
 
   return {
     appName: env.ANDROID_APP_NAME?.trim() || "GECK College Helpdesk",
     packageName: env.ANDROID_APP_PACKAGE?.trim() || "in.ac.geckishanganj.helpdesk",
     version,
-    versionCode: env.ANDROID_APP_VERSION_CODE?.trim() || "202",
+    versionCode: env.ANDROID_APP_VERSION_CODE?.trim() || "203",
     releaseDate: env.ANDROID_APP_RELEASE_DATE?.trim() || "2026-12-29",
     fileSizeDisplay: env.ANDROID_APP_FILE_SIZE?.trim() || "30.57 MB",
     sha256:
       env.ANDROID_APP_SHA256?.trim() ||
-      "71c898b37f1e9fead3deae928f1dfb0dfc51e79b34842140611c16d018e37019",
+      "aaf3622ec40f63dbb6124c1d55905215b057e16c8c2526cca3a364bfb2dbbde8",
     minAndroid: env.ANDROID_APP_MIN_VERSION?.trim() || "Android 7.0+ (API 24)",
     apkUrl,
     downloadFileName: `GECK-College-Helpdesk-v${version.replace(/[^0-9a-zA-Z._-]/g, "")}.apk`,
     blobPrefix: ANDROID_BLOB_PREFIX,
     releaseNotes: [
-      "Redesigned Student Sign In, Anti-Ragging & Internal Committee, Hostels & Residence (with personalized 'Your Hostel' priority), Sports & Athletics (live house points standings), Campus Health, Counseling, Career & Placement (live recruiters & placement stats), and Alumni Network screens.",
-      "Standardized button sizing (equal-width rows, uniform 44dp touch targets, consistent radii and typography) across all updated screens for cleaner native polish.",
-      "Includes all v1.11.0 celebration animations, Student Profile QR ID, pincode support, and AuthContext stability fixes.",
+      "Redesigned Guest Profile with GECK emblem hero, unlock preview tiles, equal-width Sign In / Register actions, and streamlined quick access links.",
+      "Improved Guest App Settings with a clear Sign In strip, proper staff/admin routing, and clearer password recovery copy.",
+      "Redesigned the Engineering Team screen with a sleek creator card and direct portfolio link (premprakash94.in).",
     ],
   };
 }
