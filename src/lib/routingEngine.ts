@@ -105,26 +105,50 @@ export async function resolveGrievanceRecipient(
     }
   }
 
-  // 3. Fallback: If no rule triggered, assign to Registrar / Admin / Webmaster
-  const fallbackStaff = await prisma.staff.findFirst({
-    where: {
-      OR: [
-        { designation: { contains: "Registrar", mode: "insensitive" } },
-        { designation: { contains: "Admin", mode: "insensitive" } },
-        { role: "ADMIN" },
-        { role: "SUPER_ADMIN" },
-        { role: "WEBMASTER" },
-      ],
-      status: "ACTIVE",
-    },
-    select: {
-      id: true,
-      fullName: true,
-      designation: true,
-      department: true,
-      email: true,
-    },
+  // 3. Deterministic fallback: Prefer active WEBMASTER first, then SUPER_ADMIN, ADMIN, Registrar
+  const staffSelect = {
+    id: true,
+    fullName: true,
+    designation: true,
+    department: true,
+    email: true,
+  } as const;
+
+  let fallbackStaff = await prisma.staff.findFirst({
+    where: { role: "WEBMASTER", status: "ACTIVE" },
+    select: staffSelect,
   });
+  let fallbackTag = "WEBMASTER_FALLBACK";
+
+  if (!fallbackStaff) {
+    fallbackStaff = await prisma.staff.findFirst({
+      where: { role: "SUPER_ADMIN", status: "ACTIVE" },
+      select: staffSelect,
+    });
+    fallbackTag = "SUPER_ADMIN_FALLBACK";
+  }
+
+  if (!fallbackStaff) {
+    fallbackStaff = await prisma.staff.findFirst({
+      where: { role: "ADMIN", status: "ACTIVE" },
+      select: staffSelect,
+    });
+    fallbackTag = "ADMIN_FALLBACK";
+  }
+
+  if (!fallbackStaff) {
+    fallbackStaff = await prisma.staff.findFirst({
+      where: {
+        OR: [
+          { designation: { contains: "Registrar", mode: "insensitive" } },
+          { designation: { contains: "Admin", mode: "insensitive" } },
+        ],
+        status: "ACTIVE",
+      },
+      select: staffSelect,
+    });
+    fallbackTag = "CENTRAL_ADMIN_FALLBACK";
+  }
 
   if (!fallbackStaff) {
     throw new Error("System configuration error: No administrative authority available for routing.");
@@ -132,7 +156,7 @@ export async function resolveGrievanceRecipient(
 
   return {
     assignedStaffId: fallbackStaff.id,
-    routingTag: "CENTRAL_ADMIN_FALLBACK",
+    routingTag: fallbackTag,
     assignedStaff: fallbackStaff,
   };
 }
