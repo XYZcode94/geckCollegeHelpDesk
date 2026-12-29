@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { getStaffSession } from "@/lib/auth";
+import { getAuthorizedStaff } from "@/lib/authorization";
 import prisma from "@/lib/prisma";
 
 export async function DELETE(
@@ -8,20 +8,27 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const session = await getStaffSession(req);
-
-    if (!session) {
+    const auth = await getAuthorizedStaff();
+    if (!auth) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 401 });
+    }
+    if (!auth.permissions.includes("notices.delete")) {
+      return NextResponse.json(
+        { success: false, message: "Forbidden: You do not have permission to delete notices." },
+        { status: 403 }
+      );
     }
 
     const { id } = await params;
     await prisma.notice.delete({ where: { id } });
 
     revalidatePath("/staff/dashboard");
+    revalidatePath("/notices");
     revalidatePath("/");
 
     return NextResponse.json({ success: true, message: "Notice deleted." });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+  } catch (error) {
+    console.error("Delete Notice Error:", error);
+    return NextResponse.json({ success: false, message: "Failed to delete notice." }, { status: 500 });
   }
 }

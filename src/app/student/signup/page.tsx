@@ -4,6 +4,7 @@ import React, { useState, useMemo, useEffect } from "react";
 import { generatePassword } from "@/lib/passwordGenerator";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useCelebration } from "@/components/ui/CelebrationOverlay";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
@@ -95,6 +96,7 @@ const HOSTEL_OPTIONS = {
 
 export default function StudentSignupPage() {
   const router = useRouter();
+  const { celebrate } = useCelebration();
   const [step, setStep] = useState<SignupStep>(1);
   const [loading, setLoading] = useState(false);
   const [otpLoading, setOtpLoading] = useState(false);
@@ -342,8 +344,8 @@ export default function StudentSignupPage() {
 
       setOtpSent(true);
       setMessage({ type: "success", text: `Verification code dispatched to ${form.email}` });
-    } catch (err: any) {
-      setMessage({ type: "error", text: err.message });
+    } catch (err: unknown) {
+      setMessage({ type: "error", text: err instanceof Error ? err.message : "Failed to dispatch OTP." });
     } finally {
       setOtpLoading(false);
     }
@@ -430,6 +432,19 @@ export default function StudentSignupPage() {
 
       const ref = data.application?.applicationRef;
       setSubmittedRef(ref || "SUBMITTED");
+      celebrate({
+        level: "milestone",
+        title: "Welcome to GECK College Helpdesk!",
+        message:
+          "Your application has been submitted successfully. You can track its verification status anytime.",
+        refCode: ref || undefined,
+        actionLabel: "Track Application",
+        onAction: () => {
+          if (ref) {
+            router.push(`/student/application-status?ref=${encodeURIComponent(ref)}`);
+          }
+        },
+      });
       setMessage({
         type: "success",
         text: `Application ${ref || ""} submitted for staff verification. Redirecting to status tracker...`,

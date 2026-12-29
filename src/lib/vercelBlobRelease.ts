@@ -1,6 +1,7 @@
 import { list } from "@vercel/blob";
 import {
   ANDROID_BLOB_PREFIX,
+  compareSemver,
   extractVersionFromPathname,
   formatBytesToMb,
   getAndroidAppConfig,
@@ -28,10 +29,17 @@ export function selectLatestApkBlob(
         b.pathname.toLowerCase().endsWith(".apk") &&
         isValidApkUrl(b.url)
     )
-    .sort(
-      (a, b) =>
+    .sort((a, b) => {
+      const va = extractVersionFromPathname(a.pathname);
+      const vb = extractVersionFromPathname(b.pathname);
+      if (va && vb) {
+        const cmp = compareSemver(vb, va);
+        if (cmp !== 0) return cmp;
+      }
+      return (
         new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime()
-    );
+      );
+    });
 
   const latest = apkBlobs[0];
   if (!latest) return baseConfig;

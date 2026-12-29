@@ -61,7 +61,7 @@ export default function StudentGrievancesPage() {
   const fetchTickets = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`/api/student/grievances/list?status=${statusFilter}`);
+      const res = await fetch(`/api/grievance/list?status=${statusFilter}`);
       const json = await res.json();
       if (res.ok && json.success) {
         setTickets(json.data || []);

@@ -6,6 +6,7 @@ import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ToastProvider } from "@/components/ui/ToastProvider";
+import { CelebrationProvider } from "@/components/ui/CelebrationOverlay";
 import { ConfirmProvider } from "@/components/ui/ConfirmDialog";
 import { NetworkStatusBanner } from "@/components/ui/NetworkStatusBanner";
 import SiteShell from "@/components/SiteShell";
@@ -248,12 +249,14 @@ export default async function RootLayout({
           disableTransitionOnChange
         >
           <ToastProvider>
-            <ConfirmProvider>
-              <NetworkStatusBanner />
-              <SiteShell initialDepartments={departments}>
-                {children}
-              </SiteShell>
-            </ConfirmProvider>
+            <CelebrationProvider>
+              <ConfirmProvider>
+                <NetworkStatusBanner />
+                <SiteShell initialDepartments={departments}>
+                  {children}
+                </SiteShell>
+              </ConfirmProvider>
+            </CelebrationProvider>
           </ToastProvider>
 
           <ScrollTransitions />

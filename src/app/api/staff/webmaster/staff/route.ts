@@ -97,6 +97,16 @@ export async function GET(req: Request) {
   }
 }
 
+const PRIVILEGED_ADMIN_ROLES = new Set(["ADMIN", "SUPER_ADMIN"]);
+
+function canManageRole(actorRole: string, targetRole: string): boolean {
+  const actorUpper = actorRole.toUpperCase();
+  const targetUpper = targetRole.toUpperCase();
+  if (targetUpper === "SUPER_ADMIN") return actorUpper === "SUPER_ADMIN";
+  if (targetUpper === "ADMIN") return PRIVILEGED_ADMIN_ROLES.has(actorUpper);
+  return true;
+}
+
 export async function POST(req: Request) {
   try {
     const actor = await getDirectoryActor(req);
@@ -155,6 +165,12 @@ export async function POST(req: Request) {
       );
     }
     const cleanRole: NonFacultyStaffRole = cleanRoleRaw;
+    if (!canManageRole(actor.role, cleanRole)) {
+      return NextResponse.json(
+        { success: false, message: "Insufficient privileges to assign this administrative role." },
+        { status: 403 }
+      );
+    }
 
     const cleanEmail = email.trim().toLowerCase();
     const cleanEmpId =
@@ -310,6 +326,12 @@ export async function PATCH(req: Request) {
         { status: 400 }
       );
     }
+    if (!canManageRole(actor.role, target.role)) {
+      return NextResponse.json(
+        { success: false, message: "Insufficient privileges to modify this administrative account." },
+        { status: 403 }
+      );
+    }
 
     const isRootAdmin = target.email.toLowerCase() === "admin@gec.ac.in";
     const isSelf = actor.id === target.id || (actor.email && actor.email.toLowerCase() === target.email.toLowerCase());
@@ -334,6 +356,12 @@ export async function PATCH(req: Request) {
         return NextResponse.json(
           { success: false, message: `Role '${candidate}' is reserved for Faculty Directory.` },
           { status: 400 }
+        );
+      }
+      if (!canManageRole(actor.role, candidate)) {
+        return NextResponse.json(
+          { success: false, message: "Insufficient privileges to assign this administrative role." },
+          { status: 403 }
         );
       }
       if ((isRootAdmin || isSelf) && candidate !== target.role) {
@@ -476,6 +504,12 @@ export async function DELETE(req: Request) {
       return NextResponse.json(
         { success: false, message: "Academic faculty members must be managed in Faculty Directory." },
         { status: 400 }
+      );
+    }
+    if (!canManageRole(actor.role, target.role)) {
+      return NextResponse.json(
+        { success: false, message: "Insufficient privileges to remove this administrative account." },
+        { status: 403 }
       );
     }
 

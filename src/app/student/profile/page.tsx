@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useCelebration } from "@/components/ui/CelebrationOverlay";
 import BackToHome from "@/components/navigation/BackToHome";
 import { ChangeEmailModal } from "@/components/profile/ChangeEmailModal";
 import { ProfileSkeleton } from "@/components/profile/ProfileSkeleton";
@@ -94,6 +95,7 @@ const PHONE_REGEX = /^\+?[0-9]{10,13}$/;
 
 export default function StudentProfilePage() {
   const router = useRouter();
+  const { celebrate } = useCelebration();
 
   const [profile, setProfile] = useState<StudentProfile | null>(() => {
     if (typeof window !== "undefined") {
@@ -141,9 +143,9 @@ export default function StudentProfilePage() {
       setEditForm(data.student);
 
       localStorage.setItem("student_session", JSON.stringify(data.student));
-    } catch (error: any) {
+    } catch (error: unknown) {
       if (!profile) {
-        setPageError(error.message);
+        setPageError(error instanceof Error ? error.message : "Failed to load profile.");
       }
     } finally {
       setIsSyncing(false);
@@ -161,7 +163,7 @@ export default function StudentProfilePage() {
       console.error("Logout API failed", e);
     }
     localStorage.removeItem("student_session");
-    window.location.href = "/student/login";
+    router.replace("/student/login");
   };
 
   const handlePhotoChange = async (newImageUrl: string | null) => {
@@ -269,8 +271,13 @@ export default function StudentProfilePage() {
       setProfile(data.student);
       localStorage.setItem("student_session", JSON.stringify(data.student));
       setIsEditing(false);
-    } catch (err: any) {
-      setModalError(err.message || "Failed to update profile records.");
+      celebrate({
+        level: "small",
+        title: "Your profile is looking good!",
+        message: "Your changes have been saved successfully.",
+      });
+    } catch (err: unknown) {
+      setModalError(err instanceof Error ? err.message : "Failed to update profile records.");
     } finally {
       setEditLoading(false);
     }

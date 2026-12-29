@@ -254,6 +254,7 @@ export async function getAuthorizedStaff(): Promise<AuthorizedStaffContext | nul
   return {
     session: {
       ...session,
+      role: staff.role as StaffRoleType,
       hostelScope: staff.hostelScope || undefined,
     },
     permissions,

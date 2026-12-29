@@ -15,7 +15,7 @@ export interface AndroidAppConfig {
 
 export const ANDROID_BLOB_PREFIX = "geck-app/";
 export const DEFAULT_BLOB_APK_URL =
-  "https://pzkl0el2nwtlrzyu.public.blob.vercel-storage.com/geck-app/GECK-College-Helpdesk-v1.10.0.apk";
+  "https://pzkl0el2nwtlrzyu.public.blob.vercel-storage.com/geck-app/GECK-College-Helpdesk-v1.11.0.apk";
 
 export function isValidApkUrl(rawUrl: string | undefined | null): boolean {
   if (!rawUrl) return false;
@@ -69,26 +69,26 @@ export function getAndroidAppConfig(
   const apkUrl = isValidApkUrl(configuredUrl)
     ? configuredUrl!
     : DEFAULT_BLOB_APK_URL;
-  const version = env.ANDROID_APP_VERSION?.trim() || "1.10.0";
+  const version = env.ANDROID_APP_VERSION?.trim() || "1.11.0";
 
   return {
     appName: env.ANDROID_APP_NAME?.trim() || "GECK College Helpdesk",
     packageName: env.ANDROID_APP_PACKAGE?.trim() || "in.ac.geckishanganj.helpdesk",
     version,
-    versionCode: env.ANDROID_APP_VERSION_CODE?.trim() || versionToCode(version, "200"),
-    releaseDate: env.ANDROID_APP_RELEASE_DATE?.trim() || "2026-12-26",
-    fileSizeDisplay: env.ANDROID_APP_FILE_SIZE?.trim() || "30.34 MB",
+    versionCode: env.ANDROID_APP_VERSION_CODE?.trim() || "201",
+    releaseDate: env.ANDROID_APP_RELEASE_DATE?.trim() || "2026-12-29",
+    fileSizeDisplay: env.ANDROID_APP_FILE_SIZE?.trim() || "30.55 MB",
     sha256:
       env.ANDROID_APP_SHA256?.trim() ||
-      "ef860cb39816a210f91469ff98f790ca58525705cbfa5c37d1db56b86097bca1",
+      "49a7f85bfa9c4acb27e73eb51900fd97c05291d1f1541b1b3b9bcee0a6266416",
     minAndroid: env.ANDROID_APP_MIN_VERSION?.trim() || "Android 7.0+ (API 24)",
     apkUrl,
     downloadFileName: `GECK-College-Helpdesk-v${version.replace(/[^0-9a-zA-Z._-]/g, "")}.apk`,
     blobPrefix: ANDROID_BLOB_PREFIX,
     releaseNotes: [
-      "Redesigned Student Registration into a 4-step wizard matching the website: Academic, Contact & Residence, Security (with strength checklist & show/hide toggle), and Review & Email OTP.",
-      "Removed hardcoded values across Academics & Home (dynamic department count, dynamic Academic Calendar year from API, live routine labels, and live departments in registration).",
-      "Includes Account Verification status card with Edit & Resubmit modal for both Students & Staff, and Active Devices & Logout from All Devices.",
+      "Added project-wide 3-tier success feedback & celebration animations (subtle checkmark toasts, confetti cards for complaints/feedback, and a full-screen welcome seal on student registration) with reduced-motion support.",
+      "Redesigned My Student Profile with keyboard-safe edit sheets, student pincode support, Campus House selection, verified scalloped blue tick, dynamic QR student ID card, and upgraded App Settings (text size, local notification categories, cache/download manager).",
+      "Fixed critical stability issues: resolved AuthContext hydration loop, Account tab hook order crash, Home avatar URL resolution, ticket sharing, and centralized grievance filing with deterministic Webmaster fallback routing.",
     ],
   };
 }

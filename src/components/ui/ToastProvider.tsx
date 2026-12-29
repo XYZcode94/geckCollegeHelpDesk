@@ -51,7 +51,7 @@ interface ToastContextValue {
 }
 
 const DEFAULT_DURATION: Record<ToastVariant, number> = {
-  success: 3000,
+  success: 2800,
   info: 4000,
   warning: 5000,
   error: 7000,
@@ -245,7 +245,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           const iconMap: Record<ToastVariant, React.ReactNode> = {
             success: (
               <CheckCircle2
-                className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"
+                className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5 motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-250 motion-reduce:animate-none"
                 aria-hidden="true"
               />
             ),

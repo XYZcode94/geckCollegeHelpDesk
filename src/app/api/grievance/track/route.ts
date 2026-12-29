@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getStudentSession } from "@/lib/auth";
+import { maskName, maskRollNumber } from "@/lib/masking";
 
 export async function GET(request: Request) {
   try {
@@ -46,7 +47,16 @@ export async function GET(request: Request) {
         );
       }
 
-      return NextResponse.json({ success: true, tickets: [ticket] });
+      return NextResponse.json({
+        success: true,
+        tickets: [
+          {
+            ...ticket,
+            studentName: maskName(ticket.studentName),
+            rollNumber: maskRollNumber(ticket.rollNumber),
+          },
+        ],
+      });
     }
 
     // 2. Roll Number Batch Lookup (Must be Authenticated as Owner)

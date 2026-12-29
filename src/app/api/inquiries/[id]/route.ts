@@ -3,6 +3,8 @@ import prisma from "@/lib/prisma";
 import { getAuthorizedStaff } from "@/lib/authorization";
 import { getUnifiedAdminSession } from "@/lib/auth";
 
+const INQUIRY_MANAGER_ROLES = new Set(["WEBMASTER", "REGISTRAR", "ADMIN", "SUPER_ADMIN"]);
+
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -14,6 +16,9 @@ export async function PATCH(
     ]);
     if (!staffAuth && !adminAuth) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 401 });
+    }
+    if (!adminAuth && (!staffAuth || !INQUIRY_MANAGER_ROLES.has(staffAuth.session.role))) {
+      return NextResponse.json({ success: false, message: "Forbidden." }, { status: 403 });
     }
     const { id } = await params;
     const body = await request.json();
@@ -55,6 +60,9 @@ export async function DELETE(
     ]);
     if (!staffAuth && !adminAuth) {
       return NextResponse.json({ success: false, message: "Unauthorized." }, { status: 401 });
+    }
+    if (!adminAuth && (!staffAuth || !INQUIRY_MANAGER_ROLES.has(staffAuth.session.role))) {
+      return NextResponse.json({ success: false, message: "Forbidden." }, { status: 403 });
     }
     const { id } = await params;
     await prisma.inquiry.delete({
