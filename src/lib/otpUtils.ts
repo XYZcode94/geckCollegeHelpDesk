@@ -9,7 +9,7 @@ export const MAX_OTP_ATTEMPTS = 5;
 
 // Unambiguous uppercase alphanumeric alphabet (excludes lookalikes 0/O, 1/I/L)
 // 32^6 = 1,073,741,824 combinations (>1,000x harder to guess than 6 digits)
-const OTP_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+const OTP_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ";
 const OTP_DIGITS = "23456789";
 const OTP_ALPHABET = `${OTP_LETTERS}${OTP_DIGITS}`;
 export const OTP_PATTERN = /^[A-Z0-9]{6}$/;
