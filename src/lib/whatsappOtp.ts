@@ -220,10 +220,11 @@ export async function checkWhatsAppReadiness(options?: {
   const timeoutMs = options?.timeoutMs ?? DEFAULT_READY_TIMEOUT_MS;
   const encodedSession = encodeURIComponent(config.sessionId);
 
-  // Common OpenWA / Baileys session status endpoints (strictly scoped to configured session)
+  // Check the session resource FIRST: on Baileys-based OpenWA, /api/sessions/:id/status
+  // returns WhatsApp Stories/Status updates ({"statuses":[...]}), NOT connection state!
   const candidateUrls = [
-    `${config.baseUrl}/api/sessions/${encodedSession}/status`,
     `${config.baseUrl}/api/sessions/${encodedSession}`,
+    `${config.baseUrl}/api/sessions/${encodedSession}/status`,
     `${config.baseUrl}/sessions/${encodedSession}/status`,
   ];
 
