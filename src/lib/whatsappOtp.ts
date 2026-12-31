@@ -409,8 +409,17 @@ export async function sendWhatsAppOTP(
   const encodedSession = encodeURIComponent(config.sessionId);
   const text = `${contextLabel}\n\nYour verification code is: *${otp}*\n\nValid for 10 minutes. Do not share this code with anyone.`;
 
-  // Try standard OpenWA / Baileys message send endpoints strictly scoped to sessionId
+  // Try OpenWA's canonical endpoint FIRST:
+  // POST /api/sessions/:sessionId/messages/send-text with { chatId: "<digits>@c.us", text }
+  // followed by WAHA / legacy OpenWA fallbacks strictly scoped to sessionId.
   const candidates: Array<{ url: string; body: Record<string, unknown> }> = [
+    {
+      url: `${config.baseUrl}/api/sessions/${encodedSession}/messages/send-text`,
+      body: {
+        chatId: `${normalizedDigits}@c.us`,
+        text,
+      },
+    },
     {
       url: `${config.baseUrl}/api/sendText`,
       body: {

@@ -150,7 +150,7 @@ test("sendWhatsAppOTP confirms delivery and rejects failed service payloads", as
   const ok = await sendWhatsAppOTP("919876543210", "482913", "Test", {
     env,
     fetchImpl: async (url) => {
-      if (String(url).includes("/api/sessions/")) {
+      if (String(url).includes("/api/sessions/") && !String(url).includes("/messages/")) {
         return new Response(JSON.stringify({ status: "WORKING" }), { status: 200 });
       }
       return new Response(JSON.stringify({ success: true, id: "msg_1" }), { status: 200 });
@@ -162,7 +162,7 @@ test("sendWhatsAppOTP confirms delivery and rejects failed service payloads", as
   const rejected = await sendWhatsAppOTP("919876543210", "482913", "Test", {
     env,
     fetchImpl: async (url) => {
-      if (String(url).includes("/api/sessions/")) {
+      if (String(url).includes("/api/sessions/") && !String(url).includes("/messages/")) {
         return new Response(JSON.stringify({ status: "WORKING" }), { status: 200 });
       }
       return new Response(
@@ -227,7 +227,7 @@ test("sendWhatsAppOTP rejects HTTP 200 HTML proxy page and empty body", async ()
   const htmlProxy = await sendWhatsAppOTP("919876543210", "482913", "Test", {
     env,
     fetchImpl: async (url) => {
-      if (String(url).includes("/api/sessions/")) {
+      if (String(url).includes("/api/sessions/") && !String(url).includes("/messages/")) {
         return new Response(JSON.stringify({ status: "CONNECTED" }), { status: 200 });
       }
       return new Response("<html>ngrok warning</html>", {
@@ -242,7 +242,7 @@ test("sendWhatsAppOTP rejects HTTP 200 HTML proxy page and empty body", async ()
   const empty200 = await sendWhatsAppOTP("919876543210", "482913", "Test", {
     env,
     fetchImpl: async (url) => {
-      if (String(url).includes("/api/sessions/")) {
+      if (String(url).includes("/api/sessions/") && !String(url).includes("/messages/")) {
         return new Response(JSON.stringify({ status: "CONNECTED" }), { status: 200 });
       }
       return new Response(JSON.stringify({}), { status: 200 });
