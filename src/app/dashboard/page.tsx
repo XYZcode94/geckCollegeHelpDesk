@@ -4,19 +4,21 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import BackToHome from "@/components/navigation/BackToHome";
 import {
-  User,
-  BookOpen,
-  LifeBuoy,
+  AlertCircle,
   AlertTriangle,
+  Award,
+  BadgeCheck,
+  Bell,
+  BookOpen,
+  Calendar,
   CheckCircle2,
-  Clock,
   ChevronRight,
+  Clock,
+  LifeBuoy,
+  Loader2,
   PlusCircle,
   RefreshCw,
-  Loader2,
-  Calendar,
-  AlertCircle,
-  ExternalLink,
+  User,
 } from "lucide-react";
 
 interface OverviewData {
@@ -68,6 +70,17 @@ interface OverviewData {
   }>;
 }
 
+function shortBranchName(raw?: string | null): string {
+  if (!raw) return "—";
+  return raw
+    .replace("Computer Science & Engineering (AI & Machine Learning)", "CSE (AI & ML)")
+    .replace("Computer Science & Engineering", "CSE")
+    .replace("Electronics & Communication Engineering", "ECE")
+    .replace("Electrical Engineering", "EE")
+    .replace("Mechanical Engineering", "MECH")
+    .replace("Civil Engineering", "CIVIL");
+}
+
 export default function StudentDashboardPage() {
   const [data, setData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -104,150 +117,233 @@ export default function StudentDashboardPage() {
 
   if (!data) {
     return (
-      <div className="p-8 text-center text-xs text-muted-foreground">
-        Student portal record could not be loaded. Please re-authenticate.
+      <div className="min-h-[60vh] flex items-center justify-center p-6">
+        <div className="max-w-sm w-full rounded-3xl border border-border bg-card p-6 text-center space-y-3 shadow-xs">
+          <AlertCircle className="mx-auto h-7 w-7 text-destructive" />
+          <p className="text-sm font-bold text-foreground">Unable to load dashboard</p>
+          <p className="text-xs text-muted-foreground">
+            Your student portal session could not be verified. Please sign in again.
+          </p>
+          <Link
+            href="/student/login"
+            className="inline-flex min-h-10 w-full items-center justify-center rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground hover:opacity-90 transition"
+          >
+            Sign In
+          </Link>
+        </div>
       </div>
     );
   }
 
   const { student, metrics, recentTickets, recentTransactions } = data;
+  const residenceLabel =
+    student.residenceType === "HOSTELLER"
+      ? `${student.hostelName || "Hosteller"}${student.roomNumber ? ` · R-${student.roomNumber}` : ""}`
+      : "Day Scholar";
+
+  const quickActions = [
+    { href: "/student/profile", label: "My Profile", sub: "Edit info & devices", icon: User },
+    { href: "/student/grievances/new", label: "File Grievance", sub: "Report an issue", icon: PlusCircle },
+    { href: "/notices", label: "Notices", sub: "Circulars & alerts", icon: Bell },
+    { href: "/results", label: "Exam Results", sub: "BEU scorecards", icon: Award },
+  ];
 
   return (
     <div className="min-h-screen bg-background text-foreground py-6 sm:py-8 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-6 pb-20">
-      <BackToHome currentPage="Dashboard" className="mb-0" />
-      {/* Top Banner & Profile Header */}
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-4 sm:p-6 lg:p-8 shadow-xs">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
-
-        <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-6">
-          <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
-            <div className="h-12 w-12 sm:h-16 sm:w-16 rounded-2xl overflow-hidden bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-              {student.profileImage ? (
-                <img
-                  src={student.profileImage}
-                  alt={student.fullName}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <User className="h-6 w-6 sm:h-8 sm:w-8" />
-              )}
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground break-words">{student.fullName}</h1>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-                  {student.status}
-                </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-primary/10 text-primary border border-primary/20">
-                  SEM {student.currentSemester}
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground mt-1 font-medium break-words">
-                {student.department} • <strong className="font-mono text-foreground">{student.rollNo}</strong>
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              href="/student/profile"
-              className="flex-1 sm:flex-initial min-h-11 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-border bg-muted/40 hover:bg-muted text-xs font-semibold text-foreground transition cursor-pointer"
-            >
-              <span>Full Profile</span>
-              <ExternalLink className="h-3 w-3" />
-            </Link>
-
-            <Link
-              href="/student/grievances/new"
-              className="flex-1 sm:flex-initial min-h-11 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-xs hover:opacity-90 transition cursor-pointer"
-            >
-              <PlusCircle className="h-4 w-4" />
-              <span>File Petition</span>
-            </Link>
-
-            <button
-              type="button"
-              onClick={fetchOverview}
-              className="h-11 w-11 flex items-center justify-center rounded-xl border border-border bg-muted/60 hover:bg-muted text-foreground transition cursor-pointer shrink-0"
-              title="Refresh Dashboard"
-              aria-label="Refresh Dashboard"
-            >
-              <RefreshCw className="h-4 w-4 text-primary" />
-            </button>
-          </div>
-        </div>
-
-        {/* Residential & Contact Bar */}
-        <div className="mt-6 pt-4 border-t border-border grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
-          <div>
-            <span className="text-[10px] text-muted-foreground uppercase block">Residence Status</span>
-            <span className="font-bold text-foreground">{student.residenceType}</span>
-          </div>
-          <div>
-            <span className="text-[10px] text-muted-foreground uppercase block">Hostel Block</span>
-            <span className="font-bold text-primary">{student.hostelName || "Day Scholar"}</span>
-          </div>
-          <div>
-            <span className="text-[10px] text-muted-foreground uppercase block">Room Allotment</span>
-            <span className="font-bold text-foreground">{student.roomNumber ? `Room ${student.roomNumber}` : "N/A"}</span>
-          </div>
-          <div>
-            <span className="text-[10px] text-muted-foreground uppercase block">Institutional Email</span>
-            <span className="font-medium text-muted-foreground truncate block">{student.email}</span>
-          </div>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <BackToHome currentPage="Dashboard" className="!mb-0" />
+        <button
+          type="button"
+          onClick={fetchOverview}
+          className="inline-flex items-center gap-1.5 min-h-9 rounded-xl border border-border bg-card hover:bg-muted px-3 text-xs font-semibold text-foreground transition cursor-pointer shadow-2xs"
+          aria-label="Refresh Dashboard"
+        >
+          <RefreshCw className="h-3.5 w-3.5 text-primary" />
+          <span>Refresh</span>
+        </button>
       </div>
 
-      {/* Metrics Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl border border-border bg-card shadow-xs space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-muted-foreground">Active Petitions</span>
-            <LifeBuoy className="h-4 w-4 text-amber-500" />
+      {/* App-Inspired Hero Identity Card */}
+      <section className="relative overflow-hidden rounded-3xl border border-border bg-card p-5 sm:p-7 shadow-sm">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
+
+        <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="relative shrink-0">
+              <div className="h-16 w-16 sm:h-[72px] sm:w-[72px] rounded-full overflow-hidden ring-2 ring-primary/30 bg-primary/10 flex items-center justify-center text-primary">
+                {student.profileImage ? (
+                  <img
+                    src={student.profileImage}
+                    alt={student.fullName}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <User className="h-8 w-8" />
+                )}
+              </div>
+              <span
+                title="Verified GECK Student"
+                className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-sky-500 text-white ring-2 ring-card"
+              >
+                <BadgeCheck className="h-3.5 w-3.5" />
+              </span>
+            </div>
+
+            <div className="min-w-0 space-y-1">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-primary">
+                GEC Kishanganj · Student Desk
+              </p>
+              <h1 className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-foreground break-words">
+                {student.fullName}
+              </h1>
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                <span className="font-mono text-xs text-muted-foreground">
+                  {student.rollNo}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+                  <CheckCircle2 className="h-3 w-3" />
+                  <span>{student.status === "ACTIVE" ? "Verified" : student.status}</span>
+                </span>
+                <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                  Sem {student.currentSemester}
+                </span>
+              </div>
+            </div>
           </div>
-          <div className="text-2xl font-black tracking-tight text-foreground">{metrics.activeGrievancesCount}</div>
-          <p className="text-[11px] text-muted-foreground">Pending desk investigation</p>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Link
+              href="/student/profile"
+              className="flex-1 sm:flex-initial min-h-10 inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-muted/50 hover:bg-muted px-4 text-xs font-bold text-foreground transition"
+            >
+              <span>Manage Profile</span>
+              <ChevronRight className="h-3.5 w-3.5 text-primary" />
+            </Link>
+            <Link
+              href="/student/grievances/new"
+              className="flex-1 sm:flex-initial min-h-10 inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground shadow-sm hover:opacity-90 transition"
+            >
+              <PlusCircle className="h-3.5 w-3.5" />
+              <span>File Petition</span>
+            </Link>
+          </div>
         </div>
 
-        <div className="p-5 rounded-2xl border border-border bg-card shadow-xs space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-muted-foreground">Resolved Issues</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+        {/* 3-Cell Metadata Ribbon */}
+        <div className="relative mt-6 grid grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-muted/40 py-3">
+          <div className="flex flex-col items-center justify-center px-2 text-center min-w-0">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Branch
+            </span>
+            <span className="mt-0.5 text-xs sm:text-sm font-bold text-foreground truncate max-w-full">
+              {shortBranchName(student.department)}
+            </span>
           </div>
-          <div className="text-2xl font-black tracking-tight text-foreground">{metrics.resolvedGrievancesCount}</div>
+          <div className="flex flex-col items-center justify-center px-2 text-center min-w-0">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Residence
+            </span>
+            <span className="mt-0.5 text-xs sm:text-sm font-bold text-foreground truncate max-w-full">
+              {residenceLabel}
+            </span>
+          </div>
+          <div className="flex flex-col items-center justify-center px-2 text-center min-w-0">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Email
+            </span>
+            <span className="mt-0.5 text-[11px] sm:text-xs font-mono font-medium text-muted-foreground truncate max-w-full">
+              {student.email}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* Quick Action Tiles */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {quickActions.map(({ href, label, sub, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-2xs hover:border-primary/40 hover:bg-muted/30 transition"
+          >
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/15 group-hover:scale-105 transition-transform">
+              <Icon className="h-4.5 w-4.5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-foreground truncate">{label}</p>
+              <p className="text-[11px] text-muted-foreground truncate">{sub}</p>
+            </div>
+          </Link>
+        ))}
+      </section>
+
+      {/* 4-KPI Metrics Strip */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="p-4 sm:p-5 rounded-3xl border border-border bg-card shadow-xs space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-muted-foreground">Active Petitions</span>
+            <span className="p-1.5 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <LifeBuoy className="h-4 w-4" />
+            </span>
+          </div>
+          <div className="text-2xl sm:text-3xl font-black tracking-tight text-foreground tabular-nums">
+            {metrics.activeGrievancesCount}
+          </div>
+          <p className="text-[11px] text-muted-foreground">Pending desk review</p>
+        </div>
+
+        <div className="p-4 sm:p-5 rounded-3xl border border-border bg-card shadow-xs space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-muted-foreground">Resolved Issues</span>
+            <span className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <CheckCircle2 className="h-4 w-4" />
+            </span>
+          </div>
+          <div className="text-2xl sm:text-3xl font-black tracking-tight text-foreground tabular-nums">
+            {metrics.resolvedGrievancesCount}
+          </div>
           <p className="text-[11px] text-muted-foreground">Successfully redressed</p>
         </div>
 
-        <div className="p-5 rounded-2xl border border-border bg-card shadow-xs space-y-2">
-          <div className="flex items-center justify-between">
+        <div className="p-4 sm:p-5 rounded-3xl border border-border bg-card shadow-xs space-y-2">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-muted-foreground">Issued Books</span>
-            <BookOpen className="h-4 w-4 text-primary" />
+            <span className="p-1.5 rounded-lg bg-primary/10 text-primary">
+              <BookOpen className="h-4 w-4" />
+            </span>
           </div>
-          <div className="text-2xl font-black tracking-tight text-foreground">{metrics.activeBookIssues}</div>
-          <p className="text-[11px] text-muted-foreground">Library loans on record</p>
+          <div className="text-2xl sm:text-3xl font-black tracking-tight text-foreground tabular-nums">
+            {metrics.activeBookIssues}
+          </div>
+          <p className="text-[11px] text-muted-foreground">Active library loans</p>
         </div>
 
-        <div className="p-5 rounded-2xl border border-border bg-card shadow-xs space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-muted-foreground">Overdue Warnings</span>
-            <AlertTriangle className="h-4 w-4 text-rose-500" />
+        <div className="p-4 sm:p-5 rounded-3xl border border-border bg-card shadow-xs space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-muted-foreground">Overdue Loans</span>
+            <span className="p-1.5 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400">
+              <AlertTriangle className="h-4 w-4" />
+            </span>
           </div>
-          <div className="text-2xl font-black tracking-tight text-foreground">{metrics.overdueBookIssues}</div>
-          <p className="text-[11px] text-muted-foreground">Returns past scheduled deadline</p>
+          <div className="text-2xl sm:text-3xl font-black tracking-tight text-foreground tabular-nums">
+            {metrics.overdueBookIssues}
+          </div>
+          <p className="text-[11px] text-muted-foreground">Past scheduled due date</p>
         </div>
-      </div>
+      </section>
 
-      {/* Dual Column Operations: Grievance Status & Library Transactions */}
+      {/* Dual Column Operations */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column (7 cols): Recent Grievance Submissions */}
-        <div className="lg:col-span-7 rounded-3xl border border-border bg-card p-4 sm:p-6 shadow-xs space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+        <div className="lg:col-span-7 rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3.5">
             <div className="min-w-0">
               <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
                 <LifeBuoy className="h-4 w-4 text-primary shrink-0" />
                 <span>Recent Redressal Petitions</span>
               </h2>
-              <p className="text-xs text-muted-foreground mt-0.5">Status updates from your designated faculty and wardens</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Status updates from assigned faculty & wardens
+              </p>
             </div>
             <Link
               href="/student/grievances"
@@ -259,49 +355,60 @@ export default function StudentDashboardPage() {
           </div>
 
           {recentTickets.length === 0 ? (
-            <div className="p-6 sm:p-8 border border-dashed border-border rounded-2xl text-center text-xs text-muted-foreground">
-              No active or previous grievances lodged.
+            <div className="p-8 border border-dashed border-border rounded-2xl text-center space-y-1.5">
+              <CheckCircle2 className="mx-auto h-6 w-6 text-emerald-500" />
+              <p className="text-xs font-bold text-foreground">All caught up</p>
+              <p className="text-[11px] text-muted-foreground">
+                No active or previous grievances lodged.
+              </p>
             </div>
           ) : (
             <div className="space-y-3">
               {recentTickets.map((t) => (
                 <div
                   key={t.id}
-                  className="p-3.5 sm:p-4 rounded-2xl border border-border bg-background space-y-2.5 hover:border-primary/40 transition shadow-2xs"
+                  className="p-4 rounded-2xl border border-border bg-background space-y-2.5 hover:border-primary/40 transition shadow-2xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-primary">{t.ticketNumber}</span>
+                      <span className="font-mono text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md">
+                        {t.ticketNumber}
+                      </span>
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
                           t.status === "RESOLVED"
-                            ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+                            ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
                             : t.status === "REJECTED"
-                            ? "bg-rose-500/10 text-rose-500 border border-rose-500/20"
-                            : t.status === "IN_PROGRESS"
-                            ? "bg-blue-500/10 text-blue-500 border border-blue-500/20"
-                            : "bg-amber-500/10 text-amber-500 border border-amber-500/20"
+                              ? "bg-rose-500/10 text-rose-600 border-rose-500/20"
+                              : t.status === "IN_PROGRESS"
+                                ? "bg-blue-500/10 text-blue-600 border-blue-500/20"
+                                : "bg-amber-500/10 text-amber-600 border-amber-500/20"
                         }`}
                       >
-                        {t.status === "RESOLVED" ? <CheckCircle2 className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
+                        {t.status === "RESOLVED" ? (
+                          <CheckCircle2 className="h-3 w-3" />
+                        ) : (
+                          <Clock className="h-3 w-3" />
+                        )}
                         <span>{t.status.replace("_", " ")}</span>
                       </span>
-                      <span className="text-[10px] font-mono text-muted-foreground px-2 py-0.5 rounded bg-muted">
-                        {t.category}
-                      </span>
                     </div>
-
-                    <span className="text-[10px] font-mono text-muted-foreground" suppressHydrationWarning>
+                    <span
+                      className="text-[10px] font-mono text-muted-foreground"
+                      suppressHydrationWarning
+                    >
                       {new Date(t.createdAt).toLocaleDateString()}
                     </span>
                   </div>
 
-                  <p className="text-xs text-foreground leading-relaxed line-clamp-2">{t.description}</p>
+                  <p className="text-xs text-foreground leading-relaxed line-clamp-2">
+                    {t.description}
+                  </p>
 
                   {t.adminRemarks && (
                     <div className="p-2.5 rounded-xl border border-border bg-muted/30 text-xs">
                       <span className="text-[9px] font-mono font-bold text-primary uppercase block mb-0.5">
-                        Officer Directive / Note
+                        Officer Directive
                       </span>
                       <p className="text-[11px] text-foreground font-medium">{t.adminRemarks}</p>
                     </div>
@@ -309,7 +416,10 @@ export default function StudentDashboardPage() {
 
                   <div className="pt-2 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
                     <span>
-                      Routed To: <strong className="text-foreground">{t.assignedStaff?.fullName || "Administrative Desk"}</strong>
+                      Routed To:{" "}
+                      <strong className="text-foreground">
+                        {t.assignedStaff?.fullName || "Administrative Desk"}
+                      </strong>
                     </span>
                     <span className="font-mono">{t.urgency} Priority</span>
                   </div>
@@ -319,21 +429,26 @@ export default function StudentDashboardPage() {
           )}
         </div>
 
-        {/* Right Column (5 cols): Central Library Book Circulation */}
-        <div className="lg:col-span-5 rounded-3xl border border-border bg-card p-4 sm:p-6 shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-border pb-3">
+        <div className="lg:col-span-5 rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-border pb-3.5">
             <div>
               <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
                 <BookOpen className="h-4 w-4 text-primary shrink-0" />
                 <span>Library Book Circulation</span>
               </h2>
-              <p className="text-xs text-muted-foreground mt-0.5">Active loans and scheduled return deadlines</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Active loans and return deadlines
+              </p>
             </div>
           </div>
 
           {recentTransactions.length === 0 ? (
-            <div className="p-6 sm:p-8 border border-dashed border-border rounded-2xl text-center text-xs text-muted-foreground">
-              No books currently on loan.
+            <div className="p-8 border border-dashed border-border rounded-2xl text-center space-y-1.5">
+              <BookOpen className="mx-auto h-6 w-6 text-muted-foreground/60" />
+              <p className="text-xs font-bold text-foreground">No active loans</p>
+              <p className="text-[11px] text-muted-foreground">
+                No books are currently issued to your account.
+              </p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -342,20 +457,24 @@ export default function StudentDashboardPage() {
                 return (
                   <div
                     key={tx.id}
-                    className="p-3.5 sm:p-4 rounded-2xl border border-border bg-background space-y-2 hover:border-primary/40 transition shadow-2xs"
+                    className="p-4 rounded-2xl border border-border bg-background space-y-2 hover:border-primary/40 transition shadow-2xs"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <h4 className="text-xs font-bold text-foreground break-words">{tx.bookTitle}</h4>
-                        <span className="text-[10px] font-mono text-muted-foreground break-all">ISBN: {tx.isbn}</span>
+                        <h4 className="text-xs font-bold text-foreground break-words">
+                          {tx.bookTitle}
+                        </h4>
+                        <span className="text-[10px] font-mono text-muted-foreground break-all">
+                          ISBN: {tx.isbn}
+                        </span>
                       </div>
                       <span
-                        className={`shrink-0 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase font-mono ${
+                        className={`shrink-0 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase font-mono border ${
                           tx.status === "RETURNED"
-                            ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+                            ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
                             : isOverdue
-                            ? "bg-rose-500/10 text-rose-500 border border-rose-500/20"
-                            : "bg-primary/10 text-primary border border-primary/20"
+                              ? "bg-rose-500/10 text-rose-600 border-rose-500/20"
+                              : "bg-primary/10 text-primary border-primary/20"
                         }`}
                       >
                         {isOverdue ? "OVERDUE" : tx.status}
@@ -367,7 +486,9 @@ export default function StudentDashboardPage() {
                         <Calendar className="h-3 w-3" /> Due:
                       </span>
                       <span
-                        className={isOverdue ? "text-rose-500 font-bold" : "text-foreground font-medium"}
+                        className={
+                          isOverdue ? "text-rose-500 font-bold" : "text-foreground font-medium"
+                        }
                         suppressHydrationWarning
                       >
                         {new Date(tx.dueDate).toLocaleDateString()}
