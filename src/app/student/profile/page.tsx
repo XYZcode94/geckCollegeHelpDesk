@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useCelebration } from "@/components/ui/CelebrationOverlay";
 import BackToHome from "@/components/navigation/BackToHome";
 import { ChangeEmailModal } from "@/components/profile/ChangeEmailModal";
+import { ChangePhoneModal } from "@/components/profile/ChangePhoneModal";
 import { ProfileSkeleton } from "@/components/profile/ProfileSkeleton";
 import { SemesterCorrectionCard } from "@/components/student/SemesterCorrectionCard";
 import { HouseSelector, HOUSE_OPTIONS } from "@/components/student/HouseSelector";
@@ -238,8 +239,9 @@ export default function StudentProfilePage() {
   const [saving, setSaving] = useState(false);
   const [fieldError, setFieldError] = useState<string | null>(null);
 
-  // Email change OTP modal
+  // Email & Phone OTP verification modals
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [isPhoneModalOpen, setIsPhoneModalOpen] = useState(false);
 
   // Stable fetchCallback — does NOT depend on `profile`, fixing the infinite refetch loop!
   const fetchProfileData = useCallback(async () => {
@@ -322,6 +324,24 @@ export default function StudentProfilePage() {
         // Ignore storage error
       }
       return next;
+    });
+  };
+
+  const handlePhoneUpdated = (newPhone: string) => {
+    setProfile((prev) => {
+      if (!prev) return null;
+      const next = { ...prev, phone: newPhone, phoneVerified: true };
+      try {
+        localStorage.setItem("student_session", JSON.stringify(next));
+      } catch {
+        // Ignore storage error
+      }
+      return next;
+    });
+    celebrate({
+      level: "small",
+      title: "Phone Verified!",
+      message: "Your WhatsApp contact number has been verified and saved.",
     });
   };
 
@@ -665,7 +685,8 @@ export default function StudentProfilePage() {
                     />
                   ) : undefined
                 }
-                onEdit={() => openFieldEditor("phone")}
+                onEdit={() => setIsPhoneModalOpen(true)}
+                editLabel="Verify or change phone via WhatsApp OTP"
               />
               <ProfileRow
                 icon={Mail}
@@ -844,7 +865,8 @@ export default function StudentProfilePage() {
                     />
                   ) : undefined
                 }
-                onEdit={() => openFieldEditor("phone")}
+                onEdit={() => setIsPhoneModalOpen(true)}
+                editLabel="Verify or change phone via WhatsApp OTP"
               />
             </div>
 
@@ -1088,6 +1110,14 @@ export default function StudentProfilePage() {
         onClose={() => setIsEmailModalOpen(false)}
         currentEmail={profile.email}
         onEmailUpdated={handleEmailUpdated}
+      />
+
+      <ChangePhoneModal
+        isOpen={isPhoneModalOpen}
+        onClose={() => setIsPhoneModalOpen(false)}
+        currentPhone={profile.phone}
+        isCurrentlyVerified={Boolean(profile.phoneVerified)}
+        onPhoneUpdated={handlePhoneUpdated}
       />
     </div>
   );
