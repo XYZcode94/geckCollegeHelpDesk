@@ -80,6 +80,18 @@ export const RATE_LIMIT_CONFIGS = {
     window: "15 m",
     windowMs: 15 * 60_000,
   },
+  otpSendPhone: {
+    prefix: "rl:otp-send:phone",
+    maxRequests: 3,
+    window: "10 m",
+    windowMs: 10 * 60_000,
+  },
+  otpVerifyPhone: {
+    prefix: "rl:otp-verify:phone",
+    maxRequests: 10,
+    window: "15 m",
+    windowMs: 15 * 60_000,
+  },
   contactSubmitIp: {
     prefix: "rl:contact:ip",
     maxRequests: 5,

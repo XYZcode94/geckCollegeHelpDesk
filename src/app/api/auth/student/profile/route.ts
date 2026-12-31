@@ -26,6 +26,10 @@ export async function GET(request: Request) {
         rollNo: true,
         email: true,
         phone: true,
+        emailVerified: true,
+        emailVerifiedAt: true,
+        phoneVerified: true,
+        phoneVerifiedAt: true,
         profileImage: true,
         gender: true,
         department: true,
@@ -175,11 +179,23 @@ export async function PUT(request: Request) {
       }
     }
 
+    const nextPhoneVal = sanitize(phone);
+    const existingStudent =
+      nextPhoneVal !== undefined
+        ? await prisma.student.findUnique({
+            where: { id: session.studentId },
+            select: { phone: true },
+          })
+        : null;
+    const phoneChanged =
+      nextPhoneVal !== undefined && (existingStudent?.phone ?? null) !== nextPhoneVal;
+
     const updated = await prisma.student.update({
       where: { id: session.studentId },
       data: {
         profileImage: sanitize(profileImage),
-        phone: sanitize(phone),
+        phone: nextPhoneVal,
+        ...(phoneChanged && { phoneVerified: false, phoneVerifiedAt: null }),
         residenceType: resolvedResidence,
         hostelName: sanitize(hostelName),
         roomNumber: sanitize(roomNumber),
@@ -200,6 +216,10 @@ export async function PUT(request: Request) {
         rollNo: true,
         email: true,
         phone: true,
+        emailVerified: true,
+        emailVerifiedAt: true,
+        phoneVerified: true,
+        phoneVerifiedAt: true,
         profileImage: true,
         gender: true,
         department: true,

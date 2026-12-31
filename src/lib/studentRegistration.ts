@@ -109,6 +109,7 @@ export const FIELD_STEP_MAP: Record<string, RegistrationStep> = {
   confirmPassword: 3,
 
   otp: 4,
+  phoneOtp: 4,
 };
 
 function cleanOptional(value: unknown): string | null {

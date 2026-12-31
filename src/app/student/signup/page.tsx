@@ -102,6 +102,30 @@ export default function StudentSignupPage() {
   const [otpLoading, setOtpLoading] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [enteredOtp, setEnteredOtp] = useState("");
+  const [waStatus, setWaStatus] = useState<{
+    checked: boolean;
+    loading: boolean;
+    mode: "OPTIONAL" | "REQUIRED";
+    whatsappAvailable: boolean;
+    phoneRequiredWhenProvided: boolean;
+    canSkipWhenUnavailable: boolean;
+    message: string;
+  }>({
+    checked: false,
+    loading: false,
+    mode: "OPTIONAL",
+    whatsappAvailable: false,
+    phoneRequiredWhenProvided: false,
+    canSkipWhenUnavailable: true,
+    message: "",
+  });
+  const [phoneOtpLoading, setPhoneOtpLoading] = useState(false);
+  const [phoneOtpVerifying, setPhoneOtpVerifying] = useState(false);
+  const [phoneOtpSent, setPhoneOtpSent] = useState(false);
+  const [enteredPhoneOtp, setEnteredPhoneOtp] = useState("");
+  const [phoneVerified, setPhoneVerified] = useState(false);
+  const [phoneVerificationToken, setPhoneVerificationToken] = useState<string | null>(null);
+  const [phoneStatusNote, setPhoneStatusNote] = useState<{ type: "success" | "error" | "info"; text: string } | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -351,6 +375,151 @@ export default function StudentSignupPage() {
     }
   };
 
+  const checkWhatsAppStatus = async () => {
+    setWaStatus((prev) => ({ ...prev, loading: true }));
+    try {
+      const res = await fetch("/api/auth/otp/whatsapp/status", { cache: "no-store" });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setWaStatus({
+          checked: true,
+          loading: false,
+          mode: data.mode === "REQUIRED" ? "REQUIRED" : "OPTIONAL",
+          whatsappAvailable: Boolean(data.whatsappAvailable),
+          phoneRequiredWhenProvided: Boolean(data.phoneRequiredWhenProvided),
+          canSkipWhenUnavailable: Boolean(data.canSkipWhenUnavailable),
+          message: String(data.message || ""),
+        });
+        return;
+      }
+    } catch {
+      // Treat failed status lookup as unavailable
+    }
+    setWaStatus((prev) => ({
+      ...prev,
+      checked: true,
+      loading: false,
+      whatsappAvailable: false,
+      phoneRequiredWhenProvided: prev.mode === "REQUIRED",
+      canSkipWhenUnavailable: prev.mode !== "REQUIRED",
+      message: "WhatsApp verification service is temporarily unreachable.",
+    }));
+  };
+
+  useEffect(() => {
+    if (step === 4 && form.phone.trim()) {
+      void checkWhatsAppStatus();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, form.phone]);
+
+  // Changing phone number immediately invalidates any prior WhatsApp verification
+  const [verifiedPhoneSnapshot, setVerifiedPhoneSnapshot] = useState<string>("");
+  useEffect(() => {
+    if (verifiedPhoneSnapshot && form.phone !== verifiedPhoneSnapshot) {
+      setPhoneOtpSent(false);
+      setEnteredPhoneOtp("");
+      setPhoneVerified(false);
+      setPhoneVerificationToken(null);
+      setPhoneStatusNote(null);
+      setVerifiedPhoneSnapshot("");
+    }
+  }, [form.phone, verifiedPhoneSnapshot]);
+
+  const handleRequestPhoneOtp = async () => {
+    const cleanPhone = form.phone.trim();
+    if (!cleanPhone) return;
+    setPhoneOtpLoading(true);
+    setPhoneStatusNote(null);
+    try {
+      const res = await fetch("/api/auth/otp/phone/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: cleanPhone }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        if (data.code === "WHATSAPP_UNAVAILABLE") {
+          setWaStatus({
+            checked: true,
+            loading: false,
+            mode: data.mode === "REQUIRED" ? "REQUIRED" : "OPTIONAL",
+            whatsappAvailable: false,
+            phoneRequiredWhenProvided: data.mode === "REQUIRED",
+            canSkipWhenUnavailable: Boolean(data.canSkip),
+            message: String(data.message || "WhatsApp OTP is currently unavailable."),
+          });
+        }
+        setPhoneStatusNote({
+          type: data.canSkip ? "info" : "error",
+          text: data.message || "Unable to send WhatsApp OTP.",
+        });
+        return;
+      }
+      setPhoneOtpSent(true);
+      setWaStatus((prev) => ({
+        ...prev,
+        checked: true,
+        whatsappAvailable: true,
+        phoneRequiredWhenProvided: true,
+        canSkipWhenUnavailable: false,
+      }));
+      setPhoneStatusNote({
+        type: "success",
+        text: data.message || "Verification code sent to your WhatsApp.",
+      });
+    } catch {
+      setPhoneStatusNote({
+        type: "error",
+        text: "Network error while contacting WhatsApp OTP service.",
+      });
+    } finally {
+      setPhoneOtpLoading(false);
+    }
+  };
+
+  const handleVerifyPhoneOtp = async () => {
+    const cleanPhone = form.phone.trim();
+    if (!cleanPhone || enteredPhoneOtp.length !== 6) {
+      setPhoneStatusNote({
+        type: "error",
+        text: "Please enter the 6-digit WhatsApp verification code.",
+      });
+      return;
+    }
+    setPhoneOtpVerifying(true);
+    setPhoneStatusNote(null);
+    try {
+      const res = await fetch("/api/auth/otp/phone/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: cleanPhone, otp: enteredPhoneOtp }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success || !data.phoneVerificationToken) {
+        setPhoneStatusNote({
+          type: "error",
+          text: data.message || "Incorrect WhatsApp verification code.",
+        });
+        return;
+      }
+      setPhoneVerified(true);
+      setPhoneVerificationToken(data.phoneVerificationToken);
+      setVerifiedPhoneSnapshot(form.phone);
+      setPhoneStatusNote({
+        type: "success",
+        text: "Phone number verified via WhatsApp.",
+      });
+    } catch {
+      setPhoneStatusNote({
+        type: "error",
+        text: "Unable to verify WhatsApp OTP right now.",
+      });
+    } finally {
+      setPhoneOtpVerifying(false);
+    }
+  };
+
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
@@ -411,6 +580,7 @@ export default function StudentSignupPage() {
           house: form.house || null,
           profileImage: profileImage || undefined,
           otp: enteredOtp,
+          phoneVerificationToken: phoneVerificationToken || undefined,
         }),
       });
 
@@ -1376,6 +1546,122 @@ export default function StudentSignupPage() {
                     </div>
                   )}
                 </div>
+
+                {/* Independent WhatsApp Phone OTP Verification (only when phone is provided) */}
+                {form.phone.trim() ? (
+                  <div
+                    className={`rounded-2xl border-2 p-4 sm:p-5 space-y-4 ${
+                      phoneVerified
+                        ? "border-emerald-500/40 bg-emerald-500/5"
+                        : waStatus.whatsappAvailable || waStatus.mode === "REQUIRED"
+                          ? "border-amber-500/35 bg-amber-500/5"
+                          : "border-border bg-muted/25"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Phone className="h-4 w-4 text-primary" />
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                          WhatsApp Phone Verification{" "}
+                          {phoneVerified
+                            ? "(Verified)"
+                            : waStatus.whatsappAvailable || waStatus.mode === "REQUIRED"
+                              ? "*"
+                              : "(Optional — Currently Unavailable)"}
+                        </h3>
+                      </div>
+
+                      {!phoneVerified && (
+                        <button
+                          type="button"
+                          onClick={checkWhatsAppStatus}
+                          disabled={waStatus.loading}
+                          className="inline-flex items-center gap-1 min-h-9 px-2 text-[11px] font-bold text-primary hover:underline cursor-pointer"
+                        >
+                          <RefreshCw className={`h-3 w-3 ${waStatus.loading ? "animate-spin" : ""}`} />
+                          <span>Check Status</span>
+                        </button>
+                      )}
+                    </div>
+
+                    {phoneVerified ? (
+                      <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                        <ShieldCheck className="h-4 w-4 shrink-0" />
+                        <span>
+                          {form.phone} has been verified via WhatsApp.
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        <p className="text-xs text-muted-foreground leading-relaxed">
+                          {waStatus.loading
+                            ? "Checking WhatsApp verification service availability..."
+                            : waStatus.whatsappAvailable
+                              ? `WhatsApp verification is active. Please verify ${form.phone} before submitting.`
+                              : waStatus.mode === "REQUIRED"
+                                ? "WhatsApp verification is mandatory for phone numbers right now, but the service is currently unavailable. Please retry in a moment or remove the phone number in Step 2."
+                                : "WhatsApp verification is temporarily unavailable. You may proceed after verifying your email — your phone number will be saved as Unverified."}
+                        </p>
+
+                        {!phoneOtpSent ? (
+                          <button
+                            type="button"
+                            onClick={handleRequestPhoneOtp}
+                            disabled={phoneOtpLoading || waStatus.loading}
+                            className="w-full sm:w-auto min-h-11 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-primary/40 bg-background text-foreground font-bold text-xs uppercase tracking-wider hover:bg-primary/5 transition cursor-pointer disabled:opacity-50"
+                          >
+                            {phoneOtpLoading && <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />}
+                            <span>Send WhatsApp OTP to {form.phone}</span>
+                          </button>
+                        ) : (
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              autoComplete="one-time-code"
+                              maxLength={6}
+                              placeholder="••••••"
+                              value={enteredPhoneOtp}
+                              onChange={(e) => setEnteredPhoneOtp(e.target.value.replace(/\D/g, ""))}
+                              className="w-full sm:w-44 min-h-11 text-center tracking-[8px] font-mono text-xl py-2 px-3 rounded-xl border-2 border-primary/40 bg-background text-foreground focus:border-primary focus:outline-none transition shadow-xs"
+                            />
+                            <button
+                              type="button"
+                              onClick={handleVerifyPhoneOtp}
+                              disabled={phoneOtpVerifying || enteredPhoneOtp.length !== 6}
+                              className="min-h-11 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs uppercase tracking-wider hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                            >
+                              {phoneOtpVerifying && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                              <span>Verify Phone</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleRequestPhoneOtp}
+                              disabled={phoneOtpLoading}
+                              className="min-h-11 px-3 text-[11px] font-bold text-primary hover:underline cursor-pointer"
+                            >
+                              Resend
+                            </button>
+                          </div>
+                        )}
+
+                        {phoneStatusNote ? (
+                          <p
+                            className={`text-xs font-medium ${
+                              phoneStatusNote.type === "error"
+                                ? "text-destructive"
+                                : phoneStatusNote.type === "success"
+                                  ? "text-emerald-600 dark:text-emerald-400"
+                                  : "text-muted-foreground"
+                            }`}
+                          >
+                            {phoneStatusNote.text}
+                          </p>
+                        ) : null}
+                      </div>
+                    )}
+                  </div>
+                ) : null}
 
                 <div className="flex items-center gap-3 pt-3">
                   <button

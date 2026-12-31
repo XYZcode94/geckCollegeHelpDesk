@@ -159,7 +159,11 @@ export async function POST(req: Request) {
       }
       return tx.student.update({
         where: { id: student.id },
-        data: { email: cleanNewEmail },
+        data: {
+          email: cleanNewEmail,
+          emailVerified: true,
+          emailVerifiedAt: new Date(),
+        },
       });
     });
 

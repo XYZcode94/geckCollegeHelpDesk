@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import type { Prisma, VerificationStatus } from "@prisma/client";
+import { Prisma, type VerificationStatus } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { getAcademicProgressionPolicy } from "@/lib/academicProgression";
 import { resolveSignupSemester } from "@/lib/academicProgressionRules";
@@ -107,6 +107,10 @@ export function formatApplicationStatusPayload(app: {
   rollNo: string;
   email: string;
   phone: string | null;
+  emailVerified?: boolean;
+  emailVerifiedAt?: Date | null;
+  phoneVerified?: boolean;
+  phoneVerifiedAt?: Date | null;
   gender: string;
   department: string;
   branch: string;
@@ -152,6 +156,10 @@ export function formatApplicationStatusPayload(app: {
     rollNo: app.rollNo,
     email: app.email,
     phone: app.phone,
+    emailVerified: Boolean(app.emailVerified),
+    emailVerifiedAt: app.emailVerifiedAt?.toISOString() ?? null,
+    phoneVerified: Boolean(app.phoneVerified),
+    phoneVerifiedAt: app.phoneVerifiedAt?.toISOString() ?? null,
     gender: app.gender,
     department: app.department,
     branch: app.branch,
@@ -201,7 +209,17 @@ export function formatApplicationStatusPayload(app: {
 
 export async function createPendingApplication(
   raw: Record<string, unknown>,
-  options: { skipOtp?: boolean; requireEmergencyContact?: boolean } = {}
+  options: {
+    skipOtp?: boolean;
+    requireEmergencyContact?: boolean;
+    emailVerified?: boolean;
+    emailVerifiedAt?: Date | null;
+    phoneVerified?: boolean;
+    phoneVerifiedAt?: Date | null;
+    phoneVerificationJti?: string | null;
+    phoneVerificationExpiresAt?: Date | null;
+    extraWarnings?: string[];
+  } = {}
 ): Promise<
   | {
       ok: true;
@@ -320,8 +338,22 @@ export async function createPendingApplication(
   const passwordHash = await bcrypt.hash(input.password, 12);
   const applicationRef = generateApplicationRef(new Date().getFullYear());
 
-  const created = await prisma.$transaction(async (tx) => {
-    const app = await tx.pendingApplication.create({
+  let created;
+  try {
+    created = await prisma.$transaction(async (tx) => {
+      // Atomically consume single-use phoneVerificationToken jti to block concurrent replay
+      if (options.phoneVerified && options.phoneVerificationJti && input.phone) {
+        await tx.consumedPhoneVerificationToken.create({
+          data: {
+            jti: options.phoneVerificationJti,
+            phone: input.phone,
+            expiresAt:
+              options.phoneVerificationExpiresAt ?? new Date(Date.now() + 30 * 60_000),
+          },
+        });
+      }
+
+      const app = await tx.pendingApplication.create({
       data: {
         applicationRef,
         regNo: input.regNo,
@@ -329,6 +361,11 @@ export async function createPendingApplication(
         fullName: input.fullName,
         email: input.email,
         phone: input.phone,
+        emailVerified: Boolean(options.emailVerified),
+        emailVerifiedAt: options.emailVerified ? (options.emailVerifiedAt ?? new Date()) : null,
+        phoneVerified: Boolean(input.phone && options.phoneVerified),
+        phoneVerifiedAt:
+          input.phone && options.phoneVerified ? (options.phoneVerifiedAt ?? new Date()) : null,
         gender: input.gender,
         passwordHash,
         department: input.department,
@@ -368,8 +405,65 @@ export async function createPendingApplication(
       },
     });
 
-    return app;
-  });
+      return app;
+    });
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+      const targetRaw = err.meta?.target;
+      const targets = Array.isArray(targetRaw)
+        ? targetRaw.map((t) => String(t).toLowerCase())
+        : [String(targetRaw ?? "").toLowerCase()];
+
+      if (options.phoneVerificationJti && targets.some((t) => t.includes("jti"))) {
+        return {
+          ok: false,
+          status: 400,
+          code: "PHONE_TOKEN_REUSED",
+          message: "This phone verification token has already been used. Please verify your phone again.",
+          fieldErrors: {
+            phoneOtp: "Phone verification token already used. Please request a new WhatsApp OTP.",
+          },
+          firstErrorField: "phoneOtp",
+          firstErrorStep: 4,
+        };
+      }
+
+      if (targets.some((t) => t.includes("regno"))) {
+        return {
+          ok: false,
+          status: 409,
+          code: "DUPLICATE_PENDING",
+          message: "An application with this Registration Number already exists.",
+          fieldErrors: { regNo: "An application with this Registration Number already exists." },
+          firstErrorField: "regNo",
+          firstErrorStep: 1,
+        };
+      }
+      if (targets.some((t) => t.includes("rollno"))) {
+        return {
+          ok: false,
+          status: 409,
+          code: "DUPLICATE_PENDING",
+          message: "An application with this Roll Number already exists.",
+          fieldErrors: { rollNo: "An application with this Roll Number already exists." },
+          firstErrorField: "rollNo",
+          firstErrorStep: 1,
+        };
+      }
+      if (targets.some((t) => t.includes("email"))) {
+        return {
+          ok: false,
+          status: 409,
+          code: "DUPLICATE_PENDING",
+          message: "An application with this Email Address already exists.",
+          fieldErrors: { email: "An application with this Email Address already exists." },
+          firstErrorField: "email",
+          firstErrorStep: 2,
+        };
+      }
+    }
+    throw err;
+  }
 
   // Post-commit email dispatch (never rolls back application if SMTP fails)
   const emailRes = await dispatchRegistrationEmail(
@@ -388,7 +482,7 @@ export async function createPendingApplication(
     ok: true,
     status: 201,
     application: formatApplicationStatusPayload(created),
-    warnings: dup.warnings ?? [],
+    warnings: [...(dup.warnings ?? []), ...(options.extraWarnings ?? [])],
     emailStatus: emailRes.status,
   };
 }
@@ -555,6 +649,10 @@ export async function executeStaffApplicationTransition(params: {
           fullName: existing.fullName,
           email: existing.email,
           phone: existing.phone,
+          emailVerified: existing.emailVerified,
+          emailVerifiedAt: existing.emailVerifiedAt,
+          phoneVerified: existing.phoneVerified,
+          phoneVerifiedAt: existing.phoneVerifiedAt,
           gender: existing.gender,
           passwordHash: existing.passwordHash,
           department: existing.department,

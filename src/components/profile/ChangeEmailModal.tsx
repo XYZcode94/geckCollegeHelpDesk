@@ -18,6 +18,7 @@ export function ChangeEmailModal({
 }: ChangeEmailModalProps) {
   const [step, setStep] = useState<"ENTER_EMAIL" | "ENTER_OTP">("ENTER_EMAIL");
   const [newEmail, setNewEmail] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
   const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,6 +44,11 @@ export function ChangeEmailModal({
       return;
     }
 
+    if (!currentPassword) {
+      setError("Please enter your current password to confirm this change.");
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await fetch("/api/student/email/request-otp", {
@@ -51,6 +57,7 @@ export function ChangeEmailModal({
         body: JSON.stringify({
           currentEmail: activeEmail,
           newEmail: targetEmail,
+          currentPassword,
         }),
       });
 
@@ -106,6 +113,7 @@ export function ChangeEmailModal({
       // 2. Reset modal state and close
       setStep("ENTER_EMAIL");
       setNewEmail("");
+      setCurrentPassword("");
       setOtp("");
       setError(null);
       setSuccessMsg(null);
@@ -120,6 +128,7 @@ export function ChangeEmailModal({
   const handleClose = () => {
     setStep("ENTER_EMAIL");
     setNewEmail("");
+    setCurrentPassword("");
     setOtp("");
     setError(null);
     setSuccessMsg(null);
@@ -191,6 +200,21 @@ export function ChangeEmailModal({
                 placeholder="student@example.com"
                 value={newEmail}
                 onChange={(e) => setNewEmail(e.target.value)}
+                className="w-full min-h-11 sm:min-h-10 p-2.5 border border-border rounded-xl bg-background text-base sm:text-xs text-foreground focus:border-indigo-600 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-foreground mb-1">
+                Current Password
+              </label>
+              <input
+                type="password"
+                required
+                autoComplete="current-password"
+                placeholder="Confirm your current password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
                 className="w-full min-h-11 sm:min-h-10 p-2.5 border border-border rounded-xl bg-background text-base sm:text-xs text-foreground focus:border-indigo-600 focus:outline-none"
               />
             </div>

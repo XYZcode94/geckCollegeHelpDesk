@@ -16,11 +16,26 @@ export async function POST(req: Request) {
       );
     }
 
-    const { newEmail } = await req.json();
+    const body = await req.json().catch(() => null);
+    const { newEmail, currentPassword } = (body ?? {}) as {
+      newEmail?: unknown;
+      currentPassword?: unknown;
+    };
 
     if (typeof newEmail !== "string" || !newEmail.includes("@")) {
       return NextResponse.json(
         { success: false, message: "Valid email address required." },
+        { status: 400 }
+      );
+    }
+
+    if (typeof currentPassword !== "string" || !currentPassword) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: "STEP_UP_REQUIRED",
+          message: "Please confirm your current password before changing your email address.",
+        },
         { status: 400 }
       );
     }
@@ -58,6 +73,18 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { success: false, message: "Student account not found. Please log in again." },
         { status: 401 }
+      );
+    }
+
+    const passwordOk = await bcrypt.compare(currentPassword, student.passwordHash);
+    if (!passwordOk) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: "INVALID_PASSWORD",
+          message: "Current password is incorrect. Email change was not initiated.",
+        },
+        { status: 403 }
       );
     }
 

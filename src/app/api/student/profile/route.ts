@@ -10,6 +10,10 @@ const SAFE_STUDENT_SELECT = {
   rollNo: true,
   email: true,
   phone: true,
+  emailVerified: true,
+  emailVerifiedAt: true,
+  phoneVerified: true,
+  phoneVerifiedAt: true,
   gender: true, // Selected for immutable profile view
   profileImage: true,
   department: true,
@@ -181,12 +185,24 @@ export async function PUT(request: Request) {
     const toNullableString = (val: unknown) =>
       typeof val === "string" ? val.trim() || null : val === null ? null : undefined;
 
+    const nextPhoneVal = phone !== undefined ? toNullableString(phone) : undefined;
+    const existingPhoneRow =
+      nextPhoneVal !== undefined
+        ? await prisma.student.findUnique({
+            where: { id: session.studentId },
+            select: { phone: true },
+          })
+        : null;
+    const phoneChanged =
+      nextPhoneVal !== undefined && (existingPhoneRow?.phone ?? null) !== nextPhoneVal;
+
     // Notice: gender, residenceType, hostelName, passwordHash, and resetToken are strictly excluded from mutation and response.
     const updated = await prisma.student.update({
       where: { id: session.studentId },
       data: {
         ...(nextProfileImage !== undefined && { profileImage: nextProfileImage }),
-        ...(phone !== undefined && { phone: toNullableString(phone) }),
+        ...(nextPhoneVal !== undefined && { phone: nextPhoneVal }),
+        ...(phoneChanged && { phoneVerified: false, phoneVerifiedAt: null }),
         ...(roomNumber !== undefined && { roomNumber: toNullableString(roomNumber) }),
         ...(nextHouse !== undefined && { house: nextHouse }),
         ...(currentAddress !== undefined && { currentAddress: toNullableString(currentAddress) }),

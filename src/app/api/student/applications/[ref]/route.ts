@@ -8,6 +8,7 @@ import {
   evaluateDuplicateConflict,
   validateRegistrationInput,
 } from "@/lib/studentRegistration";
+import { normalizePhoneNumber } from "@/lib/whatsappOtp";
 
 export const dynamic = "force-dynamic";
 
@@ -178,6 +179,12 @@ export async function PATCH(
       if (prevVal !== nextVal) changedFields.push(key);
     }
 
+    const prevPhoneNorm = existing.phone ? normalizePhoneNumber(existing.phone) : null;
+    const nextPhoneNorm = next.phone ? normalizePhoneNumber(next.phone) : null;
+    const phoneChanged =
+      (prevPhoneNorm?.valid ? prevPhoneNorm.digits : existing.phone ?? null) !==
+      (nextPhoneNorm?.valid ? nextPhoneNorm.digits : next.phone ?? null);
+
     const updated = await prisma.$transaction(async (tx) => {
       const app = await tx.pendingApplication.update({
         where: { id: existing.id },
@@ -186,6 +193,7 @@ export async function PATCH(
           regNo: next.regNo,
           rollNo: next.rollNo,
           phone: next.phone,
+          ...(phoneChanged && { phoneVerified: false, phoneVerifiedAt: null }),
           gender: next.gender,
           department: next.department,
           branch: next.branch,
