@@ -148,9 +148,11 @@ export async function isSessionActive(sid: string | undefined | null): Promise<b
     const active = Boolean(row && !row.revokedAt);
 
     if (redis) {
-      redis
-        .set(sessionCacheKey(sid), active ? "1" : "0", { ex: SESSION_CACHE_TTL_SEC })
-        .catch(() => {});
+      try {
+        await redis.set(sessionCacheKey(sid), active ? "1" : "0", { ex: SESSION_CACHE_TTL_SEC });
+      } catch {
+        // Non-fatal: cache write failure never affects auth
+      }
     }
 
     if (!active || !row) return false;

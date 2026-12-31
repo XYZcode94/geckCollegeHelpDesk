@@ -188,7 +188,11 @@ export async function GET() {
   };
 
   if (redis) {
-    redis.set(MANIFEST_CACHE_KEY, payload, { ex: MANIFEST_CACHE_TTL_SEC }).catch(() => {});
+    try {
+      await redis.set(MANIFEST_CACHE_KEY, payload, { ex: MANIFEST_CACHE_TTL_SEC });
+    } catch {
+      // Non-fatal: still return fresh manifest from PostgreSQL
+    }
   }
 
   return NextResponse.json(payload, {
