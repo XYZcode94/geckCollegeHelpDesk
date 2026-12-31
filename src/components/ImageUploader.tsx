@@ -7,7 +7,7 @@ interface ImageUploaderProps {
   currentImageUrl?: string | null;
   onImageChange: (imageUrl: string | null) => void;
   folder?: string;
-  aspectRatio?: "square" | "cover" | "wide";
+  aspectRatio?: "square" | "circle" | "cover" | "wide";
   maxTargetKB?: number;
   label?: string;
   className?: string;
@@ -189,12 +189,14 @@ export default function ImageUploader({
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  const shapeClasses =
-    aspectRatio === "square"
+  const isCircle = aspectRatio === "circle";
+  const shapeClasses = isCircle
+    ? "w-20 h-20 sm:w-24 sm:h-24 rounded-full"
+    : aspectRatio === "square"
       ? "w-24 h-24 sm:w-28 sm:h-28 rounded-2xl"
       : aspectRatio === "cover"
-      ? "w-full h-44 rounded-2xl"
-      : "w-full h-32 rounded-xl";
+        ? "w-full h-44 rounded-2xl"
+        : "w-full h-32 rounded-xl";
 
   return (
     <div className={`relative inline-flex flex-col items-center select-none shrink-0 ${className}`}>
@@ -227,30 +229,56 @@ export default function ImageUploader({
               className="h-full w-full object-cover object-center pointer-events-none"
             />
 
-            {/* Action Strip: always accessible on touch devices, hover-reveal on desktop */}
-            <div className="absolute inset-x-0 bottom-0 sm:inset-0 bg-gradient-to-t from-black/75 via-black/40 to-transparent sm:bg-black/50 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 flex items-center justify-center gap-2 py-1.5 sm:py-0 transition-opacity duration-150 z-10">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  fileInputRef.current?.click();
-                }}
-                aria-label="Change Photo"
-                className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/25 hover:bg-white/40 text-white transition-colors cursor-pointer backdrop-blur-xs"
-                title="Change Photo"
-              >
-                <Camera className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={handleRemove}
-                aria-label="Remove Photo"
-                className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-destructive/85 hover:bg-destructive text-white transition-colors cursor-pointer backdrop-blur-xs"
-                title="Remove Photo"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </div>
+            {/* Action Strip: clean corner badge for circle avatars, hover overlay for others */}
+            {isCircle ? (
+              <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-1.5 transition-opacity duration-150 z-10">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    fileInputRef.current?.click();
+                  }}
+                  aria-label="Change Photo"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-white/25 hover:bg-white/40 text-white transition-colors cursor-pointer"
+                  title="Change Photo"
+                >
+                  <Camera className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRemove}
+                  aria-label="Remove Photo"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-destructive/85 hover:bg-destructive text-white transition-colors cursor-pointer"
+                  title="Remove Photo"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : (
+              <div className="absolute inset-x-0 bottom-0 sm:inset-0 bg-gradient-to-t from-black/75 via-black/40 to-transparent sm:bg-black/50 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 flex items-center justify-center gap-2 py-1.5 sm:py-0 transition-opacity duration-150 z-10">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    fileInputRef.current?.click();
+                  }}
+                  aria-label="Change Photo"
+                  className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/25 hover:bg-white/40 text-white transition-colors cursor-pointer backdrop-blur-xs"
+                  title="Change Photo"
+                >
+                  <Camera className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRemove}
+                  aria-label="Remove Photo"
+                  className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-destructive/85 hover:bg-destructive text-white transition-colors cursor-pointer backdrop-blur-xs"
+                  title="Remove Photo"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            )}
           </>
         ) : (
           <div className="flex flex-col items-center justify-center p-2 text-center text-muted-foreground group-hover:text-primary transition-colors duration-150">
@@ -261,6 +289,18 @@ export default function ImageUploader({
           </div>
         )}
       </div>
+
+      {/* Corner camera FAB for circular avatars */}
+      {isCircle && !isProcessing ? (
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          aria-label="Update profile photo"
+          className="absolute bottom-0 right-0 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-card shadow-sm hover:opacity-90 transition cursor-pointer"
+        >
+          <Camera className="h-3.5 w-3.5" />
+        </button>
+      ) : null}
 
       {/* Floating Status / Compression Tag */}
       {statusMessage && !error && (
