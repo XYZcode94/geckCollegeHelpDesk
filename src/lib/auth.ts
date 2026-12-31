@@ -1,6 +1,6 @@
 import { SignJWT, jwtVerify, type JWTPayload } from "jose";
 import { cookies, headers } from "next/headers";
-import { isSessionActive } from "@/lib/sessionDevices";
+import { isSessionActiveForUser } from "@/lib/sessionDevices";
 
 // ============================================================
 // Mobile Bearer Helpers (Additive & Web-Safe)
@@ -266,7 +266,14 @@ export async function verifyStudentSession(token: string | undefined): Promise<S
     if (!isStudentPayload(payload)) return null;
 
     const sid = typeof payload.sid === "string" ? payload.sid : undefined;
-    if (sid && !(await isSessionActive(sid))) {
+    const iatSec = typeof payload.iat === "number" ? payload.iat : undefined;
+    const active = await isSessionActiveForUser({
+      sid,
+      userId: payload.studentId,
+      actorType: "STUDENT",
+      iatSec,
+    });
+    if (!active) {
       return null;
     }
 
@@ -361,7 +368,14 @@ export async function verifyStaffSession(token: string | undefined): Promise<Sta
     if (!isStaffPayload(payload)) return null;
 
     const sid = typeof payload.sid === "string" ? payload.sid : undefined;
-    if (sid && !(await isSessionActive(sid))) {
+    const iatSec = typeof payload.iat === "number" ? payload.iat : undefined;
+    const active = await isSessionActiveForUser({
+      sid,
+      userId: payload.staffId,
+      actorType: "STAFF",
+      iatSec,
+    });
+    if (!active) {
       return null;
     }
 
@@ -412,12 +426,20 @@ export async function verifyAdminJwtToken(
     });
     const role = String(payload.role || "").toUpperCase();
     if (role !== "ADMIN" && role !== "SUPER_ADMIN") return null;
+    const adminId = typeof payload.id === "string" ? payload.id : String(payload.adminId || "ADMIN");
     const sid = typeof payload.sid === "string" ? payload.sid : undefined;
-    if (sid && !(await isSessionActive(sid))) {
+    const iatSec = typeof payload.iat === "number" ? payload.iat : undefined;
+    const active = await isSessionActiveForUser({
+      sid,
+      userId: adminId,
+      actorType: "ADMIN",
+      iatSec,
+    });
+    if (!active) {
       return null;
     }
     return {
-      id: typeof payload.id === "string" ? payload.id : String(payload.adminId || "ADMIN"),
+      id: adminId,
       employeeId: typeof payload.employeeId === "string" ? payload.employeeId : undefined,
       email: typeof payload.email === "string" ? payload.email : undefined,
       fullName: typeof payload.fullName === "string" ? payload.fullName : undefined,

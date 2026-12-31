@@ -82,8 +82,32 @@ export default function ActiveDevicesCard({
     const id = window.requestAnimationFrame(() => {
       void loadDevices();
     });
-    return () => window.cancelAnimationFrame(id);
-  }, [loadDevices]);
+
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === "geck_auth_logout_at" && event.newValue) {
+        router.push(redirectOnLogout);
+        router.refresh();
+      }
+    };
+    window.addEventListener("storage", handleStorage);
+
+    let channel: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== "undefined") {
+      channel = new BroadcastChannel("geck-auth-sync");
+      channel.onmessage = (event) => {
+        if (event.data?.type === "LOGOUT_ALL") {
+          router.push(redirectOnLogout);
+          router.refresh();
+        }
+      };
+    }
+
+    return () => {
+      window.cancelAnimationFrame(id);
+      window.removeEventListener("storage", handleStorage);
+      channel?.close();
+    };
+  }, [loadDevices, redirectOnLogout, router]);
 
   const handleRevokeOne = async (device: ActiveDevice) => {
     const ok = await confirm({
@@ -107,6 +131,16 @@ export default function ActiveDevicesCard({
         throw new Error(data.message || "Could not sign out device.");
       }
       if (data.loggedOutCurrent) {
+        try {
+          window.localStorage.setItem("geck_auth_logout_at", String(Date.now()));
+          if (typeof BroadcastChannel !== "undefined") {
+            const ch = new BroadcastChannel("geck-auth-sync");
+            ch.postMessage({ type: "LOGOUT_ALL", at: Date.now() });
+            ch.close();
+          }
+        } catch {
+          // Non-fatal
+        }
         toast.info("Signed out of this device.");
         router.push(redirectOnLogout);
         router.refresh();
@@ -137,6 +171,16 @@ export default function ActiveDevicesCard({
       const data = await res.json();
       if (!res.ok || !data.success) {
         throw new Error(data.message || "Failed to log out from all devices.");
+      }
+      try {
+        window.localStorage.setItem("geck_auth_logout_at", String(Date.now()));
+        if (typeof BroadcastChannel !== "undefined") {
+          const ch = new BroadcastChannel("geck-auth-sync");
+          ch.postMessage({ type: "LOGOUT_ALL", at: Date.now() });
+          ch.close();
+        }
+      } catch {
+        // Non-fatal
       }
       toast.success("Logged out from all active devices.");
       router.push(redirectOnLogout);

@@ -2,7 +2,10 @@ import prisma from "@/lib/prisma";
 import { getRedisClient } from "@/lib/redis";
 
 const SESSION_CACHE_TTL_SEC = 60;
+const REVOKED_AFTER_TTL_SEC = 60 * 60 * 24 * 7; // 7 days (matches longest JWT expiry)
 const sessionCacheKey = (sid: string) => `sess:active:${sid}`;
+const revokedAfterCacheKey = (actorType: SessionActorType, userId: string) =>
+  `sess:revoked_after:${actorType}:${userId}`;
 
 export type SessionActorType = "STUDENT" | "STAFF" | "ADMIN";
 
@@ -233,12 +236,53 @@ export async function revokeSingleSession(
 }
 
 /**
+ * Checks whether a token is still valid for a given user:
+ * 1. User-level revocation watermark in Redis (`sess:revoked_after:<actorType>:<userId>`)
+ *    immediately invalidates ALL tokens (including legacy tokens without `sid`) issued
+ *    before the user clicked "Logout from All Devices".
+ * 2. Per-session check (`sess:active:<sid>` in Redis, falling back to PostgreSQL
+ *    `userSession.revokedAt`) invalidates individually revoked sessions to the exact ms.
+ */
+export async function isSessionActiveForUser(params: {
+  sid?: string | null;
+  userId: string;
+  actorType: SessionActorType;
+  iatSec?: number;
+}): Promise<boolean> {
+  const { sid, userId, actorType, iatSec } = params;
+  const redis = getRedisClient();
+
+  if (redis && userId && typeof iatSec === "number") {
+    try {
+      const rawRevokedAfter = await redis.get<string | number>(
+        revokedAfterCacheKey(actorType, userId)
+      );
+      if (rawRevokedAfter !== null && rawRevokedAfter !== undefined) {
+        const revokedAfterSec = Number(rawRevokedAfter);
+        if (Number.isFinite(revokedAfterSec) && iatSec < revokedAfterSec) {
+          return false;
+        }
+      }
+    } catch {
+      // Fall through to per-session DB check
+    }
+  }
+
+  return isSessionActive(sid);
+}
+
+/**
  * Revokes ALL active sessions for a user immediately (Logout from All Devices).
+ * Writes both a user-level revocation watermark and per-session tombstones in Redis
+ * so every serverless instance rejects old tokens immediately without waiting for TTL expiry.
  */
 export async function revokeAllUserSessions(
   userId: string,
   actorType: SessionActorType
 ): Promise<number> {
+  const revokedAt = new Date();
+  const revokedAfterSec = Math.floor(revokedAt.getTime() / 1000);
+
   const activeRows = await prisma.userSession
     .findMany({
       where: { userId, actorType, revokedAt: null },
@@ -252,12 +296,19 @@ export async function revokeAllUserSessions(
       actorType,
       revokedAt: null,
     },
-    data: { revokedAt: new Date() },
+    data: { revokedAt },
   });
 
-  if (result.count > 0 && activeRows.length > 0) {
-    const redis = getRedisClient();
-    if (redis) {
+  const redis = getRedisClient();
+  if (redis) {
+    // Always write the user-level watermark (even if activeRows is empty, kills legacy JWTs!)
+    await redis
+      .set(revokedAfterCacheKey(actorType, userId), String(revokedAfterSec), {
+        ex: REVOKED_AFTER_TTL_SEC,
+      })
+      .catch(() => {});
+
+    if (activeRows.length > 0) {
       await Promise.all(
         activeRows.map((row) =>
           redis.set(sessionCacheKey(row.id), "0", { ex: SESSION_CACHE_TTL_SEC }).catch(() => {})
