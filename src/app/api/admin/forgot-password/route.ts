@@ -5,6 +5,7 @@ import { renderCollegeEmail } from "@/lib/emailTemplate";
 
 import prisma from "@/lib/prisma";
 import { hashAdminResetToken } from "@/lib/admin-password-recovery";
+import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,14 @@ function escapeHtml(value: string): string {
 
 export async function POST(request: Request) {
   try {
+    const ipLimit = await enforceRateLimit("adminLoginIp", getClientIp(request));
+    if (!ipLimit.success) {
+      return rateLimitResponse(
+        ipLimit,
+        "Too many admin password reset requests. Please try again later."
+      );
+    }
+
     const body: unknown = await request.json();
     const email =
       body && typeof body === "object" && "email" in body &&
@@ -40,6 +49,14 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { success: false, message: "Please enter a valid email address." },
         { status: 400 }
+      );
+    }
+
+    const emailLimit = await enforceRateLimit("otpSendEmail", `admin-reset:${email}`);
+    if (!emailLimit.success) {
+      return rateLimitResponse(
+        emailLimit,
+        "Too many admin password reset requests for this email. Please wait before trying again."
       );
     }
 

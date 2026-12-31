@@ -3,11 +3,20 @@ import crypto from "crypto";
 import prisma from "@/lib/prisma";
 import nodemailer from "nodemailer";
 import { renderCollegeEmail } from "@/lib/emailTemplate";
+import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
+    const ipLimit = await enforceRateLimit("otpSendIp", getClientIp(request));
+    if (!ipLimit.success) {
+      return rateLimitResponse(
+        ipLimit,
+        "Too many password reset requests. Please try again later."
+      );
+    }
+
     const body = await request.json();
     const { email } = body;
 
@@ -43,6 +52,14 @@ export async function POST(request: Request) {
           message: "Please enter a valid email address.",
         },
         { status: 400 }
+      );
+    }
+
+    const emailLimit = await enforceRateLimit("otpSendEmail", `staff-reset:${cleanEmail}`);
+    if (!emailLimit.success) {
+      return rateLimitResponse(
+        emailLimit,
+        "Too many password reset requests for this email. Please wait before trying again."
       );
     }
 

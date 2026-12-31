@@ -1,4 +1,8 @@
 import prisma from "@/lib/prisma";
+import { getRedisClient } from "@/lib/redis";
+
+const SESSION_CACHE_TTL_SEC = 60;
+const sessionCacheKey = (sid: string) => `sess:active:${sid}`;
 
 export type SessionActorType = "STUDENT" | "STAFF" | "ADMIN";
 
@@ -126,12 +130,30 @@ export async function recordUserSession(
  */
 export async function isSessionActive(sid: string | undefined | null): Promise<boolean> {
   if (!sid) return true;
+  const redis = getRedisClient();
+  if (redis) {
+    try {
+      const cached = await redis.get<string | number>(sessionCacheKey(sid));
+      if (cached === "1" || cached === 1) return true;
+      if (cached === "0" || cached === 0) return false;
+    } catch {
+      // Fall through to PostgreSQL source of truth
+    }
+  }
   try {
     const row = await prisma.userSession.findUnique({
       where: { id: sid },
       select: { id: true, revokedAt: true, lastActiveAt: true },
     });
-    if (!row || row.revokedAt) return false;
+    const active = Boolean(row && !row.revokedAt);
+
+    if (redis) {
+      redis
+        .set(sessionCacheKey(sid), active ? "1" : "0", { ex: SESSION_CACHE_TTL_SEC })
+        .catch(() => {});
+    }
+
+    if (!active || !row) return false;
 
     // Throttle lastActiveAt writes to once per 5 minutes
     if (Date.now() - row.lastActiveAt.getTime() > 5 * 60_000) {
@@ -199,6 +221,12 @@ export async function revokeSingleSession(
     },
     data: { revokedAt: new Date() },
   });
+  if (result.count > 0) {
+    const redis = getRedisClient();
+    if (redis) {
+      await redis.set(sessionCacheKey(sessionId), "0", { ex: SESSION_CACHE_TTL_SEC }).catch(() => {});
+    }
+  }
   return result.count;
 }
 
@@ -209,6 +237,13 @@ export async function revokeAllUserSessions(
   userId: string,
   actorType: SessionActorType
 ): Promise<number> {
+  const activeRows = await prisma.userSession
+    .findMany({
+      where: { userId, actorType, revokedAt: null },
+      select: { id: true },
+    })
+    .catch(() => [] as { id: string }[]);
+
   const result = await prisma.userSession.updateMany({
     where: {
       userId,
@@ -217,5 +252,16 @@ export async function revokeAllUserSessions(
     },
     data: { revokedAt: new Date() },
   });
+
+  if (result.count > 0 && activeRows.length > 0) {
+    const redis = getRedisClient();
+    if (redis) {
+      await Promise.all(
+        activeRows.map((row) =>
+          redis.set(sessionCacheKey(row.id), "0", { ex: SESSION_CACHE_TTL_SEC }).catch(() => {})
+        )
+      );
+    }
+  }
   return result.count;
 }

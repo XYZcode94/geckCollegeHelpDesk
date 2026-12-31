@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { getRedisClient } from "@/lib/redis";
 import { buildDatasetVersionEntry, type SyncDatasetMap } from "@/lib/syncManifest";
 
 export const dynamic = "force-dynamic";
+
+const MANIFEST_CACHE_KEY = "cache:sync:manifest:v1";
+const MANIFEST_CACHE_TTL_SEC = 60;
 
 async function safeAgg<T>(fn: () => Promise<T>): Promise<T | null> {
   try {
@@ -17,6 +21,28 @@ async function safeAgg<T>(fn: () => Promise<T>): Promise<T | null> {
  * public datasets changed on PostgreSQL and re-download only stale sections.
  */
 export async function GET() {
+  const redis = getRedisClient();
+  if (redis) {
+    try {
+      const cached = await redis.get<{
+        success: true;
+        generatedAt: string;
+        datasets: SyncDatasetMap;
+      }>(MANIFEST_CACHE_KEY);
+      if (cached && cached.success && cached.datasets) {
+        return NextResponse.json(cached, {
+          status: 200,
+          headers: {
+            "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60",
+            "X-Cache": "HIT",
+          },
+        });
+      }
+    } catch {
+      // Fall through to PostgreSQL
+    }
+  }
+
   const [
     noticeAgg,
     deptAgg,
@@ -155,17 +181,21 @@ export async function GET() {
     status: buildDatasetVersionEntry(statusAgg?._count ?? 0),
   };
 
-  return NextResponse.json(
-    {
-      success: true,
-      generatedAt: new Date().toISOString(),
-      datasets,
+  const payload = {
+    success: true as const,
+    generatedAt: new Date().toISOString(),
+    datasets,
+  };
+
+  if (redis) {
+    redis.set(MANIFEST_CACHE_KEY, payload, { ex: MANIFEST_CACHE_TTL_SEC }).catch(() => {});
+  }
+
+  return NextResponse.json(payload, {
+    status: 200,
+    headers: {
+      "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60",
+      "X-Cache": "MISS",
     },
-    {
-      status: 200,
-      headers: {
-        "Cache-Control": "no-store, must-revalidate",
-      },
-    }
-  );
+  });
 }

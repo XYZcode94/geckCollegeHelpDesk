@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { Ratelimit } from "@upstash/ratelimit";
-import { Redis } from "@upstash/redis";
+import { getRedisClient, isRedisConfigured } from "@/lib/redis";
 
 export type RateLimitResult = {
   success: boolean;
@@ -102,8 +102,7 @@ export const RATE_LIMIT_CONFIGS = {
 
 export type RateLimitBucket = keyof typeof RATE_LIMIT_CONFIGS;
 
-// Lazy-initialized Upstash Redis + Ratelimit instances (safe at Next.js build time)
-let cachedRedis: Redis | null = null;
+// Lazy-initialized Upstash Ratelimit instances (safe at Next.js build time)
 let warnedMissingRedis = false;
 const upstashLimiters = new Map<RateLimitBucket, Ratelimit>();
 
@@ -117,15 +116,8 @@ globalForRateLimit.__inMemoryRateLimitBuckets = inMemoryBuckets;
 
 const MAX_FALLBACK_KEYS = 10_000;
 
-function hasUpstashConfig(): boolean {
-  return Boolean(
-    process.env.UPSTASH_REDIS_REST_URL?.trim() &&
-      process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
-  );
-}
-
 function getUpstashLimiter(bucket: RateLimitBucket): Ratelimit | null {
-  if (!hasUpstashConfig()) {
+  if (!isRedisConfigured()) {
     if (process.env.NODE_ENV === "production" && !warnedMissingRedis) {
       warnedMissingRedis = true;
       console.warn(
@@ -138,12 +130,11 @@ function getUpstashLimiter(bucket: RateLimitBucket): Ratelimit | null {
 
   let limiter = upstashLimiters.get(bucket);
   if (!limiter) {
-    if (!cachedRedis) {
-      cachedRedis = Redis.fromEnv();
-    }
+    const redis = getRedisClient();
+    if (!redis) return null;
     const config = RATE_LIMIT_CONFIGS[bucket];
     limiter = new Ratelimit({
-      redis: cachedRedis,
+      redis,
       limiter: Ratelimit.slidingWindow(config.maxRequests, config.window),
       prefix: config.prefix,
       analytics: false,
