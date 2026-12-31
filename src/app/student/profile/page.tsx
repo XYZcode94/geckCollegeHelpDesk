@@ -48,6 +48,7 @@ type EditFieldKey =
   | "house"
   | "currentAddress"
   | "permanentAddress"
+  | "pincode"
   | "guardianName"
   | "guardianPhone"
   | "bloodGroup"
@@ -80,6 +81,7 @@ interface StudentProfile {
   guardianPhone?: string | null;
   currentAddress?: string | null;
   permanentAddress?: string | null;
+  pincode?: string | null;
   bloodGroup?: string | null;
   medicalIssues?: string | null;
   emergencyContact?: string | null;
@@ -92,6 +94,7 @@ interface StudentProfile {
 }
 
 const PHONE_REGEX = /^\+?[0-9]{10,13}$/;
+const PINCODE_REGEX = /^[1-9][0-9]{5}$/;
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-", "Unknown"] as const;
 
 const FIELD_META: Record<EditFieldKey, { title: string; subtitle: string }> = {
@@ -100,6 +103,7 @@ const FIELD_META: Record<EditFieldKey, { title: string; subtitle: string }> = {
   house: { title: "Campus House", subtitle: "Optional inter-college competition house" },
   currentAddress: { title: "Current Address", subtitle: "Where you currently reside" },
   permanentAddress: { title: "Permanent Address", subtitle: "Your permanent home address" },
+  pincode: { title: "Pincode", subtitle: "6-digit Indian postal PIN code" },
   guardianName: { title: "Guardian / Parent Name", subtitle: "Primary parent or guardian" },
   guardianPhone: { title: "Guardian Phone", subtitle: "10-digit mobile number" },
   bloodGroup: { title: "Blood Group", subtitle: "Select your blood group" },
@@ -356,6 +360,7 @@ export default function StudentProfilePage() {
       house: profile.house ?? null,
       currentAddress: profile.currentAddress ?? "",
       permanentAddress: profile.permanentAddress ?? "",
+      pincode: profile.pincode ?? "",
       guardianName: profile.guardianName ?? "",
       guardianPhone: profile.guardianPhone ?? "",
       bloodGroup: profile.bloodGroup ?? "Unknown",
@@ -408,6 +413,15 @@ export default function StudentProfilePage() {
       case "permanentAddress":
         payload.permanentAddress = (draft.permanentAddress ?? "").trim() || null;
         break;
+      case "pincode": {
+        const val = (draft.pincode ?? "").trim();
+        if (val && !PINCODE_REGEX.test(val)) {
+          setFieldError("Enter a valid 6-digit Indian PIN code.");
+          return;
+        }
+        payload.pincode = val || null;
+        break;
+      }
       case "guardianName":
         payload.guardianName = (draft.guardianName ?? "").trim() || null;
         break;
@@ -734,6 +748,13 @@ export default function StudentProfilePage() {
                 value={profile.permanentAddress}
                 onEdit={() => openFieldEditor("permanentAddress")}
               />
+              <ProfileRow
+                icon={MapPin}
+                label="Pincode"
+                value={profile.pincode}
+                mono
+                onEdit={() => openFieldEditor("pincode")}
+              />
             </div>
           </section>
         ) : null}
@@ -870,7 +891,11 @@ export default function StudentProfilePage() {
               />
             </div>
 
-            <ActiveDevicesCard redirectOnLogout="/student/login" />
+            <ActiveDevicesCard
+              redirectOnLogout="/student/login"
+              limit={3}
+              viewAllHref="/student/devices"
+            />
           </section>
         ) : null}
       </div>
@@ -1010,6 +1035,24 @@ export default function StudentProfilePage() {
                   onChange={(e) => setDraft({ ...draft, permanentAddress: e.target.value })}
                   placeholder="Permanent home address"
                   className="w-full rounded-xl border border-border bg-background p-3 text-sm text-foreground focus:border-primary focus:outline-none resize-none"
+                />
+              )}
+
+              {editingField === "pincode" && (
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  autoFocus
+                  value={draft.pincode ?? ""}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      pincode: e.target.value.replace(/[^0-9]/g, "").slice(0, 6),
+                    })
+                  }
+                  placeholder="e.g. 855107"
+                  className="w-full min-h-11 rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none font-mono"
                 />
               )}
 

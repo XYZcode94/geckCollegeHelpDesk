@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
+  ArrowRight,
   Laptop,
   Loader2,
   LogOut,
@@ -43,8 +45,12 @@ function formatRelativeTime(iso: string): string {
 
 export default function ActiveDevicesCard({
   redirectOnLogout = "/student/login",
+  limit,
+  viewAllHref,
 }: {
   redirectOnLogout?: string;
+  limit?: number;
+  viewAllHref?: string;
 }) {
   const router = useRouter();
   const confirm = useConfirm();
@@ -194,7 +200,7 @@ export default function ActiveDevicesCard({
         <p className="text-xs text-muted-foreground">No active device sessions found.</p>
       ) : (
         <ul className="divide-y divide-border rounded-2xl border border-border bg-background overflow-hidden">
-          {devices.map((device) => {
+          {(typeof limit === "number" && limit > 0 ? devices.slice(0, limit) : devices).map((device) => {
             const isMobile = device.platform === "ANDROID" || device.platform === "IOS";
             const Icon = isMobile ? Smartphone : Laptop;
             return (
@@ -245,9 +251,22 @@ export default function ActiveDevicesCard({
       )}
 
       <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-muted-foreground">
-          {devices.length} active {devices.length === 1 ? "session" : "sessions"}
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-xs text-muted-foreground">
+            {typeof limit === "number" && devices.length > limit
+              ? `Showing ${limit} of ${devices.length} active sessions`
+              : `${devices.length} active ${devices.length === 1 ? "session" : "sessions"}`}
+          </p>
+          {viewAllHref && typeof limit === "number" && devices.length > limit ? (
+            <Link
+              href={viewAllHref}
+              className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+            >
+              <span>View All ({devices.length})</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          ) : null}
+        </div>
 
         <button
           type="button"
