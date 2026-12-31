@@ -60,6 +60,7 @@ const nextConfig: NextConfig = {
       },
       ...[
         "/campus/:path*",
+        "/documents/:path*",
         "/faculty/:path*",
         "/favicon/:path*",
         "/logo.png",
