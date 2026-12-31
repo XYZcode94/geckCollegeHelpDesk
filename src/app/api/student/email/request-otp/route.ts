@@ -4,7 +4,8 @@ import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { getStudentSession } from "@/lib/auth";
 import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
-import { randomInt } from "node:crypto";
+import { generateSecureOTP } from "@/lib/otpUtils";
+import { renderCollegeEmail } from "@/lib/emailTemplate";
 
 export async function POST(req: Request) {
   try {
@@ -107,8 +108,8 @@ export async function POST(req: Request) {
       );
     }
 
-    // 4. Generate 6-digit OTP & Hash
-    const rawOtp = randomInt(100000, 1000000).toString();
+    // 4. Generate 6-character alphanumeric OTP & Hash
+    const rawOtp = generateSecureOTP(6);
     const otpHash = await bcrypt.hash(rawOtp, 10);
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
@@ -154,17 +155,20 @@ export async function POST(req: Request) {
     await transporter.sendMail({
       from: process.env.EMAIL_FROM || process.env.EMAIL_SERVER_USER,
       to: cleanNewEmail,
-      subject: "Verification Code — Student Portal Email Update",
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 480px; margin: auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 16px;">
-          <h2 style="color: #4f46e5; margin-bottom: 8px;">Verify Your New Email</h2>
-          <p style="color: #475569; font-size: 14px;">Hello ${escapedStudentName}, use the verification code below to confirm your new email address:</p>
-          <div style="background: #f1f5f9; padding: 18px; text-align: center; border-radius: 12px; margin: 20px 0;">
-            <span style="font-size: 30px; font-weight: 800; letter-spacing: 8px; color: #0f172a; font-family: monospace;">${rawOtp}</span>
-          </div>
-          <p style="color: #64748b; font-size: 12px;">This code will expire in 10 minutes. If you did not request this, please disregard.</p>
-        </div>
-      `,
+      subject: "Verification Code — Student Portal Email Update | GEC Kishanganj",
+      html: renderCollegeEmail({
+        portalLabel: "Student Portal · Email Update",
+        heading: "Verify Your New Email",
+        recipientName: student.fullName,
+        accent: "student",
+        introHtml:
+          "Please enter the 6-character alphanumeric verification code below to confirm your new email address on the GEC Kishanganj Student Portal:",
+        otpCode: rawOtp,
+        otpLabel: "Verification Code (Letters & Numbers)",
+        otpExpiryText: "Case-insensitive · Valid for 10 minutes · Single-use only",
+        footerSecurityNote:
+          "If you did not request this email change, you can safely disregard this message and review your account password.",
+      }),
     });
 
     return NextResponse.json({

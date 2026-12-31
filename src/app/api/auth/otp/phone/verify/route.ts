@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { verifyOTP } from "@/lib/otpUtils";
+import { isValidOTPFormat, normalizeOTP, verifyOTP } from "@/lib/otpUtils";
 import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
 import {
   normalizePhoneNumber,
@@ -28,10 +28,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const otp = String(body?.otp ?? "").trim();
-    if (!/^\d{6}$/.test(otp)) {
+    const otp = normalizeOTP(String(body?.otp ?? ""));
+    if (!isValidOTPFormat(otp, 6)) {
       return NextResponse.json(
-        { success: false, code: "INVALID_OTP", message: "Please enter the 6-digit WhatsApp OTP." },
+        { success: false, code: "INVALID_OTP", message: "Please enter the 6-character WhatsApp OTP." },
         { status: 400 }
       );
     }

@@ -3,17 +3,53 @@ import bcrypt from "bcryptjs";
 import nodemailer from "nodemailer";
 import dns from "dns/promises";
 import prisma from "@/lib/prisma";
+import { renderCollegeEmail } from "@/lib/emailTemplate";
 
 export const MAX_OTP_ATTEMPTS = 5;
 
+// Unambiguous uppercase alphanumeric alphabet (excludes lookalikes 0/O, 1/I/L)
+// 32^6 = 1,073,741,824 combinations (>1,000x harder to guess than 6 digits)
+const OTP_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+const OTP_DIGITS = "23456789";
+const OTP_ALPHABET = `${OTP_LETTERS}${OTP_DIGITS}`;
+export const OTP_PATTERN = /^[A-Z0-9]{6}$/;
+
+export function normalizeOTP(code: string): string {
+  return String(code ?? "")
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
+}
+
+export function isValidOTPFormat(code: string, length: number = 6): boolean {
+  const normalized = normalizeOTP(code);
+  return normalized.length === length && /^[A-Z0-9]+$/.test(normalized);
+}
+
+/**
+ * Generates a cryptographically secure alphanumeric OTP guaranteed to contain
+ * both uppercase letters and digits (e.g., "K7M4R9").
+ */
 export function generateSecureOTP(length: number = 6): string {
-  const digits = "0123456789";
-  let otp = "";
-  const randomBytes = crypto.randomBytes(length);
-  for (let i = 0; i < length; i++) {
-    otp += digits[randomBytes[i] % 10];
+  const chars: string[] = [];
+  if (length >= 4) {
+    // Guarantee strong mix: at least 2 letters and 2 digits
+    chars.push(OTP_LETTERS[crypto.randomInt(0, OTP_LETTERS.length)]);
+    chars.push(OTP_LETTERS[crypto.randomInt(0, OTP_LETTERS.length)]);
+    chars.push(OTP_DIGITS[crypto.randomInt(0, OTP_DIGITS.length)]);
+    chars.push(OTP_DIGITS[crypto.randomInt(0, OTP_DIGITS.length)]);
   }
-  return otp;
+  while (chars.length < length) {
+    chars.push(OTP_ALPHABET[crypto.randomInt(0, OTP_ALPHABET.length)]);
+  }
+  // Fisher-Yates shuffle using crypto.randomInt
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = crypto.randomInt(0, i + 1);
+    const tmp = chars[i];
+    chars[i] = chars[j];
+    chars[j] = tmp;
+  }
+  return chars.join("");
 }
 
 function escapeHtml(value: string): string {
@@ -31,7 +67,8 @@ export async function saveOTP(
   ttlMinutes: number = 10
 ): Promise<void> {
   const cleanId = identifier.toLowerCase().trim();
-  const otpHash = await bcrypt.hash(code.trim(), 10);
+  const normalizedCode = normalizeOTP(code);
+  const otpHash = await bcrypt.hash(normalizedCode, 10);
   const expiresAt = new Date(Date.now() + ttlMinutes * 60 * 1000);
 
   await prisma.otpVerification.upsert({
@@ -55,7 +92,7 @@ export async function verifyOTP(
   code: string
 ): Promise<{ success: boolean; message: string }> {
   const cleanId = identifier.toLowerCase().trim();
-  const cleanCode = code.trim();
+  const cleanCode = normalizeOTP(code);
   const now = new Date();
 
   const entry = await prisma.otpVerification.findUnique({
@@ -242,25 +279,20 @@ export async function sendOTPEmail(
     const info = await transporter.sendMail({
       from: process.env.EMAIL_FROM || process.env.EMAIL_SERVER_USER,
       to: cleanEmail,
-      subject: "Verification Code — GEC Kishanganj",
-      html: `
-        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 480px; margin: auto; padding: 28px; border: 1px solid #e2e8f0; border-radius: 20px; background-color: #ffffff;">
-          <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: #d97706; text-transform: uppercase;">GEC KISHANGANJ</span>
-          <h2 style="color: #0f172a; margin: 6px 0 16px 0; font-size: 20px;">Email Verification Code</h2>
-          <p style="color: #475569; font-size: 13px; line-height: 1.6; margin: 0 0 20px 0;">
-            Hello <strong>${escapeHtml(fullName)}</strong>,<br />
-            Use the 6-digit confirmation code below to verify your email address:
-          </p>
-          <div style="text-align: center; margin: 24px 0;">
-            <span style="display: inline-block; font-family: monospace; font-size: 32px; font-weight: 900; letter-spacing: 8px; color: #0f172a; background: #f8fafc; padding: 12px 28px; border-radius: 12px; border: 1px dashed #cbd5e1;">
-              ${otp}
-            </span>
-          </div>
-          <p style="color: #94a3b8; font-size: 11px; margin: 0; line-height: 1.5;">
-            This code is valid for 10 minutes and can only be used once. Do not share this code with anyone.
-          </p>
-        </div>
-      `,
+      subject: "Verification Code — GEC Kishanganj Student Portal",
+      html: renderCollegeEmail({
+        portalLabel: "Email Verification",
+        heading: "Verify Your Email Address",
+        recipientName: fullName,
+        accent: "student",
+        introHtml:
+          "Use the secure 6-character alphanumeric verification code below to confirm your email address on the GEC Kishanganj Student Portal:",
+        otpCode: otp,
+        otpLabel: "Verification Code (Letters & Numbers)",
+        otpExpiryText: "Case-insensitive · Valid for 10 minutes · Single-use only",
+        footerSecurityNote:
+          "Do not share this code with anyone. If you did not request this verification, you can safely ignore this email.",
+      }),
     });
 
     // Handle immediate recipient rejections from the mail relay

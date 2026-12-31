@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import prisma from "@/lib/prisma";
 import nodemailer from "nodemailer";
+import { renderCollegeEmail } from "@/lib/emailTemplate";
 
 export const dynamic = "force-dynamic";
 
@@ -150,109 +151,23 @@ export async function POST(request: Request) {
       from: process.env.EMAIL_FROM?.trim() || smtpUser,
       to: staff.email,
       subject: "Password Reset Request — Staff Portal | GEC Kishanganj",
-      html: `
-        <div style="
-          font-family: -apple-system, BlinkMacSystemFont,
-            'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-          max-width: 520px;
-          margin: auto;
-          padding: 32px 24px;
-          border: 1px solid #e2e8f0;
-          border-radius: 20px;
-          background-color: #ffffff;
-        ">
-          <div style="margin-bottom: 20px;">
-            <span style="
-              font-size: 11px;
-              font-weight: 700;
-              letter-spacing: 0.1em;
-              text-transform: uppercase;
-              color: #0284c7;
-            ">
-              GEC KISHANGANJ • STAFF PORTAL
-            </span>
-
-            <h2 style="
-              color: #0f172a;
-              font-size: 22px;
-              font-weight: 800;
-              margin: 4px 0 0 0;
-            ">
-              Reset Your Account Password
-            </h2>
-          </div>
-
-          <p style="
-            color: #475569;
-            font-size: 14px;
-            line-height: 1.6;
-            margin: 0 0 20px 0;
-          ">
-            Hello <strong>${escapeHtml(staff.fullName)}</strong> (Employee ID: ${escapeHtml(staff.employeeId || "N/A")}),
-            <br /><br />
-            We received a request to reset your password for the official Staff &amp; Faculty Portal.
-            Click the button below to authorize and configure new account credentials.
-          </p>
-
-          <div style="
-            text-align: center;
-            margin: 28px 0;
-          ">
-            <a
-              href="${resetLink}"
-              style="
-                background-color: #0284c7;
-                color: #ffffff;
-                text-decoration: none;
-                padding: 13px 28px;
-                border-radius: 12px;
-                font-weight: 700;
-                font-size: 13px;
-                letter-spacing: 0.05em;
-                display: inline-block;
-              "
-            >
-              Reset Staff Password
-            </a>
-          </div>
-
-          <p style="
-            color: #64748b;
-            font-size: 12px;
-            line-height: 1.6;
-            margin: 0 0 10px 0;
-          ">
-            Or paste this link directly into your browser:
-            <br />
-            <a
-              href="${resetLink}"
-              style="
-                color: #0284c7;
-                word-break: break-all;
-                text-decoration: underline;
-              "
-            >
-              ${resetLink}
-            </a>
-          </p>
-
-          <hr style="
-            border: none;
-            border-top: 1px solid #e2e8f0;
-            margin: 24px 0 16px 0;
-          " />
-
-          <p style="
-            color: #94a3b8;
-            font-size: 11px;
-            line-height: 1.5;
-            margin: 0;
-          ">
-            This link will expire in 15 minutes. If you did not initiate this request,
-            please inform the college webmaster or systems administrator immediately.
-          </p>
-        </div>
-      `,
+      html: renderCollegeEmail({
+        portalLabel: "Staff & Faculty Portal · Security",
+        heading: "Reset Your Account Password",
+        recipientName: staff.fullName,
+        accent: "staff",
+        introHtml:
+          "We received a request to reset the password for your official <strong>GEC Kishanganj Staff &amp; Faculty Portal</strong> account. Click below to configure new credentials.",
+        details: [
+          { label: "Employee ID", value: staff.employeeId || "N/A", mono: true },
+          { label: "Portal", value: "Staff & Faculty Helpdesk" },
+        ],
+        ctaLabel: "Reset Staff Password",
+        ctaUrl: resetLink,
+        showFallbackUrl: true,
+        footerSecurityNote:
+          "This single-use link expires in 15 minutes. If you did not request this reset, inform the college webmaster immediately.",
+      }),
     });
 
     // 12. Return generic success response

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import nodemailer from "nodemailer";
+import { renderCollegeEmail } from "@/lib/emailTemplate";
 
 import prisma from "@/lib/prisma";
 import { hashAdminResetToken } from "@/lib/admin-password-recovery";
@@ -114,17 +115,19 @@ export async function POST(request: Request) {
         from: process.env.EMAIL_FROM?.trim() || smtpUser,
         to: admin.email,
         subject: "Admin Password Reset Request | GEC Kishanganj",
-        html: `
-          <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:32px 24px;border:1px solid #e2e8f0;border-radius:20px">
-            <p style="font-size:11px;font-weight:700;letter-spacing:.1em;color:#0284c7">GEC KISHANGANJ | ADMIN PORTAL</p>
-            <h2 style="color:#0f172a">Reset Your Admin Password</h2>
-            <p style="color:#475569;line-height:1.6">Hello <strong>${safeName}</strong>, we received a request to reset your administrator password.</p>
-            <p style="text-align:center;margin:28px 0">
-              <a href="${resetLink}" style="background:#0284c7;color:#fff;text-decoration:none;padding:13px 28px;border-radius:12px;font-weight:700">Reset Admin Password</a>
-            </p>
-            <p style="color:#64748b;font-size:12px;line-height:1.5">This single-use link expires in 15 minutes. If you did not request this change, you can ignore this message.</p>
-          </div>
-        `,
+        html: renderCollegeEmail({
+          portalLabel: "Admin IAM Portal · Security",
+          heading: "Reset Your Admin Password",
+          recipientName: admin.fullName,
+          accent: "admin",
+          introHtml:
+            "We received a request to reset your administrator credentials on the <strong>GEC Kishanganj College Helpdesk</strong>.",
+          ctaLabel: "Reset Admin Password",
+          ctaUrl: resetLink,
+          showFallbackUrl: true,
+          footerSecurityNote:
+            "This single-use administrator link expires in 15 minutes. If you did not initiate this request, review your admin security logs immediately.",
+        }),
       });
     } catch (error) {
       console.error(

@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { getCanonicalAppUrl, renderCollegeEmail, type EmailAccentVariant } from "@/lib/emailTemplate";
 
 export type RegistrationEmailTemplate =
   | "APPLICATION_SUBMITTED"
@@ -145,49 +146,55 @@ export function buildRegistrationEmailContent(payload: RegistrationEmailPayload)
   };
 
   const meta = metaByTemplate[payload.template];
-  const nextSteps = escapeHtml(payload.nextSteps?.trim() || meta.defaultNext);
+  const nextSteps = payload.nextSteps?.trim() || meta.defaultNext;
+  const accentVariant: EmailAccentVariant =
+    payload.template === "APPLICATION_APPROVED_ACCOUNT_CREATED"
+      ? "success"
+      : payload.template === "APPLICATION_REJECTED"
+        ? "danger"
+        : payload.template === "APPLICATION_UNDER_REVIEW"
+          ? "staff"
+          : "student";
 
-  const html = `
-    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:560px;margin:auto;padding:28px 24px;border:1px solid #e2e8f0;border-radius:18px;background:#ffffff;">
-      <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:${meta.accent};text-transform:uppercase;">
-        GEC Kishanganj — Student Registration
-      </span>
-      <h2 style="color:#0f172a;margin:6px 0 12px 0;font-size:21px;font-weight:800;">
-        ${meta.heading}
-      </h2>
-      <p style="color:#334155;font-size:14px;line-height:1.6;margin:0 0 16px 0;">
-        Dear <strong>${safeName}</strong>,
-      </p>
+  const appDeepLink =
+    payload.template === "APPLICATION_APPROVED_ACCOUNT_CREATED"
+      ? "geckhelpdesk://login"
+      : `geckhelpdesk://application-status?ref=${encodeURIComponent(
+          payload.applicationRef
+        )}&email=${encodeURIComponent(payload.recipientEmail.trim().toLowerCase())}`;
 
-      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;margin:0 0 16px 0;font-size:13px;">
-        <div><span style="color:#64748b;">Application ID:</span> <strong style="font-family:monospace;color:#0f172a;">${safeRef}</strong></div>
-        <div style="margin-top:6px;"><span style="color:#64748b;">Current Status:</span> <strong style="color:${meta.accent};">${safeStatus}</strong></div>
-      </div>
+  const canonicalUrl = getCanonicalAppUrl();
+  const resolvedLink =
+    payload.statusUrl ||
+    (payload.template === "APPLICATION_APPROVED_ACCOUNT_CREATED"
+      ? `${canonicalUrl}/student/login`
+      : `${canonicalUrl}/student/application-status?ref=${encodeURIComponent(
+          payload.applicationRef
+        )}&email=${encodeURIComponent(payload.recipientEmail.trim().toLowerCase())}`);
 
-      ${
-        safeRemarks
-          ? `<div style="background:#fff7ed;border-left:4px solid ${meta.accent};border-radius:8px;padding:12px 14px;margin:0 0 16px 0;font-size:13px;color:#0f172a;">
-               <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:${meta.accent};margin-bottom:4px;">Staff Remarks</div>
-               ${safeRemarks}
-             </div>`
-          : ""
-      }
-
-      <p style="color:#475569;font-size:13px;line-height:1.6;margin:0 0 22px 0;">
-        ${nextSteps}
-      </p>
-
-      <div style="text-align:center;margin:24px 0;">
-        <a href="${link}" style="background:${meta.accent};color:#ffffff;text-decoration:none;padding:11px 24px;border-radius:10px;font-weight:700;font-size:13px;display:inline-block;">
-          ${meta.cta}
-        </a>
-      </div>
-
-      <p style="color:#94a3b8;font-size:11px;line-height:1.5;border-top:1px solid #f1f5f9;padding-top:14px;margin:0;">
-        Automated notification from the GEC Kishanganj College Helpdesk. Please do not reply to this email.
-      </p>
-    </div>
-  `;
+  const html = renderCollegeEmail({
+    portalLabel: "Student Registration",
+    heading: meta.heading,
+    recipientName: payload.studentName,
+    accent: accentVariant,
+    introHtml: escapeHtml(nextSteps),
+    details: [
+      { label: "Application ID", value: payload.applicationRef, mono: true },
+      { label: "Current Status", value: payload.status.replace(/_/g, " ") },
+    ],
+    calloutTitle: safeRemarks ? "Staff Remarks" : undefined,
+    calloutText: payload.remarks?.trim() || undefined,
+    ctaLabel: meta.cta,
+    ctaUrl: resolvedLink,
+    appDeepLink,
+    appDeepLinkLabel:
+      payload.template === "APPLICATION_APPROVED_ACCOUNT_CREATED"
+        ? "Sign in via GECK Android App →"
+        : "Track in GECK Android App →",
+    showFallbackUrl: true,
+    footerSecurityNote:
+      "Automated registration update from Government Engineering College, Kishanganj. Contact the Admission Cell for any discrepancy.",
+  });
 
   return { subject: meta.subject, html };
 }

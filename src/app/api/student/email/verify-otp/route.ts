@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { createStudentSession, getStudentSession, isMobileBearerRequested } from "@/lib/auth";
-import { MAX_OTP_ATTEMPTS } from "@/lib/otpUtils";
+import { MAX_OTP_ATTEMPTS, normalizeOTP } from "@/lib/otpUtils";
 import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
 
 export async function POST(req: Request) {
@@ -111,8 +111,8 @@ export async function POST(req: Request) {
       );
     }
 
-    // 4. Verify OTP
-    const isMatch = await bcrypt.compare(otp.trim(), changeRequest.otpHash);
+    // 4. Verify OTP (case-insensitive alphanumeric normalized)
+    const isMatch = await bcrypt.compare(normalizeOTP(otp), changeRequest.otpHash);
     if (!isMatch) {
       const exhausted = changeRequest.attempts + 1 >= MAX_OTP_ATTEMPTS;
       if (exhausted) {

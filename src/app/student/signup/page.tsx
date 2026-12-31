@@ -1516,7 +1516,7 @@ export default function StudentSignupPage() {
                   {!otpSent ? (
                     <div className="space-y-3">
                       <p className="text-xs text-muted-foreground leading-relaxed break-words">
-                        To protect institutional enrollment integrity, click below to dispatch a 6-digit cryptographic verification code to <strong className="break-all">{form.email}</strong>.
+                        To protect institutional enrollment integrity, click below to dispatch a 6-character alphanumeric verification code to <strong className="break-all">{form.email}</strong>.
                       </p>
                       <button
                         type="button"
@@ -1525,23 +1525,25 @@ export default function StudentSignupPage() {
                         className="w-full sm:w-auto min-h-11 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs uppercase tracking-wider shadow-xs hover:opacity-90 transition cursor-pointer"
                       >
                         {otpLoading && <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />}
-                        <span className="break-all">Send 6-Digit OTP to {form.email}</span>
+                        <span className="break-all">Send OTP to {form.email}</span>
                       </button>
                     </div>
                   ) : (
                     <div className="space-y-3">
                       <p className="text-xs text-muted-foreground break-words">
-                        Enter the 6-digit confirmation code dispatched to <strong className="break-all">{form.email}</strong>:
+                        Enter the 6-character code (letters &amp; numbers) sent to <strong className="break-all">{form.email}</strong>:
                       </p>
                       <input
                         type="text"
-                        inputMode="numeric"
+                        inputMode="text"
+                        autoCapitalize="characters"
+                        autoCorrect="off"
                         autoComplete="one-time-code"
                         maxLength={6}
-                        placeholder="••••••"
+                        placeholder="A7K9M2"
                         value={enteredOtp}
-                        onChange={(e) => setEnteredOtp(e.target.value.replace(/\D/g, ""))}
-                        className="w-full sm:w-48 min-h-11 text-center tracking-[8px] font-mono text-xl py-2 px-3 rounded-xl border-2 border-primary/40 bg-background text-foreground focus:border-primary focus:outline-none transition shadow-xs"
+                        onChange={(e) => setEnteredOtp(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6))}
+                        className="w-full sm:w-52 min-h-11 text-center tracking-[8px] font-mono text-xl uppercase py-2 px-3 rounded-xl border-2 border-primary/40 bg-background text-foreground focus:border-primary focus:outline-none transition shadow-xs"
                       />
                     </div>
                   )}
@@ -1617,13 +1619,15 @@ export default function StudentSignupPage() {
                           <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
                             <input
                               type="text"
-                              inputMode="numeric"
+                              inputMode="text"
+                              autoCapitalize="characters"
+                              autoCorrect="off"
                               autoComplete="one-time-code"
                               maxLength={6}
-                              placeholder="••••••"
+                              placeholder="A7K9M2"
                               value={enteredPhoneOtp}
-                              onChange={(e) => setEnteredPhoneOtp(e.target.value.replace(/\D/g, ""))}
-                              className="w-full sm:w-44 min-h-11 text-center tracking-[8px] font-mono text-xl py-2 px-3 rounded-xl border-2 border-primary/40 bg-background text-foreground focus:border-primary focus:outline-none transition shadow-xs"
+                              onChange={(e) => setEnteredPhoneOtp(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6))}
+                              className="w-full sm:w-48 min-h-11 text-center tracking-[8px] font-mono text-xl uppercase py-2 px-3 rounded-xl border-2 border-primary/40 bg-background text-foreground focus:border-primary focus:outline-none transition shadow-xs"
                             />
                             <button
                               type="button"

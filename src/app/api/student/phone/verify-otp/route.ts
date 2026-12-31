@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { getStudentSession } from "@/lib/auth";
-import { MAX_OTP_ATTEMPTS } from "@/lib/otpUtils";
+import { isValidOTPFormat, MAX_OTP_ATTEMPTS, normalizeOTP } from "@/lib/otpUtils";
 import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
 import { normalizePhoneNumber } from "@/lib/whatsappOtp";
 
@@ -28,15 +28,15 @@ export async function POST(req: Request) {
 
     const body = await req.json().catch(() => null);
     const normalized = normalizePhoneNumber(body?.newPhone ?? body?.phone);
-    const otp = String(body?.otp ?? "").trim();
+    const otp = normalizeOTP(String(body?.otp ?? ""));
 
-    if (!normalized.valid || !/^\d{6}$/.test(otp)) {
+    if (!normalized.valid || !isValidOTPFormat(otp, 6)) {
       return NextResponse.json(
         {
           success: false,
           message: !normalized.valid
             ? normalized.message
-            : "Please enter the 6-digit WhatsApp verification code.",
+            : "Please enter the 6-character WhatsApp verification code.",
         },
         { status: 400 }
       );

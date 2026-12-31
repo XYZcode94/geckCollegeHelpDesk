@@ -241,20 +241,22 @@ export function ChangeEmailModal({
           <form onSubmit={handleVerifyOtp} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-foreground mb-1">
-                Enter 6-Digit Verification Code
+                Enter 6-Character Verification Code
               </label>
               <div className="relative">
                 <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <input
                   type="text"
-                  inputMode="numeric"
+                  inputMode="text"
+                  autoCapitalize="characters"
+                  autoCorrect="off"
                   autoComplete="one-time-code"
                   maxLength={6}
                   required
-                  placeholder="123456"
+                  placeholder="A7K9M2"
                   value={otp}
-                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                  className="w-full min-h-11 pl-9 pr-3 py-2.5 border border-border rounded-xl bg-background text-base sm:text-sm font-mono tracking-widest text-center focus:border-indigo-600 focus:outline-none"
+                  onChange={(e) => setOtp(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6))}
+                  className="w-full min-h-11 pl-9 pr-3 py-2.5 border border-border rounded-xl bg-background text-base sm:text-sm font-mono uppercase tracking-widest text-center focus:border-indigo-600 focus:outline-none"
                 />
               </div>
               <p className="text-[11px] text-muted-foreground mt-1.5 break-words">
