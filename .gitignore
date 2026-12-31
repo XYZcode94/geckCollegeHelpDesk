@@ -99,3 +99,10 @@ prisma/seed-*.ts
 prisma/clean.ts
 prisma/clean-*.ts
 prisma/check-*.ts
+
+# ==============================================================================
+# Local WhatsApp (OpenWA) runtime state & credentials
+# ==============================================================================
+openWA/
+skills-lock.json
+
