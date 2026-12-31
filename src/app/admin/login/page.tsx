@@ -2,6 +2,7 @@
 
 import React, { useCallback, useState } from "react";
 import { useClearSecretOnLeave } from "@/hooks/useClearSecretOnLeave";
+import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import Link from "next/link";
 import { ShieldAlert, Mail, Lock, Eye, EyeOff, Loader2, ArrowRight, ArrowLeft } from "lucide-react";
 
@@ -11,6 +12,8 @@ export default function AdminLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   const clearPassword = useCallback(() => {
     setPassword("");
@@ -30,12 +33,14 @@ export default function AdminLoginPage() {
         body: JSON.stringify({
           identifier: identifier.trim(),
           password,
+          turnstileToken,
         }),
       });
 
       const data = await res.json();
 
       if (!res.ok || !data.success) {
+        setTurnstileReset((n) => n + 1);
         throw new Error(data.message || "Invalid administrative credentials.");
       }
 
@@ -128,6 +133,12 @@ export default function AdminLoginPage() {
                 </button>
               </div>
             </div>
+
+            <TurnstileWidget
+              action="admin_login"
+              onTokenChange={setTurnstileToken}
+              resetSignal={turnstileReset}
+            />
 
             <button
               type="submit"

@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { createStudentSession, isMobileBearerRequested } from "@/lib/auth";
 import { verifyOTP } from "@/lib/otpUtils";
 import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
+import { enforceTurnstile } from "@/lib/turnstile";
 import { getEligibleSemester, AdmissionType } from "@/lib/academicRules";
 import { getAcademicProgressionPolicy } from "@/lib/academicProgression";
 import { resolveSignupSemester } from "@/lib/academicProgressionRules";
@@ -30,7 +31,7 @@ const VALID_RESIDENCE_TYPES = [
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { action } = body;
+    const { action, turnstileToken } = body;
 
     /*
      * ============================================================
@@ -38,6 +39,8 @@ export async function POST(request: Request) {
      * ============================================================
      */
     if (action === "signup") {
+      const captchaError = await enforceTurnstile(request, turnstileToken, "student_signup");
+      if (captchaError) return captchaError;
       const ipLimit = await enforceRateLimit("otpVerifyIp", getClientIp(request));
       if (!ipLimit.success) {
         return rateLimitResponse(
@@ -444,6 +447,8 @@ export async function POST(request: Request) {
      * ============================================================
      */
     if (action === "login") {
+      const captchaError = await enforceTurnstile(request, turnstileToken, "student_login");
+      if (captchaError) return captchaError;
       const ipLimit = await enforceRateLimit("loginIp", getClientIp(request));
       if (!ipLimit.success) {
         return rateLimitResponse(ipLimit, "Too many login attempts. Please try again later.");
@@ -561,6 +566,8 @@ export async function POST(request: Request) {
      * ============================================================
      */
     if (action === "forgot-password") {
+      const captchaError = await enforceTurnstile(request, turnstileToken, "forgot_password");
+      if (captchaError) return captchaError;
       return NextResponse.json(
         {
           success: false,

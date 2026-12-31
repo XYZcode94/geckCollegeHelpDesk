@@ -2,12 +2,16 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
+import { enforceTurnstile } from "@/lib/turnstile";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
-    const { token, password } = await request.json();
+    const { token, password, turnstileToken } = await request.json();
+
+    const captchaError = await enforceTurnstile(request, turnstileToken, "reset_password");
+    if (captchaError) return captchaError;
 
     if (!token || typeof token !== "string") {
       return NextResponse.json(

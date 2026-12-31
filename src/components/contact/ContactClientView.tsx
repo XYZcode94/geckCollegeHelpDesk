@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
+import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { BackToHome } from "@/components/navigation/BackToHome";
@@ -68,6 +69,8 @@ export function ContactClientView({
 }: Props) {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   const {
     register,
@@ -86,17 +89,19 @@ export function ContactClientView({
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, turnstileToken }),
       });
 
       const result = await response.json();
 
       if (!response.ok) {
+        setTurnstileReset((n) => n + 1);
         throw new Error(result.message || "Failed to submit inquiry.");
       }
 
       setStatus("success");
       setStatusMessage(result.message || "Your inquiry has been recorded.");
+      setTurnstileReset((n) => n + 1);
       reset();
     } catch (err: unknown) {
       setStatus("error");
@@ -358,6 +363,12 @@ export function ContactClientView({
                   <p className="text-[11px] text-destructive">{errors.message.message}</p>
                 )}
               </div>
+
+              <TurnstileWidget
+                action="contact_submit"
+                onTokenChange={setTurnstileToken}
+                resetSignal={turnstileReset}
+              />
 
               <div className="pt-2 flex items-center justify-end">
                 <button

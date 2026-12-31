@@ -3,6 +3,7 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import {
   AlertCircle,
   ArrowLeft,
@@ -24,6 +25,8 @@ function AdminResetPasswordForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -43,11 +46,12 @@ function AdminResetPasswordForm() {
       const response = await fetch("/api/admin/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, password }),
+        body: JSON.stringify({ token, password, turnstileToken }),
       });
       const data = await response.json();
 
       if (!response.ok || !data.success) {
+        setTurnstileReset((n) => n + 1);
         throw new Error(data.message || "Unable to reset your password.");
       }
 
@@ -162,6 +166,12 @@ function AdminResetPasswordForm() {
             Use at least 8 characters with uppercase and lowercase letters, a number, and a
             special character.
           </p>
+
+          <TurnstileWidget
+            action="reset_password"
+            onTokenChange={setTurnstileToken}
+            resetSignal={turnstileReset}
+          />
 
           <button
             type="submit"

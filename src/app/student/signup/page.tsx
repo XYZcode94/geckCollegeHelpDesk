@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { generatePassword } from "@/lib/passwordGenerator";
+import { TurnstileWidget } from "@/components/security/TurnstileWidget";
+import type { TurnstileAction } from "@/lib/turnstile";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCelebration } from "@/components/ui/CelebrationOverlay";
@@ -100,6 +102,27 @@ export default function StudentSignupPage() {
   const [step, setStep] = useState<SignupStep>(1);
   const [loading, setLoading] = useState(false);
   const [otpLoading, setOtpLoading] = useState(false);
+  const [pendingCaptcha, setPendingCaptcha] = useState<{
+    action: TurnstileAction;
+    nonce: number;
+  } | null>(null);
+  const captchaResolverRef = useRef<((token: string | null) => void) | null>(null);
+
+  const requestTurnstileToken = (action: TurnstileAction): Promise<string | null> => {
+    const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "";
+    if (!siteKey) return Promise.resolve(null);
+    return new Promise((resolve) => {
+      captchaResolverRef.current = resolve;
+      setPendingCaptcha({ action, nonce: Date.now() });
+    });
+  };
+
+  const resolveCaptcha = (token: string | null) => {
+    const resolve = captchaResolverRef.current;
+    captchaResolverRef.current = null;
+    setPendingCaptcha(null);
+    resolve?.(token);
+  };
   const [otpSent, setOtpSent] = useState(false);
   const [enteredOtp, setEnteredOtp] = useState("");
   const [waStatus, setWaStatus] = useState<{
@@ -350,6 +373,11 @@ export default function StudentSignupPage() {
     setOtpLoading(true);
     setMessage(null);
     try {
+      const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "";
+      const turnstileToken = await requestTurnstileToken("email_otp_send");
+      if (siteKey && !turnstileToken) {
+        return;
+      }
       const res = await fetch("/api/auth/otp/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -358,6 +386,7 @@ export default function StudentSignupPage() {
           fullName: form.fullName,
           regNo: form.regNo,
           rollNo: form.rollNo,
+          turnstileToken: turnstileToken || undefined,
         }),
       });
 
@@ -432,10 +461,15 @@ export default function StudentSignupPage() {
     setPhoneOtpLoading(true);
     setPhoneStatusNote(null);
     try {
+      const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "";
+      const turnstileToken = await requestTurnstileToken("phone_otp_send");
+      if (siteKey && !turnstileToken) {
+        return;
+      }
       const res = await fetch("/api/auth/otp/phone/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: cleanPhone }),
+        body: JSON.stringify({ phone: cleanPhone, turnstileToken: turnstileToken || undefined }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -490,10 +524,19 @@ export default function StudentSignupPage() {
     setPhoneOtpVerifying(true);
     setPhoneStatusNote(null);
     try {
+      const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "";
+      const turnstileToken = await requestTurnstileToken("phone_otp_verify");
+      if (siteKey && !turnstileToken) {
+        return;
+      }
       const res = await fetch("/api/auth/otp/phone/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: cleanPhone, otp: enteredPhoneOtp }),
+        body: JSON.stringify({
+          phone: cleanPhone,
+          otp: enteredPhoneOtp,
+          turnstileToken: turnstileToken || undefined,
+        }),
       });
       const data = await res.json();
       if (!res.ok || !data.success || !data.phoneVerificationToken) {
@@ -570,6 +613,11 @@ export default function StudentSignupPage() {
     setMessage(null);
 
     try {
+      const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "";
+      const turnstileToken = await requestTurnstileToken("student_signup");
+      if (siteKey && !turnstileToken) {
+        return;
+      }
       const { confirmPassword, ...submissionPayload } = form;
       void confirmPassword;
       const res = await fetch("/api/student/applications", {
@@ -581,6 +629,7 @@ export default function StudentSignupPage() {
           profileImage: profileImage || undefined,
           otp: enteredOtp,
           phoneVerificationToken: phoneVerificationToken || undefined,
+          turnstileToken: turnstileToken || undefined,
         }),
       });
 
@@ -1703,6 +1752,40 @@ export default function StudentSignupPage() {
           </Link>
         </p>
       </div>
+
+      {pendingCaptcha && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Security Verification"
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4 text-center">
+            <div className="space-y-1">
+              <h2 className="font-serif text-lg font-bold text-foreground">
+                Security Verification
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Complete this quick check to continue.
+              </p>
+            </div>
+            <TurnstileWidget
+              key={`${pendingCaptcha.action}:${pendingCaptcha.nonce}`}
+              action={pendingCaptcha.action}
+              onTokenChange={(tok) => {
+                if (tok) resolveCaptcha(tok);
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => resolveCaptcha(null)}
+              className="w-full rounded-xl border border-border bg-background py-2 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

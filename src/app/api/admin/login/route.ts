@@ -6,6 +6,7 @@ import { recordUserSession } from "@/lib/sessionDevices";
 import prisma from "@/lib/prisma";
 import { getJwtSecret, isMobileBearerRequested } from "@/lib/auth";
 import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
+import { enforceTurnstile } from "@/lib/turnstile";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,9 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
+
+    const captchaError = await enforceTurnstile(req, body.turnstileToken, "admin_login");
+    if (captchaError) return captchaError;
 
     const { identifier, password } = body;
     const cleanIdentifier = String(identifier).trim();

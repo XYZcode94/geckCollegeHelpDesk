@@ -3,6 +3,7 @@
 import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import {
   Lock,
   Loader2,
@@ -26,6 +27,8 @@ function StaffResetPasswordForm() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileReset, setTurnstileReset] = useState(0);
   const [success, setSuccess] = useState(false);
 
   if (!token) {
@@ -73,12 +76,14 @@ function StaffResetPasswordForm() {
         body: JSON.stringify({
           token: token.trim(),
           password,
+          turnstileToken,
         }),
       });
 
       const data = await res.json();
 
       if (!res.ok || !data.success) {
+        setTurnstileReset((n) => n + 1);
         throw new Error(data.message || "Failed to reset password.");
       }
 
@@ -180,6 +185,12 @@ function StaffResetPasswordForm() {
           </div>
 
           <div className="pt-2">
+            <TurnstileWidget
+              action="reset_password"
+              onTokenChange={setTurnstileToken}
+              resetSignal={turnstileReset}
+            />
+
             <button
               type="submit"
               disabled={loading}

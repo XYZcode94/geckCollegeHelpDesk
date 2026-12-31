@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { createStudentSession, isMobileBearerRequested } from "@/lib/auth";
 import { recordUserSession } from "@/lib/sessionDevices";
 import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
+import { enforceTurnstile } from "@/lib/turnstile";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,10 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { identifier, password } = body;
+    const { identifier, password, turnstileToken } = body;
+
+    const captchaError = await enforceTurnstile(request, turnstileToken, "student_login");
+    if (captchaError) return captchaError;
 
     if (!identifier || typeof identifier !== "string" || !password || typeof password !== "string") {
       return NextResponse.json(

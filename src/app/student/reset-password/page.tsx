@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState, Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
+import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -38,6 +39,8 @@ function ResetPasswordContent() {
 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   const ruleStates = useMemo(
     () => PASSWORD_RULES.map((r) => ({ ...r, passed: r.test(newPassword) })),
@@ -96,12 +99,13 @@ function ResetPasswordContent() {
       const res = await fetch("/api/auth/student/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, newPassword }),
+        body: JSON.stringify({ token, newPassword, turnstileToken }),
       });
 
       const data = await res.json();
 
       if (!res.ok || !data.success) {
+        setTurnstileReset((n) => n + 1);
         throw new Error(data.message || "Failed to reset password.");
       }
 
@@ -364,6 +368,12 @@ function ResetPasswordContent() {
                 </p>
               )}
             </div>
+
+            <TurnstileWidget
+              action="reset_password"
+              onTokenChange={setTurnstileToken}
+              resetSignal={turnstileReset}
+            />
 
             <button
               type="submit"

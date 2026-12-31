@@ -2,6 +2,7 @@
 
 import React, { useCallback, useState, Suspense } from "react";
 import { useClearSecretOnLeave } from "@/hooks/useClearSecretOnLeave";
+import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -35,6 +36,8 @@ function LoginContent() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   const clearPassword = useCallback(() => {
     setPassword("");
@@ -57,12 +60,14 @@ function LoginContent() {
         body: JSON.stringify({
           identifier: identifier.trim(),
           password,
+          turnstileToken,
         }),
       });
 
       const data = await res.json();
 
       if (!res.ok || !data.success) {
+        setTurnstileReset((n) => n + 1);
         throw new Error(
           data.message ||
             "Invalid credentials. Please verify your details."
@@ -208,6 +213,12 @@ function LoginContent() {
                 </button>
               </div>
             </div>
+
+            <TurnstileWidget
+              action="student_login"
+              onTokenChange={setTurnstileToken}
+              resetSignal={turnstileReset}
+            />
 
             <div className="pt-2">
               <button

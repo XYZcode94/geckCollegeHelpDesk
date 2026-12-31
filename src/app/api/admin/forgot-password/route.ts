@@ -6,6 +6,7 @@ import { renderCollegeEmail } from "@/lib/emailTemplate";
 import prisma from "@/lib/prisma";
 import { hashAdminResetToken } from "@/lib/admin-password-recovery";
 import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
+import { enforceTurnstile } from "@/lib/turnstile";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +40,12 @@ export async function POST(request: Request) {
     }
 
     const body: unknown = await request.json();
+    const turnstileToken =
+      body && typeof body === "object" && "turnstileToken" in body
+        ? (body as Record<string, unknown>).turnstileToken
+        : undefined;
+    const captchaError = await enforceTurnstile(request, turnstileToken, "forgot_password");
+    if (captchaError) return captchaError;
     const email =
       body && typeof body === "object" && "email" in body &&
       typeof body.email === "string"

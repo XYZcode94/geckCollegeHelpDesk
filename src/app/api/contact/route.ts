@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
+import { enforceTurnstile } from "@/lib/turnstile";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +59,9 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
+
+    const captchaError = await enforceTurnstile(req, (body as Record<string, unknown>).turnstileToken, "contact_submit");
+    if (captchaError) return captchaError;
     const { fullName, email, department, subject, message } = body as Record<string, unknown>;
 
     const trimmedName = typeof fullName === "string" ? fullName.trim() : "";

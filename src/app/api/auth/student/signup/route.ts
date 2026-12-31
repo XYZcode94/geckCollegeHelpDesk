@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs";
 
 import { verifyOTP } from "@/lib/otpUtils";
 import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
+import { enforceTurnstile } from "@/lib/turnstile";
 import { AdmissionType } from "@/lib/academicRules";
 import { getAcademicProgressionPolicy } from "@/lib/academicProgression";
 import { resolveSignupSemester } from "@/lib/academicProgressionRules";
@@ -84,6 +85,9 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    const captchaError = await enforceTurnstile(request, body.turnstileToken, "student_signup");
+    if (captchaError) return captchaError;
 
     const {
       regNo,

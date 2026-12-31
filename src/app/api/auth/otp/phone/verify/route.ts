@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isValidOTPFormat, normalizeOTP, verifyOTP } from "@/lib/otpUtils";
 import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
+import { enforceTurnstile } from "@/lib/turnstile";
 import {
   normalizePhoneNumber,
   phoneOtpKey,
@@ -20,6 +21,9 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json().catch(() => null);
+    const captchaError = await enforceTurnstile(request, body?.turnstileToken, "phone_otp_verify");
+    if (captchaError) return captchaError;
+
     const normalized = normalizePhoneNumber(body?.phone);
     if (!normalized.valid) {
       return NextResponse.json(

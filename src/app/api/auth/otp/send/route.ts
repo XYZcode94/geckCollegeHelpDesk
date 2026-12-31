@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { generateSecureOTP, saveOTP, sendOTPEmail } from "@/lib/otpUtils";
 import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
+import { enforceTurnstile } from "@/lib/turnstile";
 
 export async function POST(request: Request) {
   try {
@@ -13,7 +14,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const { email, fullName, regNo, rollNo } = await request.json();
+    const { email, fullName, regNo, rollNo, turnstileToken } = await request.json();
+
+    const captchaError = await enforceTurnstile(request, turnstileToken, "email_otp_send");
+    if (captchaError) return captchaError;
 
     if (!email || !fullName) {
       return NextResponse.json(

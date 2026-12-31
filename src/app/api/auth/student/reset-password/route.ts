@@ -4,10 +4,14 @@ import bcrypt from "bcryptjs";
 
 import prisma from "@/lib/prisma";
 import { validatePassword } from "@/lib/passwordValidator";
+import { enforceTurnstile } from "@/lib/turnstile";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
+
+    const captchaError = await enforceTurnstile(request, body?.turnstileToken, "reset_password");
+    if (captchaError) return captchaError;
 
     const token =
       typeof body.token === "string" ? body.token.trim() : "";

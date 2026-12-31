@@ -7,12 +7,19 @@ import {
   isAdminRecoveryRole,
 } from "@/lib/admin-password-recovery";
 import { validatePassword } from "@/lib/passwordValidator";
+import { enforceTurnstile } from "@/lib/turnstile";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
     const body: unknown = await request.json();
+    const turnstileToken =
+      body && typeof body === "object" && "turnstileToken" in body
+        ? (body as Record<string, unknown>).turnstileToken
+        : undefined;
+    const captchaError = await enforceTurnstile(request, turnstileToken, "reset_password");
+    if (captchaError) return captchaError;
     const token =
       body && typeof body === "object" && "token" in body &&
       typeof body.token === "string"

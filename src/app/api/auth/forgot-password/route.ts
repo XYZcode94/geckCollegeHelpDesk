@@ -5,6 +5,7 @@ import prisma from "@/lib/prisma";
 import nodemailer from "nodemailer";
 import { renderCollegeEmail } from "@/lib/emailTemplate";
 import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
+import { enforceTurnstile } from "@/lib/turnstile";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,10 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { email } = body;
+    const { email, turnstileToken } = body;
+
+    const captchaError = await enforceTurnstile(request, turnstileToken, "forgot_password");
+    if (captchaError) return captchaError;
 
     // 1. Validate email input
     if (!email || typeof email !== "string") {

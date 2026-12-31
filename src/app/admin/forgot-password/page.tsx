@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -19,6 +20,8 @@ export default function AdminForgotPasswordPage() {
     type: "success" | "error";
     text: string;
   } | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -29,11 +32,12 @@ export default function AdminForgotPasswordPage() {
       const response = await fetch("/api/admin/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim().toLowerCase() }),
+        body: JSON.stringify({ email: email.trim().toLowerCase(), turnstileToken }),
       });
       const data = await response.json();
 
       if (!response.ok || !data.success) {
+        setTurnstileReset((n) => n + 1);
         throw new Error(data.message || "Unable to request a reset link.");
       }
 
@@ -116,6 +120,12 @@ export default function AdminForgotPasswordPage() {
                 />
               </div>
             </div>
+
+            <TurnstileWidget
+              action="forgot_password"
+              onTokenChange={setTurnstileToken}
+              resetSignal={turnstileReset}
+            />
 
             <button
               type="submit"

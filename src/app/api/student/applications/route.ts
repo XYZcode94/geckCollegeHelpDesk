@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { verifyOTP } from "@/lib/otpUtils";
 import { enforceRateLimit, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
+import { enforceTurnstile } from "@/lib/turnstile";
 import { createPendingApplication } from "@/lib/applicationService";
 import {
   evaluateDuplicateConflict,
@@ -36,6 +37,9 @@ export async function POST(request: Request) {
     }
 
     const rawBody = body as Record<string, unknown>;
+    const captchaError = await enforceTurnstile(request, rawBody.turnstileToken, "student_signup");
+    if (captchaError) return captchaError;
+
     const email = String(rawBody.email ?? "").trim().toLowerCase();
     const otp = String(rawBody.otp ?? "").trim();
     const rawPhone = String(rawBody.phone ?? "").trim();
