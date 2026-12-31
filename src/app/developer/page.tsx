@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
+import Image from "next/image";
 import { Sparkles, Terminal, Code2 } from "lucide-react";
 import BackToHome from "@/components/navigation/BackToHome";
 
@@ -32,6 +33,7 @@ const developerData: Developer[] = [
 
 function DeveloperCard({ dev }: { dev: Developer }) {
   const cardRef = useRef<HTMLDivElement>(null);
+  const [imgSrc, setImgSrc] = useState(dev.img);
   const animationRef = useRef<number | null>(null);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -85,16 +87,19 @@ function DeveloperCard({ dev }: { dev: Developer }) {
 
         {/* Circular Avatar Frame */}
         <div className="w-28 h-28 shrink-0 rounded-full overflow-hidden mt-6 border-2 border-primary/40 p-1 shadow-md bg-card z-10 relative">
-          <div className="w-full h-full rounded-full overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={dev.img}
+          <div className="w-full h-full rounded-full overflow-hidden relative">
+            <Image
+              src={imgSrc}
               alt={dev.name}
-              className="w-full h-full object-cover"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(
-                  dev.name
-                )}&background=e9680b&color=fff&size=256`;
+              fill
+              sizes="112px"
+              className="object-cover"
+              onError={() => {
+                setImgSrc(
+                  `https://ui-avatars.com/api/?name=${encodeURIComponent(
+                    dev.name
+                  )}&background=e9680b&color=fff&size=256`
+                );
               }}
             />
           </div>
