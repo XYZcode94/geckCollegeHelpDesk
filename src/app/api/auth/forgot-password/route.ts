@@ -162,10 +162,8 @@ export async function POST(request: Request) {
         appDeepLink,
         appDeepLinkLabel: "Open directly in GECK Android App →",
         showFallbackUrl: true,
-        calloutTitle: "Security Token",
-        calloutText: rawToken,
         bodyNoteHtml:
-          "This single-use link expires in <strong>15 minutes</strong>. On mobile, you can tap the button to open the GECK app directly or paste the security token above inside the app's Reset Password screen.",
+          "This single-use link expires in <strong>15 minutes</strong>. On Android, tapping the button opens the GECK app automatically if installed.",
         footerSecurityNote:
           "If you did not request a password reset, you can safely disregard this email — your account remains protected.",
       }),

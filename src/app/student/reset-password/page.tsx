@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState, Suspense } from "react";
+import React, { useEffect, useMemo, useRef, useState, Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -50,6 +50,21 @@ function ResetPasswordContent() {
   const appDeepLink = token
     ? `geckhelpdesk://reset-password?token=${encodeURIComponent(token)}`
     : "geckhelpdesk://reset-password";
+
+  const autoLaunchAttemptedRef = useRef(false);
+
+  // Auto-detect Android and attempt to open directly in the installed GECK app once
+  useEffect(() => {
+    if (!token || autoLaunchAttemptedRef.current) return;
+    if (typeof navigator === "undefined") return;
+    const isAndroid = /android/i.test(navigator.userAgent || "");
+    if (!isAndroid) return;
+    autoLaunchAttemptedRef.current = true;
+    const timer = window.setTimeout(() => {
+      window.location.href = appDeepLink;
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [token, appDeepLink]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
