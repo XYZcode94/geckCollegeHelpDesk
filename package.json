@@ -24,10 +24,6 @@
     "migrate:gallery": "prisma db execute --schema=prisma/schema --file=prisma/gallery.sql && tsx prisma/migrate-gallery.ts",
     "migrate:sports-society": "prisma db execute --schema=prisma/schema --file=prisma/sports-society.sql && tsx prisma/migrate-sports-society.ts"
   },
-  "prisma": {
-    "schema": "prisma/schema",
-    "seed": "npx tsx prisma/seed-routing.ts"
-  },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
     "@hookform/resolvers": "^5.9.1",
