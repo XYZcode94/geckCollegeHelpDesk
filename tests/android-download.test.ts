@@ -14,8 +14,8 @@ test("getAndroidAppConfig uses exclusive Vercel Blob storage URL and supports en
   assert.equal(defaultCfg.apkUrl, DEFAULT_BLOB_APK_URL);
   assert.ok(defaultCfg.apkUrl.startsWith("https://"));
   assert.equal(defaultCfg.blobPrefix, "geck-app/");
-  assert.equal(defaultCfg.version, "1.11.2");
-  assert.equal(defaultCfg.versionCode, "203");
+  assert.equal(defaultCfg.version, "1.12.0");
+  assert.equal(defaultCfg.versionCode, "204");
   assert.equal(defaultCfg.packageName, "in.ac.geckishanganj.helpdesk");
 
   const updatedCfg = getAndroidAppConfig({

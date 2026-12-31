@@ -15,7 +15,7 @@ export interface AndroidAppConfig {
 
 export const ANDROID_BLOB_PREFIX = "geck-app/";
 export const DEFAULT_BLOB_APK_URL =
-  "https://pzkl0el2nwtlrzyu.public.blob.vercel-storage.com/geck-app/GECK-College-Helpdesk-v1.11.2.apk";
+  "https://pzkl0el2nwtlrzyu.public.blob.vercel-storage.com/geck-app/GECK-College-Helpdesk-v1.12.0.apk";
 
 export function isValidApkUrl(rawUrl: string | undefined | null): boolean {
   if (!rawUrl) return false;
@@ -69,26 +69,26 @@ export function getAndroidAppConfig(
   const apkUrl = isValidApkUrl(configuredUrl)
     ? configuredUrl!
     : DEFAULT_BLOB_APK_URL;
-  const version = env.ANDROID_APP_VERSION?.trim() || "1.11.2";
+  const version = env.ANDROID_APP_VERSION?.trim() || "1.12.0";
 
   return {
     appName: env.ANDROID_APP_NAME?.trim() || "GECK College Helpdesk",
     packageName: env.ANDROID_APP_PACKAGE?.trim() || "in.ac.geckishanganj.helpdesk",
     version,
-    versionCode: env.ANDROID_APP_VERSION_CODE?.trim() || "203",
-    releaseDate: env.ANDROID_APP_RELEASE_DATE?.trim() || "2026-12-29",
-    fileSizeDisplay: env.ANDROID_APP_FILE_SIZE?.trim() || "30.57 MB",
+    versionCode: env.ANDROID_APP_VERSION_CODE?.trim() || "204",
+    releaseDate: env.ANDROID_APP_RELEASE_DATE?.trim() || "2026-12-31",
+    fileSizeDisplay: env.ANDROID_APP_FILE_SIZE?.trim() || "30.58 MB",
     sha256:
       env.ANDROID_APP_SHA256?.trim() ||
-      "aaf3622ec40f63dbb6124c1d55905215b057e16c8c2526cca3a364bfb2dbbde8",
+      "0588139b5df81cd833613bf83235c5141b67a87777c70d45d3d189ad744ecc59",
     minAndroid: env.ANDROID_APP_MIN_VERSION?.trim() || "Android 7.0+ (API 24)",
     apkUrl,
     downloadFileName: `GECK-College-Helpdesk-v${version.replace(/[^0-9a-zA-Z._-]/g, "")}.apk`,
     blobPrefix: ANDROID_BLOB_PREFIX,
     releaseNotes: [
-      "Redesigned Guest Profile with GECK emblem hero, unlock preview tiles, equal-width Sign In / Register actions, and streamlined quick access links.",
-      "Improved Guest App Settings with a clear Sign In strip, proper staff/admin routing, and clearer password recovery copy.",
-      "Redesigned the Engineering Team screen with a sleek creator card and direct portfolio link (premprakash94.in).",
+      "Added native WhatsApp phone OTP verification in Student Registration (Step 4) with live server status, OPTIONAL/REQUIRED mode handling, and single-use token binding.",
+      "Added Verified/Unverified phone status badge and keyboard-safe Change / Verify Phone via WhatsApp OTP modal in Student Profile (protected by current password confirmation).",
+      "Synchronized dual email & WhatsApp contact-verification rules with the production backend while preserving mandatory Email OTP independently.",
     ],
   };
 }
