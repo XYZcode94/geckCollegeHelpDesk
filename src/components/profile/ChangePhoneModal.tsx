@@ -62,6 +62,10 @@ export function ChangePhoneModal({
     setOtp("");
     setError(null);
     setSuccessMsg(null);
+    return () => {
+      setCurrentPassword("");
+      setOtp("");
+    };
   }, [isOpen, currentPhone]);
 
   if (!isOpen) return null;
@@ -96,6 +100,7 @@ export function ChangePhoneModal({
         throw new Error(data.message || "Unable to send WhatsApp verification code.");
       }
 
+      setCurrentPassword("");
       setNewPhone(data.phone || normalized.display);
       setStep("ENTER_OTP");
       setSuccessMsg(data.message || `WhatsApp OTP sent to ${normalized.display}.`);
@@ -310,6 +315,7 @@ export function ChangePhoneModal({
                 type="button"
                 onClick={() => {
                   setStep("ENTER_PHONE");
+                  setCurrentPassword("");
                   setOtp("");
                   setError(null);
                 }}

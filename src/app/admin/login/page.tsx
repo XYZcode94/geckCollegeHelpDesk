@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
+import { useClearSecretOnLeave } from "@/hooks/useClearSecretOnLeave";
 import Link from "next/link";
 import { ShieldAlert, Mail, Lock, Eye, EyeOff, Loader2, ArrowRight, ArrowLeft } from "lucide-react";
 
@@ -10,6 +11,12 @@ export default function AdminLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const clearPassword = useCallback(() => {
+    setPassword("");
+    setShowPassword(false);
+  }, []);
+  useClearSecretOnLeave(clearPassword);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,6 +43,7 @@ export default function AdminLoginPage() {
         localStorage.setItem("admin_profile", JSON.stringify(data.admin));
       }
 
+      clearPassword();
       window.location.href = "/admin";
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Authentication error occurred.");

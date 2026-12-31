@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useCallback, useState, useEffect, Suspense } from "react";
+import { useClearSecretOnLeave } from "@/hooks/useClearSecretOnLeave";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -25,6 +26,12 @@ function StaffLoginForm() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const clearPassword = useCallback(() => {
+    setPassword("");
+    setShowPassword(false);
+  }, []);
+  useClearSecretOnLeave(clearPassword);
   const [error, setError] = useState<string | null>(null);
 
   // Inside src/app/staff/login/page.tsx inside StaffLoginForm:

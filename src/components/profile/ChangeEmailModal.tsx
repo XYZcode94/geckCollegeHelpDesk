@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Mail, KeyRound, Loader2, CheckCircle2, AlertCircle, X, ArrowRight } from "lucide-react";
 
 interface ChangeEmailModalProps {
@@ -23,6 +23,19 @@ export function ChangeEmailModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    setStep("ENTER_EMAIL");
+    setNewEmail("");
+    setCurrentPassword("");
+    setOtp("");
+    setError(null);
+    setSuccessMsg(null);
+    return () => {
+      setCurrentPassword("");
+      setOtp("");
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -67,6 +80,7 @@ export function ChangeEmailModal({
         throw new Error(data.message || "Failed to send verification code.");
       }
 
+      setCurrentPassword("");
       setStep("ENTER_OTP");
       setSuccessMsg(`OTP sent to ${targetEmail}`);
     } catch (err: any) {
@@ -267,7 +281,12 @@ export function ChangeEmailModal({
             <div className="flex flex-col-reverse min-[360px]:flex-row gap-2.5 pt-1">
               <button
                 type="button"
-                onClick={() => setStep("ENTER_EMAIL")}
+                onClick={() => {
+                  setStep("ENTER_EMAIL");
+                  setCurrentPassword("");
+                  setOtp("");
+                  setError(null);
+                }}
                 className="flex-1 min-h-11 py-2.5 rounded-xl border border-border bg-card text-xs font-semibold text-muted-foreground hover:bg-muted transition-colors cursor-pointer"
               >
                 Change Email

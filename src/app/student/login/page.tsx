@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, Suspense } from "react";
+import React, { useCallback, useState, Suspense } from "react";
+import { useClearSecretOnLeave } from "@/hooks/useClearSecretOnLeave";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -34,6 +35,12 @@ function LoginContent() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const clearPassword = useCallback(() => {
+    setPassword("");
+    setShowPassword(false);
+  }, []);
+  useClearSecretOnLeave(clearPassword);
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -76,6 +83,7 @@ function LoginContent() {
       /*
        * Redirect only to a safe internal student route.
        */
+      clearPassword();
       window.location.href = safeRedirectUrl;
     } catch (err: unknown) {
       setError(
