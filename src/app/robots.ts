@@ -16,8 +16,10 @@ export default function robots(): MetadataRoute.Robots {
         "/grievances/track",
         "/sitemap-directory",
         "/developer",
+        "/turnstile-challenge",
       ],
     },
+    host: SITE_URL,
     sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

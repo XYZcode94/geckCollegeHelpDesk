@@ -42,6 +42,20 @@ export const metadata: Metadata = {
 
   applicationName: "GEC Kishanganj Portal",
 
+  keywords: [
+    "GEC Kishanganj",
+    "Government Engineering College Kishanganj",
+    "GECK",
+    "GECK Kishanganj",
+    "BEU Patna",
+    "Bihar Engineering University",
+    "B.Tech Kishanganj",
+    "GEC Kishanganj notices",
+    "GEC Kishanganj results",
+    "GEC Kishanganj syllabus",
+    "GECK College Helpdesk",
+  ],
+
   icons: {
     icon: [
       {
@@ -158,12 +172,23 @@ const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "EducationalOrganization",
+      "@type": ["EducationalOrganization", "CollegeOrUniversity"],
       "@id": `${SITE_URL}/#organization`,
       name: "Government Engineering College Kishanganj",
-      alternateName: "GEC Kishanganj",
+      alternateName: ["GEC Kishanganj", "GECK", "GECK Kishanganj"],
       url: SITE_URL,
       logo: absoluteUrl("/logo.png"),
+      image: absoluteUrl("/opengraph-image"),
+      sameAs: [
+        "https://twitter.com/GECKishanganj",
+        "https://www.facebook.com/107192218761604",
+        "https://www.instagram.com/geckishanganj/",
+        "https://www.youtube.com/@geckishanganj_official",
+      ],
+      parentOrganization: {
+        "@type": "EducationalOrganization",
+        name: "Bihar Engineering University, Patna",
+      },
       address: {
         "@type": "PostalAddress",
         streetAddress: "Mahesh Bathana",
@@ -172,12 +197,17 @@ const structuredData = {
         postalCode: "855107",
         addressCountry: "IN",
       },
+      areaServed: {
+        "@type": "State",
+        name: "Bihar",
+      },
     },
     {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
       url: SITE_URL,
       name: "Government Engineering College Kishanganj",
+      alternateName: "GECK College Helpdesk Portal",
       publisher: { "@id": `${SITE_URL}/#organization` },
       inLanguage: "en-IN",
     },
@@ -230,7 +260,7 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en-IN" suppressHydrationWarning>
       <body
         suppressHydrationWarning
         className={`${manrope.className} min-h-svh flex flex-col bg-background text-foreground antialiased transition-colors duration-300`}

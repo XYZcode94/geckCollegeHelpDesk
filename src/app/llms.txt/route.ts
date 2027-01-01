@@ -5,13 +5,18 @@ export const dynamic = "force-static";
 const publicSections = [
   ["Home", "/"],
   ["About the college", "/about/history"],
+  ["Administration", "/about/administration"],
   ["Departments and programmes", "/departments"],
   ["Admissions and candidate help", "/admission-help"],
   ["Academic and campus resources", "/resources"],
   ["Student academic helpdesk", "/student-helpdesk"],
   ["Notices and circulars", "/notices"],
   ["Examination results", "/results"],
+  ["Official Android app download", "/download"],
   ["Campus facilities and student life", "/campus"],
+  ["Hostels", "/campus/hostels"],
+  ["Sports society", "/campus/sports-society"],
+  ["Anti-ragging committee", "/anti-ragging"],
   ["Gallery", "/gallery"],
   ["Contact", "/contact"],
 ] as const;

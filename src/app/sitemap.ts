@@ -34,9 +34,33 @@ const PUBLIC_ROUTES = [
   "/student-helpdesk",
 ] as const;
 
+function getRouteHints(path: string): {
+  priority: number;
+  changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
+} {
+  if (path === "/") return { priority: 1.0, changeFrequency: "daily" };
+  if (path === "/notices" || path === "/results") {
+    return { priority: 0.9, changeFrequency: "daily" };
+  }
+  if (
+    path === "/departments" ||
+    path === "/admission-help" ||
+    path === "/student-helpdesk" ||
+    path === "/download" ||
+    path === "/resources"
+  ) {
+    return { priority: 0.85, changeFrequency: "weekly" };
+  }
+  if (path === "/gallery" || path === "/campus" || path === "/contact") {
+    return { priority: 0.75, changeFrequency: "weekly" };
+  }
+  return { priority: 0.7, changeFrequency: "monthly" };
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = PUBLIC_ROUTES.map((path) => ({
     url: absoluteUrl(path),
+    ...getRouteHints(path),
   }));
   const [departments, resources, features, clubs, albums] = await Promise.all([
     prisma.department
