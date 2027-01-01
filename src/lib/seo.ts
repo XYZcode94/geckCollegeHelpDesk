@@ -35,10 +35,11 @@ export function createPageMetadata({
   const cleanTitle = title.replace(/\s*\|\s*GEC Kishanganj.*$/i, "").trim();
   const socialTitle = `${cleanTitle} | GEC Kishanganj`;
   const socialImage = {
-    url: "/opengraph-image",
+    url: absoluteUrl("/opengraph-image"),
     width: 1200,
     height: 630,
-    alt: "Government Engineering College Kishanganj",
+    type: "image/png",
+    alt: "Government Engineering College Kishanganj — Official College Portal",
   };
 
   return {

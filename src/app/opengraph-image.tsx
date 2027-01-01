@@ -5,177 +5,286 @@ import { ImageResponse } from "next/og";
 import { SITE_URL } from "@/lib/seo";
 
 export const alt =
-  "Government Engineering College Kishanganj campus and official college portal";
+  "Government Engineering College Kishanganj — Official College & Student Helpdesk Portal";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const [campusImage, collegeLogo] = await Promise.all([
-  readFile(join(process.cwd(), "public/campus/1000007610.jpg")),
-  readFile(join(process.cwd(), "public/favicon/android-icon-512x512.png")),
-]);
+let cachedAssets: { campusSrc: string; logoSrc: string } | null = null;
 
-const campusImageSrc = `data:image/jpeg;base64,${campusImage.toString("base64")}`;
-const collegeLogoSrc = `data:image/png;base64,${collegeLogo.toString("base64")}`;
+async function getEmbeddedAssets() {
+  if (cachedAssets) return cachedAssets;
+  const [campusImage, collegeLogo] = await Promise.all([
+    readFile(join(process.cwd(), "public/campus/1000007610.jpg")),
+    readFile(join(process.cwd(), "public/logo.png")),
+  ]);
+  cachedAssets = {
+    campusSrc: `data:image/jpeg;base64,${campusImage.toString("base64")}`,
+    logoSrc: `data:image/png;base64,${collegeLogo.toString("base64")}`,
+  };
+  return cachedAssets;
+}
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const { campusSrc, logoSrc } = await getEmbeddedAssets();
+  const host = new URL(SITE_URL).host;
+
   return new ImageResponse(
     (
       <div
         style={{
+          position: "relative",
           display: "flex",
-          width: "100%",
-          height: "100%",
+          width: "1200px",
+          height: "630px",
           overflow: "hidden",
-          backgroundColor: "#081426",
-          color: "#f8fafc",
+          backgroundColor: "#0c0b0a",
+          color: "#faf8f5",
           fontFamily: "Arial, sans-serif",
         }}
       >
+        {/* Full-bleed GEC Kishanganj campus photograph */}
+        <img
+          src={campusSrc}
+          alt=""
+          width={1200}
+          height={630}
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width: "1200px",
+            height: "630px",
+            objectFit: "cover",
+            objectPosition: "center",
+          }}
+        />
+
+        {/* Cinematic dark gradient overlay for crisp text legibility on left & luminous campus on right */}
         <div
           style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width: "1200px",
+            height: "630px",
             display: "flex",
-            width: "60%",
-            height: "100%",
+            background:
+              "linear-gradient(100deg, rgba(10,9,8,0.96) 0%, rgba(12,10,9,0.88) 48%, rgba(15,12,10,0.48) 76%, rgba(15,12,10,0.22) 100%)",
+          }}
+        />
+
+        {/* Subtle bottom vignette so trust footer bar pops cleanly */}
+        <div
+          style={{
+            position: "absolute",
+            bottom: 0,
+            left: 0,
+            width: "1200px",
+            height: "150px",
+            display: "flex",
+            background:
+              "linear-gradient(180deg, rgba(10,9,8,0) 0%, rgba(10,9,8,0.85) 100%)",
+          }}
+        />
+
+        {/* Signature GEC Kishanganj saffron-orange accent bar */}
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width: "1200px",
+            height: "7px",
+            display: "flex",
+            background:
+              "linear-gradient(90deg, #e9680b 0%, #f59e0b 55%, #e9680b 100%)",
+          }}
+        />
+
+        {/* Main Content Container */}
+        <div
+          style={{
+            position: "relative",
+            display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
-            padding: "48px 50px",
-            background:
-              "linear-gradient(145deg, #122744 0%, #081426 100%)",
+            width: "100%",
+            height: "100%",
+            padding: "54px 64px 44px 64px",
           }}
         >
+          {/* Top Brand Row */}
           <div
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "20px",
+              justifyContent: "space-between",
+              width: "100%",
             }}
           >
+            <div style={{ display: "flex", alignItems: "center", gap: "18px" }}>
+              <div
+                style={{
+                  display: "flex",
+                  width: "78px",
+                  height: "78px",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: "9999px",
+                  backgroundColor: "#ffffff",
+                  border: "3px solid rgba(233,104,11,0.9)",
+                  padding: "6px",
+                }}
+              >
+                <img
+                  src={logoSrc}
+                  alt=""
+                  width={62}
+                  height={62}
+                  style={{ objectFit: "contain" }}
+                />
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                <span
+                  style={{
+                    fontSize: "20px",
+                    fontWeight: 700,
+                    letterSpacing: "0.14em",
+                    color: "#f59e0b",
+                  }}
+                >
+                  GEC KISHANGANJ
+                </span>
+                <span
+                  style={{
+                    fontSize: "13px",
+                    fontWeight: 600,
+                    letterSpacing: "0.08em",
+                    color: "rgba(250,248,245,0.78)",
+                  }}
+                >
+                  DEPT. OF SCIENCE, TECHNOLOGY &amp; TECHNICAL EDUCATION
+                </span>
+              </div>
+            </div>
+
             <div
               style={{
                 display: "flex",
-                width: "84px",
-                height: "84px",
                 alignItems: "center",
-                justifyContent: "center",
-                borderRadius: "50%",
-                backgroundColor: "#ffffff",
-                padding: "6px",
+                gap: "8px",
+                padding: "9px 18px",
+                borderRadius: "9999px",
+                backgroundColor: "rgba(12,10,9,0.72)",
+                border: "1px solid rgba(245,158,11,0.5)",
+                fontSize: "13px",
+                fontWeight: 700,
+                letterSpacing: "0.12em",
+                color: "#fcd34d",
               }}
             >
-              <img
-                src={collegeLogoSrc}
-                alt=""
-                width={72}
-                height={72}
-                style={{ objectFit: "contain" }}
+              <div
+                style={{
+                  display: "flex",
+                  width: "8px",
+                  height: "8px",
+                  borderRadius: "9999px",
+                  backgroundColor: "#e9680b",
+                }}
               />
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: "7px" }}>
-              <span
-                style={{
-                  color: "#f6c85f",
-                  fontSize: "19px",
-                  fontWeight: 700,
-                  letterSpacing: "0.16em",
-                }}
-              >
-                GECK · KISHANGANJ
-              </span>
-              <span
-                style={{
-                  color: "#e2e8f0",
-                  fontSize: "13px",
-                  letterSpacing: "0.06em",
-                }}
-              >
-                GOVERNMENT ENGINEERING COLLEGE
-              </span>
+              <span>OFFICIAL PORTAL</span>
             </div>
           </div>
 
+          {/* Center Hero Headline */}
           <div
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: "11px",
+              maxWidth: "740px",
+              gap: "10px",
             }}
           >
             <span
               style={{
-                color: "#f6c85f",
-                fontSize: "14px",
-                fontWeight: 700,
-                letterSpacing: "0.14em",
-              }}
-            >
-              OFFICIAL COLLEGE PORTAL
-            </span>
-            <span
-              style={{
-                fontSize: "47px",
+                fontSize: "58px",
                 fontWeight: 700,
                 lineHeight: 1.04,
+                letterSpacing: "-0.02em",
+                color: "#ffffff",
               }}
             >
               Government Engineering
             </span>
             <span
               style={{
-                color: "#ffffff",
-                fontSize: "51px",
+                fontSize: "62px",
                 fontWeight: 700,
-                lineHeight: 1.05,
+                lineHeight: 1.02,
+                letterSpacing: "-0.02em",
+                color: "#f59e0b",
               }}
             >
               College Kishanganj
             </span>
             <span
               style={{
-                marginTop: "7px",
-                color: "#e2e8f0",
-                fontSize: "18px",
+                marginTop: "10px",
+                fontSize: "22px",
+                fontWeight: 400,
+                lineHeight: 1.38,
+                color: "rgba(250,248,245,0.88)",
               }}
             >
-              Academics, departments and campus information
+              Notices  ·  Results  ·  Timetables  ·  Student Helpdesk  ·  Android App
             </span>
           </div>
 
+          {/* Bottom Institutional Trust Bar */}
           <div
             style={{
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              borderTop: "1px solid rgba(255, 255, 255, 0.32)",
-              paddingTop: "15px",
-              color: "#cbd5e1",
-              fontSize: "13px",
-              letterSpacing: "0.05em",
+              width: "100%",
+              paddingTop: "18px",
+              borderTop: "1px solid rgba(255,255,255,0.2)",
             }}
           >
-            <span>KISHANGANJ, BIHAR</span>
-            <span>{new URL(SITE_URL).host}</span>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "16px",
+                fontSize: "15px",
+                fontWeight: 600,
+                color: "rgba(250,248,245,0.9)",
+                letterSpacing: "0.04em",
+              }}
+            >
+              <span>AICTE Approved</span>
+              <span style={{ color: "#e9680b" }}>•</span>
+              <span>BEU Patna Affiliated</span>
+              <span style={{ color: "#e9680b" }}>•</span>
+              <span>Kishanganj, Bihar</span>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                padding: "8px 18px",
+                borderRadius: "10px",
+                backgroundColor: "rgba(233,104,11,0.92)",
+                color: "#ffffff",
+                fontSize: "15px",
+                fontWeight: 700,
+                letterSpacing: "0.02em",
+              }}
+            >
+              {host}
+            </div>
           </div>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            flex: 1,
-            height: "100%",
-            overflow: "hidden",
-            borderLeft: "8px solid #f6c85f",
-          }}
-        >
-          <img
-            src={campusImageSrc}
-            alt=""
-            width={size.width}
-            height={size.height}
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-            }}
-          />
         </div>
       </div>
     ),
