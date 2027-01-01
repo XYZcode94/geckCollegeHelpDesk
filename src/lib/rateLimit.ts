@@ -98,6 +98,12 @@ export const RATE_LIMIT_CONFIGS = {
     window: "15 m",
     windowMs: 15 * 60_000,
   },
+  visitorTrackIp: {
+    prefix: "rl:visitor-track:ip",
+    maxRequests: 30,
+    window: "1 m",
+    windowMs: 60_000,
+  },
 } as const satisfies Record<string, LimiterConfig>;
 
 export type RateLimitBucket = keyof typeof RATE_LIMIT_CONFIGS;

@@ -127,3 +127,27 @@ model SiteAnalytics {
   id    String @id @default("global_tracker")
   count Int    @default(0)
 }
+
+// First-party anonymous website unique visitor identity (hashed cookie value only).
+// Separate from legacy SiteAnalytics ("global_tracker") and "android_app_downloads".
+model SiteVisitor {
+  id            String             @id @default(cuid())
+  visitorIdHash String             @unique
+  firstSeenAt   DateTime           @default(now())
+  createdAt     DateTime           @default(now())
+  dailyVisits   SiteDailyVisitor[]
+
+  @@index([firstSeenAt])
+}
+
+// Unique daily visit record keyed by (visitorIdHash, YYYY-MM-DD in Asia/Kolkata).
+model SiteDailyVisitor {
+  id            String      @id @default(cuid())
+  visitorIdHash String
+  visitDate     String      @db.VarChar(10)
+  createdAt     DateTime    @default(now())
+  visitor       SiteVisitor @relation(fields: [visitorIdHash], references: [visitorIdHash], onDelete: Cascade)
+
+  @@unique([visitorIdHash, visitDate])
+  @@index([visitDate])
+}
