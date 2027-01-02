@@ -30,6 +30,23 @@ const DEFAULT_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "
 
 let scriptLoadPromise: Promise<void> | null = null;
 
+function formatTurnstileError(errorCode?: string): string {
+  const code = String(errorCode || "").trim();
+  if (code === "110100" || code === "110110") {
+    return `Security check misconfigured (invalid site key, code ${code}).`;
+  }
+  if (code === "110200") {
+    return `Security check not authorized for this domain (code ${code}).`;
+  }
+  if (code === "200100") {
+    return `Device clock appears out of sync (code ${code}).`;
+  }
+  if (code) {
+    return `Security check failed (code ${code}). Please retry.`;
+  }
+  return "Security check failed to load. Please retry.";
+}
+
 function loadTurnstileScript(): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve();
   if (window.turnstile) return Promise.resolve();
@@ -38,10 +55,20 @@ function loadTurnstileScript(): Promise<void> {
   scriptLoadPromise = new Promise((resolve, reject) => {
     const existing = document.querySelector<HTMLScriptElement>(`script[src="${SCRIPT_SRC}"]`);
     if (existing) {
-      existing.addEventListener("load", () => resolve(), { once: true });
-      existing.addEventListener("error", () => reject(new Error("Turnstile script failed")), {
-        once: true,
-      });
+      if (window.turnstile || existing.dataset.loaded === "true") {
+        resolve();
+        return;
+      }
+      const onLoad = () => {
+        existing.dataset.loaded = "true";
+        resolve();
+      };
+      const onError = () => {
+        scriptLoadPromise = null;
+        reject(new Error("Turnstile script failed"));
+      };
+      existing.addEventListener("load", onLoad, { once: true });
+      existing.addEventListener("error", onError, { once: true });
       return;
     }
 
@@ -49,7 +76,10 @@ function loadTurnstileScript(): Promise<void> {
     script.src = SCRIPT_SRC;
     script.async = true;
     script.defer = true;
-    script.onload = () => resolve();
+    script.onload = () => {
+      script.dataset.loaded = "true";
+      resolve();
+    };
     script.onerror = () => {
       scriptLoadPromise = null;
       reject(new Error("Failed to load security verification script."));
@@ -111,6 +141,7 @@ export function TurnstileWidget({
           }
           widgetIdRef.current = null;
         }
+        containerRef.current.innerHTML = "";
         widgetIdRef.current = window.turnstile.render(containerRef.current, {
           sitekey: siteKey,
           action,
@@ -127,10 +158,10 @@ export function TurnstileWidget({
             setStatus("expired");
             onTokenChangeRef.current(null);
           },
-          "error-callback": () => {
+          "error-callback": (errorCode?: string) => {
             if (cancelled) return;
             setStatus("error");
-            setErrorMsg("Security check failed to load. Please retry.");
+            setErrorMsg(formatTurnstileError(errorCode));
             onTokenChangeRef.current(null);
           },
         });
